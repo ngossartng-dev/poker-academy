@@ -65,13 +65,33 @@
     if (IS_ANDROID) { var ok = false; try { ok = window.PAAndroid.clubWrite(txt); } catch (e) {} cb(ok); return; }
     cb(false);
   }
+  /* PDF du championnat à ranger dans le Drive par le serveur du club (Mon Drive › Poker Academy › Classement) :
+     mis en file après chaque tournoi enregistré ou corrigé, envoyé avec la synchro suivante, gardé tant qu'il n'est pas rangé. */
+  var PQ = 'pa2pdfq';
+  function pq() { try { var q = JSON.parse(localStorage.getItem(PQ) || '[]'); return q.filter(function (x) { return x && x.name && x.b64 && Date.now() - (x.at || 0) < 14 * 864e5; }); } catch (e) { return []; } }
+  function pqSet(q) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-4))); } catch (e) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-1))); } catch (e2) {} } }
+  function queuePdf(name, b64) { var q = pq().filter(function (x) { return x.name !== name; }); q.push({ name: name, b64: b64, at: Date.now(), tries: 0 }); pqSet(q); CS.pdfMsg = 'PDF en route vers le Drive : ' + name; dirty(); }
   function srvSync(manual) {
     CS.busy = true; CS.err = '';
-    var loc = localData(), before = loc.league.list.length, sl = sig(loc);
-    fetch(srvUrl(), { method: 'POST', body: JSON.stringify({ code: SRV_CODE, data: loc }), redirect: 'follow', cache: 'no-store' })
+    var loc = localData(), before = loc.league.list.length, sl = sig(loc), q = pq(), pdf = q[0] || null;
+    var body = { code: SRV_CODE, data: loc }; if (pdf) body.pdf = { name: pdf.name, b64: pdf.b64 };
+    fetch(srvUrl(), { method: 'POST', body: JSON.stringify(body), redirect: 'follow', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) {
         CS.busy = false; CS.at = Date.now();
+        if (pdf && j && j.ok) {
+          var q2 = pq(), res = j.pdf;
+          if (res === undefined) { CS.pdfMsg = 'Le serveur du club ne range pas encore les PDF : il faut mettre son code à jour (voir le mode d’emploi).'; }
+          else {
+            var drop = typeof res === 'string' && res !== 'err' || (q2[0] && q2[0].name === pdf.name && ++q2[0].tries >= 5);
+            if (drop) q2 = q2.filter(function (x) { return x.name !== pdf.name; });
+            pqSet(q2);
+            if (res === 'refus') CS.pdfMsg = 'Le serveur a refusé le PDF ' + pdf.name + '.';
+            else if (res !== 'err') CS.pdfMsg = '✓ PDF rangé dans le Drive (Poker Academy › Classement) : ' + pdf.name;
+            if (q2.length) setTimeout(function () { srvSync(false); }, 1500);
+          }
+          if (U() && /^#(classement|tournoi|minuteur)/.test(location.hash || '')) U().render();
+        }
         if (!j || !j.ok) { CS.err = j && j.err === 'code' ? 'Le serveur du club refuse le code : mets l’appli à jour.' : 'Réponse inattendue du serveur du club.'; if (manual) U().render(); return; }
         var mg = j.data, pulled = mg && mg.league && sig(mg) !== sl;
         // une modification faite pendant la synchro (correction, tournoi enregistré) ne doit pas être écrasée par la réponse : on resynchronise
@@ -123,7 +143,7 @@
   function card() {
     var esc = U().esc, h = '<div class="card stack"><div class="row" style="justify-content:space-between;gap:8px"><b>🔄 Appli complète ↔ appli Club</b>' + (window.PA_GUIDE ? window.PA_GUIDE.link('synchro') : '') + '</div>';
     h += srvUrl() ? '<div class="small muted">Le championnat, la liste du club, les structures et les mains du club sont partagés entre toutes les applis, sur le PC et les téléphones. Rien n’est jamais perdu : les tournois s’additionnent.</div>' : '<div class="small muted">Le championnat, la liste du club et la structure des niveaux sont partagés entre l’appli complète et l’appli Club, sur le PC et les téléphones, par un fichier dans ton Google Drive. Rien n’est jamais perdu : les tournois s’additionnent.</div>';
-    if (srvUrl()) h += '<div class="small">✅ <b>Serveur du club</b> : la synchro passe par internet, sur tous les appareils, sans fichier à choisir. Les données et une sauvegarde par jour restent dans ton Google Drive (Poker Academy › Club).</div>';
+    if (srvUrl()) h += '<div class="small">✅ <b>Serveur du club</b> : la synchro passe par internet, sur tous les appareils, sans fichier à choisir. Les données et une sauvegarde par jour restent dans ton Google Drive (Poker Academy › Club). Après chaque tournoi enregistré ou corrigé, le PDF du championnat et sa sauvegarde y sont rangés tout seuls (Poker Academy › Classement).</div>';
     else if (IS_PC) h += '<div class="small">Fichier partagé : <b>' + esc(CS.path || 'Mon Drive › Poker Academy › Club › championnat-club.json') + '</b></div>';
     else if (IS_ANDROID) {
       var nm = ''; try { nm = window.PAAndroid.clubInfo(); } catch (e) {}
@@ -132,6 +152,7 @@
     } else h += '<div class="small muted">Version web : pas d’accès direct au Drive. Utilise l’export et l’import ci-dessous.</div>';
     if (configured()) h += '<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span class="small">' + (CS.at ? 'Dernière synchro : ' + new Date(CS.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'Pas encore synchronisé') + '</span><button class="btn gold" data-csact="now">' + (CS.busy ? 'Synchro…' : 'Synchroniser maintenant') + '</button></div>';
     if (CS.msg) h += '<div class="small" style="color:var(--gold)">' + esc(CS.msg) + '</div>';
+    if (CS.pdfMsg) h += '<div class="small" style="color:var(--gold)">📄 ' + esc(CS.pdfMsg) + (pq().length ? ' (' + pq().length + ' en attente)' : '') + '</div>';
     if (CS.err) h += '<div class="small" style="color:#ff8a8f">' + esc(CS.err) + '</div>';
     h += '<details><summary class="small" style="cursor:pointer">Adresse du serveur du club</summary><div class="stack" style="margin-top:8px"><div class="small muted">Elle est déjà intégrée à l’appli. Ne la change que si on te le demande.</div><input id="csSrv" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc((function () { try { return JSON.parse(localStorage.getItem('pa2srv') || '{}').url || ''; } catch (e) { return ''; } })()) + '" style="width:100%"><button class="btn" data-csact="srv">Enregistrer l’adresse</button></div></details>';
     h += '<details><summary class="small" style="cursor:pointer">Sans Drive : par fichier</summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-csact="export" style="flex:1">Exporter le championnat</button><label class="btn" style="flex:1;text-align:center;cursor:pointer">Importer un fichier<input id="csImport" type="file" accept=".json,application/json" style="display:none"></label></div></details>';
@@ -155,5 +176,5 @@
     setInterval(function () { if (!document.hidden) sync(false); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(false); });
   }
-  window.PA_CLUBSYNC = { sync: sync, dirty: dirty, card: card, merge: merge, _local: localData, _import: importText, state: CS, server: srvUrl };
+  window.PA_CLUBSYNC = { queuePdf: queuePdf, pdfQueue: pq, sync: sync, dirty: dirty, card: card, merge: merge, _local: localData, _import: importText, state: CS, server: srvUrl };
 })();

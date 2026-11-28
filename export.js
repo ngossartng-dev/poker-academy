@@ -187,6 +187,7 @@
   /* ---------- PDF illustré (A4, polices Helvetica intégrées aux lecteurs) ---------- */
   var PW = 595.28, PH = 841.89, M = 36, CW = PW - 2 * M;
   var UPC = '0.10 0.62 0.30', DNC = '0.85 0.16 0.18', EQC = '0.98 0.58 0.08', GOLD = '0.80 0.63 0.20', DEEPC = '0.36 0.25 0.07', RED = '0.76 0.15 0.17', INK = '0.10 0.10 0.10', GREY = '0.45 0.45 0.45', DARK = '0.07 0.07 0.07',
+    BAR_C = '0.18 0.44 0.89', BAR_M = '0.13 0.69 0.30', BAR_D = '1.00 0.77 0.00', BAR_P = '0.90 0.15 0.17', // barres du classement : reprise bleu, mercredi vert, deep jaune, primes rouge
     PALE = '0.98 0.95 0.84', ZEB = '0.965 0.965 0.965', TRACK = '0.93 0.93 0.93', WHITE = '1 1 1', SILVER = '0.66 0.67 0.70', BRONZE = '0.70 0.44 0.20', CARRYC = '0.55 0.57 0.62';
   var MEDAL = [GOLD, SILVER, BRONZE], LINES = [GOLD, RED, DARK, '0.18 0.42 0.72', '0.20 0.56 0.32'];
   function mix(t) { // blanc → or selon t (0..1)
@@ -287,7 +288,7 @@
         d.text(M + 26, yc - 9, (o.nT ? (o.wins ? o.wins + ' victoire' + (o.wins > 1 ? 's' : '') : 'moy. ' + f1(o.moy)) : o.carry ? 'repris : ' + f1(o.carry) + ' pts' : '') + (o.kos ? ' · ' + o.kos + ' élim.' : ''), 7, false, GREY, null, nameW - 4);
         d.rect(bx, yc - 5, bw, 10, TRACK);
         var x = bx, sc = bw / max;
-        [[o.carry || 0, CARRYC], [o.mer, GOLD], [o.deep, DEEPC], [o.bonus, RED]].forEach(function (s) { if (s[0] > 0) { d.rect(x, yc - 5, s[0] * sc, 10, s[1]); x += s[0] * sc; } });
+        [[o.carry || 0, BAR_C], [o.mer, BAR_M], [o.deep, BAR_D], [o.bonus, BAR_P]].forEach(function (s) { if (s[0] > 0) { d.rect(x, yc - 5, s[0] * sc, 10, s[1]); x += s[0] * sc; } });
         d.text(colX(0), yc - 3.5, o.n ? String(o.n) : '—', 9.5, false, INK, 'r', CO[0][1] - 4);
         d.text(colX(1), yc - 3.5, o.bty ? o.bty + ' · +' + f1(o.bonus) : '—', 9.5, !!o.bty, o.bty ? RED : INK, 'r', CO[1][1] - 4);
         d.text(colX(2), yc - 3.5, f1(o.cls != null ? o.cls : o.total - o.bonus), 9.5, false, INK, 'r', CO[2][1] - 4);
@@ -404,7 +405,7 @@
     doc.kpis([['Tournois', D.nT, (cyK ? 'depuis la reprise du ' + dfr(cyK.date) + ' · ' : '') + D.nMer + ' mercredi · ' + D.nDeep + ' deep' + (D.nLib ? ' · ' + D.nLib + ' hors champ.' : '')], ['Joueurs classés', D.st.length, cyK ? 'reprise comprise' : 'au moins un tournoi'], ['Moyenne de joueurs', D.nT ? f1(D.avgPlayers) : '—', 'par tournoi'], ['Primes', '+' + f1(D.primes), 'points de prime', RED]]);
     doc.podium(D.st);
     doc.h2('Classement général');
-    doc.legend([['Mercredi', GOLD], ['Deep ×1,5', DEEPC], ['Primes', RED]].concat(cyK ? [['Reprise au ' + dfr(cyK.date), CARRYC]] : []));
+    doc.legend([['Mercredi', BAR_M], ['Deep ×1,5', BAR_D], ['Primes', BAR_P]].concat(cyK ? [['Reprise au ' + dfr(cyK.date), BAR_C]] : []));
     var PMV = L().lastMoves ? L().lastMoves(year) : null;
     if (PMV) doc.note('Triangle vert : places gagnées au dernier tournoi (' + L().TYPES[PMV.type].name.toLowerCase() + ' du ' + dfr(PMV.date) + '), rouge : perdues, rond orange : même place ; « av. 3e » = sa place avant ce tournoi.', 7.5);
     doc.bars(D.st, PMV);
@@ -508,17 +509,18 @@
       circ(92, yc, 22, '#26262c'); txt(String(r), 92, yc + 9, F(DISP, 28), '#ddd', 'center');
       txt(fitTxt(o.name, 230, F(TXT, 30, 700)), 130, yc + 10, F(TXT, 30, 700), '#fff');
       var bx = 380, bw = 420, sc = bw / max; rr(bx, yc - 9, bw, 18, 9, 'rgba(255,255,255,.08)');
-      var xx = bx; [[o.carry || 0, '#6b7280'], [o.mer, G], [o.deep, BR], [o.bonus, RD]].forEach(function (sg) { if (sg[0] > 0) { c.fillStyle = sg[1]; c.fillRect(xx, yc - 9, sg[0] * sc, 18); xx += sg[0] * sc; } });
+      var xx = bx; [[o.carry || 0, '#2f6fe4'], [o.mer, '#22b14c'], [o.deep, '#ffc400'], [o.bonus, '#e5262b']].forEach(function (sg) { if (sg[0] > 0) { c.fillStyle = sg[1]; c.fillRect(xx, yc - 9, sg[0] * sc, 18); xx += sg[0] * sc; } });
       txt(f1(o.total), 900, yc + 12, F(DISP, 40), G, 'right');
       var ev = pr[o.name.toLowerCase()], d = ev ? ev - r : null;
       txt(d === null ? 'nouveau' : d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + (-d) : '=', 1020, yc + 9, F(TXT, d === null ? 20 : 26, 700), d === null ? G : d > 0 ? '#3ddc84' : d < 0 ? RD : '#888', 'right');
     });
     // pied
     c.fillStyle = '#2e2e35'; c.fillRect(60, 1268, W - 120, 2);
-    var lx = 60; [['Mercredi', G], ['Deep ×1,5', BR], ['Prime', RD]].forEach(function (it) { c.fillStyle = it[1]; c.fillRect(lx, 1291, 22, 22); txt(it[0], lx + 32, 1310, F(TXT, 24, 400), '#bbb'); c.font = F(TXT, 24, 400); lx += 60 + c.measureText(it[0]).width; });
+    var lx = 60; [['Mercredi', '#22b14c'], ['Deep ×1,5', '#ffc400'], ['Prime', '#e5262b']].concat(L().carryOf && L().carryOf(year) ? [['Reprise', '#2f6fe4']] : []).forEach(function (it) { c.fillStyle = it[1]; c.fillRect(lx, 1291, 22, 22); txt(it[0], lx + 32, 1310, F(TXT, 24, 400), '#bbb'); c.font = F(TXT, 24, 400); lx += 60 + c.measureText(it[0]).width; });
     var cyI = L().carryOf ? L().carryOf(year) : null;
-    txt(list.length ? list.length + ' tournois · moyenne ' + f1(D.avgPlayers) + ' joueurs' + (cyI ? ' · reprise au ' + dfr(cyI.date) : '') : (cyI ? 'Classement repris au ' + dfr(cyI.date) : '0 tournoi'), W - 60, 1310, F(TXT, 24, 400), '#bbb', 'right');
-    txt('Merci à tous', W / 2 - 12, 1340, F(TXT, 20, 400), '#777', 'center'); c.font = F(TXT, 20, 400); txt('♥', W / 2 + c.measureText('Merci à tous').width / 2 - 4, 1340, F(TXT, 20, 700), RD, 'left');
+    // la légende a toute la ligne ; les chiffres et le merci passent sur la ligne du dessous
+    txt(list.length ? list.length + ' tournois · moyenne ' + f1(D.avgPlayers) + ' joueurs' + (cyI ? ' · reprise au ' + dfr(cyI.date) : '') : (cyI ? 'Classement repris au ' + dfr(cyI.date) : '0 tournoi'), 60, 1340, F(TXT, 20, 400), '#999', 'left');
+    c.font = F(TXT, 20, 700); txt('♥', W - 60, 1340, F(TXT, 20, 700), RD, 'right'); var hw = c.measureText('♥').width; txt('Merci à tous', W - 66 - hw, 1340, F(TXT, 20, 400), '#999', 'right');
     return cv;
   }
   function rankImage(year, done) {
@@ -559,8 +561,11 @@
       var lab = String(T.short || tn.type).toLowerCase() + ' du ' + dd + (what === 'fix' ? ' corrigé' : '');
       var name = 'Championnat-club-' + y + ' - ' + lab.replace(/[\\/:*?"<>|]/g, '-') + ' - ' + p2(now.getDate()) + '-' + p2(now.getMonth() + 1) + '-' + now.getFullYear() + ' ' + p2(now.getHours()) + 'h' + p2(now.getMinutes()) + '.pdf';
       var stamp = 'Édité le ' + now.toLocaleDateString('fr-FR') + ' à ' + hhmm(now) + ', ' + (what === 'fix' ? 'après la correction du ' : 'après le ') + (T.name || tn.type).toLowerCase() + ' du ' + tn.date.slice(8, 10) + '/' + tn.date.slice(5, 7);
-      var bytes = yearPdf(y, stamp);
+      var bytes = yearPdf(y, stamp), CSY = window.PA_CLUBSYNC, viaSrv = !!(CSY && CSY.queuePdf && CSY.server && CSY.server());
+      // le serveur du club range le PDF dans le Drive (Poker Academy › Classement), quel que soit l'appareil
+      if (viaSrv) CSY.queuePdf(name, b64(bytes));
       if (window.PA_SYNC && window.PA_SYNC.isPC) {
+        if (viaSrv) { done('PDF du classement envoyé dans le Drive : ' + name); return; }
         fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, b64: b64(bytes), open: false, dir: 'Classement' }) })
           .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { done('PDF du classement enregistré : ' + (j.path || name)); }).catch(function () { done('Le PDF du classement n’a pas pu être enregistré.'); });
         return;
