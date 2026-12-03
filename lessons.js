@@ -629,771 +629,203 @@
   };
 
   L[44] = {
-    "minutes": 13,
-    "key": [
-      "Chaque adversaire s’écarte de l’équilibre dans un sens précis : le repérer, c’est savoir comment l’exploiter.",
-      "Huit profils suffisent pour classer presque tous les joueurs."
+    v2: true, plan: true, minutes: 14,
+    key: ['Chaque adversaire s’écarte de l’équilibre dans un sens précis : <b>le repérer, c’est savoir comment l’exploiter</b>.', 'Huit profils suffisent pour classer presque tous les joueurs, et <b>trois questions</b> suffisent pour les reconnaître au club.'],
+    sections: [
+      { ask: 'Quelles statistiques regarder ?', h: 'Les statistiques de base',
+        lead: 'Deux chiffres résument un joueur : le VPIP dit combien il joue, le PFR combien il relance.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'VPIP', t: 'Sa largeur de jeu', p: 'La part des mains où il met volontairement des jetons avant le flop.' },
+          { c: 'rouge', k: 'PFR', t: 'Son agressivité', p: 'La part des mains où il relance avant le flop.' },
+          { c: 'gris', k: 'L’écart entre les deux', t: 'Sa passivité', p: 'Grand écart : il paie beaucoup et relance peu.' }] }],
+        p: ['Ensuite viennent la fréquence de 3-bet, l’abandon face au c-bet, l’agressivité après le flop et la fréquence d’abattage.'] },
+      { ask: 'Quels sont les huit profils ?', h: 'Les huit profils de l’appli',
+        lead: 'Chaque profil a un ajustement principal. Les chiffres sont VPIP/PFR.',
+        fig: [{ t: 'bars', title: 'Mains jouées (VPIP) selon le profil', max: 50, rows: [{ l: 'Nit', s: '10/8', v: 10, c: 'gris' }, { l: 'Survivant', s: '12/10', v: 12, c: 'gris' }, { l: 'Régulier', s: '18/15', v: 18, c: 'vert' }, { l: 'Large-agressif', s: '28/22', v: 28, c: 'orange' }, { l: 'Large-passif', s: '35/10', v: 35, c: 'bleu' }, { l: 'Calling station', s: '40/6', v: 40, c: 'bleu' }, { l: 'Maniac', s: '45+/35+', v: 47, c: 'rouge' }] },
+          { t: 'cards', cols: 2, items: [
+            { c: 'gris', k: 'Nit', t: 'Vole-le', p: 'Couche-toi face à sa force.' },
+            { c: 'gris', k: 'Survivant', t: 'Vole-le à la bulle', p: 'Il joue pour entrer dans les places.' },
+            { c: 'vert', k: 'Régulier', t: 'Joue standard', p: 'Pas de gros écart à exploiter.' },
+            { c: 'orange', k: 'Large-agressif', t: 'Paie plus large, piège', p: 'Laisse-le miser quand tu es fort.' },
+            { c: 'bleu', k: 'Large-passif', t: 'Isole et mise', p: 'Il paie quand il touche, se couche sinon.' },
+            { c: 'bleu', k: 'Calling station', t: 'Valeur, jamais de bluff', p: 'Elle paie avec n’importe quelle paire.' },
+            { c: 'rouge', k: 'Maniac', t: 'Laisse-le bluffer', p: 'Resserre-toi et attends.' },
+            { c: 'or', k: 'Récréatif fantasque', t: 'Reste simple', p: 'Profil variable : lis ses tailles de mise.' }] }],
+        p: ['Les mêmes profils jouent dans « Jouer une partie » et servent pour les adversaires du club.'] },
+      { ask: 'Combien de mains pour juger ?', h: 'La taille de l’échantillon',
+        lead: '30 à 50 mains donnent une première idée du VPIP, jamais une certitude.',
+        p: ['Le PFR et surtout les statistiques après le flop demandent beaucoup plus de mains. Au club, les cartes montrées à l’abattage sont la meilleure information : note avec quoi un joueur a relancé ou payé, et depuis quelle place.'],
+        warn: 'Classer un joueur après dix mains et ne plus jamais réviser son jugement.' },
+      { ask: 'Comment je reconnais un profil au club, sans statistiques ?', h: 'Reconnaître un profil en une soirée',
+        lead: 'Au club, pas de tracker : trois questions suffisent pour chaque joueur.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'bleu', k: 'Question 1', t: 'Combien de coups joue-t-il ?', p: 'Compte les mains où il met des jetons avant le flop sur un tour de table. Deux ou moins : serré. Quatre ou plus : large.' },
+          { c: 'rouge', k: 'Question 2', t: 'Relance-t-il ou paie-t-il ?', p: 'Il paie souvent et relance rarement : passif. Il relance souvent : agressif.' },
+          { c: 'or', k: 'Question 3', t: 'Que montre-t-il à l’abattage ?', p: 'Une main montrée vaut dix observations : avec quoi il a relancé, payé ou bluffé, et depuis quelle place.' }] }],
+        p: ['Avec ces trois réponses, tu le ranges dans un profil, et tu appliques l’ajustement correspondant.'] },
+      { ask: 'Et je joue comment contre chacun ?', h: 'L’ajustement principal pour chaque profil',
+        lead: 'Un seul ajustement par profil, mais appliqué tout le temps.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Le nit relance au turn', hand: 'Top paire', steps: ['Un nit qui relance a presque toujours mieux'], ans: 'Se coucher', c: 'gris', why: 'Et vole ses blindes sans arrêt le reste du temps.' },
+          { sit: 'Le large-passif paie ton c-bet', hand: 'Top paire, bon kicker', steps: ['Il paie avec ses paires, il relance rarement'], ans: 'Miser gros sur les trois rues', c: 'vert', why: 'Presque jamais de bluff contre lui ; isole-le quand il entre dans un coup.' },
+          { sit: 'La calling station au flop', hand: 'Rien', steps: ['Elle paie tout'], ans: 'Checker, abandonner', c: 'gris', why: 'Uniquement de la valeur, avec des mises plus grosses que d’habitude.' },
+          { sit: 'Le large-agressif mise au flop', hand: 'Brelan', steps: ['Il misera encore à la turn'], ans: 'Payer, laisser miser', c: 'bleu', why: 'Check-call avec tes mains fortes, paie un peu plus large à la river.' },
+          { sit: 'Le maniac relance avant le flop', hand: 'Q♠ J♦', steps: ['Ta main n’est pas assez forte pour payer ses relances à répétition'], ans: 'Se coucher, attendre mieux', c: 'gris', why: 'Resserre-toi : il te donnera son tapis quand tu auras une vraie main.' }] }] }
     ],
-    "sections": [
-      {
-        "ask": "Quelles statistiques regarder ?",
-        "h": "Les statistiques de base",
-        "p": [
-          "VPIP : part des mains où il met volontairement des jetons (largeur de jeu). PFR : part des mains où il relance avant le flop (agressivité). L’écart entre les deux mesure la passivité.",
-          "Ensuite : fréquence de 3-bet, abandon face au c-bet, agressivité après le flop, fréquence d’abattage."
-        ]
-      },
-      {
-        "ask": "Quels sont les huit profils ?",
-        "h": "Les huit profils de l’appli",
-        "p": [
-          "Nit (environ 10/8) : vole-le, couche-toi face à sa force. Régulier (18/15) : joue standard. Large-agressif (28/22) : paie plus large, piège. Large-passif (35/10) : isole et mise. Calling station (40/6) : valeur, jamais de bluff. Maniac (45+/35+) : laisse-le bluffer. Récréatif fantasque (variable) : reste simple, lis ses tailles. Survivant (12/10) : vole-le à la bulle.",
-          "Les chiffres sont VPIP/PFR. Les mêmes profils jouent dans « Jouer une partie » et serviront au tracker."
-        ]
-      },
-      {
-        "ask": "Combien de mains pour juger ?",
-        "h": "La taille de l’échantillon",
-        "p": [
-          "30 à 50 mains donnent une première idée du VPIP, jamais une certitude. Le PFR et surtout les statistiques après le flop demandent beaucoup plus de mains.",
-          "Au club, les cartes montrées au showdown sont la meilleure information : note avec quoi un joueur a relancé ou payé, et depuis quelle position."
-        ]
-      },
-      {
-        "ask": "Comment je reconnais un profil au club, sans statistiques ?",
-        "h": "Reconnaître un profil en une soirée",
-        "p": [
-          "Au club, pas de tracker : il faut repérer les profils à l’œil. Trois questions suffisent pour chaque joueur.",
-          "1. Combien de coups joue-t-il ? Compte les mains où il met des jetons avant le flop sur un tour de table (9 mains). Deux ou moins : serré. Quatre ou plus : large.",
-          "2. Relance-t-il ou paie-t-il ? Celui qui paie souvent et relance rarement est passif ; celui qui relance souvent est agressif.",
-          "3. Que montre-t-il à l’abattage ? Une main montrée vaut dix observations : note avec quoi il a relancé, payé ou bluffé, et depuis quelle place.",
-          "Avec ces trois réponses, tu le ranges dans un profil de l’appli, et tu appliques l’ajustement correspondant."
-        ]
-      },
-      {
-        "ask": "Et je joue comment contre chacun ?",
-        "h": "L’ajustement principal pour chaque profil",
-        "p": [
-          "Contre le nit (très serré) : vole ses blindes sans arrêt ; quand il relance ou mise gros, crois-le et couche tes mains moyennes.",
-          "Contre le large-passif (il paie beaucoup, relance peu) : mise tes mains de valeur sur les trois rues, gros ; ne le bluffe presque jamais ; isole-le quand il entre dans un coup.",
-          "Contre la calling station (il paie tout) : uniquement de la valeur, et des mises plus grosses que d’habitude. Zéro bluff.",
-          "Contre le large-agressif : laisse-le miser quand tu as une main forte (check-call), paie un peu plus large à la river, évite les bluffs contre lui.",
-          "Contre le maniaque : resserre-toi, attends une main correcte et laisse-le mettre les jetons. Il te donnera ton tapis tôt ou tard."
-        ]
-      }
-    ],
-    "mistake": "Classer un joueur après dix mains et ne plus jamais réviser son jugement.",
-    "retain": [
-      "VPIP = largeur, PFR = agressivité, l’écart = passivité.",
-      "Huit profils, un ajustement principal chacun.",
-      "30 à 50 mains pour une première idée ; les showdowns valent de l’or."
-    ],
-    "quiz": [
-      {
-        "q": "Un joueur à 40/6 est plutôt…",
-        "o": [
-          "un nit",
-          "une calling station",
-          "un maniac",
-          "un régulier"
-        ],
-        "a": 1,
-        "why": "Il joue beaucoup et relance peu."
-      },
-      {
-        "q": "Un grand écart entre VPIP et PFR signifie…",
-        "o": [
-          "agressivité",
-          "passivité",
-          "jeu serré",
-          "bluffs"
-        ],
-        "a": 1,
-        "why": "Il paie beaucoup plus qu’il ne relance."
-      },
-      {
-        "q": "Contre un nit, ton ajustement principal ?",
-        "o": [
-          "Le bluffer souvent et respecter ses grosses mises",
-          "Le payer toujours",
-          "Ne jamais jouer",
-          "Le 4-bet bluff"
-        ],
-        "a": 0,
-        "why": "Il se couche trop et ne mise gros qu’avec la valeur."
-      },
-      {
-        "q": "Combien de mains pour une première idée du VPIP ?",
-        "o": [
-          "5",
-          "30 à 50",
-          "1 000",
-          "10 000"
-        ],
-        "a": 1,
-        "why": "Une première idée, pas une certitude."
-      },
-      {
-        "q": "Le VPIP mesure…",
-        "o": [
-          "la part des mains où il met volontairement des jetons",
-          "sa part de relances",
-          "ses gains",
-          "ses abattages"
-        ],
-        "a": 0,
-        "why": "C’est sa largeur de jeu."
-      },
-      {
-        "q": "Un joueur à 35/10 est plutôt…",
-        "o": [
-          "un nit",
-          "un large-passif",
-          "un régulier",
-          "un maniac"
-        ],
-        "a": 1,
-        "why": "Il entre dans beaucoup de pots sans relancer : isole et mise."
-      },
-      {
-        "q": "Au club, la meilleure information sur un joueur, c’est…",
-        "o": [
-          "ses gestes",
-          "les cartes qu’il montre à l’abattage",
-          "sa tenue",
-          "son nombre de jetons"
-        ],
-        "a": 1,
-        "why": "Note avec quoi il a relancé ou payé, et depuis quelle position."
-      },
-      {
-        "q": "Contre une calling station, tu…",
-        "o": [
-          "bluffes souvent",
-          "mises pour la valeur, jamais de bluff",
-          "checkes tout",
-          "limpes"
-        ],
-        "a": 1,
-        "why": "Elle ne se couche pas."
-      },
-      {
-        "q": "Sur un tour de table (9 mains), un joueur met des jetons 5 fois. Il est…",
-        "o": [
-          "serré",
-          "large",
-          "impossible à dire",
-          "passif"
-        ],
-        "a": 1,
-        "why": "Quatre ou plus sur un tour : large."
-      },
-      {
-        "q": "Contre une calling station, tu…",
-        "o": [
-          "bluffes souvent",
-          "mises gros pour la valeur, sans bluff",
-          "checkes tout",
-          "joues tapis"
-        ],
-        "a": 1,
-        "why": "Il paie tout : la valeur rapporte, le bluff ne marche pas."
-      }
-    ]
+    mistake: "Classer un joueur après dix mains et ne plus jamais réviser son jugement.",
+    retain: ["VPIP = largeur, PFR = agressivité, l’écart = passivité.","Huit profils, un ajustement principal chacun.","30 à 50 mains pour une première idée ; les showdowns valent de l’or."],
+    quiz: [{"q":"Un joueur à 40/6 est plutôt…","o":["un nit","une calling station","un maniac","un régulier"],"a":1,"why":"Il joue beaucoup et relance peu."},{"q":"Un grand écart entre VPIP et PFR signifie…","o":["agressivité","passivité","jeu serré","bluffs"],"a":1,"why":"Il paie beaucoup plus qu’il ne relance."},{"q":"Contre un nit, ton ajustement principal ?","o":["Le bluffer souvent et respecter ses grosses mises","Le payer toujours","Ne jamais jouer","Le 4-bet bluff"],"a":0,"why":"Il se couche trop et ne mise gros qu’avec la valeur."},{"q":"Combien de mains pour une première idée du VPIP ?","o":["5","30 à 50","1 000","10 000"],"a":1,"why":"Une première idée, pas une certitude."},{"q":"Le VPIP mesure…","o":["la part des mains où il met volontairement des jetons","sa part de relances","ses gains","ses abattages"],"a":0,"why":"C’est sa largeur de jeu."},{"q":"Un joueur à 35/10 est plutôt…","o":["un nit","un large-passif","un régulier","un maniac"],"a":1,"why":"Il entre dans beaucoup de pots sans relancer : isole et mise."},{"q":"Au club, la meilleure information sur un joueur, c’est…","o":["ses gestes","les cartes qu’il montre à l’abattage","sa tenue","son nombre de jetons"],"a":1,"why":"Note avec quoi il a relancé ou payé, et depuis quelle position."},{"q":"Contre une calling station, tu…","o":["bluffes souvent","mises pour la valeur, jamais de bluff","checkes tout","limpes"],"a":1,"why":"Elle ne se couche pas."},{"q":"Sur un tour de table (9 mains), un joueur met des jetons 5 fois. Il est…","o":["serré","large","impossible à dire","passif"],"a":1,"why":"Quatre ou plus sur un tour : large."},{"q":"Contre une calling station, tu…","o":["bluffes souvent","mises gros pour la valeur, sans bluff","checkes tout","joues tapis"],"a":1,"why":"Il paie tout : la valeur rapporte, le bluff ne marche pas."}]
   };
 
   L[46] = {
-    "minutes": 16,
-    "key": [
-      "Ton image de table, c’est ce que les autres croient de toi : elle se dépense en bluffant et se reconstruit en jouant solide.",
-      "Au club, les indices les plus fiables sont le temps de réflexion et les habitudes de mise."
+    v2: true, plan: true, minutes: 17,
+    key: ['Ton image, c’est ce que les autres croient de toi : <b>elle se dépense en bluffant et se reconstruit en jouant solide</b>.', 'Au club, l’indice le plus fiable est <b>le temps de réflexion</b>. Ta défense : une routine identique à chaque décision.'],
+    sections: [
+      { ask: 'Comment se forme mon image ?', h: 'L’image',
+        lead: 'Les mains montrées pèsent le plus : un bluff montré fait de toi un bluffeur pour plusieurs tours.',
+        fig: [{ t: 'cards', items: [
+          { c: 'gris', k: 'Image serrée', t: 'Vole plus', p: 'Mise ta valeur plus petit : on te croit fort, on paierait moins une grosse mise.' },
+          { c: 'rouge', k: 'Image agressive', t: 'Bluffe moins', p: 'Mise ta valeur plein pot : on te paiera.' }] }],
+        warn: 'Bluffer juste après avoir été pris en bluff à l’abattage : toute la table te paie.' },
+      { ask: 'Quels indices sont vraiment fiables ?', h: 'Les indices de temps et de mise',
+        lead: 'Le temps de décision est l’indice le plus fiable au club : peu de joueurs le contrôlent.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'bleu', k: 'Paye immédiate', t: 'Main moyenne ou tirage', p: 'Avec un monstre, il aurait pensé à relancer ; avec rien, il se serait couché. Après une paye immédiate au flop, une grosse mise à la turn sur une carte blanche est souvent rentable.' },
+          { c: 'vert', k: 'Longue réflexion, puis mise', t: 'Souvent une vraie main', p: 'Chez un récréatif : il réfléchit à la taille pour être payé, pas à bluffer.' },
+          { c: 'rouge', k: 'Tapis immédiat à la river', t: 'Selon le joueur', p: 'Chez un prudent : souvent la main max. Chez un nerveux après un tirage manqué : parfois un bluff « pour en finir ». Ne paie que si tu le connais.' },
+          { c: 'or', k: 'Tailles de mise', t: 'Beaucoup misent selon leur main', p: 'Note-le : « petite mise = tirage », « grosse mise = valeur ». Un changement brusque de taille est une information précieuse.' }] }],
+        p: ['Peu fiables seuls : les gestes et l’attitude, que beaucoup simulent. Celui qui commente sa main (« je ne sais pas trop… ») essaie souvent de paraître faible avec une main forte, mais ce n’est pas une règle. Un indice ne remplace jamais la lecture de range : il la confirme.'] },
+      { ask: 'Et mes propres signaux ?', h: 'Ne rien donner : ta routine de table',
+        lead: 'Pour ne rien montrer : faire toujours la même chose.',
+        fig: [{ t: 'steps', items: ['Regarde tes cartes quand c’est presque ton tour', 'Compte jusqu’à trois, même pour une décision évidente', 'Mise toujours avec le même geste'] }],
+        p: ['Ne regarde pas tes jetons au flop quand tu as touché : beaucoup le font sans s’en rendre compte, et les habitués le voient. Ne montre pas tes cartes « pour rigoler » : chaque main montrée apprend à la table comment tu joues. À l’abattage, montre sans commentaire.'] },
+      { ask: 'Quelles règles de table protègent ma main ?', h: 'Les règles de table qui protègent ta main',
+        lead: 'En live, une erreur de procédure peut coûter un pot entier. En cas de doute, le directeur du tournoi tranche.',
+        fig: [{ t: 'cards', cols: 2, items: [
+          { c: 'or', k: 'Parole = action', t: 'Annonce avant de toucher tes jetons', p: '« Je paie » ou « relance » t’engage. Surtout pour une relance.' },
+          { c: 'rouge', k: 'La mise en une fois', t: 'Pose le montant d’un coup', p: 'En plusieurs gestes sans rien dire, seul le premier compte souvent : ta relance devient un call.' },
+          { c: 'rouge', k: 'Le jeton unique', t: 'Sans parole, c’est un call', p: 'Même s’il dépasse la mise. Pour relancer avec un gros jeton, dis « relance ».' },
+          { c: 'gris', k: 'Parler à son tour', t: 'Attends que ce soit à toi', p: 'Agir avant ton tour donne une information et peut être pénalisé.' },
+          { c: 'bleu', k: 'Protéger ses cartes', t: 'Un jeton dessus', p: 'Une carte touchée par une autre main, ou ramassée par le croupier, peut rendre ta main morte.' },
+          { c: 'vert', k: 'Les cartes parlent', t: 'Montre tes deux cartes', p: 'Même si tu crois avoir perdu. Ne jette jamais tes cartes avant que le pot soit attribué.' }] }] },
+      { ask: 'Comment je garde une trace des joueurs ?', h: 'Prendre des notes sur les joueurs du club',
+        lead: 'Tu rejoues contre les mêmes chaque semaine : un énorme avantage, à condition de t’en souvenir.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'À noter', t: 'Ce qui change une décision', p: 'Sa largeur de jeu, son agressivité, une habitude précise (« ouvre petit avec ses grosses paires », « paie toujours la river »), les mains montrées avec leur place.' },
+          { c: 'gris', k: 'À ne pas noter', t: 'Les impressions vagues', p: '« Bon joueur », « chanceux » : ça ne change aucune décision.' }] }],
+        p: ['Après chaque tournoi, deux ou trois choses dans Analyser › Adversaires. Une note utile se lit en une seconde à la table.'] }
     ],
-    "sections": [
-      {
-        "ask": "Comment se forme mon image ?",
-        "h": "L’image",
-        "p": [
-          "Les mains montrées pèsent le plus : un bluff montré fait de toi un bluffeur pour plusieurs tours. La fréquence de jeu compte aussi : si tu joues une main sur dix, on te croit serré.",
-          "Avec une image serrée, vole plus et mise ta valeur plus petit. Avec une image agressive, mise ta valeur plein pot et bluffe moins."
-        ]
-      },
-      {
-        "ask": "Et la lecture physique ?",
-        "h": "Les indices au club",
-        "p": [
-          "Fiables : le temps de décision (une paye immédiate, souvent une main moyenne ou un tirage), les tailles de mise habituelles, les changements de rythme.",
-          "Peu fiables seuls : les gestes et l’attitude, que beaucoup de joueurs simulent. Un indice ne remplace jamais la lecture de range ; il la confirme."
-        ]
-      },
-      {
-        "ask": "Et moi, comment rester neutre ?",
-        "h": "Tes propres signaux",
-        "p": [
-          "Prends le même temps pour tes décisions faciles et difficiles, mise toujours de la même manière, et ne commente pas tes mains. Le plus simple : une routine identique à chaque décision."
-        ]
-      },
-      {
-        "ask": "Quelles règles de table protègent ma main ?",
-        "h": "Les règles de table qui protègent ta main",
-        "p": [
-          "En live, une erreur de procédure peut coûter un pot entier. Voici les règles qui reviennent le plus souvent au club ; en cas de doute, c’est le directeur du tournoi qui tranche.",
-          "Parole = action. Si tu dis « je paie » ou « relance », c’est engagé. Annonce ton action à voix haute avant de toucher tes jetons, surtout pour une relance.",
-          "La mise en une seule fois. Si tu poses des jetons en plusieurs gestes sans rien dire, seul le premier geste compte souvent : ta relance peut devenir un simple call. Pose le montant d’un coup, ou annonce le montant.",
-          "Le jeton unique. Un seul gros jeton posé sans parole compte comme un call, même s’il dépasse la mise. Pour relancer avec un gros jeton, dis « relance ».",
-          "Parler à son tour. Agir avant ton tour (te coucher, annoncer) donne une information aux autres et peut être pénalisé. Attends que ce soit vraiment à toi.",
-          "Protéger ses cartes. Garde un jeton ou une carte de garde sur tes cartes : une carte touchée par une autre main, ou ramassée par le croupier, peut rendre ta main morte.",
-          "À l’abattage, les cartes parlent : pose tes deux cartes face visible, même si tu crois avoir perdu. Le croupier lit la main ; ne jette jamais tes cartes avant que le pot soit attribué."
-        ]
-      },
-      {
-        "ask": "Quels indices sont vraiment fiables ?",
-        "h": "Les indices de temps et de mise, en détail",
-        "p": [
-          "Le temps de décision est l’indice le plus fiable au club, parce que peu de joueurs le contrôlent.",
-          "Le call immédiat : le joueur avait décidé de payer avant ta mise. Le plus souvent une main moyenne ou un tirage : avec un monstre, il aurait pensé à relancer ; avec rien, il se serait couché. Après un call immédiat au flop, une grosse mise à la turn sur une carte blanche est souvent rentable.",
-          "La longue réflexion puis la mise : chez un récréatif, c’est très souvent une vraie main. Il réfléchit à la taille pour être payé, pas à s’il doit bluffer.",
-          "Le tapis immédiat à la river chez un joueur prudent : souvent la main max. Le tapis immédiat d’un joueur nerveux après un tirage manqué : parfois un bluff « pour en finir ». Ne le paie que si tu connais ce joueur.",
-          "Les tailles de mise : beaucoup de joueurs du club misent selon leur main. Note-le : « petite mise = tirage », « grosse mise = valeur ». Un changement brusque de taille par rapport à ses habitudes est une information précieuse.",
-          "La parole : celui qui commente sa main pendant le coup (« je ne sais pas trop quoi faire… ») essaie souvent de paraître faible avec une main forte. Mais ce n’est pas une règle : ne t’en sers que pour confirmer ce que la lecture de range te dit déjà."
-        ]
-      },
-      {
-        "ask": "Et mes propres signaux ?",
-        "h": "Ne rien donner : ta routine de table",
-        "p": [
-          "Le plus simple pour ne rien montrer : faire toujours la même chose. Regarde tes cartes au même moment (quand c’est presque ton tour), compte jusqu’à trois avant chaque décision, même évidente, et mise toujours avec le même geste.",
-          "Ne regarde pas tes jetons au flop quand tu as touché : beaucoup de joueurs le font sans s’en rendre compte, et les habitués le voient.",
-          "Ne montre pas tes cartes « pour rigoler » après un coup : chaque main montrée apprend à la table comment tu joues. Si tu dois montrer (à l’abattage), montre, sans commentaire."
-        ]
-      },
-      {
-        "ask": "Comment je garde une trace des joueurs ?",
-        "h": "Prendre des notes sur les joueurs du club",
-        "p": [
-          "Tu rejoues contre les mêmes personnes chaque semaine : c’est un énorme avantage, à condition de s’en souvenir. Après chaque tournoi, note deux ou trois choses dans Analyser › Adversaires.",
-          "Ce qu’il faut noter : sa largeur de jeu (joue-t-il beaucoup de mains ?), son agressivité (relance-t-il ou paie-t-il ?), une habitude précise (« ouvre toujours petit avec ses grosses paires », « paie toujours la river »), et les mains montrées avec leur position.",
-          "Ce qu’il ne faut pas noter : les impressions vagues (« bon joueur », « chanceux »). Une note utile se lit en une seconde à la table et change une décision."
-        ]
-      }
-    ],
-    "mistake": "Bluffer juste après avoir été pris en bluff au showdown : toute la table te paie.",
-    "retain": [
-      "L’image se dépense en bluffant, se reconstruit en jouant solide.",
-      "Indices fiables : temps de décision et habitudes de mise.",
-      "Une routine identique à chaque décision te rend illisible.",
-      "Annonce ta relance avant de toucher tes jetons ; un jeton unique sans parole = call.",
-      "Indice le plus fiable : le temps de décision. Ta défense : une routine identique."
-    ],
-    "quiz": [
-      {
-        "q": "Tu viens de montrer un bluff. Tes prochaines mises de valeur…",
-        "o": [
-          "seront moins payées",
-          "seront plus payées",
-          "ne changent rien",
-          "sont interdites"
-        ],
-        "a": 1,
-        "why": "On te croit bluffeur : on te paie."
-      },
-      {
-        "q": "Indice le plus fiable au club ?",
-        "o": [
-          "Les mains qui tremblent",
-          "Le temps de décision et les habitudes de mise",
-          "Le regard",
-          "La tenue"
-        ],
-        "a": 1,
-        "why": "Plus difficile à simuler."
-      },
-      {
-        "q": "Avec une image très serrée, tu…",
-        "o": [
-          "voles plus",
-          "voles moins",
-          "paies tout",
-          "limpes"
-        ],
-        "a": 0,
-        "why": "On se couche face à tes relances."
-      },
-      {
-        "q": "Avec une image agressive (on te croit bluffeur), ta valeur se mise…",
-        "o": [
-          "petit",
-          "plein pot",
-          "jamais",
-          "à tapis toujours"
-        ],
-        "a": 1,
-        "why": "On te paiera plus : mise ta valeur fort et bluffe moins."
-      },
-      {
-        "q": "Qu’est-ce qui pèse le plus dans ton image ?",
-        "o": [
-          "Tes vêtements",
-          "Les mains que tu montres",
-          "Ton nombre de jetons",
-          "Ta place à table"
-        ],
-        "a": 1,
-        "why": "Un bluff montré fait de toi un bluffeur pour plusieurs tours."
-      },
-      {
-        "q": "Un indice physique seul…",
-        "o": [
-          "remplace la lecture de range",
-          "confirme la lecture de range, sans la remplacer",
-          "ne sert à rien",
-          "est toujours fiable"
-        ],
-        "a": 1,
-        "why": "Il confirme, il ne décide pas."
-      },
-      {
-        "q": "Pour ne rien trahir toi-même, tu…",
-        "o": [
-          "changes de rythme",
-          "gardes une routine identique à chaque décision",
-          "commentes tes mains",
-          "joues vite les mains faciles"
-        ],
-        "a": 1,
-        "why": "Même temps, même façon de miser."
-      },
-      {
-        "q": "Un changement de rythme d’un adversaire est un indice…",
-        "o": [
-          "fiable",
-          "sans aucune valeur",
-          "interdit",
-          "toujours un bluff"
-        ],
-        "a": 0,
-        "why": "Avec le temps de décision et les tailles habituelles."
-      },
-      {
-        "q": "Tu poses un seul gros jeton sans rien dire, plus gros que la mise à payer. Ça compte comme…",
-        "o": [
-          "une relance",
-          "un call",
-          "un tapis",
-          "rien"
-        ],
-        "a": 1,
-        "why": "Sans parole, un jeton unique vaut un call. Annonce « relance »."
-      },
-      {
-        "q": "Un joueur paie instantanément ta mise au flop. Le plus souvent, il a…",
-        "o": [
-          "un monstre",
-          "une main moyenne ou un tirage",
-          "rien",
-          "la main max"
-        ],
-        "a": 1,
-        "why": "Il avait décidé avant ta mise : ni assez fort pour relancer, ni assez faible pour jeter."
-      },
-      {
-        "q": "Ta meilleure protection contre tes propres tells ?",
-        "o": [
-          "Porter des lunettes",
-          "Une routine identique à chaque décision",
-          "Parler beaucoup",
-          "Jouer vite"
-        ],
-        "a": 1,
-        "why": "Toujours le même rythme et le même geste : rien à lire."
-      },
-      {
-        "q": "Une note utile sur un adversaire, c’est…",
-        "o": [
-          "« bon joueur »",
-          "« ouvre petit avec ses grosses paires »",
-          "« chanceux »",
-          "« sympa »"
-        ],
-        "a": 1,
-        "why": "Une habitude précise qui change une décision."
-      }
-    ]
+    mistake: "Bluffer juste après avoir été pris en bluff au showdown : toute la table te paie.",
+    retain: ["L’image se dépense en bluffant, se reconstruit en jouant solide.","Indices fiables : temps de décision et habitudes de mise.","Une routine identique à chaque décision te rend illisible.","Annonce ta relance avant de toucher tes jetons ; un jeton unique sans parole = call.","Indice le plus fiable : le temps de décision. Ta défense : une routine identique."],
+    quiz: [{"q":"Tu viens de montrer un bluff. Tes prochaines mises de valeur…","o":["seront moins payées","seront plus payées","ne changent rien","sont interdites"],"a":1,"why":"On te croit bluffeur : on te paie."},{"q":"Indice le plus fiable au club ?","o":["Les mains qui tremblent","Le temps de décision et les habitudes de mise","Le regard","La tenue"],"a":1,"why":"Plus difficile à simuler."},{"q":"Avec une image très serrée, tu…","o":["voles plus","voles moins","paies tout","limpes"],"a":0,"why":"On se couche face à tes relances."},{"q":"Avec une image agressive (on te croit bluffeur), ta valeur se mise…","o":["petit","plein pot","jamais","à tapis toujours"],"a":1,"why":"On te paiera plus : mise ta valeur fort et bluffe moins."},{"q":"Qu’est-ce qui pèse le plus dans ton image ?","o":["Tes vêtements","Les mains que tu montres","Ton nombre de jetons","Ta place à table"],"a":1,"why":"Un bluff montré fait de toi un bluffeur pour plusieurs tours."},{"q":"Un indice physique seul…","o":["remplace la lecture de range","confirme la lecture de range, sans la remplacer","ne sert à rien","est toujours fiable"],"a":1,"why":"Il confirme, il ne décide pas."},{"q":"Pour ne rien trahir toi-même, tu…","o":["changes de rythme","gardes une routine identique à chaque décision","commentes tes mains","joues vite les mains faciles"],"a":1,"why":"Même temps, même façon de miser."},{"q":"Un changement de rythme d’un adversaire est un indice…","o":["fiable","sans aucune valeur","interdit","toujours un bluff"],"a":0,"why":"Avec le temps de décision et les tailles habituelles."},{"q":"Tu poses un seul gros jeton sans rien dire, plus gros que la mise à payer. Ça compte comme…","o":["une relance","un call","un tapis","rien"],"a":1,"why":"Sans parole, un jeton unique vaut un call. Annonce « relance »."},{"q":"Un joueur paie instantanément ta mise au flop. Le plus souvent, il a…","o":["un monstre","une main moyenne ou un tirage","rien","la main max"],"a":1,"why":"Il avait décidé avant ta mise : ni assez fort pour relancer, ni assez faible pour jeter."},{"q":"Ta meilleure protection contre tes propres tells ?","o":["Porter des lunettes","Une routine identique à chaque décision","Parler beaucoup","Jouer vite"],"a":1,"why":"Toujours le même rythme et le même geste : rien à lire."},{"q":"Une note utile sur un adversaire, c’est…","o":["« bon joueur »","« ouvre petit avec ses grosses paires »","« chanceux »","« sympa »"],"a":1,"why":"Une habitude précise qui change une décision."}]
   };
 
   L[47] = {
-    "minutes": 12,
-    "key": [
-      "Le tilt est une perte de jugement causée par une émotion : on le reconnaît à ses signes avant qu’il coûte cher.",
-      "Des outils simples, préparés à froid, l’arrêtent : pause, limite de perte, routine."
+    v2: true, plan: true, minutes: 13,
+    key: ['Le tilt est une perte de jugement causée par une émotion : <b>on le reconnaît à ses signes avant qu’il coûte cher</b>.', 'Des outils simples, <b>préparés à froid</b>, l’arrêtent : pause, limite de perte, routine.'],
+    sections: [
+      { ask: 'Quels sont les types de tilt ?', h: 'Les familles de tilt',
+        lead: 'Cinq familles, et même la victoire peut te faire tilter.',
+        fig: [{ t: 'cards', cols: 2, items: [
+          { c: 'rouge', k: 'Injustice', t: 'Après une mauvaise carte', p: '« Ce n’est pas possible, encore la river. »' },
+          { c: 'rouge', k: 'Perte', t: 'Vouloir se refaire', p: 'On force des coups pour revenir.' },
+          { c: 'orange', k: 'Revanche', t: 'Contre un joueur précis', p: 'On cherche à le punir, pas à gagner.' },
+          { c: 'gris', k: 'Fatigue', t: 'Fin de soirée', p: 'On joue en pilote automatique.' },
+          { c: 'or', k: 'Victoire', t: 'Se croire invincible', p: 'Après un gros gain, on élargit tout sans raison.' }] }] },
+      { ask: 'Comment le repérer ?', h: 'Les signes',
+        lead: 'Note tes trois signes personnels : ce sont tes alarmes.',
+        p: ['Tu joues plus vite, tu paies des mains que tu jetterais d’habitude, tu cherches à punir un joueur, tu sors de ta range. Ta range est ton garde-fou : si tu t’en écartes sans raison, tu es en tilt.'] },
+      { ask: 'Que faire ?', h: 'Les outils',
+        lead: 'Tout se décide à froid, avant de jouer.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Avant', t: 'Une limite et une durée', p: 'Une limite de perte (par exemple trois buy-ins) et une durée maximale.' },
+          { c: 'or', k: 'Pendant', t: 'Pause et respiration', p: 'Cinq minutes de pause dès qu’un signe apparaît, trois respirations lentes avant chaque grosse décision.' },
+          { c: 'vert', k: 'Après', t: 'Écris la main', p: 'Analyse la décision, pas le résultat (chapitre 48).' }] }] },
+      { ask: 'Que faire juste après un coup perdu à 80 % ?', h: 'Juste après un « bad beat »',
+        lead: 'Le moment le plus dangereux, ce n’est pas le coup lui-même : ce sont les dix mains qui suivent.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tu as payé un tapis avec A♠ A♦ contre 7♣ 7♥, le 7 tombe à la river', steps: ['Dis-toi : « j’ai pris la bonne décision ». Payer avec 80 % de chances gagne de l’argent sur la durée', 'Joue les trois tours suivants strictement à la range. Pas de coup de revanche, pas de call « pour voir »', 'Ton tapis a changé ? Relis le chapitre de ton nouveau tapis : 35 (25 à 40 BB), 36 (15 à 25 BB) ou 37 (tapis ou rien)', 'Envie de te refaire : lève-toi une main ou deux. Au club, personne ne te le reprochera'], ans: 'Revenir à la range', c: 'vert' }] }],
+        warn: 'Continuer à jouer « pour se refaire » après une mauvaise carte : c’est exactement le moment où les décisions sont les pires.' },
+      { ask: 'Tu as une routine pour un soir de tournoi ?', h: 'La routine d’un soir de tournoi au club',
+        lead: 'La faim et la fatigue sont les deux premières causes de mauvaises décisions en fin de tournoi.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Avant', t: 'Prépare-toi l’après-midi', p: 'Ta séance du jour (10 minutes), pas juste avant. Arrive à l’heure, mange avant.' },
+          { c: 'or', k: 'Pendant', t: 'Le point à chaque pause', p: '« Mon tapis est de … BB, je suis dans la zone … ». Bois de l’eau. Un gros coup perdu : dis-le-toi, puis passe à autre chose.' },
+          { c: 'vert', k: 'Après', t: 'Note, mais revois le lendemain', p: 'Un ou deux coups où tu as hésité (Analyser › Coups clés, ou Club › Mains du club). Pas de tournoi refait dans ta tête au lit.' }] }] },
+      { ask: 'Comment juger mon tournoi sans regarder le résultat ?', h: 'Juger la décision, pas le résultat',
+        lead: 'Trois oui, et c’était un bon tournoi, quelle que soit ta place.',
+        fig: [{ t: 'steps', items: ['As-tu suivi ta range ? (le bilan par tournoi donne le pourcentage)', 'As-tu fait tes tapis aux bons moments ?', 'As-tu évité les calls « pour voir » ?'] }],
+        p: ['Un tournoi se gagne avec beaucoup de chance, et se perd parfois en ayant bien joué. Si tu juges ta soirée à ta place, tu vas changer ce qui marche et garder ce qui ne marche pas.'] }
     ],
-    "sections": [
-      {
-        "ask": "Quels sont les types de tilt ?",
-        "h": "Les familles de tilt",
-        "p": [
-          "Le tilt d’injustice (après une mauvaise carte), le tilt de perte (vouloir se refaire), le tilt de revanche (contre un joueur précis), le tilt de fatigue, et même le tilt de victoire (se croire invincible après un gros gain)."
-        ]
-      },
-      {
-        "ask": "Comment le repérer ?",
-        "h": "Les signes",
-        "p": [
-          "Tu joues plus vite, tu paies des mains que tu jetterais d’habitude, tu cherches à punir un joueur, tu sors de ta range. Note tes trois signes personnels : ce sont tes alarmes."
-        ]
-      },
-      {
-        "ask": "Que faire ?",
-        "h": "Les outils",
-        "p": [
-          "Avant la session : une limite de perte (par exemple trois buy-ins) et une durée maximale. Pendant : une pause de cinq minutes dès qu’un signe apparaît, trois respirations lentes avant chaque grosse décision.",
-          "Après : écris la main qui t’a énervé et analyse la décision, pas le résultat (chapitre 48). Ta range du livre est ton garde-fou : si tu t’en écartes sans raison, tu es en tilt."
-        ]
-      },
-      {
-        "ask": "Que faire juste après un coup perdu à 80 % ?",
-        "h": "Juste après un « bad beat »",
-        "p": [
-          "Tu as payé un tapis avec A-A contre 7-7, le 7 tombe à la river. C’est le moment le plus dangereux du tournoi : pas le coup lui-même, mais les dix mains qui suivent.",
-          "Première chose : dis-toi la phrase « j’ai pris la bonne décision ». Payer avec 80 % de chances, c’est gagner de l’argent sur la durée, même si cette fois tu as perdu.",
-          "Deuxième chose : joue les trois tours suivants strictement à la range, sans exception. Pas de « coup de revanche », pas de call « pour voir ». Si tu as beaucoup perdu, ton tapis a changé : relis le chapitre de ton nouveau tapis (20, 21 ou 22).",
-          "Troisième chose : si tu sens que tu as envie de « te refaire », lève-toi pendant une main ou deux. Au club, personne ne te le reprochera."
-        ]
-      },
-      {
-        "ask": "Tu as une routine pour un soir de tournoi ?",
-        "h": "La routine d’un soir de tournoi au club",
-        "p": [
-          "Avant : regarde ta séance du jour (10 minutes) l’après-midi, pas juste avant. Arrive à l’heure, mange avant : la faim et la fatigue sont les deux premières causes de mauvaises décisions en fin de tournoi.",
-          "Pendant : à chaque pause, fais le point en une phrase : « mon tapis est de … BB, je suis dans la zone … ». Bois de l’eau. Si tu as perdu un gros coup, dis-le-toi, puis passe à autre chose.",
-          "Après : note dans l’appli un ou deux coups où tu as hésité (Analyser › Coups clés, ou Club › Mains du club). Ne refais pas le tournoi dans ta tête au lit : la revue se fait le lendemain, à froid."
-        ]
-      },
-      {
-        "ask": "Comment juger mon tournoi sans regarder le résultat ?",
-        "h": "Juger la décision, pas le résultat",
-        "p": [
-          "Un tournoi se gagne avec beaucoup de chance, et se perd parfois en ayant bien joué. Si tu juges ta soirée à ta place, tu vas changer ce qui marche et garder ce qui ne marche pas.",
-          "Juge plutôt trois choses : as-tu suivi ta range (le bilan par tournoi de l’appli te donne le pourcentage) ? As-tu fait tes tapis aux bons moments ? As-tu évité les calls « pour voir » ?",
-          "Si tu réponds oui aux trois, c’était un bon tournoi, quelle que soit ta place."
-        ]
-      }
-    ],
-    "mistake": "Continuer à jouer « pour se refaire » après une mauvaise carte : c’est exactement le moment où les décisions sont les pires.",
-    "retain": [
-      "Injustice, perte, revanche, fatigue, victoire : cinq familles de tilt.",
-      "Connais tes trois signes personnels.",
-      "Limite de perte, pauses et routine, décidées à froid.",
-      "Après un bad beat : « j’ai pris la bonne décision », puis trois tours strictement à la range.",
-      "Juge ta soirée à tes décisions (range suivie, tapis au bon moment), pas à ta place."
-    ],
-    "quiz": [
-      {
-        "q": "Vouloir se refaire après une perte, c’est…",
-        "o": [
-          "de la stratégie",
-          "un tilt de perte",
-          "normal et sans risque",
-          "une bonne idée"
-        ],
-        "a": 1,
-        "why": "C’est l’un des tilts les plus coûteux."
-      },
-      {
-        "q": "Premier réflexe quand un signe de tilt apparaît ?",
-        "o": [
-          "Jouer plus vite",
-          "Faire une pause",
-          "Monter de niveau",
-          "Payer plus"
-        ],
-        "a": 1,
-        "why": "La pause casse l’enchaînement émotionnel."
-      },
-      {
-        "q": "Quand fixer sa limite de perte ?",
-        "o": [
-          "Après avoir perdu",
-          "Avant la session, à froid",
-          "Jamais",
-          "Au milieu de la session"
-        ],
-        "a": 1,
-        "why": "À froid, le jugement est intact."
-      },
-      {
-        "q": "Se croire invincible après un gros gain, c’est…",
-        "o": [
-          "de la confiance",
-          "un tilt de victoire",
-          "normal",
-          "un bon signe"
-        ],
-        "a": 1,
-        "why": "Le tilt de victoire existe aussi."
-      },
-      {
-        "q": "Lequel est un signe de tilt ?",
-        "o": [
-          "Jouer plus vite et sortir de ta range",
-          "Faire des pauses",
-          "Suivre ton plan",
-          "Revoir tes mains"
-        ],
-        "a": 0,
-        "why": "Note tes trois signes personnels : ce sont tes alarmes."
-      },
-      {
-        "q": "Avant chaque grosse décision, l’outil conseillé…",
-        "o": [
-          "trois respirations lentes",
-          "un café",
-          "décider vite",
-          "regarder ton téléphone"
-        ],
-        "a": 0,
-        "why": "Un outil simple préparé à froid."
-      },
-      {
-        "q": "Après la session, la main qui t’a énervé…",
-        "o": [
-          "s’oublie",
-          "s’écrit et s’analyse sur la décision, pas le résultat",
-          "se rejoue tout de suite",
-          "se raconte à la table"
-        ],
-        "a": 1,
-        "why": "C’est la revue du chapitre 48."
-      },
-      {
-        "q": "Ton garde-fou contre le tilt pendant la partie ?",
-        "o": [
-          "Ta range",
-          "La chance",
-          "Tes adversaires",
-          "Ton nombre de jetons"
-        ],
-        "a": 0,
-        "why": "Si tu t’en écartes sans raison, tu es en tilt."
-      },
-      {
-        "q": "Juste après un bad beat, la règle est…",
-        "o": [
-          "jouer plus de mains pour se refaire",
-          "jouer les tours suivants strictement à la range",
-          "partir",
-          "bluffer le joueur qui t’a battu"
-        ],
-        "a": 1,
-        "why": "Les mains qui suivent un bad beat sont les plus dangereuses."
-      },
-      {
-        "q": "Comment juger ton tournoi ?",
-        "o": [
-          "À ta place",
-          "À ta chance",
-          "Au suivi de ta range et à la qualité de tes décisions",
-          "Aux points"
-        ],
-        "a": 2,
-        "why": "Le résultat d’un tournoi dépend beaucoup de la chance."
-      }
-    ]
+    mistake: "Continuer à jouer « pour se refaire » après une mauvaise carte : c’est exactement le moment où les décisions sont les pires.",
+    retain: ["Injustice, perte, revanche, fatigue, victoire : cinq familles de tilt.","Connais tes trois signes personnels.","Limite de perte, pauses et routine, décidées à froid.","Après un bad beat : « j’ai pris la bonne décision », puis trois tours strictement à la range.","Juge ta soirée à tes décisions (range suivie, tapis au bon moment), pas à ta place."],
+    quiz: [{"q":"Vouloir se refaire après une perte, c’est…","o":["de la stratégie","un tilt de perte","normal et sans risque","une bonne idée"],"a":1,"why":"C’est l’un des tilts les plus coûteux."},{"q":"Premier réflexe quand un signe de tilt apparaît ?","o":["Jouer plus vite","Faire une pause","Monter de niveau","Payer plus"],"a":1,"why":"La pause casse l’enchaînement émotionnel."},{"q":"Quand fixer sa limite de perte ?","o":["Après avoir perdu","Avant la session, à froid","Jamais","Au milieu de la session"],"a":1,"why":"À froid, le jugement est intact."},{"q":"Se croire invincible après un gros gain, c’est…","o":["de la confiance","un tilt de victoire","normal","un bon signe"],"a":1,"why":"Le tilt de victoire existe aussi."},{"q":"Lequel est un signe de tilt ?","o":["Jouer plus vite et sortir de ta range","Faire des pauses","Suivre ton plan","Revoir tes mains"],"a":0,"why":"Note tes trois signes personnels : ce sont tes alarmes."},{"q":"Avant chaque grosse décision, l’outil conseillé…","o":["trois respirations lentes","un café","décider vite","regarder ton téléphone"],"a":0,"why":"Un outil simple préparé à froid."},{"q":"Après la session, la main qui t’a énervé…","o":["s’oublie","s’écrit et s’analyse sur la décision, pas le résultat","se rejoue tout de suite","se raconte à la table"],"a":1,"why":"C’est la revue du chapitre 48."},{"q":"Ton garde-fou contre le tilt pendant la partie ?","o":["Ta range","La chance","Tes adversaires","Ton nombre de jetons"],"a":0,"why":"Si tu t’en écartes sans raison, tu es en tilt."},{"q":"Juste après un bad beat, la règle est…","o":["jouer plus de mains pour se refaire","jouer les tours suivants strictement à la range","partir","bluffer le joueur qui t’a battu"],"a":1,"why":"Les mains qui suivent un bad beat sont les plus dangereuses."},{"q":"Comment juger ton tournoi ?","o":["À ta place","À ta chance","Au suivi de ta range et à la qualité de tes décisions","Aux points"],"a":2,"why":"Le résultat d’un tournoi dépend beaucoup de la chance."}]
   };
 
   L[49] = {
-    minutes: 10, links: [{ href: '#mainsclub', label: 'Club › Mains du club' }],
-    key: ['Une main se relit en quatre temps : préflop, flop, turn, river, en se demandant à chaque fois quelle est la range de chacun.', 'Voici cinq mains typiques de tournoi, du préflop à la river.'],
+    v2: true, plan: true, minutes: 11, links: [{ href: '#mainsclub', label: 'Club › Mains du club' }],
+    key: ['Une main se relit en quatre temps — <b>préflop, flop, turn, river</b> — en se demandant à chaque fois quelle est la range de chacun.', 'Cinq mains typiques de tournoi, du préflop à la river, et <b>on juge la décision, pas le résultat</b>.'],
     sections: [
-      { ask: 'Et les mains de notre club ?', h: 'Les mains du club, commentées par Lionel', p: ['Les mains de ce chapitre sont des exemples. Les vraies mains du club sont dans Club › Mains du club : un coup joué un mercredi ou au deep, la question à se poser, et le commentaire de Lionel.', 'Tu réponds d’abord, puis tu lis le commentaire. Ajoute toi aussi les coups qui t’ont fait hésiter : elles sont partagées avec la synchronisation du championnat.'] },
-      { ask: 'Première main ?', h: 'Main 1 : AQo en UTG', p: ['100 BB, tu es UTG avec A♠ Q♦. Tu ouvres à 2 BB (la main est dans toutes les ranges). Le bouton paie. Flop Q♣ 8♥ 3♦ : top paire bon kicker sur board sec, c-bet d’un tiers du pot, il paie.', 'Turn 2♠ : carte blanche, tu mises encore deux tiers pour la valeur. River 9♣ : un récréatif paie souvent avec une dame plus faible ou un 8 : mise la moitié du pot. Leçon : la main qu’on a peur d’ouvrir est une machine à valeur.'] },
-      { ask: 'Deuxième main ?', h: 'Main 2 : défense de grosse blinde', p: ['Le bouton ouvre à 2 BB, tu as K♥ 9♦ en grosse blinde. Il te faut 22 % d’équité : tu paies. Flop 9♠ 6♥ 2♣ : top paire, tu checkes, il mise un tiers, tu paies.', 'Turn A♦ : mauvaise carte pour toi, elle améliore sa range. Il mise deux tiers : contre un régulier, tu te couches souvent ; contre un maniac, tu paies. Leçon : la turn change la hiérarchie.'] },
-      { ask: 'Troisième main ?', h: 'Main 3 : 12 BB au CO', p: ['Blindes 500/1 000, ante 1 000, tu as 12 BB au CO avec K♠ T♠. Les tables donnent un tapis : tu pousses. Le bouton paie avec A♥ J♣ : tu as environ 41 %, tu perds parfois, mais la décision est rentable car tout le monde se couche souvent.', 'Leçon : à 12 BB, on juge la décision sur l’ensemble des réponses adverses, pas sur cette main.'] },
-      { ask: 'Quatrième main ?', h: 'Main 4 : la bulle', p: ['Quatre joueurs, trois payés (50/30/20 €), tapis de 40, 14, 9 et 21 BB. Tu as 21 BB en grosse blinde, la SB pousse 9 BB. Tu as J♦ 7♣, environ 45 % contre sa range de tapis, pour 42 % requis : en jetons, la paye est rentable. Avec l’ICM, se coucher vaut 25,51 € et payer 25,10 € : fold.', 'Leçon : à la bulle avec un tapis moyen, on paie moins (chapitre 38).'] },
-      { ask: 'Cinquième main ?', h: 'Main 5 : value bet contre une station', p: ['Club, tu ouvres à 2 BB au bouton avec J♥ J♣, une calling station paie en grosse blinde. Flop T♦ 7♠ 3♣ : mise deux tiers. Turn 4♥ : mise deux tiers. River 2♦ : mise encore deux tiers.', 'Elle paie trois rues avec 9-8 ou une paire de 7 : tu prends le maximum. Leçon : contre une station, la valeur se prend en grosses mises sur trois rues.'] }
+      { ask: 'Et les mains de notre club ?', h: 'Les mains du club, commentées par Lionel',
+        lead: 'Les vraies mains du club sont dans Club › Mains du club : le coup, la question à se poser, et le commentaire de Lionel.',
+        p: ['Tu réponds d’abord, puis tu lis le commentaire. Ajoute toi aussi les coups qui t’ont fait hésiter : ils sont partagés avec la synchronisation du championnat. Les cinq mains de ce chapitre sont des exemples types.'] },
+      { ask: 'Première main ?', h: 'Main 1 : AQo en début de table',
+        lead: 'La main qu’on a peur d’ouvrir est une machine à valeur.',
+        fig: [{ t: 'ex', rows: [{ sit: '100 BB, 1re place à parler. Tu ouvres à 2 BB, le bouton paie', hand: 'A♠ Q♦', steps: ['Flop Q♣ 8♥ 3♦ : top paire bon kicker sur board sec. C-bet d’un tiers, il paie', 'Turn 2♠ : carte blanche. Deux tiers du pot pour la valeur, il paie', 'River 9♣ : un récréatif paie souvent avec une dame plus faible ou un 8'], ans: 'Miser la moitié du pot', c: 'vert' }] }] },
+      { ask: 'Deuxième main ?', h: 'Main 2 : défense de grosse blinde',
+        lead: 'La turn change la hiérarchie : une top paire au flop peut devenir une main à jeter.',
+        fig: [{ t: 'ex', rows: [{ sit: '100 BB. Le bouton ouvre à 2 BB, tu es en grosse blinde', hand: 'K♥ 9♦', steps: ['Il te faut 22 % d’équité : tu paies', 'Flop 9♠ 6♥ 2♣ : top paire. Check, il mise un tiers, tu paies', 'Turn A♦ : elle améliore sa range. Il mise deux tiers'], ans: 'Se coucher contre un régulier', c: 'gris', why: 'Contre un maniac, tu paies.' }] }],
+        p: ['Au club, sous 40 BB, cette défense n’existe pas : tapis ou fold depuis les blindes (chapitre 40).'] },
+      { ask: 'Troisième main ?', h: 'Main 3 : 12 BB au cut-off',
+        lead: 'À 12 BB, on juge la décision sur l’ensemble des réponses adverses, pas sur cette main.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Blindes 500/1 000, ante 1 000. 12 BB au cut-off', hand: 'K♠ 10♠', steps: ['Les tables du chapitre 37 donnent un tapis : tu pousses', 'Le bouton paie avec A♥ J♣ : tu as environ 41 %', 'Tu perds parfois ce coup-là, mais tout le monde se couche souvent'], ans: 'Tapis rentable', c: 'vert' }] }] },
+      { ask: 'Quatrième main ?', h: 'Main 4 : la bulle',
+        lead: 'À la bulle avec un tapis moyen, une paye rentable en jetons peut perdre de l’argent.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Quatre joueurs, trois payés (50/30/20 €). Tapis 40, 14, 9 et 21 BB. Tu as 21 BB en grosse blinde, la petite blinde pousse 9 BB', hand: 'J♦ 7♣', steps: ['Environ 45 % contre sa range, pour 42 % requis : rentable en jetons', 'Avec l’ICM : se coucher vaut 25,51 €, payer 25,10 €'], ans: 'Se coucher', c: 'gris', why: 'Chapitres 38 et 39.' }] }] },
+      { ask: 'Cinquième main ?', h: 'Main 5 : la valeur contre une station',
+        lead: 'Contre une station, la valeur se prend en grosses mises sur trois rues.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Club, tu ouvres à 2 BB au bouton, une calling station paie en grosse blinde', hand: 'J♥ J♣', steps: ['Flop 10♦ 7♠ 3♣ : deux tiers du pot', 'Turn 4♥ : deux tiers du pot', 'River 2♦ : encore deux tiers', 'Elle paie trois rues avec 9-8 ou une paire de 7'], ans: 'Le maximum pris', c: 'vert' }] }],
+        warn: 'Juger une main sur son résultat (« j’ai perdu, donc c’était mauvais ») au lieu de la décision prise avec l’information disponible.' }
     ],
-    mistake: 'Juger une main sur son résultat (« j’ai perdu, donc c’était mauvais ») au lieu de la décision prise avec l’information disponible.',
-    retain: ['Relis en quatre temps : préflop, flop, turn, river.', 'À chaque rue : quelle range pour lui, quelle range pour moi ?', 'On juge la décision, pas le résultat.'],
-    quiz: [
-      { q: 'Main 1 : pourquoi miser la river 9♣ avec AQ sur Q-8-3-2 ?', o: ['Pour bluffer', 'Pour la valeur contre les dames plus faibles et les 8', 'Pour protéger', 'Par réflexe'], a: 1, why: 'Il paie souvent avec moins bien.' },
-      { q: 'Main 3 : tu perds le tapis avec KTs contre AJo (41 %). La décision était…', o: ['mauvaise', 'rentable malgré le résultat', 'interdite', 'indifférente'], a: 1, why: 'On juge l’ensemble des réponses adverses.' },
-      { q: 'Main 4 : en jetons tu paierais, en ICM tu te couches. Pourquoi ?', o: ['La main est mauvaise', 'Perdre te coûte plus que gagner ne rapporte à la bulle', 'Les blindes sont trop petites', 'Par prudence sans raison'], a: 1, why: 'C’est l’effet de bulle.' },
-      { q: 'Main 2 : K9 en grosse blinde, la turn amène un as. Pourquoi c’est mauvais ?', o: ['L’as améliore la range du bouton', 'L’as t’aide', 'Rien ne change', 'Le pot grossit'], a: 0, why: 'La turn change la hiérarchie.' },
-      { q: 'Main 3 : à 12 BB, on juge la décision…', o: ['sur cette main seulement', 'sur l’ensemble des réponses adverses', 'sur le résultat', 'au hasard'], a: 1, why: 'Le tapis est rentable car tout le monde se couche souvent.' },
-      { q: 'Main 5 : contre une calling station, la valeur se prend…', o: ['en petites mises', 'en grosses mises sur trois rues', 'en checkant', 'en bluffant'], a: 1, why: 'Elle paie avec 9-8 ou une paire de 7.' },
-      { q: 'Une main se relit en combien de temps ?', o: ['Un seul : le résultat', 'Quatre : préflop, flop, turn, river', 'Deux', 'Aucun'], a: 1, why: 'À chaque fois : quelle est la range de chacun ?' },
-      { q: 'Où trouver les vraies mains du club commentées par Lionel ?', o: ['Club › Mains du club', 'Réglages', 'Le chrono', 'Nulle part'], a: 0, why: 'Elles sont partagées avec la synchronisation du championnat.' }
-    ]
+    mistake: "Juger une main sur son résultat (« j’ai perdu, donc c’était mauvais ») au lieu de la décision prise avec l’information disponible.",
+    retain: ["Relis en quatre temps : préflop, flop, turn, river.","À chaque rue : quelle range pour lui, quelle range pour moi ?","On juge la décision, pas le résultat."],
+    quiz: [{"q":"Main 1 : pourquoi miser la river 9♣ avec AQ sur Q-8-3-2 ?","o":["Pour bluffer","Pour la valeur contre les dames plus faibles et les 8","Pour protéger","Par réflexe"],"a":1,"why":"Il paie souvent avec moins bien."},{"q":"Main 3 : tu perds le tapis avec KTs contre AJo (41 %). La décision était…","o":["mauvaise","rentable malgré le résultat","interdite","indifférente"],"a":1,"why":"On juge l’ensemble des réponses adverses."},{"q":"Main 4 : en jetons tu paierais, en ICM tu te couches. Pourquoi ?","o":["La main est mauvaise","Perdre te coûte plus que gagner ne rapporte à la bulle","Les blindes sont trop petites","Par prudence sans raison"],"a":1,"why":"C’est l’effet de bulle."},{"q":"Main 2 : K9 en grosse blinde, la turn amène un as. Pourquoi c’est mauvais ?","o":["L’as améliore la range du bouton","L’as t’aide","Rien ne change","Le pot grossit"],"a":0,"why":"La turn change la hiérarchie."},{"q":"Main 3 : à 12 BB, on juge la décision…","o":["sur cette main seulement","sur l’ensemble des réponses adverses","sur le résultat","au hasard"],"a":1,"why":"Le tapis est rentable car tout le monde se couche souvent."},{"q":"Main 5 : contre une calling station, la valeur se prend…","o":["en petites mises","en grosses mises sur trois rues","en checkant","en bluffant"],"a":1,"why":"Elle paie avec 9-8 ou une paire de 7."},{"q":"Une main se relit en combien de temps ?","o":["Un seul : le résultat","Quatre : préflop, flop, turn, river","Deux","Aucun"],"a":1,"why":"À chaque fois : quelle est la range de chacun ?"},{"q":"Où trouver les vraies mains du club commentées par Lionel ?","o":["Club › Mains du club","Réglages","Le chrono","Nulle part"],"a":0,"why":"Elles sont partagées avec la synchronisation du championnat."}]
   };
 
   L[50] = {
-    "minutes": 12,
-    "key": [
-      "On progresse par répétition courte et régulière, pas par de longues séances rares.",
-      "Ordre de priorité : le préflop d’abord, puis le tapis ou fold, puis le jeu après le flop, puis l’ICM."
+    v2: true, plan: true, minutes: 13,
+    key: ['On progresse par <b>répétition courte et régulière</b>, pas par de longues séances rares.', 'Ordre de priorité : <b>le préflop d’abord</b>, puis le tapis ou fold, puis le jeu après le flop, puis l’ICM.'],
+    sections: [
+      { ask: 'Quelle routine ?', h: 'La routine de la semaine',
+        lead: 'Dix minutes par jour valent mieux que trois heures le dimanche.',
+        fig: [{ t: 'cards', cols: 2, items: [
+          { c: 'vert', k: 'Chaque jour', t: 'La Séance du jour', p: '10 minutes.' },
+          { c: 'bleu', k: 'Deux fois par semaine', t: 'Une leçon et son quiz', p: 'Ou un podcast.' },
+          { c: 'or', k: 'Après chaque tournoi', t: 'La revue', p: 'Deux ou trois mains (chapitre 48).' },
+          { c: 'rouge', k: 'Une fois par semaine', t: 'Un tournoi sans coach', p: 'Sit & Go ou « Moments clés » dans l’appli, pour mesurer tes progrès.' }] }],
+        warn: 'Faire trois heures de théorie un dimanche, puis plus rien de la semaine : la mémoire retient mieux dix minutes par jour.' },
+      { ask: 'Par où commencer ?', h: 'L’ordre de priorité',
+        lead: 'Commence par les décisions les plus fréquentes.',
+        fig: [{ t: 'steps', items: ['Ouvrir et défendre (chapitres 5 et 7)', 'Le tapis ou fold (36 et 37)', 'Le flop et la turn (21 et 25)', 'L’ICM et la bulle (38 et 39)'] }],
+        p: ['Le test de profil, refait chaque mois, montre où tu en es.'] },
+      { ask: 'Pourquoi la répétition marche ?', h: 'Pourquoi ça marche',
+        lead: 'Une décision répétée cent fois devient automatique : tu gardes ton attention pour les coups difficiles.',
+        fig: [{ t: 'steps', items: ['1 jour', '3 jours', '7 jours', '21 jours'] }],
+        p: ['Les mains ratées reviennent après 1, 3, 7 et 21 jours : c’est la répétition espacée. Le meilleur indicateur : le nombre de fois où tu ouvres « Ma range » pendant tes parties. Quand il tombe à zéro, la range est acquise.'] },
+      { ask: 'Dans quel ordre je lis le cours ?', h: 'L’ordre de lecture conseillé',
+        lead: 'La liste des leçons suit l’ordre du cours. Les chapitres « Pour aller plus loin » se lisent après leur chapitre de base, pas avant.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'vert', k: 'Premier mois', t: 'Les fondations', p: 'Chapitres 1 à 7, la bataille des blindes (51), puis les tournois du club (40). Objectif : ouvrir et défendre sans regarder Ma range.' },
+          { c: 'rouge', k: 'Deuxième mois', t: 'Le tapis court', p: 'Chapitres 33 et 35 à 37. Ce sont les décisions qui comptent le plus au club, où l’on passe vite sous 30 BB.' },
+          { c: 'bleu', k: 'Troisième mois', t: 'Après le flop', p: 'Chapitres 16, 17, 19, 20, 21, 25 et 28. Ajoute les exercices « Quelle taille au flop ? » et « Face à une mise ».' },
+          { c: 'or', k: 'Ensuite', t: 'La bulle, l’adversaire, la tête', p: 'La bulle et l’ICM (38 et 39), l’adversaire et le mental (44 à 48), puis les approfondissements dans l’ordre de la liste.' }] }] },
+      { ask: 'Comment je sais qu’un chapitre est acquis ?', h: 'Quand passer au chapitre suivant',
+        lead: 'Trois conditions, sinon une semaine de plus sur le chapitre.',
+        fig: [{ t: 'steps', items: ['Quiz réussi à 80 % ou plus', 'Exercice réussi sans consulter Ma range', 'Tu expliques l’idée clé en une phrase'] }],
+        p: ['S’il en manque une, la séance du jour te ressert les mains ratées.'] }
     ],
-    "sections": [
-      {
-        "ask": "Quelle routine ?",
-        "h": "La routine de la semaine",
-        "p": [
-          "Chaque jour : la Séance du jour, 10 minutes. Deux fois par semaine : une leçon et son quiz, ou un podcast. Après chaque tournoi ou soirée au club : la revue de deux ou trois mains (chapitre 48).",
-          "Une fois par semaine : un Sit & Go ou un tournoi « Moments clés » dans l’appli, sans coach, pour mesurer tes progrès."
-        ]
-      },
-      {
-        "ask": "Par où commencer ?",
-        "h": "L’ordre de priorité",
-        "p": [
-          "1. Les ranges d’ouverture et de défense (chapitres 5 et 7) : ce sont les décisions les plus fréquentes. 2. Le tapis ou fold (chapitres 36 et 37) : décisif en tournoi. 3. Le flop et la turn (chapitres 21 et 25). 4. L’ICM et la bulle (chapitre 38).",
-          "Le test de profil, refait chaque mois, montre où tu en es."
-        ]
-      },
-      {
-        "ask": "Pourquoi la répétition marche ?",
-        "h": "Pourquoi ça marche",
-        "p": [
-          "Une décision répétée cent fois devient automatique : à la table, tu n’y penses plus et tu gardes ton attention pour les coups difficiles. Les mains ratées reviennent après 1, 3, 7 et 21 jours : c’est la répétition espacée.",
-          "Le meilleur indicateur : le nombre de consultations de « Ma range » pendant tes parties. Quand il tombe à zéro, la range est acquise."
-        ]
-      },
-      {
-        "ask": "Dans quel ordre je lis le cours ?",
-        "h": "L’ordre de lecture conseillé",
-        "p": [
-          "Le cours suit un ordre précis : la liste des leçons le montre étape par étape, de 1 à 50. Les chapitres marqués « Pour aller plus loin » approfondissent le chapitre de base juste au-dessus : lis-les après l’avoir acquis, pas avant.",
-          "Premier mois (les fondations) : les chapitres 1 à 7, puis le chapitre 40 pour les tournois du club. Objectif : ouvrir et défendre sans regarder Ma range.",
-          "Deuxième mois (le tapis court) : chapitres 33 à 37 et 50. Ce sont les décisions qui comptent le plus dans les tournois du club, où l’on passe vite sous 30 BB.",
-          "Troisième mois (après le flop) : chapitres 16 à 21, puis 15 et 16. Ajoute les exercices « Quelle taille au flop ? » et « Face à une mise ».",
-          "Ensuite : la bulle et l’ICM (23, 48), puis les approfondissements dans l’ordre de la liste, et l’adversaire (26 à 28)."
-        ]
-      },
-      {
-        "ask": "Comment je sais qu’un chapitre est acquis ?",
-        "h": "Quand passer au chapitre suivant",
-        "p": [
-          "Un chapitre est acquis quand trois choses sont vraies : le quiz est réussi à 80 % ou plus, l’exercice qui l’entraîne est réussi sans consulter Ma range, et tu sais expliquer l’idée clé à quelqu’un d’autre en une phrase.",
-          "S’il manque l’une des trois, reste sur le chapitre une semaine de plus : la séance du jour te ressert les mains ratées."
-        ]
-      }
-    ],
-    "mistake": "Faire trois heures de théorie un dimanche puis plus rien de la semaine : la mémoire retient mieux dix minutes par jour.",
-    "retain": [
-      "Dix minutes par jour valent mieux qu’une longue séance rare.",
-      "Priorités : préflop, tapis ou fold, flop et turn, ICM.",
-      "Quand tu ne consultes plus ta range, elle est acquise."
-    ],
-    "quiz": [
-      {
-        "q": "Quelle fréquence pour la Séance du jour ?",
-        "o": [
-          "Une fois par mois",
-          "Chaque jour, 10 minutes",
-          "Une fois par an",
-          "Avant les gros tournois seulement"
-        ],
-        "a": 1,
-        "why": "La répétition courte et régulière."
-      },
-      {
-        "q": "Première priorité de travail ?",
-        "o": [
-          "L’ICM",
-          "Les ranges d’ouverture et de défense",
-          "Les bluffs à la river",
-          "Le heads-up"
-        ],
-        "a": 1,
-        "why": "Ce sont les décisions les plus fréquentes."
-      },
-      {
-        "q": "Une main ratée revient après…",
-        "o": [
-          "1, 3, 7 et 21 jours",
-          "jamais",
-          "un an",
-          "chaque minute"
-        ],
-        "a": 0,
-        "why": "C’est la répétition espacée."
-      },
-      {
-        "q": "Deuxième priorité de travail ?",
-        "o": [
-          "Le tapis ou fold",
-          "L’ICM",
-          "La river",
-          "Le mental"
-        ],
-        "a": 0,
-        "why": "Décisif en tournoi, juste après les ranges."
-      },
-      {
-        "q": "Tous les combien refaire le test de profil ?",
-        "o": [
-          "Chaque jour",
-          "Chaque mois",
-          "Jamais",
-          "Chaque année"
-        ],
-        "a": 1,
-        "why": "Il montre où tu en es."
-      },
-      {
-        "q": "Meilleur indicateur qu’une range est acquise ?",
-        "o": [
-          "Tes gains",
-          "Tu ne consultes plus « Ma range » pendant tes parties",
-          "Le nombre de quiz",
-          "La chance"
-        ],
-        "a": 1,
-        "why": "Quand il tombe à zéro, la range est acquise."
-      },
-      {
-        "q": "On progresse par…",
-        "o": [
-          "de longues séances rares",
-          "une répétition courte et régulière",
-          "le seul jeu en tournoi",
-          "la lecture d’un livre une fois"
-        ],
-        "a": 1,
-        "why": "Une décision répétée cent fois devient automatique."
-      },
-      {
-        "q": "Une fois par semaine, l’appli conseille…",
-        "o": [
-          "un Sit & Go ou un tournoi « Moments clés », sans coach",
-          "rien",
-          "10 heures de jeu",
-          "de tout recommencer"
-        ],
-        "a": 0,
-        "why": "Pour mesurer tes progrès."
-      },
-      {
-        "q": "Un chapitre « Pour aller plus loin » se lit…",
-        "o": [
-          "avant le chapitre de base",
-          "après avoir acquis le chapitre de base",
-          "jamais",
-          "au hasard"
-        ],
-        "a": 1,
-        "why": "Il approfondit le chapitre de base : d’abord la base."
-      },
-      {
-        "q": "Pourquoi travailler le tapis court tôt dans le parcours ?",
-        "o": [
-          "C’est plus facile",
-          "Dans les tournois du club, on passe vite sous 30 BB",
-          "C’est obligatoire",
-          "Pour le solveur"
-        ],
-        "a": 1,
-        "why": "Ce sont les décisions qui comptent le plus au club."
-      }
-    ]
+    retain: ['Dix minutes par jour valent mieux qu’une longue séance rare.', 'Priorités : préflop, tapis ou fold, flop et turn, ICM.', 'Ordre de lecture : fondations (1 à 7, 51, 40), tapis court (33, 35 à 37), après le flop, puis bulle et adversaire.', 'Quand tu n’ouvres plus Ma range, elle est acquise.'],
+    mistake: "Faire trois heures de théorie un dimanche puis plus rien de la semaine : la mémoire retient mieux dix minutes par jour.",
+    quiz: [{"q":"Quelle fréquence pour la Séance du jour ?","o":["Une fois par mois","Chaque jour, 10 minutes","Une fois par an","Avant les gros tournois seulement"],"a":1,"why":"La répétition courte et régulière."},{"q":"Première priorité de travail ?","o":["L’ICM","Les ranges d’ouverture et de défense","Les bluffs à la river","Le heads-up"],"a":1,"why":"Ce sont les décisions les plus fréquentes."},{"q":"Une main ratée revient après…","o":["1, 3, 7 et 21 jours","jamais","un an","chaque minute"],"a":0,"why":"C’est la répétition espacée."},{"q":"Deuxième priorité de travail ?","o":["Le tapis ou fold","L’ICM","La river","Le mental"],"a":0,"why":"Décisif en tournoi, juste après les ranges."},{"q":"Tous les combien refaire le test de profil ?","o":["Chaque jour","Chaque mois","Jamais","Chaque année"],"a":1,"why":"Il montre où tu en es."},{"q":"Meilleur indicateur qu’une range est acquise ?","o":["Tes gains","Tu ne consultes plus « Ma range » pendant tes parties","Le nombre de quiz","La chance"],"a":1,"why":"Quand il tombe à zéro, la range est acquise."},{"q":"On progresse par…","o":["de longues séances rares","une répétition courte et régulière","le seul jeu en tournoi","la lecture d’un livre une fois"],"a":1,"why":"Une décision répétée cent fois devient automatique."},{"q":"Une fois par semaine, l’appli conseille…","o":["un Sit & Go ou un tournoi « Moments clés », sans coach","rien","10 heures de jeu","de tout recommencer"],"a":0,"why":"Pour mesurer tes progrès."},{"q":"Un chapitre « Pour aller plus loin » se lit…","o":["avant le chapitre de base","après avoir acquis le chapitre de base","jamais","au hasard"],"a":1,"why":"Il approfondit le chapitre de base : d’abord la base."},{"q":"Pourquoi travailler le tapis court tôt dans le parcours ?","o":["C’est plus facile","Dans les tournois du club, on passe vite sous 30 BB","C’est obligatoire","Pour le solveur"],"a":1,"why":"Ce sont les décisions qui comptent le plus au club."}]
   };
 
   L[5] = {
@@ -2017,236 +1449,85 @@
   };
 
   L[45] = {
-    minutes: 14,
-    key: ['Contre les récréatifs, le profit vient de la valeur, pas du bluff : ils paient trop.', 'On ajuste chaque profil : on mise gros contre ceux qui paient, on vole ceux qui se couchent.'],
+    v2: true, plan: true, minutes: 15,
+    key: ['Contre les récréatifs, <b>le profit vient de la valeur, pas du bluff</b> : ils paient trop.', 'On ajuste chaque profil : <b>on mise gros contre ceux qui paient, on vole ceux qui se couchent</b>.'],
     sections: [
-      { ask: 'Comment gagner contre un récréatif qui paie tout ?', h: 'La calling station : de la valeur, encore de la valeur', p: ['Elle paie avec n’importe quelle paire jusqu’à la river. Mise pour la valeur sur trois rues avec top paire et mieux, et grossis tes mises : deux tiers du pot à la place d’un tiers.', 'Ne la bluffe jamais : elle paiera. Et quand elle relance, crois-la : une station qui relance a une grosse main.'] },
-      { ask: 'Et contre le récréatif fantasque ?', h: 'Le fantasque : rester simple', p: ['Il limpe, relance au minimum, mise des tailles bizarres. Ses tailles parlent souvent : grosse mise, grosse main ; petite mise, main moyenne ou tirage.', 'Joue des ranges un peu plus serrées et simples, isole ses limps, mise pour la valeur, évite les bluffs élaborés en plusieurs rues qu’il ne comprendra pas.'] },
-      { ask: 'Contre un large-passif ?', h: 'Le large-passif : isoler et miser', p: ['Il entre dans beaucoup de pots sans relancer. Isole ses limps (chapitre 8) et mise ensuite : il se couche quand il manque le flop, paie quand il touche.', 'Ses rares relances sont fortes : respecte-les.'] },
-      { ask: 'Et contre les joueurs larges et agressifs ?', h: 'Le large-agressif et le maniac', p: ['Ils relancent et misent souvent. Paie plus large, laisse-les bluffer, piège avec tes mains fortes (check-call puis relance à la river).', 'Sur-relance (3-bet) plus pour la valeur avec une range plus large : 99+, AJ+, KQ. Ne bluffe pas un maniac : il paie par principe.'] },
-      { ask: 'Comment lire une surmise au club ?', h: 'La surmise au club', p: ['Au club, une mise plus grosse que le pot est lue comme de la force : les nits et les joueurs prudents se couchent presque toujours. C’est un bon bluff contre eux, rarement contre une station.', 'Quand un récréatif surmise, c’est le plus souvent une très grosse main : couche les mains moyennes.'] },
-      { ask: 'Que dit le solveur contre une calling station ?', h: 'En chiffres : contre une calling station', p: ['Dans le solveur de l’appli, coup « Bouton contre une calling station » : la grosse blinde est figée sur un jeu de station (elle paie beaucoup trop), et le solveur cherche la meilleure façon de l’exploiter. Flop K♥ Q♦ 6♠, 40 BB.', 'Contre un joueur normal, le bouton bluffe 38 % de ses mains sans rien. Contre la station : 0 %. Sa top paire part directement à tapis au flop, 100 % du temps. Ses paires moyennes aussi, une fois sur deux.', 'Face à une mise de trois quarts du pot, une grosse blinde normale paie 52 % ; la station paie 83 %. Elle paie trop : on ne bluffe jamais, et on mise le plus gros possible pour la valeur.'] },
-      { ask: 'Et contre un nit ?', h: 'En chiffres : contre un nit', p: ['Coup « Bouton contre un nit » : la grosse blinde est figée sur un jeu trop serré. Même flop K♥ Q♦ 6♠.', 'Le bouton mise 92 % de ses mains, presque toujours 1,25 fois le pot, y compris toutes ses mains sans rien. Face à trois quarts du pot, le nit ne paie que 32 %, contre 52 % pour un joueur normal.', 'Contre un nit, on bluffe beaucoup, gros, et on respecte ses relances : quand il paie ou relance, il a une vraie main.'] },
-      { ask: 'Comment je m’entraîne contre eux ?', h: 'S’entraîner contre les joueurs du club', p: ['Note chaque habitué dans Analyser › Adversaires du club, avec son profil. Ensuite, S’entraîner › Jouer une partie, adversaires « Mes adversaires du club » : ils prennent place à la table avec le profil que tu leur as donné.', 'Et dans le solveur, le groupe « Contre un récréatif » montre ces exploitations main par main.'] }
+      { ask: 'Comment gagner contre un récréatif qui paie tout ?', h: 'La calling station : de la valeur, encore de la valeur',
+        lead: 'Elle paie avec n’importe quelle paire jusqu’à la river : mise tes bonnes mains sur trois rues, et plus gros.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Top paire et mieux', t: 'Trois rues de valeur', p: 'Deux tiers du pot à la place d’un tiers : elle paiera quand même.' },
+          { c: 'gris', k: 'Rien', t: 'Jamais de bluff', p: 'Elle paiera.' },
+          { c: 'rouge', k: 'Elle relance', t: 'Crois-la', p: 'Une station qui relance a une grosse main.' }] }],
+        warn: 'Bluffer une calling station à la river parce que « le board fait peur » : elle paie avec sa paire de 4.' },
+      { ask: 'Et contre le récréatif fantasque ?', h: 'Le fantasque : rester simple',
+        lead: 'Ses tailles parlent : grosse mise, grosse main ; petite mise, main moyenne ou tirage.',
+        p: ['Il limpe, relance au minimum, mise des tailles bizarres. Joue des ranges un peu plus serrées et simples, isole ses limps, mise pour la valeur, et évite les bluffs en plusieurs rues qu’il ne comprendra pas.'] },
+      { ask: 'Contre un large-passif ?', h: 'Le large-passif : isoler et miser',
+        lead: 'Il entre dans beaucoup de pots sans relancer : isole ses limps (chapitre 8), puis mise.',
+        p: ['Il se couche quand il manque le flop, paie quand il touche. Ses rares relances sont fortes : respecte-les.'] },
+      { ask: 'Et contre les joueurs larges et agressifs ?', h: 'Le large-agressif et le maniac',
+        lead: 'Paie plus large, laisse-les bluffer, piège avec tes mains fortes.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Piège', t: 'Check-call, puis relance à la river', p: 'Avec tes mains fortes, laisse-les mettre les jetons.' },
+          { c: 'vert', k: '3-bet de valeur plus large', t: '99+, AJ+, KQ', p: 'Leurs ouvertures sont larges : ces mains sont devant.' },
+          { c: 'gris', k: 'Pas de bluff', t: 'Le maniac paie par principe', p: 'Garde tes bluffs pour les joueurs qui se couchent.' }] }] },
+      { ask: 'Comment lire une surmise au club ?', h: 'La surmise au club',
+        lead: 'Au club, une mise plus grosse que le pot est lue comme de la force.',
+        p: ['Les nits et les joueurs prudents se couchent presque toujours : c’est un bon bluff contre eux, rarement contre une station. Et quand un récréatif surmise, c’est le plus souvent une très grosse main : couche tes mains moyennes.'] },
+      { ask: 'Que dit le solveur contre une calling station ?', h: 'En chiffres : contre une calling station',
+        lead: 'Contre une station, le solveur ne bluffe plus jamais, et met sa top paire à tapis dès le flop.',
+        p: ['Coup « Bouton contre une calling station » du solveur de l’appli : la grosse blinde est figée sur un jeu de station, le solveur cherche la meilleure façon de l’exploiter. Flop K♥ Q♦ 6♠, 40 BB.'],
+        fig: [{ t: 'bars', title: 'Bouton, flop K♥ Q♦ 6♠ : joueur normal ou station', max: 100, rows: [{ l: 'Bluffs (mains sans rien)', s: 'normal 38 % →', v: 0, c: 'gris' }, { l: 'Top paire à tapis', s: 'contre la station', v: 100, c: 'vert' }, { l: 'Paie ¾ du pot · normal', v: 52, c: 'bleu' }, { l: 'Paie ¾ du pot · station', v: 83, c: 'rouge' }] }],
+        after: ['Ses paires moyennes partent aussi à tapis une fois sur deux. Elle paie trop : on ne bluffe jamais, et on mise le plus gros possible pour la valeur.'] },
+      { ask: 'Et contre un nit ?', h: 'En chiffres : contre un nit',
+        lead: 'Contre un nit, le solveur mise presque tout, et gros.',
+        fig: [{ t: 'bars', title: 'Même flop K♥ Q♦ 6♠, contre un nit', max: 100, rows: [{ l: 'Le bouton mise', s: 'surtout 1,25 pot', v: 92, c: 'rouge' }, { l: 'Paie ¾ du pot · normal', v: 52, c: 'bleu' }, { l: 'Paie ¾ du pot · nit', v: 32, c: 'gris' }] }],
+        p: ['Y compris toutes ses mains sans rien. Contre un nit, on bluffe beaucoup et gros, et on respecte ses relances : quand il paie ou relance, il a une vraie main.'] },
+      { ask: 'Comment je m’entraîne contre eux ?', h: 'S’entraîner contre les joueurs du club',
+        lead: 'Note chaque habitué avec son profil, puis joue contre lui.',
+        p: ['Analyser › Adversaires du club, puis S’entraîner › Jouer une partie, adversaires « Mes adversaires du club » : ils prennent place à la table avec le profil que tu leur as donné. Dans le solveur, le groupe « Contre un récréatif » montre ces exploitations main par main.'] }
     ],
-    mistake: 'Bluffer une calling station à la river parce que « le board fait peur » : elle paie avec sa paire de 4.',
-    retain: ['Station : value bet gros sur trois rues, zéro bluff.', 'Fantasque et large-passif : isole, reste simple, lis ses tailles.', 'Large-agressif et maniac : paie plus large, piège, 3-bet de valeur plus large.', 'Contre une station : zéro bluff, la top paire va au tapis, mise le plus gros possible pour la valeur.', 'Contre un nit : bluffe souvent et gros, respecte ses relances.'],
-    quiz: [
-      { q: 'Contre une calling station, avec top paire, tu mises…', o: ['petit pour la garder', 'gros sur trois rues', 'jamais', 'seulement à la river'], a: 1, why: 'Elle paie trop : la valeur se prend en grosses mises.' },
-      { q: 'Une station relance ta mise à la turn. Elle a le plus souvent…', o: ['un bluff', 'une grosse main', 'un tirage', 'rien'], a: 1, why: 'Les stations relancent rarement sans main forte.' },
-      { q: 'Contre un maniac, ta range de 3-bet de valeur…', o: ['se resserre', 'reste la même', 's’élargit', 'disparaît'], a: 2, why: 'Il ouvre très large : tes mains moyennes-fortes sont en avance.' },
-      { q: 'Un récréatif fait une surmise à la river. Avec une paire moyenne, tu…', o: ['paies toujours', 'te couches le plus souvent', 'relances', 'fais tapis'], a: 1, why: 'Au club, la surmise d’un récréatif est presque toujours une grosse main.' },
-      { q: 'Contre un nit, une surmise en bluff est…', o: ['inutile', 'souvent efficace', 'interdite', 'toujours payée'], a: 1, why: 'Les nits se couchent face à la force.' },
-      { q: 'Contre une calling station, sur K♥ Q♦ 6♠, le solveur bluffe avec ses mains sans rien…', o: ['38 % du temps', 'jamais', 'toujours', 'une fois sur deux'], a: 1, why: 'Elle paie trop : un bluff ne rapporte rien.' },
-      { q: 'Contre une station, avec une top paire au flop, le solveur…', o: ['checke', 'mise un tiers', 'part à tapis', 'se couche'], a: 2, why: 'Top paire à tapis 100 % : elle paiera avec pire.' },
-      { q: 'Contre un nit, sur K♥ Q♦ 6♠, le bouton mise…', o: ['presque jamais', 'environ la moitié du temps', 'plus de 9 fois sur 10, gros', 'seulement avec un brelan'], a: 2, why: 'Le nit se couche trop : 92 % de mises, presque toutes à 1,25 fois le pot.' }
-    ]
+    mistake: "Bluffer une calling station à la river parce que « le board fait peur » : elle paie avec sa paire de 4.",
+    retain: ["Station : value bet gros sur trois rues, zéro bluff.","Fantasque et large-passif : isole, reste simple, lis ses tailles.","Large-agressif et maniac : paie plus large, piège, 3-bet de valeur plus large.","Contre une station : zéro bluff, la top paire va au tapis, mise le plus gros possible pour la valeur.","Contre un nit : bluffe souvent et gros, respecte ses relances."],
+    quiz: [{"q":"Contre une calling station, avec top paire, tu mises…","o":["petit pour la garder","gros sur trois rues","jamais","seulement à la river"],"a":1,"why":"Elle paie trop : la valeur se prend en grosses mises."},{"q":"Une station relance ta mise à la turn. Elle a le plus souvent…","o":["un bluff","une grosse main","un tirage","rien"],"a":1,"why":"Les stations relancent rarement sans main forte."},{"q":"Contre un maniac, ta range de 3-bet de valeur…","o":["se resserre","reste la même","s’élargit","disparaît"],"a":2,"why":"Il ouvre très large : tes mains moyennes-fortes sont en avance."},{"q":"Un récréatif fait une surmise à la river. Avec une paire moyenne, tu…","o":["paies toujours","te couches le plus souvent","relances","fais tapis"],"a":1,"why":"Au club, la surmise d’un récréatif est presque toujours une grosse main."},{"q":"Contre un nit, une surmise en bluff est…","o":["inutile","souvent efficace","interdite","toujours payée"],"a":1,"why":"Les nits se couchent face à la force."},{"q":"Contre une calling station, sur K♥ Q♦ 6♠, le solveur bluffe avec ses mains sans rien…","o":["38 % du temps","jamais","toujours","une fois sur deux"],"a":1,"why":"Elle paie trop : un bluff ne rapporte rien."},{"q":"Contre une station, avec une top paire au flop, le solveur…","o":["checke","mise un tiers","part à tapis","se couche"],"a":2,"why":"Top paire à tapis 100 % : elle paiera avec pire."},{"q":"Contre un nit, sur K♥ Q♦ 6♠, le bouton mise…","o":["presque jamais","environ la moitié du temps","plus de 9 fois sur 10, gros","seulement avec un brelan"],"a":2,"why":"Le nit se couche trop : 92 % de mises, presque toutes à 1,25 fois le pot."}]
   };
 
   L[48] = {
-    "minutes": 12,
-    "key": [
-      "Chaque session se transforme en deux ou trois points de travail précis.",
-      "On revoit les mains où l’on a hésité, pas seulement celles qu’on a perdues."
+    v2: true, plan: true, minutes: 13,
+    key: ['Chaque session se transforme en <b>deux ou trois points de travail précis</b>.', 'On revoit <b>les mains où l’on a hésité</b>, pas seulement celles qu’on a perdues.'],
+    sections: [
+      { ask: 'Quelles mains revoir ?', h: 'Choisir les mains',
+        lead: 'D’abord les mains où tu as hésité : c’est le signe le plus sûr d’une zone floue.',
+        fig: [{ t: 'steps', items: ['Les mains où tu as hésité', 'Les tapis et les gros pots, gagnés ou perdus', 'Les mains où tu t’es écarté de ta range'] }],
+        p: ['Dans l’appli, le tracker les classe pour toi : tapis, gros pots, mains hors range.'],
+        warn: 'Ne revoir que les gros pots perdus : on juge sur le résultat (une mauvaise carte) au lieu de la décision.' },
+      { ask: 'Comment analyser une main ?', h: 'La grille de quatre questions',
+        lead: 'Si tu ne peux pas répondre à la quatrième, c’était un réflexe, pas une décision.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'vert', k: '1', t: 'Quelle était ma range ici ?', p: 'Et ma main en faisait-elle partie ?' },
+          { c: 'bleu', k: '2', t: 'Que représente sa ligne ?', p: 'Vu son profil (chapitre 44).' },
+          { c: 'or', k: '3', t: 'Et si j’avais vu ses cartes ?', p: 'Aurais-je joué autrement ? Quel indice aurait dû m’alerter ?' },
+          { c: 'rouge', k: '4', t: 'Ma raison en une phrase', p: 'Pourquoi ai-je joué ainsi ?' }] }] },
+      { ask: 'Un exemple complet ?', h: 'Une revue pas à pas',
+        lead: '« Peur d’être relancé » n’est pas une raison de poker.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Début de table, personne n’a parlé : tu te couches', hand: 'A♠ Q♦', steps: ['Ma range : la range du club ouvre AQo dès la 1re place', 'Sa ligne : personne n’avait encore agi', 'Aucune information contraire', 'Ma raison : « peur d’être relancé »'], ans: 'Point de travail : ouvrir toute ma range, y compris AQo', c: 'rouge', why: 'La séance du jour le reprendra.' }] }] },
+      { ask: 'Comment l’appli m’aide pour la revue ?', h: 'La revue avec le bilan par tournoi',
+        lead: 'Commence par le pourcentage « suivi de ta range ».',
+        p: ['Après un tournoi en ligne, importe tes mains (Analyser), puis dans l’onglet Tournois, touche le tournoi : tu as son bilan.'],
+        fig: [{ t: 'bars', title: 'Suivi de ta range : que faire ?', max: 100, rows: [{ l: 'Plus de 85 %', s: 'ta préparation tient', v: 90, c: 'vert' }, { l: '70 à 85 %', s: 'quelques écarts à revoir', v: 78, c: 'or' }, { l: 'Moins de 70 %', s: 'priorité de la semaine', v: 60, c: 'rouge' }] }],
+        after: ['Ensuite, la courbe de ton tapis : repère le moment où il a fondu. Un coup perdu à l’abattage, c’est souvent de la variance ; une suite de petits pots abandonnés, souvent un problème de jeu.', 'Enfin, les coups clés : choisis-en deux, passe-les dans la grille, écris ta conclusion dans le commentaire de la main. En cas de doute, envoie-les à Lionel.'] },
+      { ask: 'Et pour un tournoi du club ?', h: 'La revue d’un tournoi du club',
+        lead: 'Pas d’historique automatique : une ligne par coup suffit, pendant la soirée ou juste après.',
+        p: ['Exemple : « 9-9 au CO, tapis du bouton, j’ai payé », dans Club › Mains du club. Le lendemain, reprends chaque coup avec la grille.', 'Une fois par mois, relis tes notes : si le même type de coup revient trois fois, c’est ton point de travail du mois. Va chercher le chapitre correspondant et l’exercice qui l’entraîne.'] },
+      { ask: 'Et le solveur ?', h: 'Quand utiliser le solveur',
+        lead: 'En dernier, sur une décision précise, une fois que tes ranges sont automatiques.',
+        p: ['Le solveur répond à « est-ce que je m’écarte de l’équilibre ici ? », pas à « quelles sont les bases ? ».'] }
     ],
-    "sections": [
-      {
-        "ask": "Quelles mains revoir ?",
-        "h": "Choisir les mains",
-        "p": [
-          "D’abord les mains où tu as hésité : c’est le signe le plus sûr d’une zone floue. Ensuite les tapis et les gros pots, gagnés ou perdus. Enfin les mains où tu t’es écarté de ta range.",
-          "Dans l’appli, le tracker les classe pour toi : tapis, gros pots, mains hors range."
-        ]
-      },
-      {
-        "ask": "Comment analyser une main ?",
-        "h": "La grille de quatre questions",
-        "p": [
-          "1. Quelle était ma range dans ce spot, et ma main en faisait-elle partie ? 2. Que représente l’adversaire avec sa ligne, vu son profil ? 3. Si j’avais vu ses cartes, aurais-je joué autrement, et quel indice aurait dû m’alerter ? 4. Puis-je dire en une phrase pourquoi j’ai joué ainsi ?",
-          "Si tu ne peux pas répondre à la quatrième, c’était un réflexe, pas une décision."
-        ]
-      },
-      {
-        "ask": "Un exemple complet ?",
-        "h": "Une revue pas à pas",
-        "p": [
-          "Main : tu as A♠Q♦ en UTG et tu te couches. 1. Ta range UTG (club) ouvre AQo : la main en faisait partie. 2. Personne n’avait encore agi. 3. Pas d’information contraire. 4. Raison : « peur d’être relancé ». Ce n’est pas une raison de poker.",
-          "Point de travail : « ouvrir toute ma range UTG, y compris AQo ». La séance du jour le reprendra."
-        ]
-      },
-      {
-        "ask": "Et le solveur ?",
-        "h": "Quand utiliser le solveur",
-        "p": [
-          "Le solveur répond à « est-ce que je m’écarte de l’équilibre ici ? », pas à « quelles sont les bases ? ». Utilise-le en dernier, sur une décision précise, une fois que tes ranges sont automatiques."
-        ]
-      },
-      {
-        "ask": "Comment l’appli m’aide pour la revue ?",
-        "h": "La revue avec le bilan par tournoi",
-        "p": [
-          "Après un tournoi en ligne, importe tes mains (Analyser). Dans l’onglet Tournois, touche le tournoi : tu as son bilan.",
-          "Commence par le pourcentage « suivi de ta range » : au-dessus de 85 %, ta préparation tient ; entre 70 et 85 %, quelques écarts à revoir ; en dessous, c’est la priorité de la semaine.",
-          "Ensuite, la courbe de ton tapis : repère le moment où il a fondu. Était-ce un coup perdu à l’abattage (souvent de la variance) ou une suite de petits pots abandonnés (souvent un problème de jeu) ?",
-          "Enfin, les coups clés : choisis-en deux, passe-les dans la grille de quatre questions, et écris ta conclusion dans le commentaire de la main. Si tu as un doute, envoie-les à Lionel."
-        ]
-      },
-      {
-        "ask": "Et pour un tournoi du club ?",
-        "h": "La revue d’un tournoi du club",
-        "p": [
-          "Au club, pas d’historique automatique : note les coups pendant la soirée (une ligne suffit : « 9-9 au CO, tapis du bouton, j’ai payé ») ou juste après dans Club › Mains du club.",
-          "Le lendemain, reprends chaque coup avec la grille. Les coups où tu as hésité sont les plus utiles : c’est là que ta range ou ta lecture n’est pas encore claire.",
-          "Une fois par mois, relis tes notes : si le même type de coup revient trois fois, c’est ton point de travail du mois. Va chercher le chapitre correspondant et l’exercice qui l’entraîne."
-        ]
-      }
-    ],
-    "mistake": "Ne revoir que les gros pots perdus : on juge sur le résultat (une mauvaise carte) au lieu de la décision.",
-    "retain": [
-      "Revois d’abord les mains où tu as hésité, puis les gros pots.",
-      "Quatre questions : ma range, sa ligne, ce que j’aurais fait en voyant ses cartes, ma raison en une phrase.",
-      "Termine chaque revue par deux ou trois points de travail."
-    ],
-    "quiz": [
-      {
-        "q": "Quelles mains revoir en priorité ?",
-        "o": [
-          "Les gros pots perdus seulement",
-          "Celles où tu as hésité",
-          "Les mains gagnées",
-          "Aucune"
-        ],
-        "a": 1,
-        "why": "L’hésitation signale une zone à travailler."
-      },
-      {
-        "q": "Tu ne peux pas dire pourquoi tu as payé. C’était…",
-        "o": [
-          "une bonne décision",
-          "un réflexe",
-          "un bluff",
-          "une lecture"
-        ],
-        "a": 1,
-        "why": "Sans raison formulable, c’est un réflexe."
-      },
-      {
-        "q": "Le solveur sert surtout à…",
-        "o": [
-          "apprendre les bases",
-          "vérifier une décision précise une fois les bases acquises",
-          "remplacer la revue",
-          "choisir ses tournois"
-        ],
-        "a": 1,
-        "why": "Il mesure l’écart à l’équilibre."
-      },
-      {
-        "q": "Une revue se termine par…",
-        "o": [
-          "un score",
-          "deux ou trois points de travail",
-          "rien",
-          "une nouvelle range"
-        ],
-        "a": 1,
-        "why": "L’objectif est de transformer la session en travail ciblé."
-      },
-      {
-        "q": "Après les mains où tu as hésité, que revoir ?",
-        "o": [
-          "Rien d’autre",
-          "Les tapis et les gros pots, puis les mains hors range",
-          "Seulement les mains gagnées",
-          "Les mains des autres"
-        ],
-        "a": 1,
-        "why": "C’est l’ordre de priorité de la revue."
-      },
-      {
-        "q": "Revue : tu as couché AQo en UTG « par peur d’être relancé ». Le point de travail ?",
-        "o": [
-          "Jeter AQo",
-          "Ouvrir toute ma range UTG, y compris AQo",
-          "Limper AQo",
-          "Ne plus jouer UTG"
-        ],
-        "a": 1,
-        "why": "AQo fait partie de la range du club dès la première place."
-      },
-      {
-        "q": "Première question de la grille de revue ?",
-        "o": [
-          "Combien j’ai perdu ?",
-          "Quelle était ma range, et ma main en faisait-elle partie ?",
-          "Qui a gagné ?",
-          "Quelle heure était-il ?"
-        ],
-        "a": 1,
-        "why": "La grille commence par ta range."
-      },
-      {
-        "q": "Qui classe les mains à revoir dans l’appli ?",
-        "o": [
-          "Le tracker (tapis, gros pots, mains hors range)",
-          "Personne",
-          "Le chrono",
-          "Le championnat"
-        ],
-        "a": 0,
-        "why": "Analyser classe les mains pour toi."
-      },
-      {
-        "q": "Dans le bilan d’un tournoi, ton « suivi de ta range » est de 65 %. C’est…",
-        "o": [
-          "excellent",
-          "correct",
-          "la priorité de travail de la semaine",
-          "sans importance"
-        ],
-        "a": 2,
-        "why": "Sous 70 %, trop d’écarts : c’est là qu’il faut travailler."
-      },
-      {
-        "q": "Le même type de coup revient trois fois dans tes notes du mois. Tu…",
-        "o": [
-          "l’ignores",
-          "en fais ton point de travail du mois",
-          "arrêtes de jouer ce coup",
-          "changes de range"
-        ],
-        "a": 1,
-        "why": "Un coup qui revient, c’est une fuite à corriger en priorité."
-      }
-    ]
+    mistake: "Ne revoir que les gros pots perdus : on juge sur le résultat (une mauvaise carte) au lieu de la décision.",
+    retain: ["Revois d’abord les mains où tu as hésité, puis les gros pots.","Quatre questions : ma range, sa ligne, ce que j’aurais fait en voyant ses cartes, ma raison en une phrase.","Termine chaque revue par deux ou trois points de travail."],
+    quiz: [{"q":"Quelles mains revoir en priorité ?","o":["Les gros pots perdus seulement","Celles où tu as hésité","Les mains gagnées","Aucune"],"a":1,"why":"L’hésitation signale une zone à travailler."},{"q":"Tu ne peux pas dire pourquoi tu as payé. C’était…","o":["une bonne décision","un réflexe","un bluff","une lecture"],"a":1,"why":"Sans raison formulable, c’est un réflexe."},{"q":"Le solveur sert surtout à…","o":["apprendre les bases","vérifier une décision précise une fois les bases acquises","remplacer la revue","choisir ses tournois"],"a":1,"why":"Il mesure l’écart à l’équilibre."},{"q":"Une revue se termine par…","o":["un score","deux ou trois points de travail","rien","une nouvelle range"],"a":1,"why":"L’objectif est de transformer la session en travail ciblé."},{"q":"Après les mains où tu as hésité, que revoir ?","o":["Rien d’autre","Les tapis et les gros pots, puis les mains hors range","Seulement les mains gagnées","Les mains des autres"],"a":1,"why":"C’est l’ordre de priorité de la revue."},{"q":"Revue : tu as couché AQo en UTG « par peur d’être relancé ». Le point de travail ?","o":["Jeter AQo","Ouvrir toute ma range UTG, y compris AQo","Limper AQo","Ne plus jouer UTG"],"a":1,"why":"AQo fait partie de la range du club dès la première place."},{"q":"Première question de la grille de revue ?","o":["Combien j’ai perdu ?","Quelle était ma range, et ma main en faisait-elle partie ?","Qui a gagné ?","Quelle heure était-il ?"],"a":1,"why":"La grille commence par ta range."},{"q":"Qui classe les mains à revoir dans l’appli ?","o":["Le tracker (tapis, gros pots, mains hors range)","Personne","Le chrono","Le championnat"],"a":0,"why":"Analyser classe les mains pour toi."},{"q":"Dans le bilan d’un tournoi, ton « suivi de ta range » est de 65 %. C’est…","o":["excellent","correct","la priorité de travail de la semaine","sans importance"],"a":2,"why":"Sous 70 %, trop d’écarts : c’est là qu’il faut travailler."},{"q":"Le même type de coup revient trois fois dans tes notes du mois. Tu…","o":["l’ignores","en fais ton point de travail du mois","arrêtes de jouer ce coup","changes de range"],"a":1,"why":"Un coup qui revient, c’est une fuite à corriger en priorité."}]
   };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  // assemblage
-  /* Podcasts réécrits pour l’oral (v2.0.0-p) */
   L[1].podcast = [
     ['J', 'Salut Yo !'],
     ['Y', 'Salut ! Premier épisode : on pose les bases. Et je commence par une question toute simple. D’où vient l’argent, au poker ?'],
