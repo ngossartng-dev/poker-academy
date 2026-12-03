@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.73.0';
+  var VERSION = '2.74.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -405,7 +405,7 @@
       out += '<div class="szm"><button class="szm-h" data-act="szmToggle" aria-expanded="' + (RS.szm ? 'true' : 'false') + '">📏 Après le flop : les tailles du club <span>' + (RS.szm ? '▴' : '▾') + '</span></button>' +
         (RS.szm ? '<div class="szm-b">' + (s.type === 'open' ? '<div class="small muted">Tu as ouvert : si on te paie, c’est toi qui mises en premier (c-bet).</div>' : (s.type === 'bbdef' || s.type === 'def' ? '<div class="small muted">Tu as payé : le donk bet (50 %) se garde pour les boards bas et connectés qui t’aident.</div>' : '')) +
           ['flop', 'turn', 'river'].map(function (k) { return '<div class="szm-s">' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</div>' + CZ[k].map(szLine).join(''); }).join('') +
-          '<div class="small muted">En % du pot. Turn et river : à valider par Lionel. Exemples : <a href="#lecon-20">chapitre 20</a>, <a href="#lecon-25">15</a> et <a href="#lecon-28">16</a> · fiche mémo · exercice <a href="#taille">Quelle taille au flop ?</a></div></div>' : '') + '</div>';
+          '<div class="small muted">En % du pot. Turn et river : à valider par Lionel. Exemples : <a href="#lecon-20">chapitre 20</a>, <a href="#lecon-25">25</a> et <a href="#lecon-28">28</a> · fiche mémo · exercice <a href="#taille">Quelle taille au flop ?</a></div></div>' : '') + '</div>';
     }
     if (s.type === 'callshove' || (s.type === 'open' && PA.depthKey(s.bb) === 'push')) out += '<p class="muted small">Tables d’équilibre en jetons (antes de 0,125 BB), calculées pour le cours. Près d’une bulle, resserre tes payes.</p>';
     if (prof !== 'nit' && prof !== 'tag' && (s.type === 'def')) out += '<p class="muted small">Ranges construites à partir du livre ; vérification au solveur prévue.</p>';
