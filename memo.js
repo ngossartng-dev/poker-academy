@@ -62,7 +62,7 @@
       '<section><h2>Les seuils</h2>' + seuils + '</section>' +
       '<section><h2>Défense minimale et bluff</h2>' + mdf + '<div class="small muted">Défense = pot ÷ (pot + mise) · bluff = mise ÷ (pot + mise)</div></section>' +
       '<section><h2>Les outs</h2>' + outs + '<div class="small muted">Règle du 4 au flop (avec deux cartes à venir), du 2 à la turn.</div></section>' +
-      '<section class="wide"><h2>Après le flop : les tailles du club</h2><div class="memo-grid">' + ['flop', 'turn', 'river'].map(function (k) { return '<div><b>' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</b>' + tbl(['Coup', '% du pot'], CLUB_SZ[k]) + '</div>'; }).join('') + '</div><div class="small muted">Turn et river : repères à valider par Lionel. Tirages petits : choix du club, contre des joueurs qui ne lisent pas les tailles (contre un joueur attentif, même taille que la valeur). Détails et exemples : chapitres 20, 25, 28 et 35.</div></section>' +
+      '<section class="wide"><h2>Après le flop : les tailles du club</h2><div class="memo-grid">' + ['flop', 'turn', 'river'].map(function (k) { return '<div><b>' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</b>' + tbl(['Coup', '% du pot'], CLUB_SZ[k]) + '</div>'; }).join('') + '</div><div class="small muted">Repères validés par Lionel. Tirages petits : choix du club, contre des joueurs qui ne lisent pas les tailles (contre un joueur attentif, même taille que la valeur). Détails et exemples : chapitres 20, 25, 28 et 35.</div></section>' +
       '<section class="wide"><h2>Après le flop</h2>' + post + '</section></div>';
   }
 
