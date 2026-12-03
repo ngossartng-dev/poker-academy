@@ -1579,81 +1579,45 @@
   ];
 
   L[2].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, les positions.'],
-    ['Y', 'Salut ! Oui. Et je vais te convaincre d’une chose : ta place à la table compte presque autant que tes cartes.'],
-    ['J', 'Carrément ?'],
-    ['Y', 'Carrément. Mais d’abord, on fait le tour de la table à neuf. Dans l’ordre où on parle avant le flop. Tu me les donnes ?'],
-    ['J', 'Je crois que le premier, c’est UTG.'],
-    ['Y', 'Oui. Juste à gauche de la grosse blinde. Ensuite ?'],
-    ['J', 'UTG plus un… puis MP ?'],
-    ['Y', 'C’est ça. Puis le lojack, le hijack, le cut-off, le bouton. Et enfin les deux blindes. La petite, puis la grosse, qui parle en dernier avant le flop.'],
-    ['J', 'Et après le flop, c’est pareil ?'],
-    ['Y', 'Non, l’ordre change. La petite blinde parle en premier. Et le bouton parle toujours en dernier.'],
-    ['J', 'C’est pour ça qu’on dit que le bouton est la meilleure place.'],
-    ['Y', 'Voilà. À chaque tour, il voit ce que tout le monde a fait avant de décider.'],
-    ['J', 'C’est si important que ça ?'],
-    ['Y', 'Imagine. Tu as une paire moyenne au flop. Tu parles en premier. Tu dois deviner : je mise, je checke ?'],
-    ['J', 'Et si je parle en dernier ?'],
-    ['Y', 'Ton adversaire t’a déjà donné une information. Il checke ? C’est peut-être de la faiblesse, tu peux miser. Il mise gros ? Tu te couches sans avoir rien mis de plus.'],
-    ['J', 'Je contrôle le coup, en fait.'],
-    ['Y', 'Exactement. Tu contrôles la taille du pot. Tu prends des cartes gratuites quand tu tires. Tu bluffes au bon moment.'],
-    ['J', 'Donc j’ouvre plus de mains au bouton.'],
-    ['Y', 'Beaucoup plus. Prends as-neuf dépareillé. En UTG, il reste huit joueurs derrière toi. Il y a de bonnes chances que l’un d’eux ait mieux : as-dix, as-valet, une paire.'],
-    ['J', 'Et au bouton ?'],
-    ['Y', 'Il ne reste que les deux blindes. Tu ouvres sans hésiter. Et tu joueras après elles à chaque tour.'],
-    ['J', 'Au club, en fin de tournoi, on est rarement neuf à table.'],
-    ['Y', 'Très bonne remarque. Et c’est le point le plus important de l’épisode. Quand la table se vide, les noms des places restent. Mais la réalité change.'],
-    ['J', 'C’est-à-dire ?'],
-    ['Y', 'À six joueurs, celui qui parle en premier n’a que cinq joueurs derrière lui. Il joue à peu près comme un lojack à neuf. Pas comme un UTG.'],
-    ['J', 'Donc je ne joue pas UTG à six comme UTG à neuf.'],
-    ['Y', 'Surtout pas. La règle simple : ne regarde pas le nom de ta place. Compte les joueurs qui parlent après toi.'],
-    ['J', 'Huit derrière, je suis très serré. Deux derrière, j’ouvre large.'],
-    ['Y', 'Parfait. D’ailleurs, l’appli lit tes historiques de mains en ligne comme ça.'],
-    ['J', 'Et les blindes ? Elles ont un avantage ?'],
-    ['Y', 'Avant le flop, oui. Elles parlent en dernier, et elles ont déjà mis des jetons. Donc elles ont une bonne cote pour payer.'],
-    ['J', 'Et après ?'],
-    ['Y', 'Après le flop, elles parlent en premier pendant tout le coup. C’est pour ça qu’on perd des jetons dans les blindes, sur le long terme. Le but, ce n’est pas d’y gagner. C’est d’y perdre le moins possible.'],
-    ['J', 'Tu me racontes une main ?'],
-    ['Y', 'Tu es au cut-off avec roi-valet de cœur. Tout le monde s’est couché. Tu ouvres à deux grosses blindes, comme au club. La grosse blinde paie.'],
-    ['J', 'Et le flop ?'],
-    ['Y', 'Dame, sept, trois. Pas de cœur. Elle checke. Qu’est-ce que tu sais, toi ?'],
-    ['J', 'Qu’elle n’a pas misé. Je peux miser petit pour prendre le pot. Ou checker et voir la turn gratuitement.'],
-    ['Y', 'Voilà. Maintenant, inverse les places. C’est toi la grosse blinde, avec roi-valet. Tu dois parler en premier.'],
-    ['J', 'Et là, c’est moi qui devine.'],
-    ['Y', 'Même main, même flop. Mais un coup beaucoup plus dur.'],
-    ['J', 'Mais dans un coup à trois ou quatre, je m’y perds. Comment je sais qui parle en premier après le flop ?'],
-    ['Y', 'Une méthode, toujours la même. Tu pars de la gauche du bouton, et tu tournes dans le sens des aiguilles d’une montre. Petite blinde, grosse blinde, UTG, et ainsi de suite jusqu’au bouton.'],
-    ['J', 'Et ceux qui se sont couchés ?'],
-    ['Y', 'Tu les oublies. Tu ne gardes que les joueurs encore dans le coup. Le premier de ta liste parle en premier. Le dernier parle en dernier : c’est lui qui a la position.'],
-    ['J', 'Donne-moi un exemple.'],
-    ['Y', 'Le MP ouvre. Le bouton paie, la grosse blinde paie. Au flop, qui commence ?'],
-    ['J', 'La grosse blinde. Puis le MP. Puis le bouton.'],
-    ['Y', 'Exact. Et remarque : le MP, qui a ouvert, est coincé au milieu. Il parle après la grosse blinde, mais avant le bouton.'],
-    ['J', 'Et si le bouton se couche avant le flop ?'],
-    ['Y', 'Alors c’est le joueur le plus proche du bouton qui devient le dernier. Le hijack ouvre, le cut-off paie, le bouton se couche : c’est le cut-off qui a la position.'],
-    ['J', 'Et entre les deux blindes ?'],
-    ['Y', 'La petite blinde parle toujours en premier après le flop. Donc en blinde contre blinde, c’est la grosse blinde qui a la position.'],
-    ['J', 'Et l’ordre change à la turn ?'],
-    ['Y', 'Jamais. Il reste le même jusqu’à la river. Si quelqu’un se couche en route, tu le sautes, c’est tout. Seule exception à connaître : en tête-à-tête, le bouton est aussi la petite blinde. Il parle en premier avant le flop, et en dernier après.'],
-    ['J', 'Compris.'],
-    ['Y', 'Allez, le quiz ?'],
-    ['J', 'Go.'],
-    ['Y', 'Première question. Qui parle en dernier après le flop ?'],
+    ['J', 'Salut Yo ! Aujourd’hui, les places autour de la table. Je connais le bouton, mais le reste, je mélange un peu.'],
+    ['Y', 'Salut ! On va remettre de l’ordre. Chaque place a un nom, et le bouton, le jeton D, tourne d’une place à chaque main. Tous les noms tournent avec lui.'],
+    ['J', 'Alors dans l’ordre, avant le flop ?'],
+    ['Y', 'On part de la gauche de la grosse blinde. U T G, le premier à parler, « sous le canon » : il ne sait rien des autres. Puis U T G plus un, M P, lojack, hijack, cut-off, le bouton, et enfin les deux blindes.'],
+    ['J', 'Et pourquoi ça compte autant ?'],
+    ['Y', 'Parce que ta place décide de la largeur de ta range. Plus il reste de joueurs à parler derrière toi, plus l’un d’eux risque d’avoir une grosse main. Donc plus tu dois être serré.'],
+    ['J', 'C’est le nombre de joueurs derrière moi qui compte, pas le nom de la place ?'],
+    ['Y', 'Exactement. À neuf, l’U T G a huit joueurs derrière lui. Le bouton n’en a plus que deux : les blindes. C’est pour ça qu’on ouvre quatre fois plus de mains au bouton qu’en début de table.'],
+    ['J', 'Et au club, on joue à six ou à neuf ?'],
+    ['Y', 'La range du club est une range de table à six. Sur une table à neuf ou dix, U T G, U T G plus un et M P jouent tous la ligne du premier à parler à six, la ligne noire. On ne resserre pas davantage.'],
+    ['J', 'D’accord. Et la position, c’est quoi au juste ?'],
+    ['Y', 'Parler après ton adversaire. Ça te donne trois avantages. Un : l’information, tu sais s’il a checké ou misé avant de décider. Deux : le contrôle du pot, s’il checke, c’est toi qui choisis la taille du pot. Trois : le bluff, s’il montre de la faiblesse, tu peux prendre le pot sans rien.'],
+    ['J', 'Tu as un exemple ?'],
+    ['Y', 'Roi-valet de cœur. Première version : tu es au cut-off, tu ouvres, la grosse blinde paie. Flop dame, sept, trois. Elle checke : elle n’a probablement pas de dame. Tu mises petit pour prendre le pot, ou tu checkes et tu vois la turn gratuitement. C’est toi qui choisis.'],
+    ['J', 'Et la deuxième version ?'],
+    ['Y', 'Même main, mais tu es en grosse blinde et c’est le cut-off qui a ouvert. Même flop. Tu parles en premier, sans rien savoir. Tu checkes, il mise : bluff ou dame ? Tu dois deviner, et tu paieras souvent avec la moins bonne main.'],
+    ['J', 'Les mêmes cartes, et un coup totalement différent.'],
+    ['Y', 'Voilà. La position vaut des jetons à chaque tour : au flop, à la turn, à la river.'],
+    ['J', 'Et qui parle en premier après le flop ? C’est là que je m’embrouille.'],
+    ['Y', 'Une méthode simple. Tu pars de la gauche du bouton, et tu tournes dans le sens des aiguilles d’une montre : petite blinde, grosse blinde, U T G, et ainsi de suite. Tu sautes ceux qui se sont couchés. Le premier de la liste parle en premier, le plus proche du bouton parle en dernier.'],
+    ['J', 'Exemple : le M P ouvre, le bouton et la grosse blinde paient.'],
+    ['Y', 'Au flop : la grosse blinde d’abord, puis le M P, puis le bouton. L’ouvreur est coincé au milieu. Et autre cas : tout le monde se couche jusqu’à la petite blinde, qui relance, la grosse blinde paie. Après le flop, la petite blinde parle toujours en premier : en blinde contre blinde, c’est la grosse blinde qui a la position.'],
+    ['J', 'Et les blindes, justement ?'],
+    ['Y', 'Presque tous les joueurs y perdent de l’argent. Le but n’est pas d’y gagner, mais d’y perdre le moins possible. La petite blinde est la pire place de la table : elle a mis une demi-blinde, elle parle en premier après le flop, et la grosse blinde parle encore après elle avant le flop.'],
+    ['J', 'Donc payer en petite blinde parce que ce n’est pas cher…'],
+    ['Y', 'C’est l’erreur classique. Tu joueras le coup hors de position contre deux joueurs. En petite blinde, on relance ou on se couche, sauf dans la bataille des blindes, qu’on verra au chapitre cinquante et un.'],
+    ['J', 'Et en tête-à-tête ?'],
+    ['Y', 'Le bouton est aussi la petite blinde. Il parle en premier avant le flop, et en dernier à chaque tour après le flop.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Le hijack ouvre, seule la grosse blinde paie. Qui parle en premier au flop ?'],
     ['P', 5],
-    ['J', 'Le bouton.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. À six joueurs, le premier à parler ressemble à quelle place à neuf ?'],
-    ['P', 5],
-    ['J', 'Au lojack.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Le hijack ouvre, seule la grosse blinde paie. Qui parle en premier au flop ?'],
-    ['P', 5],
-    ['J', 'La grosse blinde. Le hijack a la position.'],
-    ['Y', 'Exactement.'],
-    ['Y', 'Quatrième question. Pour choisir ta range, tu regardes quoi ?'],
+    ['J', 'La grosse blinde.'],
+    ['Y', 'Oui : les blindes passent devant tout le monde après le flop. Deuxième question. Qu’est-ce qui fixe vraiment ta range d’ouverture ?'],
     ['P', 5],
     ['J', 'Le nombre de joueurs qui parlent après moi.'],
-    ['Y', 'Parfait. On résume. Avant le flop, UTG parle en premier. Après, le bouton parle en dernier. Parler en dernier, c’est voir avant de décider. On ouvre de plus en plus large en approchant du bouton. Et à table courte, on compte les joueurs derrière soi. À bientôt !']
+    ['Y', 'Parfait. Troisième question. Quelle est la pire place de la table ?'],
+    ['P', 5],
+    ['J', 'La petite blinde.'],
+    ['Y', 'Exact. On résume. Avant le flop, U T G parle en premier et la grosse blinde en dernier ; après le flop, la petite blinde en premier et le bouton en dernier. La position, c’est voir avant de décider : information, contrôle du pot, bluff. Compte les joueurs derrière toi pour choisir ta range. Et en blinde, on cherche à perdre le moins possible. À bientôt !']
   ];
 
   L[3].podcast = [
@@ -1712,55 +1676,39 @@
   ];
 
   L[4].podcast = [
-    ['J', 'Salut Yo ! La bankroll. Pas le sujet le plus fun…'],
-    ['Y', 'Salut ! Pas le plus fun, mais celui qui te permet de continuer à jouer. La bankroll, c’est l’argent que tu réserves au poker. À part du reste.'],
-    ['J', 'Et combien il en faut ?'],
-    ['Y', 'Ça dépend d’une question. Combien de mauvaises séries tu peux encaisser sans t’arrêter.'],
-    ['J', 'Des mauvaises séries, il y en a tant que ça ?'],
-    ['Y', 'Beaucoup plus que tu ne crois. En tournoi, l’essentiel de tes gains viendra de quelques bons résultats. Une table finale. Une victoire.'],
-    ['J', 'Et entre les deux ?'],
-    ['Y', 'Entre les deux, même un bon joueur peut enchaîner trente, cinquante tournois sans grosse place payée. C’est normal.'],
-    ['J', 'Ça fait peur.'],
-    ['Y', 'C’est pour ça qu’on compte en buy-ins. Un buy-in, c’est le prix d’entrée. En tournoi multi-tables, on conseille cent à deux cents buy-ins.'],
-    ['J', 'Et en Sit and Go ?'],
-    ['Y', 'Cinquante à cent. Les places payées y sont plus fréquentes.'],
-    ['J', 'Concrètement, je joue des tournois à dix euros…'],
-    ['Y', 'Alors il te faut entre mille et deux mille euros réservés au poker.'],
-    ['J', 'C’est beaucoup pour des tournois à dix euros.'],
-    ['Y', 'Ça paraît beaucoup. Mais c’est ce qui te protège de la ruine. Avec trente buy-ins, une mauvaise série normale peut te vider. Avec cent cinquante, elle te fait juste baisser un peu.'],
-    ['J', 'Et si je n’ai pas cette somme ?'],
-    ['Y', 'Alors la solution, ce n’est pas de jouer sans bankroll. C’est de jouer moins cher. Ou des freerolls, comme au club.'],
-    ['J', 'Et les re-entries ? En ligne, je me réinscris parfois.'],
-    ['Y', 'Chaque entrée est un buy-in. Une soirée à dix euros avec deux re-entries, ça coûte combien ?'],
-    ['J', 'Trente euros.'],
-    ['Y', 'Voilà. C’est souvent là que la bankroll fond sans qu’on s’en rende compte. Décide avant le tournoi combien d’entrées tu t’autorises.'],
-    ['J', 'Et pour monter de niveau ?'],
-    ['Y', 'Tu fixes des règles à froid. Un jour où tu ne joues pas. Par exemple : je monte quand j’ai cent cinquante buy-ins du niveau supérieur. Je redescends si je passe sous quatre-vingts.'],
-    ['J', 'Pourquoi à froid ?'],
-    ['Y', 'Parce que ces règles servent surtout les soirs où tu n’es pas lucide.'],
-    ['J', 'Les soirs où je viens de perdre.'],
-    ['Y', 'Exactement. Je te raconte un cas classique. Un joueur perd trois tournois à dix euros. Il se dit : je joue un tournoi à cinquante pour me refaire.'],
-    ['J', 'Et il perd.'],
-    ['Y', 'Souvent. Et il vient de perdre en une heure ce qu’il aurait perdu en deux semaines. Monter de niveau pour se refaire, c’est le chemin le plus court vers la ruine.'],
-    ['J', 'Mais alors, comment je sais si je joue bien ? Si les résultats ne veulent rien dire ?'],
-    ['Y', 'Sur quelques dizaines de tournois, les résultats ne disent presque rien. Ce qui compte, c’est la qualité de tes décisions.'],
-    ['J', 'Et je la mesure comment ?'],
-    ['Y', 'En relisant tes mains. C’est le rôle de l’écran Analyser. Tu juges tes choix, pas tes résultats. Et dans Moi, la page Bankroll a un simulateur de variance. Il te montre les séries sans gain normales pour un joueur gagnant.'],
-    ['J', 'Et les signes qu’il faut s’arrêter ?'],
-    ['Y', 'Quatre signaux. Tu joues pour te refaire. Tu montes de niveau après une perte. Tu prends de l’argent hors de ta bankroll. Ou tu joues fatigué, énervé. Dès que tu en vois un, la session est finie.'],
+    ['J', 'Salut Yo ! Aujourd’hui, la bankroll. Pas le sujet le plus drôle…'],
+    ['Y', 'Salut ! Pas le plus drôle, mais c’est lui qui te permet de jouer longtemps. La bankroll, c’est l’argent que tu réserves au poker. Et on la compte en buy-ins, pas en euros.'],
+    ['J', 'Un buy-in, c’est le prix d’inscription ?'],
+    ['Y', 'Oui. En tournoi multi-tables, on vise cent à deux cents buy-ins. En Sit and Go, cinquante à cent. Exemple : tu joues des tournois à dix euros, il te faut entre mille et deux mille euros.'],
+    ['J', 'C’est énorme ! Pourquoi autant ?'],
+    ['Y', 'À cause de la variance. Dans un tournoi de cent joueurs, environ quinze sont payés, et l’essentiel des gains va aux trois premiers. La plupart des soirées, tu repars sans rien, même en jouant bien. Et de temps en temps, un gros résultat rembourse des dizaines d’inscriptions.'],
+    ['J', 'Donc je peux enchaîner les tournois sans rien gagner, même en jouant bien ?'],
+    ['Y', 'Trente, cinquante tournois, voire plus. C’est normal. Une série sans gain ne prouve pas que tu joues mal. C’est la revue de tes décisions qui le dit, pas le résultat. On en parle au chapitre quarante-huit.'],
+    ['J', 'Et quand est-ce que je monte de niveau ?'],
+    ['Y', 'Avec des règles fixées à froid, avant de jouer. Pour monter : cent cinquante buy-ins du niveau supérieur. Pour passer aux tournois à vingt euros, attends d’avoir trois mille euros.'],
+    ['J', 'Et pour redescendre ?'],
+    ['Y', 'Sous quatre-vingts buy-ins. Tu joues à vingt euros et tu tombes sous mille six cents euros : tu reviens aux tournois à dix, sans honte.'],
+    ['J', 'Et les re-entries, ça compte ?'],
+    ['Y', 'Chacune est un nouveau buy-in. Une soirée à dix euros avec deux re-entries, ça coûte trente euros. C’est le premier piège au club.'],
+    ['J', 'Justement, au club, on joue surtout pour le plaisir.'],
+    ['Y', 'Et c’est très bien. Mais le principe reste le même : un budget décidé à l’avance. Le budget du mois, inscriptions, re-entries et add-ons compris. Et ta règle de re-entry, tu la fixes chez toi, pas à la table. Par exemple : une entrée, plus une re-entry au maximum.'],
+    ['J', 'Et si je joue aussi en ligne ?'],
+    ['Y', 'Deux budgets séparés. Une mauvaise série en ligne ne doit pas t’empêcher de venir au club, et inversement.'],
+    ['J', 'Il y a des signes qui doivent m’alerter ?'],
+    ['Y', 'Quatre. Jouer pour se refaire. Monter de niveau après une perte. Piocher hors de la bankroll. Jouer fatigué ou énervé. Dès que l’un d’eux apparaît, tu arrêtes la session. Tout de suite.'],
+    ['J', 'Monter de niveau après une perte, je comprends que ce soit tentant…'],
+    ['Y', 'C’est le chemin le plus court vers la ruine. Tu joues contre de meilleurs joueurs, avec moins de marge, au moment où tu es le moins lucide. C’est du tilt, on en reparle au chapitre quarante-sept.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. Tournois à dix euros : quelle bankroll ?'],
+    ['Y', 'Première question. Tournois à dix euros : bankroll conseillée ?'],
     ['P', 5],
     ['J', 'Mille à deux mille euros.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Quarante tournois sans place payée, ça prouve quoi ?'],
+    ['Y', 'Oui. Deuxième question. Tu joues à vingt euros. En dessous de combien redescends-tu à dix ?'],
     ['P', 5],
-    ['J', 'Rien, à eux seuls.'],
-    ['Y', 'Exactement. Il faut regarder les décisions.'],
-    ['Y', 'Troisième question. Quand fixer ses règles de montée et de descente ?'],
+    ['J', 'Mille six cents euros, quatre-vingts buy-ins.'],
+    ['Y', 'Parfait. Troisième question. Quarante tournois sans place payée prouvent que…'],
     ['P', 5],
-    ['J', 'À froid. Avant de jouer.'],
-    ['Y', 'Parfait. On résume. Cent à deux cents buy-ins en tournoi, cinquante à cent en Sit and Go. Les longues séries sans gain sont normales. Les règles se fixent à froid. Et on ne monte jamais pour se refaire. À bientôt !']
+    ['J', 'Rien du tout. C’est la variance.'],
+    ['Y', 'Exact. On résume. Cent à deux cents buy-ins en tournoi, cinquante à cent en Sit and Go. Les longues séries sans gain sont normales : on juge ses décisions, pas ses résultats. On monte à cent cinquante buy-ins, on redescend sous quatre-vingts. Les re-entries comptent comme des buy-ins. Et jouer pour se refaire, c’est le signal d’arrêter. À bientôt !']
   ];
   L[5].podcast = [
     ['J', 'Salut Yo ! Aujourd’hui, les ouvertures. Mon gros sujet.'],
@@ -1901,77 +1849,39 @@
   ];
 
   L[8].podcast = [
-    ['J', 'Salut Yo ! Les limpers. Chez nous, au club, c’est interdit, mais en ligne et dans d’autres clubs, il y en a partout.'],
-    ['Y', 'Salut ! Et c’est une mine de jetons, si on sait quoi faire. D’abord : qu’est-ce qu’un limper nous dit ?'],
-    ['J', 'Qu’il paie juste la grosse blinde, sans relancer.'],
-    ['Y', 'Oui. Et avec une grosse main, que ferait la plupart des joueurs ?'],
-    ['J', 'Ils relanceraient.'],
-    ['Y', 'Donc un limper a souvent une main moyenne. Une petite paire. Deux cartes assorties. Un as faible.'],
-    ['J', 'Toujours ?'],
-    ['Y', 'Pas toujours. Certains limpent avec les as, pour piéger. Mais c’est rare. Les limpers sont surtout des joueurs récréatifs, et des larges-passifs.'],
-    ['J', 'Et contre eux, je fais quoi ?'],
-    ['Y', 'Trois options. Isoler, suivre, ou se coucher.'],
-    ['J', 'Isoler, c’est relancer ?'],
-    ['Y', 'Relancer assez gros pour jouer seul contre le limper. Si possible, en position. Tu prends l’initiative. Tu as souvent la meilleure main. Et tu évites un pot à cinq où plus personne ne contrôle rien.'],
-    ['J', 'Et la taille ?'],
-    ['Y', 'Trois grosses blindes en position. Plus une grosse blinde par limper. Depuis les blindes, quatre, plus une par limper.'],
-    ['J', 'Un exemple ?'],
-    ['Y', 'Blindes cent, deux cents. Deux joueurs limpent. Tu es au bouton avec as-valet. Calcule.'],
-    ['J', 'Trois, plus deux… cinq grosses blindes. Mille jetons.'],
-    ['Y', 'Parfait. Et si tu relances seulement à quatre cents ?'],
-    ['J', 'Tout le monde paie ?'],
-    ['Y', 'Voilà. Les deux limpers, la grosse blinde. Tu te retrouves à quatre au flop, avec une main moyenne. C’est l’erreur classique : relancer trop petit.'],
-    ['J', 'Et j’isole avec quelles mains ?'],
-    ['Y', 'Celles qui jouent bien seules, et qui dominent la range du limper. Au cut-off, à peu près : les paires de cinq et plus. As-neuf assorti et mieux. Roi-dix assorti et mieux. Dame-valet assorti. As-dix et mieux, roi-dame.'],
-    ['J', 'Et au bouton ?'],
-    ['Y', 'Beaucoup plus large. Il ne reste que les blindes derrière toi.'],
-    ['J', 'Et si je ne suis ni au cut-off ni au bouton ?'],
-    ['Y', 'Alors tu serres. En début de table, il reste beaucoup de joueurs qui parlent après toi, et un limper de début de table cache plus souvent un piège. Tu n’isoles qu’avec huit-huit et plus, as-valet assorti et mieux, roi-dame assorti, et as-dame.'],
-    ['J', 'Et au hijack ?'],
-    ['Y', 'Entre les deux. Sept-sept et plus, as-dix assorti, roi-valet assorti, dame-valet assorti, as-valet et roi-dame. Au bouton, c’est environ une main sur cinq : toutes les paires, tous les as assortis, et beaucoup de figures.'],
-    ['J', 'Et depuis les blindes ?'],
-    ['Y', 'Tu joueras hors de position. Alors tu relances plus gros, quatre blindes plus une, et plus serré : à peu près les mains du cut-off en petite blinde, un peu moins en grosse blinde. En petite blinde, tu peux compléter avec les mains qui aiment les pots à plusieurs. En grosse blinde, tu checkes gratuitement tout le reste.'],
-    ['J', 'Où je retrouve tout ça ?'],
-    ['Y', 'Dans Ma range, onglet Face à un limper : tu choisis ta place et celle du limper. Et pour t’entraîner, l’exercice Isoler un limper.'],
-    ['J', 'Et suivre ? Limper derrière ?'],
-    ['Y', 'C’est pour les mains qui aiment les pots à plusieurs, pas chers. Les petites paires, qui cherchent un brelan. Les connecteurs assortis, qui cherchent une quinte ou une couleur.'],
-    ['J', 'Elles ne gagnent pas souvent, ces mains.'],
-    ['Y', 'Non. Mais quand elles touchent, elles gagnent gros. Et à plusieurs, il y a toujours quelqu’un pour payer.'],
-    ['J', 'Et je me couche avec quoi ?'],
-    ['Y', 'Avec les mains dépareillées moyennes. Roi-huit. Dame-neuf. Valet-neuf. Elles touchent une paire moyenne, souvent dominée. Et elles ne font presque jamais de couleur.'],
-    ['J', 'Et après le flop, quand le limper paie mon isolement ?'],
-    ['Y', 'Contre lui seul, mise souvent au flop. Il a raté environ deux fois sur trois, comme tout le monde. Un tiers ou la moitié du pot suffit.'],
-    ['J', 'Et s’il paie encore ?'],
-    ['Y', 'À la turn, ralentis avec tes mains moyennes. Un joueur passif qui paie deux fois a souvent une paire.'],
+    ['J', 'Salut Yo ! Aujourd’hui, les limpers. Mais au club, on ne limpe pas, non ?'],
+    ['Y', 'Salut ! Exact : à table pleine, c’est interdit, seule la petite blinde peut compléter face à la grosse blinde. Ce chapitre te servira en ligne et dans les autres clubs, où les limpers sont partout.'],
+    ['J', 'Et un limper, c’est une bonne nouvelle ?'],
+    ['Y', 'Très bonne. Avec une grosse main, la plupart des joueurs relancent. Celui qui paie juste la grosse blinde a donc souvent une petite paire, un as faible, deux cartes moyennes. Et ce sont surtout des joueurs récréatifs, larges et passifs.'],
+    ['J', 'Alors je fais quoi face à lui ?'],
+    ['Y', 'Trois réponses selon ta main. Avec les mains qui dominent la sienne, tu relances pour l’isoler : tu joues le pot seul contre lui, souvent en position, avec l’initiative. Avec les mains qui touchent gros, petites paires et connecteurs assortis, tu suis derrière lui. Et les dépareillées moyennes, roi-huit, dame-neuf, tu les jettes.'],
+    ['J', 'Pourquoi jeter roi-huit ? Ça a l’air joli.'],
+    ['Y', 'Elles font des paires dominées, et elles perdent de l’argent dans les pots à plusieurs. Une paire de rois avec un kicker huit contre un limper qui a roi-dix : tu perds un gros pot.'],
+    ['J', 'Et la taille d’isolement ?'],
+    ['Y', 'Trois blindes en position, quatre depuis les blindes, et une blinde de plus par limper. Exemple : blindes cent-deux cents, deux limpers, tu es au bouton avec as-dame. Trois blindes, plus deux : cinq blindes, mille jetons.'],
+    ['J', 'Et si je relance juste à deux blindes ?'],
+    ['Y', 'C’est l’erreur classique. Tout le monde paie, et tu joues à quatre avec une main moyenne, sans contrôle.'],
+    ['J', 'Et selon ma place ?'],
+    ['Y', 'Plus il reste de joueurs derrière toi, plus tu serres. En début de table : huit-huit et mieux, as-valet assortis et mieux, as-dame. Au cut-off : cinq-cinq et mieux, as-neuf assortis, roi-dix assortis, as-dix, roi-dame. Au bouton, une main sur cinq environ. Tout est dans Ma range, onglet « Face à un limper ».'],
+    ['J', 'Et après le flop ?'],
+    ['Y', 'Le limper rate le flop deux fois sur trois. Mise souvent, un tiers à la moitié du pot suffit. Mais s’il paie encore à la turn, ralentis avec tes mains moyennes : un limper passif qui paie deux rues a souvent une paire.'],
     ['J', 'Et contre une calling station qui limpe ?'],
-    ['Y', 'Elle paie ton isolement presque à chaque fois. Alors seulement des mains de valeur, plus de bluff. Et relance une grosse blinde de plus : elle paiera quand même. Après le flop, mise gros quand tu as touché, et arrête de bluffer.'],
-    ['J', 'Et avec un tapis court ?'],
-    ['Y', 'Entre douze et vingt blindes, isole directement à tapis. Il y a déjà trois blindes et demie au milieu, et le limper paie rarement un tapis avec sa main moyenne.'],
-    ['J', 'Avec quelles mains ?'],
-    ['Y', 'Six-six et plus, as-neuf et mieux, as-dix assorti, roi-dame. Plus large au bouton. Mais attention au joueur qui limpe ses grosses mains pour piéger : contre lui, resserre-toi.'],
-    ['J', 'Et si je suis en grosse blinde, et que le bouton isole un limper devant moi ?'],
-    ['Y', 'Belle occasion. Le bouton isole large, il cherche à punir le limper. Toi, tu peux sur-relancer à environ quatorze blindes, avec ta valeur et quelques as assortis. Le limper se couche presque toujours, l’isoleur souvent.'],
-    ['J', 'Une main vécue ?'],
-    ['Y', 'En ligne. Un récréatif limpe. Un autre limpe derrière. Tu es au hijack avec as-roi.'],
-    ['J', 'J’isole. Cinq grosses blindes.'],
-    ['Y', 'Bravo. Le premier se couche. Le second paie. Flop : roi, huit, quatre. Il checke.'],
-    ['J', 'Je mise.'],
-    ['Y', 'La moitié du pot. Il paie. Turn : un deux. Il checke encore.'],
-    ['J', 'J’ai top paire, meilleur kicker. Je continue ?'],
-    ['Y', 'Oui. Il paie avec roi-dix, huit-sept, des tirages. Contre ce profil, on mise pour la valeur. Encore et encore.'],
+    ['Y', 'Isole uniquement pour la valeur, une blinde de plus que d’habitude : elle paiera quand même. Et après le flop, mise gros quand tu touches, et arrête de bluffer.'],
+    ['J', 'Et avec un petit tapis ?'],
+    ['Y', 'Entre douze et vingt blindes, ta relance d’isolement engage déjà un quart de ton tapis. Autant faire tapis. Il y a trois blindes et demie au milieu, et le limper paie rarement un tapis avec sa main moyenne. Six-six et mieux, as-neuf, as-dix assortis, roi-dame.'],
+    ['J', 'Et si je suis en grosse blinde, avec un limper et quelqu’un qui l’isole ?'],
+    ['Y', 'Belle occasion de squeeze. L’isoleur a une range large, le limper une main moyenne. Avec dix-dix et mieux, as-dame et mieux, et les petits as assortis en bluff, tu sur-relances à environ quatorze blindes.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. Blindes cent, deux cents. Un limper. Tu es au bouton avec as-valet. Combien tu relances ?'],
+    ['Y', 'Première question. Deux limpers, tu es au bouton. Quelle taille d’isolement ?'],
     ['P', 5],
-    ['J', 'Huit cents.'],
-    ['Y', 'Oui. Trois plus une.'],
-    ['Y', 'Deuxième question. Deux limpers. Tu es en grosse blinde avec as-dame. Quelle taille ?'],
+    ['J', 'Trois blindes, plus deux : cinq blindes.'],
+    ['Y', 'Oui. Deuxième question. Un limper, tu es au cut-off avec cinq-cinq. Tu fais quoi le plus souvent ?'],
     ['P', 5],
-    ['J', 'Six grosses blindes.'],
-    ['Y', 'Exactement. Quatre hors position, plus deux.'],
-    ['Y', 'Troisième question. Un limper. Tu es au hijack avec roi-huit dépareillé ?'],
+    ['J', 'J’isole : cinq-cinq est dans la range du cut-off.'],
+    ['Y', 'Parfait. Troisième question. Un limper, tu as roi-huit dépareillé au hijack.'],
     ['P', 5],
     ['J', 'Je me couche.'],
-    ['Y', 'Parfait. On résume. Le limper est souvent faible : on l’isole avec les mains fortes. Trois en position, quatre des blindes, plus une par limper. On suit avec les petites paires et les connecteurs assortis. On couche les dépareillées moyennes. Et contre un seul limper, on mise souvent au flop. À bientôt !']
+    ['Y', 'Exact. On résume. Isoler : trois blindes en position, quatre des blindes, plus une par limper. Isole les mains fortes, suis avec les petites paires et les connecteurs assortis, couche les dépareillées moyennes. Entre douze et vingt blindes, isole à tapis. Et au club, à table pleine, on ne limpe pas. À bientôt !']
   ];
 
   L[10].podcast = [
@@ -2024,984 +1934,411 @@
     ['Y', 'Parfait. On résume. Une sur-relance mélange la valeur et des bluffs qui bloquent. Trois fois en position, quatre hors de position. Et quand on te sur-relance, suis les couleurs du club : rouge tu relances encore, vert tu paies, bleu tu te couches. As-valet dépareillé est bleu : tu le lâches. À bientôt !']
   ];
   L[13].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui : squeeze, quatre-bet, click back. Beaucoup d’anglais.'],
-    ['Y', 'Salut ! Trois armes de sur-relance. Chacune a son moment. On commence par la plus rentable : le squeeze.'],
-    ['J', 'C’est quoi, exactement ?'],
-    ['Y', 'Un joueur ouvre. Un autre paie. Et toi, derrière, tu sur-relances.'],
-    ['J', 'Et pourquoi c’est rentable ?'],
-    ['Y', 'Deux raisons. D’abord, le joueur qui a payé a rarement une très grosse main. Sinon, il aurait sur-relancé lui-même.'],
-    ['J', 'Et l’autre raison ?'],
-    ['Y', 'L’ouvreur est coincé. Il doit parler entre toi et le payeur. Même avec une main correcte, il se couche souvent. Et il y a déjà plein de jetons au milieu : l’ouverture, le call, les blindes.'],
-    ['J', 'Et tous ces jetons, je les ramasse.'],
-    ['Y', 'Quand tout le monde se couche, oui. Pour la taille : quatre fois l’ouverture, plus une grosse blinde par payeur.'],
-    ['J', 'Ouverture à deux, un call… quatre fois deux, huit, plus un. Neuf.'],
-    ['Y', 'Parfait. Et depuis les blindes, ajoute une ou deux grosses blindes. Tu seras hors de position.'],
+    ['J', 'Salut Yo ! Aujourd’hui, le squeeze, le quatre-bet et le click back.'],
+    ['Y', 'Salut ! Commençons par le squeeze. Un joueur ouvre, un autre paie, et toi, tu sur-relances. L’ouvreur se retrouve coincé entre toi et le payeur.'],
+    ['J', 'Pourquoi c’est si rentable ?'],
+    ['Y', 'Deux raisons. Le payeur a rarement une très grosse main : avec les as, il aurait sur-relancé. Et l’ouvreur doit craindre deux joueurs. Résultat : beaucoup d’abandons, et un pot déjà gros à ramasser.'],
+    ['J', 'Quelle taille ?'],
+    ['Y', 'Quatre fois l’ouverture, plus une blinde par payeur. Ouverture à deux, un payeur, tu es au bouton avec dame-dame : huit, plus un, neuf blindes. Depuis les blindes, une ou deux de plus, parce que tu joueras hors de position.'],
     ['J', 'Et avec quelles mains ?'],
-    ['Y', 'Comme toute sur-relance. La valeur : dix-dix et mieux, as-dame assorti et mieux, as-roi. Et en bluff : les petits as assortis, roi-neuf assorti.'],
-    ['J', 'Pas roi-valet ?'],
-    ['Y', 'Surtout pas. Si deux joueurs te paient avec roi-valet, tu joues un gros pot, hors de position, souvent dominé.'],
+    ['Y', 'Une range polarisée. La valeur : dix-dix et mieux, as-dame assortis, as-roi. Et des bluffs qui bloquent les as : as-cinq à as-deux assortis, roi-neuf assortis. Payées, elles ont encore des couleurs.'],
+    ['J', 'Et roi-valet dépareillé ?'],
+    ['Y', 'Surtout pas. Payé par deux joueurs, tu joues un gros pot dominé et hors de position. C’est l’erreur classique du squeeze.'],
     ['J', 'Et le quatre-bet ?'],
-    ['Y', 'C’est la sur-relance d’une sur-relance. Tu ouvres. On te sur-relance. Tu relances encore.'],
-    ['J', 'Combien ?'],
-    ['Y', 'Environ deux fois et quart en position. Deux fois et demie hors de position. On te sur-relance à huit ? Tu relances à dix-huit, vingt.'],
-    ['J', 'Et si je n’ai que trente-cinq grosses blindes ?'],
-    ['Y', 'Alors vingt grosses blindes, c’est déjà plus de la moitié de ton tapis. Tu ne pourras plus te coucher. Sous quarante grosses blindes, le quatre-bet devient un tapis. Directement.'],
-    ['J', 'C’est plus simple, en fait.'],
-    ['Y', 'Et ça enlève à l’adversaire le jeu après le flop.'],
-    ['J', 'Et le click back ?'],
-    ['Y', 'Une relance minimum en retour. Il mise mille. Tu relances à deux mille.'],
-    ['J', 'Ça coûte peu.'],
-    ['Y', 'À toi, oui. Mais regarde ce que ça lui offre. Il doit payer mille de plus, dans un pot déjà gros. Sa cote est énorme. Il paie presque toujours.'],
-    ['J', 'Donc pas pour bluffer.'],
-    ['Y', 'Jamais pour bluffer. Seulement avec une main très forte, contre un joueur agressif qui va relancer encore.'],
-    ['J', 'Et quand c’est moi qui me fais squeezer ?'],
-    ['Y', 'Tu es hors de position contre le squeezer. Et il reste un joueur derrière toi. Tu continues seulement avec dame-dame et mieux, as-roi, et quelques mains très fortes.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Au club. Blindes deux cents, quatre cents. Le cut-off ouvre à huit cents. Le bouton paie. Tu es en grosse blinde avec as-quatre de pique.'],
-    ['J', 'Je squeeze ?'],
-    ['Y', 'Oui. Environ dix grosses blindes. Quatre mille. Le cut-off se couche. Le bouton réfléchit… et se couche.'],
-    ['J', 'Et je ramasse tout.'],
-    ['Y', 'Deux mille six cents jetons, avec l’ante. Sans voir de flop. Et si le bouton avait payé, tu aurais un as, et un tirage possible.'],
+    ['Y', 'Face à un trois-bet, tu re-sur-relances à deux virgule deux fois le trois-bet si tu parles après lui au flop, deux fois et demie si tu parles avant. Trois-bet à huit blindes : quatre-bet à dix-huit ou vingt. Avec dames et mieux, as-roi, et as-cinq, as-quatre assortis en bluff. Et à quarante blindes et moins, le quatre-bet devient un tapis.'],
+    ['J', 'Et le click back ? Chez moi, c’est la relance minimum en retour.'],
+    ['Y', 'Exactement. Face à une mise de mille, tu relances à deux mille. Ça coûte peu, mais ça offre une cote énorme à l’adversaire. Donc on le garde pour une main très forte contre un joueur agressif, qui va relancer encore. Jamais en bluff : avec une telle cote, il paie presque toujours.'],
+    ['J', 'Et quand c’est moi qu’on squeeze ?'],
+    ['Y', 'Tu as ouvert, un joueur a payé, et quelqu’un squeeze derrière. Tu es hors de position, avec le payeur qui peut encore se réveiller. Continue plus serré que face à un simple trois-bet : dames et mieux, as-roi, quelques mains fortes. Neuf-neuf ou roi-dame assortis, qui payaient un trois-bet simple, deviennent souvent des abandons.'],
+    ['J', 'Et au club, avec nos tapis plus courts ?'],
+    ['Y', 'Entre vingt et trente blindes, le squeeze devient un tapis. C’est l’un des coups les plus rentables du tapis court. Exemple : ouverture à deux, un payeur, tu as vingt-cinq blindes avec as-dix assortis. Au milieu : deux, plus deux, plus les blindes et l’ante, six blindes et demie. Les deux joueurs doivent avoir une vraie main pour payer ton tapis. Tu ramasses très souvent sans combat.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. Ouverture à deux, un call. Taille de squeeze au bouton ?'],
+    ['Y', 'Première question. Ouverture à deux blindes, un payeur, tu es au bouton. Taille de squeeze ?'],
     ['P', 5],
-    ['J', 'Neuf grosses blindes.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Sous quarante grosses blindes, le quatre-bet devient quoi ?'],
+    ['J', 'Neuf blindes.'],
+    ['Y', 'Oui. Deuxième question. Trois-bet à huit blindes, tu quatre-bet en position. Taille ?'],
     ['P', 5],
-    ['J', 'Un tapis.'],
-    ['Y', 'Exactement.'],
-    ['Y', 'Troisième question. Pourquoi éviter le click back en bluff ?'],
+    ['J', 'Environ dix-huit blindes : deux virgule deux fois huit.'],
+    ['Y', 'Parfait. Troisième question. Pourquoi éviter le click back en bluff ?'],
     ['P', 5],
-    ['J', 'Parce qu’il paie presque toujours. Sa cote est trop bonne.'],
-    ['Y', 'Parfait. On résume. Le squeeze profite des jetons déjà au milieu : quatre fois l’ouverture, plus une par payeur. Valeur et petits as assortis. Le quatre-bet : deux fois et quart en position, et tapis sous quarante grosses blindes. Le click back : pour la valeur, seulement. À bientôt !']
+    ['J', 'Parce que la cote est trop bonne : il paie presque toujours.'],
+    ['Y', 'Exact. On résume. Squeeze : quatre fois l’ouverture plus une blinde par payeur, avec la valeur et les petits as assortis. Quatre-bet : deux virgule deux fois en position, deux fois et demie hors de position, tapis à quarante blindes et moins. Click back pour les très grosses mains, jamais en bluff. Squeezé, tu continues plus serré. Et au club, sous quarante blindes, le squeeze est un tapis. À bientôt !']
   ];
 
   L[16].podcast = [
-   [
-    "J",
-    "Salut Yo ! Aujourd’hui, les calculs. Je t’avoue que ce n’est pas mon truc."
-   ],
-   [
-    "Y",
-    "Salut ! Pas de panique. Il n’y a que quatre outils, et tous se font de tête. On commence par les outs. C’est quoi, un out ?"
-   ],
-   [
-    "J",
-    "Une carte qui me donne la meilleure main."
-   ],
-   [
-    "Y",
-    "Voilà. Un tirage couleur : neuf outs. Un tirage quinte par les deux bouts : huit. Un tirage ventral : quatre. Deux cartes plus hautes que le board : environ six."
-   ],
-   [
-    "J",
-    "Et comment je passe des outs aux pourcentages ?"
-   ],
-   [
-    "Y",
-    "La règle du deux et du quatre. Avec une carte à venir, outs fois deux. Avec deux cartes à venir, et seulement si tu es sûr de voir les deux, outs fois quatre."
-   ],
-   [
-    "J",
-    "Un tirage couleur au flop : neuf fois quatre, trente-six pour cent."
-   ],
-   [
-    "Y",
-    "Le vrai chiffre est trente-cinq. Et pour la turn seule : dix-neuf. Retiens aussi le gros tirage : couleur plus quinte par les deux bouts, quinze outs. Cinquante-quatre pour cent d’ici la river. Tu es favori contre une simple paire."
-   ],
-   [
-    "J",
-    "C’est la main pour faire tapis au flop."
-   ],
-   [
-    "Y",
-    "Exactement. Deuxième outil : l’équité requise. Combien de chances il te faut pour payer. La formule : ce que tu paies, divisé par le pot final."
-   ],
-   [
-    "J",
-    "Le pot final, c’est quoi exactement ?"
-   ],
-   [
-    "Y",
-    "Le pot avant sa mise, plus sa mise, plus ta paye. Exemple : pot de mille, il mise cinq cents. Tu paies cinq cents pour un pot final de deux mille. Il te faut vingt-cinq pour cent."
-   ],
-   [
-    "J",
-    "Et si j’ai un tirage couleur à la turn ?"
-   ],
-   [
-    "Y",
-    "Environ dix-neuf et demi pour cent. Moins que vingt-cinq : la paye directe perd. Sauf si tu comptes sur les cotes implicites."
-   ],
-   [
-    "J",
-    "Les jetons que je gagne après, quand je touche."
-   ],
-   [
-    "Y",
-    "Oui. Faisons le calcul. Pot de cent, il mise cinquante. Tu paies cinquante, avec dix-neuf virgule six pour cent. Pour que ce soit rentable, il faut qu’il te paie environ cinquante-cinq de plus à la river quand tu touches."
-   ],
-   [
-    "J",
-    "Et c’est réaliste ?"
-   ],
-   [
-    "Y",
-    "Trois conditions. Il reste assez de jetons derrière, ce qui est rarement le cas sous trente grosses blindes. Ton tirage est caché : une couleur sur trois cœurs se voit, une quinte ventrale beaucoup moins. Et l’adversaire est du genre à payer."
-   ],
-   [
-    "J",
-    "Et le contraire ?"
-   ],
-   [
-    "Y",
-    "Les cotes implicites inversées. Avec sept-quatre de cœur, tu touches ta couleur et tu perds contre une couleur plus haute. Tu gagnes peu quand tu as raison, tu perds beaucoup quand tu as tort."
-   ],
-   [
-    "J",
-    "Troisième outil ?"
-   ],
-   [
-    "Y",
-    "La fréquence de défense minimale. Quand l’adversaire mise, quelle part de tes mains dois-tu garder pour qu’il ne puisse pas bluffer avec tout ?"
-   ],
-   [
-    "J",
-    "Ça se calcule ?"
-   ],
-   [
-    "Y",
-    "Pot divisé par pot plus mise. Face à une mise d’un tiers du pot, tu gardes environ soixante-quinze pour cent de tes mains. La moitié du pot : soixante-sept. Le pot : cinquante."
-   ],
-   [
-    "J",
-    "Soixante-quinze pour cent face à un tiers ? C’est beaucoup."
-   ],
-   [
-    "Y",
-    "Oui. Parce que s’il mise un tiers, son bluff risque un pour gagner trois. Il lui suffit que tu te couches plus d’une fois sur quatre pour gagner avec n’importe quoi."
-   ],
-   [
-    "J",
-    "Mais au club, les joueurs bluffent peu."
-   ],
-   [
-    "Y",
-    "Tu as raison, et c’est la limite. Ce chiffre vaut contre quelqu’un qui bluffe juste. Contre un récréatif qui ne bluffe presque jamais, tu peux te coucher bien plus souvent. L’exercice « Face à une mise » travaille exactement ça."
-   ],
-   [
-    "J",
-    "Et pour mes propres bluffs ?"
-   ],
-   [
-    "Y",
-    "La même formule à l’envers. Ta mise divisée par le pot plus ta mise. Un bluff d’un tiers du pot doit marcher une fois sur quatre. La moitié du pot : une fois sur trois. Le pot : une fois sur deux."
-   ],
-   [
-    "J",
-    "Donc contre un joueur prudent, un petit bluff suffit."
-   ],
-   [
-    "Y",
-    "Exactement. Et contre celui qui paie tout, même les petits bluffs ne marchent pas assez. Dernier outil : la fold equity."
-   ],
-   [
-    "J",
-    "La chance qu’il se couche."
-   ],
-   [
-    "Y",
-    "Oui. Exemple. À la turn, pot de dix grosses blindes. Tu as un tirage couleur avec deux cartes hautes, environ trente-deux pour cent. Tu fais tapis vingt. Il se couche quarante pour cent du temps."
-   ],
-   [
-    "J",
-    "Et ça donne quoi ?"
-   ],
-   [
-    "Y",
-    "Quand il se couche, tu gagnes dix : en moyenne, plus quatre. Quand il paie, le pot fait cinquante, tu en gagnes trente-deux pour cent, soit seize, pour vingt misés. Ça fait moins deux virgule quatre en moyenne. Total : plus un virgule six."
-   ],
-   [
-    "J",
-    "Et sans la fold equity ?"
-   ],
-   [
-    "Y",
-    "Le même tapis perdrait quatre grosses blindes. C’est toute la différence entre payer un tirage et l’attaquer. Et c’est pour ça que le semi-bluff marche mal contre quelqu’un qui ne se couche jamais."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Pot de mille, il mise cinq cents. Équité requise ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Vingt-cinq pour cent."
-   ],
-   [
-    "Y",
-    "Oui. Deuxième question. Face à une mise de la moitié du pot, quelle part de tes mains gardes-tu ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Environ deux tiers."
-   ],
-   [
-    "Y",
-    "Parfait. Troisième question. Ton bluff fait un tiers du pot. Il doit marcher combien de fois ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Une fois sur quatre."
-   ],
-   [
-    "Y",
-    "Exact. On résume. Les outs, et la règle du deux et du quatre. L’équité requise : ce que tu paies divisé par le pot final. Les cotes implicites, avec leurs trois conditions. La défense minimale : pot divisé par pot plus mise. Et la fold equity, qui fait gagner les semi-bluffs. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, les calculs. J’ai un peu peur des maths.'],
+    ['Y', 'Salut ! Rassure-toi : toute décision de payer se résume à une comparaison. Ton équité, tes chances de gagner, contre l’équité requise par la cote. Deux nombres, c’est tout.'],
+    ['J', 'Commençons par mon équité.'],
+    ['Y', 'On compte tes outs : les cartes qui te donnent probablement la meilleure main. Tirage couleur : neuf outs. Quinte par les deux bouts : huit. Deux cartes hautes, comme as-roi sur huit-six-deux : environ six. Quinte ventrale : quatre.'],
+    ['J', 'Et comment je passe des outs aux pourcentages ?'],
+    ['Y', 'La règle du deux et du quatre. Une carte à venir : outs fois deux. Deux cartes à venir, si le tapis est déjà engagé : outs fois quatre. Tirage couleur au flop, tapis engagé : neuf fois quatre, trente-six, et le chiffre exact est trente-cinq.'],
+    ['J', 'Pourquoi « si le tapis est engagé » ?'],
+    ['Y', 'Parce que le quatre ne vaut que si tu vois les deux cartes. Si l’adversaire peut encore miser à la turn, compte seulement la prochaine carte : outs fois deux.'],
+    ['J', 'Et l’équité requise ?'],
+    ['Y', 'Ce que tu paies, divisé par le pot final, avec sa mise et ta paye. Face à un tiers du pot : vingt pour cent. La moitié : vingt-cinq. Le pot : trente-trois.'],
+    ['J', 'Un exemple complet ?'],
+    ['Y', 'Turn, pot de mille, il mise cinq cents. Tu as un tirage couleur. Tu paies cinq cents pour un pot final de deux mille : il te faut vingt-cinq pour cent. Ton tirage : neuf outs sur quarante-six cartes, dix-neuf virgule six. C’est moins : la paye directe perd.'],
+    ['J', 'Donc je me couche ?'],
+    ['Y', 'Sauf s’il y a des cotes implicites : ce que tu gagneras plus tard quand tu touches. Ici, il faut qu’il paie environ cinq cent cinquante de plus à la river quand ta couleur tombe. Trois conditions : des jetons derrière, un tirage caché, et un adversaire qui paie. Une calling station, pas un nit.'],
+    ['J', 'Et attention aux outs sales, c’est ça ?'],
+    ['Y', 'Oui. Une carte qui complète ton tirage mais donne une meilleure main à l’autre ne compte pas. Et avec un petit tirage couleur, sept-quatre de cœur, tu peux toucher et perdre contre une couleur plus haute : ce sont les cotes implicites inversées.'],
+    ['J', 'Et la défense minimale ?'],
+    ['Y', 'C’est l’autre côté. S’il mise la moitié du pot, son bluff risque un pour gagner deux : il lui suffit que tu te couches plus d’une fois sur trois. Donc tu gardes au moins deux tiers de tes mains. Face à un tiers du pot, trois quarts. Face au pot, la moitié.'],
+    ['J', 'Même contre un joueur du club qui ne bluffe jamais ?'],
+    ['Y', 'Non, et c’est le piège. Contre un récréatif qui ne bluffe presque jamais, tu peux te coucher bien plus souvent. Ce chiffre sert contre les joueurs qui bluffent.'],
+    ['J', 'Et pour mes bluffs à moi ?'],
+    ['Y', 'La même formule à l’envers : ta mise divisée par le pot plus ta mise. Un bluff d’un tiers du pot doit marcher une fois sur quatre. Un bluff du pot, une fois sur deux.'],
+    ['J', 'Et la fold equity ?'],
+    ['Y', 'Un tirage qui mise gagne de deux façons : l’adversaire se couche, ou il paie et tu touches. Exemple : turn, pot de dix, tu fais tapis vingt avec quinze outs. S’il se couche quarante pour cent du temps, ton tapis gagne environ une blinde et demie par coup. C’est le semi-bluff. Mais contre quelqu’un qui ne se couche jamais, il ne marche pas.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Pot de mille, il mise cinq cents. Équité requise ?'],
+    ['P', 5],
+    ['J', 'Vingt-cinq pour cent.'],
+    ['Y', 'Oui. Deuxième question. Tirage quinte par les deux bouts, une carte à venir. Équité environ ?'],
+    ['P', 5],
+    ['J', 'Seize pour cent, huit fois deux.'],
+    ['Y', 'Parfait. Troisième question. Ton bluff fait un tiers du pot. Il doit marcher au moins…'],
+    ['P', 5],
+    ['J', 'Une fois sur quatre.'],
+    ['Y', 'Exact. On résume. Outs fois deux pour une carte, fois quatre pour deux si le tapis est engagé. Équité requise : ta paye divisée par le pot final. Cotes implicites : jetons derrière, tirage caché, adversaire qui paie. Défense minimale contre ceux qui bluffent. Et le semi-bluff additionne fold equity et tirage. À bientôt !']
   ];
 
   L[17].podcast = [
-    ['J', 'Salut Yo ! Lire un board. Moi, je regarde surtout si j’ai touché.'],
-    ['Y', 'Salut ! C’est le réflexe de tout le monde. Mais la vraie question, au flop, c’est autre chose. Qui a le plus de mains fortes sur ces trois cartes ? Toi, ou lui ?'],
-    ['J', 'Mais je ne vois pas ses cartes.'],
-    ['Y', 'Non. Mais tu sais ce qu’il a pu jouer. On part toujours d’avant le flop. Tu as ouvert au cut-off. Qu’est-ce que tu as souvent ?'],
-    ['J', 'Des paires hautes, as-roi, as-dame, roi-dame…'],
-    ['Y', 'Voilà. Et la grosse blinde a payé. Elle aurait sur-relancé ses meilleures mains. Donc elle a quoi ?'],
-    ['J', 'Des mains moyennes. Des petites paires, des cartes assorties…'],
-    ['Y', 'Exactement. Maintenant, flop : roi, sept, deux. Couleurs différentes. Qui a le plus de mains fortes ?'],
-    ['J', 'Moi. J’ai les rois, les grosses paires.'],
-    ['Y', 'C’est ton board. Et sur sept, six, cinq ?'],
-    ['J', 'Euh… elle. Avec ses petites cartes.'],
-    ['Y', 'Bravo. Huit-quatre, six-cinq, les petites paires. C’est son board.'],
-    ['J', 'Et les textures, dans la leçon ?'],
-    ['Y', 'Il y en a quatre. Sec : des cartes éloignées, de couleurs différentes. Roi, sept, deux. Peu de tirages.'],
-    ['J', 'Connecté ?'],
-    ['Y', 'Des cartes proches. Neuf, huit, sept. Plein de quintes possibles. Ensuite, monotone : trois cartes de la même couleur. Et pairé : une paire au tableau. Huit, huit, trois.'],
+    ['J', 'Salut Yo ! Aujourd’hui, lire un board. Je regarde le flop, et souvent je ne sais pas quoi en penser.'],
+    ['Y', 'Salut ! Une seule question à te poser : qui a le plus de mains fortes sur ces trois cartes, toi ou ton adversaire ? Et pour y répondre, quatre questions, toujours dans le même ordre. Avec l’habitude, trois secondes.'],
+    ['J', 'Vas-y.'],
+    ['Y', 'Un : la carte la plus haute. As ou roi, c’est pour celui qui a relancé avant le flop. Pas de carte au-dessus du neuf, plutôt pour celui qui a payé. Deux : les cartes se suivent ? Neuf-huit-six, sept-six-cinq : il y a des quintes, les mains vont changer. Trois : combien de couleurs ? Quatre : une paire au tableau ?'],
+    ['J', 'Pourquoi les cartes hautes sont pour le relanceur ?'],
+    ['Y', 'Parce qu’il a les paires hautes, as-roi, as-dame. La grosse blinde, elle, aurait sur-relancé beaucoup de ces mains. Elle a plutôt les petites cartes connectées, sept-x, dix-sept, petites paires, assorties. Les flops bas sont pour elle.'],
+    ['J', 'Et les textures ?'],
+    ['Y', 'Quatre. Sèche : roi-sept-deux, trois couleurs, peu de tirages, qui mène au flop mène souvent à la river. Connectée : neuf-huit-sept, beaucoup de quintes et de tirages. Monotone : trois cœurs, la couleur est peut-être déjà faite. Pairée : huit-huit-trois, peu de mains ont touché.'],
     ['J', 'Et ça change quoi pour mes mises ?'],
-    ['Y', 'Sur un board sec avec une carte haute, mise souvent, et petit. Un tiers du pot. Tu as l’avantage, elle ne peut presque rien relancer.'],
-    ['J', 'Et sur un board connecté ?'],
-    ['Y', 'Checke plus souvent. Et quand tu mises, mise plus gros. Pour protéger tes paires, et faire payer les tirages.'],
-    ['J', 'Monotone ?'],
-    ['Y', 'Sans la couleur, ralentis. Beaucoup de mains te battent, ou ont un gros tirage.'],
-    ['J', 'Et pairé ?'],
-    ['Y', 'Peu de mains ont touché. Les petites mises fréquentes marchent bien.'],
-    ['J', 'Et l’avantage des nuts ?'],
-    ['Y', 'C’est avoir plus de mains très fortes que l’autre. Sur as, roi, quatre, qui a as-as, roi-roi, as-roi ?'],
-    ['J', 'Le relanceur. Elle les aurait sur-relancés.'],
-    ['Y', 'Voilà. Quand tu as l’avantage des nuts, tu peux te permettre de grosses mises. Même des surmises.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Tu ouvres au bouton avec as-dame de trèfle. La grosse blinde paie. Premier flop : roi, huit, trois. Tu n’as rien.'],
-    ['J', 'Mais c’est mon board. Je mise petit.'],
-    ['Y', 'Exactement. Un tiers. Elle se couchera souvent. Et tu as encore des cartes pour une paire d’as ou de dames. Deuxième flop : huit de cœur, sept de cœur, six de pique.'],
-    ['J', 'Son board. Je n’ai rien, pas de tirage…'],
-    ['Y', 'Tu checkes. Et tu prends ta carte gratuitement.'],
-    ['J', 'Même main, deux décisions opposées.'],
-    ['Y', 'C’est tout le sujet. Le quiz ?'],
-    ['Y', 'Première question. Roi, sept, deux en trois couleurs, ou neuf, huit, sept : lequel est sec ?'],
+    ['Y', 'Board favorable et sec : tu mises souvent et petit, un tiers du pot. Board défavorable et mouillé : tu mises moins souvent, et plus gros, soixante-six à soixante-quinze pour cent, avec tes mains fortes.'],
+    ['J', 'On fait des exemples ?'],
+    ['Y', 'Tu as ouvert, la grosse blinde a payé. Flop as-huit-trois, trois couleurs. Question un : un as, il te favorise. Question deux : cartes éloignées. Trois : trois couleurs. Sec. Tu mises un quart à un tiers du pot avec presque toute ta range.'],
+    ['J', 'Et neuf-huit-six avec deux cœurs ?'],
+    ['Y', 'Pas de carte haute : il la favorise. Connecté, deux cœurs : très mouillé. Elle a plein de sept-x et de petites paires. Tu mises moins souvent, plus gros, avec tes mains fortes.'],
+    ['J', 'Et roi-roi-quatre ?'],
+    ['Y', 'Pairé et haut : personne n’a rien la plupart du temps, et tu as plus de rois qu’elle. Petite mise fréquente. Mais attention : si elle relance gros, ne paie pas avec une petite paire.'],
+    ['J', 'Et l’avantage des nuts, c’est pareil que l’avantage de range ?'],
+    ['Y', 'Presque. L’avantage de range, c’est avoir globalement les meilleures mains. L’avantage des nuts, c’est avoir plus de mains très fortes : brelans, deux paires, quintes. Celui qui l’a peut miser gros. L’autre doit rester prudent.'],
+    ['J', 'Et à la turn ?'],
+    ['Y', 'Trois cas. La carte complète un tirage, un troisième cœur ou une carte de quinte : elle favorise souvent celui qui a payé, ralentis avec une main moyenne. Une carte haute, un as ou un roi : bonne carte pour le relanceur, il continue à miser, même sans l’avoir. Une carte blanche, un deux sur roi-neuf-cinq : rien ne change, celui qui menait continue.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Quel board est sec : roi-sept-deux ou neuf-huit-sept ?'],
     ['P', 5],
-    ['J', 'Roi, sept, deux.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Quel board favorise la grosse blinde : as, roi, quatre, ou sept, six, cinq ?'],
+    ['J', 'Roi-sept-deux.'],
+    ['Y', 'Oui. Deuxième question. Neuf-huit-six avec deux cœurs : qui est favorisé ?'],
     ['P', 5],
-    ['J', 'Sept, six, cinq.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Board monotone, tu n’as pas la couleur. Tu accélères ou tu ralentis ?'],
+    ['J', 'La grosse blinde, celle qui a payé.'],
+    ['Y', 'Parfait. Troisième question. La turn amène le troisième cœur, tu as une main moyenne. Tu…'],
     ['P', 5],
     ['J', 'Je ralentis.'],
-    ['Y', 'Parfait. On résume. Au flop, demande-toi qui a le plus de mains fortes. Les boards hauts sont pour le relanceur. Les boards bas et connectés, pour la grosse blinde. Sec : on mise souvent et petit. Connecté : on checke plus, et on mise plus gros. À bientôt !']
+    ['Y', 'Exact. On résume. Quatre textures : sèche, connectée, monotone, pairée. Les boards hauts pour le relanceur, les bas et connectés pour la grosse blinde. Quatre questions : la plus haute carte, les cartes qui se suivent, les couleurs, la paire. Et à la turn : tirage complété, on ralentit ; carte haute, le relanceur continue ; carte blanche, rien ne change. À bientôt !']
   ];
 
   L[19].podcast = [
-    ['J', 'Salut Yo ! La lecture de main. Le moment où je dis : il a as-roi.'],
-    ['Y', 'Salut ! Et c’est justement le piège. Mettre quelqu’un sur une seule main, c’est presque toujours faux.'],
-    ['J', 'Alors on fait comment ?'],
-    ['Y', 'On garde une range. Une liste de mains possibles. Et à chaque action, on enlève les mains qu’il n’aurait pas jouées comme ça.'],
-    ['J', 'On part d’où ?'],
-    ['Y', 'De sa position, et de ce qu’il fait avant le flop. Un joueur serré qui ouvre en UTG a environ dix pour cent des mains. Lesquelles, à ton avis ?'],
-    ['J', 'Les grosses paires, les as forts…'],
-    ['Y', 'Oui. Des paires de sept et plus, as-valet et mieux, roi-dame. Résume-le en une phrase dans ta tête. Et un récréatif qui limpe au bouton ?'],
-    ['J', 'Il peut avoir presque tout.'],
-    ['Y', 'Presque tout. Sauf les très grosses mains, qu’il aurait relancées.'],
-    ['J', 'Et après le flop ?'],
-    ['Y', 'Chaque action retire des mains. Flop : roi, sept, deux. Il mise la moitié du pot. Il garde quoi ?'],
-    ['J', 'Ses rois. Ses grosses paires.'],
-    ['Y', 'Et quelques bluffs, comme as-dame. Et s’il avait checké, puis payé ta mise ?'],
-    ['J', 'Une main moyenne ?'],
-    ['Y', 'Exactement. Une paire de sept. Une petite paire. Un tirage, s’il y en a un.'],
-    ['J', 'Et compter les combinaisons ? Je n’ai jamais compris.'],
-    ['Y', 'C’est plus simple qu’on croit. Une paire, comme huit-huit, existe de six façons. Une main assortie, comme as-roi de pique, de quatre façons : une par couleur. Une main dépareillée, de douze façons.'],
-    ['J', 'Et le tableau change ça ?'],
-    ['Y', 'Oui. Sur un flop avec un roi, il ne reste que trois rois dans le paquet. As-roi ne fait plus que quatre fois trois.'],
-    ['J', 'Douze.'],
-    ['Y', 'Voilà. Au lieu de seize.'],
-    ['J', 'Et à quoi ça sert, concrètement ?'],
-    ['Y', 'À décider à la river. Imagine. Tu comptes six combinaisons de valeur dans sa range. Et huit bluffs probables, des tirages ratés. Il mise le pot. Il te faut combien ?'],
-    ['J', 'Trente-trois pour cent.'],
-    ['Y', 'Et huit bluffs sur quatorze combinaisons, ça fait plus de la moitié. Tu paies sans hésiter.'],
-    ['J', 'Et si j’avais compté douze valeurs et trois bluffs ?'],
-    ['Y', 'Tu te couchais. C’est tout l’intérêt.'],
-    ['J', 'Et le profil du joueur ?'],
-    ['Y', 'C’est la dernière étape. Et au club, souvent la plus importante. Une grosse mise à la river d’un nit ?'],
-    ['J', 'C’est la valeur. Il ne bluffe pas.'],
-    ['Y', 'Et chez un maniac, tu paies plus large. Et un récréatif mise souvent selon sa main. Grosse mise, grosse main. Petite mise, main moyenne.'],
-    ['J', 'Une main complète ?'],
-    ['Y', 'Au club. Un joueur serré ouvre en UTG. Tu paies au bouton avec neuf-neuf. Sa range ?'],
-    ['J', 'Sept-sept et mieux, as-valet et mieux, roi-dame.'],
-    ['Y', 'Flop : dame, six, deux. Il mise un tiers. Tu paies. Turn : un quatre. Il checke. Toi aussi. River : un trois. Il mise gros.'],
-    ['J', 'Il checke la turn, puis mise gros…'],
-    ['Y', 'Chez un joueur serré, c’est souvent une dame qui contrôlait le pot. Ou un piège. Peu de bluffs.'],
-    ['J', 'Je me couche.'],
-    ['Y', 'Oui. Contre un joueur agressif, tu paierais. Le quiz ?'],
+    ['J', 'Salut Yo ! Aujourd’hui, la lecture de main. Deviner ce que l’autre a, c’est ça ?'],
+    ['Y', 'Salut ! Pas deviner : réduire. On ne cherche pas une main précise. On part de toutes les mains qu’il peut avoir, et on retire ce qu’il n’aurait pas joué ainsi. Quatre étapes.'],
+    ['J', 'La première ?'],
+    ['Y', 'Sa range avant le flop, selon sa place et son action. Un joueur serré qui ouvre U T G a environ dix pour cent des mains : paires moyennes et hautes, as forts, figures assorties. Note-la en une phrase : « U T G serré : sept-sept et mieux, as-valet et mieux, roi-dame. »'],
+    ['J', 'Et ensuite ?'],
+    ['Y', 'À chaque action, tu te demandes : qu’aurait-il fait autrement avec chaque main ? Il mise la moitié du pot sur roi-sept-deux : des rois, des paires hautes, quelques bluffs. Il checke puis paie : une main moyenne, une paire de sept, une petite paire.'],
+    ['J', 'Et la troisième étape ?'],
+    ['Y', 'Compter. Une paire, c’est six combinaisons. Une main assortie, quatre. Une dépareillée, douze. Et les cartes du tableau en retirent : avec un roi au flop, as-roi ne vaut plus que douze combinaisons au lieu de seize.'],
+    ['J', 'Et mes propres cartes aussi ?'],
+    ['Y', 'Oui, ce sont les bloqueurs. Tableau roi-huit-quatre, tu as roi-valet. Un roi au tableau, un dans ta main : il n’en reste que deux. As-roi ne fait plus que huit combinaisons. Moins de valeur chez lui, donc plus de bluffs en proportion.'],
+    ['J', 'Et la quatrième ?'],
+    ['Y', 'Ajuster au joueur. La même ligne ne veut pas dire la même chose chez tout le monde. Chez le nit, grosse mise à la river, c’est la valeur. Chez le maniaque, tu paies plus large. Et le récréatif fantasque mise selon sa main : grosse mise, grosse main.'],
+    ['J', 'On en fait une en entier ?'],
+    ['Y', 'Un habitué assez serré du club ouvre au cut-off, soixante blindes. Tu paies au bouton avec neuf-neuf. Avant le flop, sa range du club au cut-off : trente-cinq pour cent des mains. Large.'],
+    ['J', 'Flop ?'],
+    ['Y', 'Dame-sept-trois, il mise un tiers. Petite mise sur flop sec : il la fait avec presque toute sa range. Elle ne t’apprend presque rien. Tu paies.'],
+    ['J', 'Turn ?'],
+    ['Y', 'Un deux, il mise les deux tiers. Sa range se resserre : des dames, des paires plus hautes, quelques bluffs comme as-roi. Il a abandonné une partie des mains sans rien. Tu paies encore.'],
+    ['J', 'Et la river ?'],
+    ['Y', 'Un cinq, il mise le pot. Tu comptes. Sa valeur : as-dame, roi-dame, dame-valet, dame-dix, rois, as, brelans… une soixantaine de combinaisons. Ses bluffs : as-roi, as-valet ratés, mais un habitué serré abandonne la plupart en checkant. Il te faut trente-trois pour cent de bluffs : il en a bien moins. Tu te couches.'],
+    ['J', 'Avec neuf-neuf, ça fait mal.'],
+    ['Y', 'Mais c’est juste. Et pour t’entraîner : reprends chaque coup où tu as hésité, écris sa range rue par rue, et compare avec ce qu’il avait à l’abattage. Il y a aussi l’exercice « Lire la range adverse » dans l’appli.'],
+    ['J', 'Le quiz ?'],
     ['Y', 'Première question. Combien de combinaisons pour une paire servie ?'],
     ['P', 5],
     ['J', 'Six.'],
-    ['Y', 'Deuxième question. Flop roi, sept, deux. Combien de combinaisons d’as-roi ?'],
+    ['Y', 'Oui. Deuxième question. Flop roi-sept-deux. Combien de combinaisons d’as-roi restent possibles ?'],
     ['P', 5],
     ['J', 'Douze.'],
-    ['Y', 'Troisième question. Un nit mise gros à la river après avoir payé deux fois. Il a surtout quoi ?'],
+    ['Y', 'Parfait. Troisième question. Il checke puis paie au flop. Le plus souvent, il a…'],
     ['P', 5],
-    ['J', 'De la valeur.'],
-    ['Y', 'Parfait. On résume. Pars de la range d’avant le flop. Chaque action retire des mains. Compte les combinaisons : six pour une paire, quatre assortie, douze dépareillée. Et ajuste au profil. À bientôt !']
+    ['J', 'Une main moyenne.'],
+    ['Y', 'Exact. On résume. Pars de la range d’avant le flop selon sa place et son profil. Chaque action retire des mains. Compte les combinaisons, six pour une paire, quatre assortie, douze dépareillée, et pense à tes bloqueurs. Et ajuste au joueur. À bientôt !']
   ];
   L[20].podcast = [
-    ['J', 'Salut Yo ! La taille des mises. Moi, je mise gros quand j’ai une grosse main, et petit quand je bluffe.'],
-    ['Y', 'Salut ! Merci pour l’honnêteté. Parce que c’est exactement ce qu’on va changer. Si tu fais ça, un adversaire attentif n’a plus besoin de lire tes cartes.'],
-    ['J', 'Il lit mes jetons.'],
-    ['Y', 'Voilà. Ta taille de mise devient un panneau. « Attention, grosse main. »'],
-    ['J', 'Alors je choisis la taille selon quoi ?'],
-    ['Y', 'Selon le tableau, la position, la profondeur, l’adversaire. Jamais selon la force de ta main.'],
-    ['J', 'D’accord. Mais qu’est-ce qu’elle fait, exactement, la taille ?'],
-    ['Y', 'Elle fixe le prix pour l’adversaire. Plus tu mises gros, plus il lui faut de chances pour payer.'],
-    ['J', 'Des chiffres ?'],
-    ['Y', 'Trois repères. Mise d’un tiers du pot : il lui faut vingt pour cent. La moitié du pot : vingt-cinq. Le pot entier : trente-trois.'],
-    ['J', 'Et dans l’autre sens ?'],
-    ['Y', 'C’est la part de ses mains qu’il doit défendre pour que tu ne gagnes pas en bluffant avec n’importe quoi. Contre un tiers du pot, il doit défendre trois quarts de ses mains.'],
-    ['J', 'Trois quarts ! Contre une petite mise ?'],
-    ['Y', 'Oui. Une petite mise l’oblige à payer avec presque tout. Une grosse mise lui permet de se coucher plus souvent. Mais elle te coûte plus cher quand il paie.'],
-    ['J', 'Et selon le tableau ?'],
-    ['Y', 'Tableau sec et haut, comme roi, sept, deux : petit. Un quart à un tiers du pot.'],
-    ['J', 'Pourquoi petit ?'],
-    ['Y', 'Tu as l’avantage. Il a peu de tirages. Inutile de payer cher pour qu’il se couche.'],
-    ['J', 'Et un tableau avec des tirages ?'],
-    ['Y', 'Valet, dix, huit avec deux cœurs ? Deux tiers du pot. Tu fais payer cher les tirages. Et tu protèges tes paires.'],
-    ['J', 'Et à plusieurs ?'],
-    ['Y', 'La moitié, deux tiers. On en reparle au chapitre trente-deux.'],
-    ['J', 'Et quand j’ai une très grosse main ?'],
-    ['Y', 'Là, on pense au tapis. Tu veux tout mettre au milieu en trois mises. Tu choisis une taille constante. La même fraction du pot à chaque rue.'],
-    ['J', 'Un exemple ?'],
-    ['Y', 'Pot de dix grosses blindes au flop. Il vous reste quatre-vingt-dix derrière. Si tu mises environ quatre-vingts pour cent du pot à chaque rue : un peu plus de huit au flop, vingt-deux à la turn, et le reste à la river.'],
-    ['J', 'Et chaque mise paraît normale.'],
-    ['Y', 'Voilà. Et pourtant, tout l’argent finit au milieu.'],
-    ['J', 'Mais au club, les joueurs ne regardent pas mes tailles.'],
-    ['Y', 'Très juste. C’est l’exception. Contre les récréatifs qui paient selon leur main, grossis tes mises de valeur. Ils paieront deux tiers aussi facilement qu’un tiers. Contre les bons joueurs en ligne, garde des tailles qui ne disent rien.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Tu ouvres au cut-off. La grosse blinde paie. Flop : roi, sept, deux. Tu as as-roi. Tu mises combien ?'],
-    ['J', 'Un tiers du pot.'],
-    ['Y', 'Oui. Et avec dame-valet en bluff, sur ce même tableau ?'],
-    ['J', 'Un tiers aussi.'],
-    ['Y', 'Exactement. Il ne peut pas faire la différence. Maintenant : valet de cœur, dix de cœur, huit de trèfle. Tu as dame-dame.'],
-    ['J', 'Deux tiers. Il y a plein de tirages.'],
-    ['Y', 'Parfait. Maintenant, les repères du club. Lionel les donne selon le tableau et le type de main. Prends un pot de six grosses blindes.'],
-    ['J', 'Vas-y.'],
-    ['Y', 'La donk bet, ou la reprise de lead : la moitié du pot. Tu as payé en grosse blinde, tu parles en premier, et tu mises vers le relanceur. Trois grosses blindes. Mais seulement sur un tableau bas et connecté, qui t’aide plus que lui.'],
-    ['J', 'Et avec un tirage ?'],
-    ['Y', 'Tirage, bluff ou semi-bluff : entre vingt-cinq et trente-cinq pour cent. Dame-valet de cœur sur dix, sept, deux avec deux cœurs : une et demie à deux grosses blindes. Ça coûte peu, et si on te paie, tu gardes tes outs.'],
-    ['J', 'Et un tableau sec ?'],
-    ['Y', 'Vingt-cinq à trente-trois pour cent. Pareil sur un tableau pairé, ou trois cartes de la même couleur. Deux grosses blindes.'],
-    ['J', 'Et quand j’ai une main forte sur un tableau à tirages ?'],
-    ['Y', 'Soixante-six à soixante-quinze pour cent. Quatre à quatre et demie. Tu fais payer cher les tirages.'],
-    ['J', 'Et à plusieurs ?'],
-    ['Y', 'La moitié à deux tiers, pour la valeur. Et le check-raise : deux fois et demie sa mise sur un tableau sec, trois à quatre fois sur un tableau à tirages. Il mise deux, tu relances à cinq, ou à six ou huit.'],
-    ['J', 'Je les retrouve où ?'],
-    ['Y', 'Dans le cours, chapitre vingt, avec un exemple pour chaque taille. Le quiz ?'],
-    ['Y', 'Première question. Mise de la moitié du pot. Quelle équité faut-il pour payer ?'],
+    ['J', 'Salut Yo ! Aujourd’hui, le sizing. Je mise toujours un peu au hasard.'],
+    ['Y', 'Salut ! Alors on va mettre des repères. D’abord, pourquoi la taille compte : elle fixe le prix que paie l’adversaire, et la part de bluffs que tu peux te permettre.'],
+    ['J', 'Le prix pour lui ?'],
+    ['Y', 'Plus tu mises gros, plus il lui faut d’équité pour payer. Un tiers du pot : vingt pour cent. La moitié : vingt-cinq. Le pot : trente-trois. Deux fois le pot : quarante.'],
+    ['J', 'Et les repères du club au flop ?'],
+    ['Y', 'Prenons un pot de six blindes. Board sec avec une carte haute, pairé ou monotone : vingt-cinq à trente-trois pour cent, deux blindes, avec presque toute ta range. Roi-sept-deux, as-huit-trois, huit-huit-trois.'],
+    ['J', 'Et avec une main forte sur un board à tirages ?'],
+    ['Y', 'Soixante-six à soixante-quinze pour cent, quatre blindes. Top paire bon kicker, overpaire, deux paires sur valet-dix-huit avec deux cœurs : tu fais payer cher les tirages.'],
+    ['J', 'Et quand c’est moi qui ai le tirage ?'],
+    ['Y', 'Le repère du club : vingt-cinq à trente-cinq pour cent. Dame-valet de cœur sur dix-sept-deux avec deux cœurs : ça coûte peu, et si on te paie, tu gardes tes outs.'],
+    ['J', 'Mais alors on lit ma main avec la taille ?'],
+    ['Y', 'Bonne remarque. Au club, la plupart des joueurs ne lisent pas les tailles : ces repères rapportent plus qu’une taille unique. Mais face à un joueur attentif, qui remarque que tes tirages misent petit, garde une même taille sur un board donné, pour tes mains fortes et tes tirages. Sinon tes tailles deviennent un panneau indicateur.'],
+    ['J', 'Et avec une très grosse main ?'],
+    ['Y', 'Sur board sec, petit : un tiers, deux blindes. Sept-sept sur roi-sept-deux : garde-le dans le coup, puis grossis à la turn et à la river. Sur board à tirages, au contraire, gros.'],
+    ['J', 'Et à plusieurs adversaires ?'],
+    ['Y', 'Cinquante à soixante-six pour cent, surtout pour la valeur. Presque pas de bluffs, sauf les gros tirages.'],
+    ['J', 'Et la donk bet, quand j’ai payé et que je mise en premier ?'],
+    ['Y', 'La moitié du pot, sur un board bas et connecté qui t’aide plus que lui. Neuf-huit-quatre avec neuf-huit. Jamais sur roi-sept-deux, qui est son board à lui.'],
+    ['J', 'Et le check-raise ?'],
+    ['Y', 'Deux virgule deux à deux virgule cinq fois la mise sur board sec ; trois à quatre fois sur board à tirages. Il mise deux blindes sur roi-sept-deux : tu relances à cinq.'],
+    ['J', 'Et la surmise ?'],
+    ['Y', 'Rare. Plus que le pot, quand tu as les meilleures mains possibles et l’autre peu de mains fortes. Le solveur la fait avec une overpaire sur huit-sept-quatre. On la garde pour plus tard.'],
+    ['J', 'Et pour arriver à tapis à la river ?'],
+    ['Y', 'Le sizing géométrique : une même proportion à chaque rue. Pot de dix, quatre-vingt-dix derrière : environ quatre-vingt-trois pour cent du pot à chaque rue, et tu es à tapis à la river.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Mise de la moitié du pot : équité requise pour payer ?'],
     ['P', 5],
     ['J', 'Vingt-cinq pour cent.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Mise d’un tiers. Quelle part de ses mains doit-il défendre ?'],
+    ['Y', 'Oui. Deuxième question. Top paire bon kicker sur valet-dix-huit avec deux cœurs, pot de six. Taille ?'],
     ['P', 5],
-    ['J', 'Trois quarts.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Au club, une donk bet se fait à quelle taille ?'],
+    ['J', 'Quatre blindes, les deux tiers à trois quarts.'],
+    ['Y', 'Parfait. Troisième question. Pourquoi garder la même taille contre un joueur attentif ?'],
     ['P', 5],
-    ['J', 'La moitié du pot.'],
-    ['Y', 'Bravo. Quatrième question. Tirage couleur, en semi-bluff. Quelle taille ?'],
-    ['P', 5],
-    ['J', 'Vingt-cinq à trente-cinq pour cent du pot.'],
-    ['Y', 'Parfait. On résume. La taille fixe le prix pour l’adversaire. Les repères du club : donk bet ou reprise de lead, la moitié du pot. Tirage, bluff ou semi-bluff, vingt-cinq à trente-cinq pour cent. Tableau sec, un quart à un tiers. Main forte sur un tableau à tirages, deux tiers à trois quarts. Avec une très grosse main, une taille constante pour arriver au tapis. À bientôt !']
+    ['J', 'Pour qu’il ne lise pas ma main.'],
+    ['Y', 'Exact. On résume. Board sec, pairé ou monotone : un quart à un tiers. Main forte sur board à tirages : deux tiers à trois quarts. Tirage au club : un quart à un tiers. À plusieurs, la moitié aux deux tiers. Check-raise deux fois et demie sur sec, trois à quatre fois sur tirages. Et contre un joueur attentif, une taille par board. Tous ces repères sont dans le chapitre écrit, avec un exemple pour chaque taille. À bientôt !']
   ];
 
   L[21].podcast = [
-    ['J', 'Salut Yo ! Le flop. Moi, je mise à chaque fois que j’ai relancé avant.'],
-    ['Y', 'Salut ! C’est ce qu’on appelle la mise de continuation. Contre un seul joueur faible, elle gagne souvent. Mais sur certains tableaux, et contre plusieurs joueurs, elle coûte cher.'],
-    ['J', 'Alors quand miser ?'],
-    ['Y', 'Ça dépend du tableau. Tu te souviens du chapitre dix-sept ? Qui a le plus de mains fortes ?'],
-    ['J', 'Sur un tableau haut, c’est moi, le relanceur.'],
-    ['Y', 'Voilà. Roi, sept, deux. Ou as, huit, trois. Là, tu mises souvent. Et petit : un tiers du pot. Avec tes bonnes mains comme avec tes mains ratées.'],
-    ['J', 'Et sur un tableau bas ?'],
-    ['Y', 'Huit, sept, cinq, avec deux cœurs. Qui a le plus de mains fortes ?'],
-    ['J', 'La grosse blinde. Ses six-quatre, ses petites paires…'],
-    ['Y', 'Donc tu checkes plus souvent. Et quand tu mises, tu mises plus gros. Deux tiers. Avec tes vraies mains et tes gros tirages.'],
-    ['J', 'Et as-roi sans cœur, sur ce tableau ?'],
-    ['Y', 'Tu checkes, le plus souvent.'],
-    ['J', 'Et le nombre de joueurs ?'],
-    ['Y', 'C’est le deuxième grand facteur. Contre un seul joueur, tu peux miser souvent. Il a raté deux fois sur trois. Contre deux, tu bluffes nettement moins. Contre trois ou plus, tu mises surtout pour la valeur.'],
-    ['J', 'Parce que quelqu’un a souvent touché.'],
-    ['Y', 'Exactement. Au club, c’est l’erreur classique : miser à quatre sur un tableau connecté. On brûle des jetons.'],
-    ['J', 'Et quand c’est moi qui défends ?'],
-    ['Y', 'On reprend nos deux outils. Le prix, et la part de mains à défendre. Face à un tiers du pot, il te faut vingt pour cent. Et tu dois défendre environ trois quarts de tes mains.'],
-    ['J', 'Trois quarts, encore.'],
-    ['Y', 'Sinon, ton adversaire gagne de l’argent en misant petit avec n’importe quoi.'],
-    ['J', 'Un exemple chiffré ?'],
-    ['Y', 'Pot de mille deux cents. Il mise quatre cents. Tu paies quatre cents, pour un pot final de deux mille. Ça fait combien ?'],
-    ['J', 'Vingt pour cent.'],
-    ['Y', 'Une paire moyenne a ça. Un tirage couleur aussi. Un simple tirage ventral, non : environ dix-sept pour cent. Seul, ce n’est pas assez.'],
-    ['J', 'Et le check-raise ?'],
-    ['Y', 'C’est ton arme de défenseur. Tu checkes. Il mise. Tu relances.'],
-    ['J', 'Avec quoi ?'],
-    ['Y', 'Tes meilleures mains : double paire, brelan. Et tes gros tirages, couleur plus quinte. Surtout sur les tableaux bas, qui te favorisent. Environ trois fois sa mise.'],
+    ['J', 'Salut Yo ! Aujourd’hui, le flop : le c-bet et la défense.'],
+    ['Y', 'Salut ! Le c-bet, c’est la mise au flop de celui qui a relancé avant le flop. Et la règle tient en une phrase : souvent et petit sur les boards qui t’avantagent, moins souvent et plus gros sur ceux qui avantagent l’autre.'],
+    ['J', 'On regarde les chiffres du solveur ?'],
+    ['Y', 'Bouton contre grosse blinde, quarante blindes, flop roi-huit-trois. Le bouton mise soixante pour cent du temps, petit. Sa top paire mise presque quatre fois sur cinq. Ses mains sans rien bluffent soixante-treize pour cent. Et ses as hauteur ? Seulement trente-six pour cent.'],
+    ['J', 'Attends, les mains sans rien bluffent plus que l’as hauteur ?'],
+    ['Y', 'Oui, et c’est la grande leçon. L’as hauteur gagne souvent au check, et un bluff ne ferait coucher que des mains plus faibles que lui. Les mains sans rien, elles, ne gagnent jamais au check : elles bluffent.'],
+    ['J', 'Et sur un board bas ?'],
+    ['Y', 'Huit-sept-quatre, deux cœurs. Le bouton checke la moitié de ses mains. Ses overpaires font souvent une surmise, ses tirages couleur misent trois quarts du pot ou plus, et ses paires moyennes checkent.'],
+    ['J', 'Et avec plusieurs adversaires ?'],
+    ['Y', 'Moins de bluffs. Contre un, tu mises souvent. Contre deux, tu réduis nettement. Contre trois ou plus, surtout la valeur, et plus gros. C-better à chaque fois à plusieurs sur un board connecté, c’est brûler des jetons.'],
+    ['J', 'Passons à la défense. Il me mise un tiers du pot.'],
+    ['Y', 'Pot de mille deux cents, il mise quatre cents. Tu paies quatre cents pour un pot final de deux mille : vingt pour cent. Une paire moyenne ou un tirage couleur suffisent. Une ventrale seule, non.'],
+    ['J', 'Et combien de mains je garde ?'],
+    ['Y', 'Environ les trois quarts face à un tiers du pot. Mais au flop, tu peux te coucher un peu plus. Sur roi-huit-trois, face à un tiers, la grosse blinde du solveur se couche trente-neuf pour cent. Face à trois quarts du pot, cinquante-deux. Et sur huit-sept-quatre, face à un tiers, seulement vingt-sept : c’est son flop.'],
+    ['J', 'Et quand est-ce que je relance ?'],
+    ['Y', 'Avec tes meilleures mains, deux paires, brelan, et tes gros tirages, surtout sur les boards bas. Sur huit-sept-quatre avec un tirage couleur, la grosse blinde relance quatre-vingt-deux pour cent du temps, dont un quart directement à tapis. Taille : deux fois et demie la mise sur board sec, trois à quatre fois sur board à tirages.'],
     ['J', 'Et face à une surmise au flop ?'],
-    ['Y', 'C’est rare. Et souvent, c’est très fort ou c’est un bluff. Face à deux fois le pot, il te faut quarante pour cent. Paie avec tes mains fortes et tes gros tirages. Couche tes paires moyennes. Sauf contre un maniac.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Tu es en grosse blinde avec six-cinq de pique. Le bouton ouvre, tu paies. Flop : sept de pique, quatre de cœur, deux de pique.'],
-    ['J', 'Tirage quinte par les deux bouts, et tirage couleur !'],
-    ['Y', 'Quinze cartes. Tu checkes. Il mise un tiers.'],
-    ['J', 'Check-raise ?'],
-    ['Y', 'Parfait. Trois fois sa mise. Il peut se coucher tout de suite. Et s’il paie, tu es souvent favori. Tableau bas, gros tirage, défenseur : tout est réuni.'],
-    ['J', 'Avant le quiz, on peut regarder ce que dit le solveur ?'],
-    ['Y', 'Oui, avec des vrais chiffres. Bouton contre grosse blinde, quarante blindes. Flop roi, huit, trois, sans tirage. La grosse blinde checke.'],
-    ['J', 'Le bouton mise souvent ?'],
-    ['Y', 'Six fois sur dix, le plus souvent un tiers du pot. Avec une top paire, près de quatre fois sur cinq. Et sans rien du tout, sept fois sur dix : ce sont ses bluffs.'],
-    ['J', 'Et avec as hauteur, comme as-cinq ?'],
-    ['Y', 'Il checke, six fois sur dix. Parce que as hauteur gagne souvent si personne ne mise. Et un bluff ne ferait coucher que des mains plus faibles.'],
-    ['J', 'Donc on bluffe avec les mains qui ne valent rien.'],
-    ['Y', 'Exactement. Maintenant, flop huit, sept, quatre, avec deux cœurs. Là, le bouton checke une fois sur deux.'],
-    ['J', 'Pourquoi ?'],
-    ['Y', 'Parce que ce flop aide la grosse blinde : elle a plein de petites cartes. Alors le bouton checke ses paires moyennes. Et quand il mise, il mise gros : plus que le pot avec ses overpaires, trois quarts du pot ou plus avec ses tirages couleur.'],
-    ['J', 'Et côté grosse blinde, je défends comment ?'],
-    ['Y', 'Sur roi, huit, trois, face à un tiers du pot, tu te couches quatre fois sur dix. Tes petites paires paient presque toujours. Face à trois quarts du pot, tu te couches plus d’une fois sur deux.'],
-    ['J', 'Et sur huit, sept, quatre ?'],
-    ['Y', 'Face à un tiers du pot, tu ne te couches qu’un peu plus d’une fois sur quatre. Et avec un tirage couleur, tu relances plus de huit fois sur dix. Le flop est pour toi.'],
+    ['Y', 'Elle est rare et polarisée : grosse main ou bluff. Face à deux fois le pot, il te faut quarante pour cent. Paie avec les mains fortes et les gros tirages, couche les paires moyennes, sauf contre un maniaque.'],
     ['J', 'Et au club ?'],
-    ['Y', 'Beaucoup misent au flop à chaque fois. Sur les flops bas, défends plus large et relance tes tirages. Mais quand un joueur du club fait check-relance, crois-le : c’est presque toujours deux paires ou mieux.'],
+    ['Y', 'Beaucoup de joueurs misent à chaque flop. Défends plus large sur les flops bas, et relance tes tirages couleur : ils ont souvent manqué. Mais le check-raise d’un récréatif, c’est deux paires ou mieux le plus souvent : couche tes paires moyennes.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. Tu as relancé au cut-off. Flop roi, sept, deux. Quelle taille ?'],
+    ['Y', 'Première question. Tu as relancé au cut-off, la grosse blinde paie, flop roi-sept-deux. Taille de c-bet la plus courante ?'],
     ['P', 5],
     ['J', 'Un tiers du pot.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Huit, sept, cinq avec deux cœurs. Tu as as-roi sans cœur. Que fais-tu le plus souvent ?'],
+    ['Y', 'Oui. Deuxième question. Il mise un tiers du pot. Équité requise ?'],
     ['P', 5],
-    ['J', 'Je checke.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Il mise un tiers du pot. Quelle part de tes mains dois-tu défendre ?'],
+    ['J', 'Vingt pour cent.'],
+    ['Y', 'Parfait. Troisième question. Roi-huit-trois, tu as as-cinq de trèfle au bouton. Le solveur, le plus souvent…'],
     ['P', 5],
-    ['J', 'Environ trois quarts.'],
-    ['Y', 'Parfait. On résume. Tableau sec et haut : mise petite et fréquente. Tableau bas et connecté : check plus souvent, et mises plus grosses. Plus il y a d’adversaires, moins on bluffe. Vingt pour cent face à un tiers du pot. Et le check-raise avec les meilleures mains et les gros tirages. À bientôt !']
+    ['J', 'Checke : l’as hauteur gagne souvent au check.'],
+    ['Y', 'Exact. On résume. Board sec et haut : c-bet petit et fréquent, et ce sont les mains sans rien qui bluffent. Board bas et connecté : on checke plus et on mise plus gros. Plus il y a d’adversaires, moins on bluffe. En défense : vingt pour cent face à un tiers du pot, on relance ses tirages couleur sur les flops bas. Et au club, le check-raise d’un récréatif, c’est du lourd. À bientôt !']
   ];
 
   L[25].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, la turn. Franchement, c’est juste la quatrième carte, non ?'],
-    ['Y', 'Salut ! Justement. C’est la carte que la plupart des joueurs jouent en pilote automatique. Au flop, on a des repères. À la river, on réfléchit, parce que c’est la fin. Et la turn, on la traverse sans plan.'],
-    ['J', 'Et c’est grave ?'],
-    ['Y', 'C’est souvent là que le pot devient gros. Regarde. Tu ouvres, la grosse blinde paie. Il y a environ cinq grosses blindes au flop. Tu mises la moitié, elle paie. À la turn, il y en a déjà presque onze.'],
-    ['J', 'Et si je mise encore ?'],
-    ['Y', 'Deux tiers du pot, c’est plus de sept grosses blindes d’un coup. Et à la river, une mise de plus t’envoie presque à tapis.'],
-    ['J', 'Donc la turn, c’est le moment de décider.'],
-    ['Y', 'Voilà. Est-ce que ta main vaut trois mises ? Après, il est souvent trop tard.'],
-    ['J', 'Alors je continue à miser quand ?'],
-    ['Y', 'On le voit sur une main. Tu es au bouton avec valet-dix de pique. Tu relances, la grosse blinde paie. Flop : huit de pique, sept de carreau, deux de trèfle. Tu mises un tiers, elle paie.'],
-    ['J', 'Je n’ai rien. Hauteur valet.'],
-    ['Y', 'Pas de paire, d’accord. Mais un neuf te donne la quinte. C’est un tirage ventral. Et la turn… l’as de pique.'],
-    ['J', 'Un as. Je n’en ai pas…'],
-    ['Y', 'Regarde mieux. Tu as deux piques en main. Il y en a deux au tableau.'],
-    ['J', 'Ah ! Tirage couleur !'],
-    ['Y', 'Neuf piques, plus les trois neufs qui ne sont pas des piques. Douze cartes. Environ vingt-quatre pour cent de toucher. Et surtout, l’as fait peur à la grosse blinde.'],
-    ['J', 'Pourquoi ? Elle peut avoir un as.'],
-    ['Y', 'Réfléchis à sa range. As-roi, as-dame : beaucoup de joueurs les auraient sur-relancés. Et un petit as, elle l’aurait souvent lâché au flop. Toi, au bouton, tu as plein d’as.'],
-    ['J', 'Donc l’as m’aide, moi.'],
-    ['Y', 'Il aide ta range bien plus que la sienne. C’est une bonne carte pour miser une deuxième fois.'],
-    ['J', 'Combien ?'],
-    ['Y', 'Deux tiers du pot. Sept grosses blindes pour en gagner onze. Il faut qu’elle se couche un peu moins de quatre fois sur dix pour que ce soit rentable.'],
-    ['J', 'Et si elle paie ?'],
-    ['Y', 'Tu as encore vingt-quatre pour cent de toucher. C’est un semi-bluff. Deux façons de gagner.'],
-    ['J', 'Et si la turn avait été un sept ?'],
-    ['Y', 'C’est l’inverse. Le sept double le tableau. Et c’est elle qui a payé avec des sept, des petites paires. La carte l’aide, elle. Avec valet-dix sans tirage couleur, tu checkes.'],
-    ['J', 'Donc la question à chaque turn…'],
-    ['Y', 'Cette carte aide qui ? Ma range, ou la sienne ? Si c’est la tienne, et que tu as des chances en plus, continue. Si c’est la sienne, ralentis.'],
-    ['J', 'Et avec une vraie main ? Une paire d’as ?'],
-    ['Y', 'Même logique. Paire d’as, sans cœur. La turn amène le troisième cœur. Tu mises gros ?'],
-    ['J', 'Euh… non ?'],
-    ['Y', 'Non. Les mains qui paient une grosse mise te battent souvent. Tu ralentis. Tu mises petit, ou tu checkes.'],
-    ['J', 'Et la surmise ? Miser plus que le pot ?'],
-    ['Y', 'À la turn, ça marche sur une carte blanche, quand tu as plus de mains très fortes que lui. Tu as le brelan, la double paire. Lui a surtout des paires moyennes. Une surmise lui pose un problème énorme.'],
-    ['J', 'Et si c’est moi qui prends une surmise ?'],
-    ['Y', 'Tu comptes. Face à une fois et demie le pot, il te faut environ trente-huit pour cent. Contre un nit, tu te couches. Contre un joueur qui bluffe beaucoup, tu paies.'],
-    ['J', 'Et si personne n’a misé au flop ?'],
-    ['Y', 'Si tu as checké en position, et qu’il checke encore la turn, il a montré deux fois de la faiblesse. C’est le moment de miser, même avec une main moyenne.'],
-    ['J', 'Avant le quiz, des exemples du solveur ?'],
-    ['Y', 'Allez. Bouton contre grosse blinde, quarante blindes. Flop roi, huit, trois. Le bouton a misé un tiers du pot, la grosse blinde a payé. Pot de neuf blindes, il en reste trente-six.'],
-    ['J', 'Et la turn ?'],
-    ['Y', 'Un deux de carreau. Une carte qui ne change presque rien. La grosse blinde checke.'],
-    ['J', 'Le bouton mise ?'],
-    ['Y', 'Avec sa top paire, neuf fois sur dix, et le plus souvent la taille du pot. Avec une paire moyenne ou as hauteur, il checke presque toujours.'],
-    ['J', 'Pourquoi aussi gros avec la top paire ?'],
-    ['Y', 'Parce qu’à quarante blindes, une mise du pot à la turn prépare le tapis à la river. Trois rues de valeur.'],
+    ['J', 'Salut Yo ! Aujourd’hui, la turn.'],
+    ['Y', 'Salut ! La turn, c’est la rue où le pot devient gros. Exemple, pot simple à quarante blindes : cinq et demie au flop, un tiers payé, plus de neuf à la turn. Et si les deux tiers sont payés à la turn, plus de vingt et un à la river. Chaque mise engage une grande part du tapis.'],
+    ['J', 'Donc il faut décider maintenant ?'],
+    ['Y', 'Oui : est-ce que ta main vaut trois rues de valeur ? Et pour ta deuxième mise, le double barrel, une seule question : la carte t’aide, ou elle l’aide ?'],
+    ['J', 'Une carte qui m’aide, c’est quoi ?'],
+    ['Y', 'Un as ou un roi sur huit-six-deux. Elle améliore ta range de relanceur bien plus que celle du défenseur. Mais un sept sur huit-six-deux complète ses tirages : ta main sans équité ne fera coucher personne.'],
+    ['J', 'Et les tailles du club à la turn ?'],
+    ['Y', 'Après un tiers payé au flop, le pot fait environ dix blindes. Double barrel sur une carte qui t’aide : la moitié aux trois quarts. Valeur sur un board à tirages : deux tiers à trois quarts, ou le pot à quarante blindes, pour préparer le tapis. Tirage avec beaucoup d’outs : la moitié aux deux tiers. Main moyenne, ou paire haute quand la couleur rentre : check. Ces repères attendent encore la validation de Lionel.'],
+    ['J', 'Et que dit le solveur ?'],
+    ['Y', 'Roi-huit-trois, turn deux de carreau, une carte blanche. Pot de neuf, trente-six derrière. Le bouton mise sa top paire à cent pour cent, le pot ou tapis. Son tirage couleur part à tapis quatre-vingt-neuf pour cent. Sa paire moyenne checke quatre-vingt-quatre, son as hauteur quatre-vingt-treize.'],
     ['J', 'Et si la turn est un as ?'],
-    ['Y', 'Là, regarde bien. Ta paire de rois du flop devient une paire moyenne. Le solveur la checke à chaque fois.'],
-    ['J', 'Ah oui, je n’y aurais pas pensé.'],
-    ['Y', 'C’est l’erreur classique : jouer sa main du flop au lieu de regarder le nouveau tableau.'],
-    ['J', 'Et en défense, face à une mise du pot à la turn ?'],
-    ['Y', 'La grosse blinde se couche à peu près une fois sur deux. Top paire : elle paie presque toujours. Paire moyenne : c’est serré, elle paie un peu plus d’une fois sur deux. Petite paire : elle se couche sept fois sur dix.'],
-    ['J', 'Et si personne n’a misé au flop ?'],
-    ['Y', 'Alors la grosse blinde peut miser la turn. Avec ses paires moyennes, huit fois sur dix. Le bouton a checké le flop : il a rarement un roi.'],
-    ['J', 'Et si elle checke encore ?'],
-    ['Y', 'Le bouton mise deux fois sur trois. Le pot est là, personne n’en veut vraiment : il le prend.'],
-    ['J', 'On fait le quiz ?'],
-    ['Y', 'Première question. Tu as relancé et misé au flop huit, six, deux. La turn est un roi. Bonne carte pour miser encore ?'],
+    ['Y', 'Relis ta main sur le nouveau tableau. Sa paire d’as mise toujours. Mais sa paire de rois est devenue une paire moyenne : elle checke quatre-vingt-douze pour cent du temps.'],
+    ['J', 'Et la surmise à la turn ?'],
+    ['Y', 'Sur une carte blanche, quand tu as l’avantage des nuts. Un deux sur roi-neuf-quatre, tu as plus de rois et de brelans que lui : une fois deux à une fois et demie le pot, avec tes meilleures mains et quelques tirages. Et face à une surmise d’une fois et demie le pot, il te faut environ trente-huit pour cent.'],
+    ['J', 'Et face à une mise du pot ?'],
+    ['Y', 'En grosse blinde, turn deux de carreau : la top paire paie quatre-vingt-sept pour cent. La paire moyenne, cinquante-huit, c’est serré. La petite paire se couche deux fois sur trois. Et les mains sans rien se couchent soixante-dix pour cent, avec quelques tapis-bluffs.'],
+    ['J', 'Et si le flop a été checké des deux côtés ?'],
+    ['Y', 'Le check du flop montre souvent de la faiblesse : la turn est le moment de prendre le pot. Après roi-huit-trois checké, turn deux, la grosse blinde mise presque une fois sur deux, et quatre-vingts pour cent avec ses paires moyennes : le check du bouton a montré qu’il n’avait souvent pas de roi.'],
+    ['J', 'Et l’erreur classique ?'],
+    ['Y', 'Continuer à bluffer à la turn sur une carte qui aide clairement l’adversaire, juste parce qu’on a misé au flop.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Tu as relancé avant le flop et misé huit-six-deux. Turn : un as. Bon moment pour une deuxième mise ?'],
     ['P', 5],
-    ['J', 'Oui. Le roi aide ma range.'],
-    ['Y', 'Exactement.'],
-    ['Y', 'Deuxième question. Face à une mise du pot, quelle équité te faut-il ?'],
+    ['J', 'Oui : la carte m’aide.'],
+    ['Y', 'Oui. Deuxième question. Face à une surmise d’une fois et demie le pot, il te faut environ…'],
     ['P', 5],
-    ['J', 'Trente-trois pour cent.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Troisième question. Paire d’as sans cœur. La turn amène le troisième cœur. Tu accélères ou tu ralentis ?'],
+    ['J', 'Trente-huit pour cent.'],
+    ['Y', 'Parfait. Troisième question. Tu as roi-dame sur roi-huit-trois, la turn est un as. Ta paire de rois…'],
     ['P', 5],
-    ['J', 'Je ralentis.'],
-    ['Y', 'Parfait. On résume. À la turn, le pot devient gros : décide si ta main vaut trois mises. Continue sur les cartes qui aident ta range, surtout avec des tirages. Ralentis sur celles qui aident la sienne, même avec une belle paire. Et l’exercice « Outs et cote » t’attend dans S’entraîner. À bientôt !']
+    ['J', 'Est devenue une paire moyenne : je checke.'],
+    ['Y', 'Exact. On résume. À la turn, le pot est gros : décide si ta main vaut trois rues. Double barrel sur les cartes qui t’aident. Carte blanche : la top paire mise gros, la paire moyenne et l’as hauteur checkent. Une carte haute peut déclasser ta top paire. Face au pot : la top paire paie, la paire moyenne est serrée, la petite paire se couche. À bientôt !']
   ];
 
   L[28].podcast = [
-    ['J', 'Salut Yo ! La river. Le moment où je me pose le plus de questions.'],
-    ['Y', 'Salut ! C’est normal. C’est la dernière décision, et souvent la plus chère. Mais la river a un avantage énorme.'],
-    ['J', 'Lequel ?'],
-    ['Y', 'Plus aucune carte à venir. Ta main ne changera plus. Donc on peut la ranger dans une de trois cases.'],
-    ['J', 'Trois cases ?'],
-    ['Y', 'Valeur : ta main bat la plupart des mains qui vont payer. Attrape-bluff : elle bat ses bluffs, mais perd contre ses vraies mains. Et bluff : elle ne gagne presque jamais si on montre.'],
-    ['J', 'Et chaque case a son action ?'],
-    ['Y', 'Oui. La valeur mise. L’attrape-bluff checke, et décide s’il paie. Le bluff mise, ou abandonne.'],
-    ['J', 'Comment je sais si ma main est de la valeur ?'],
-    ['Y', 'Une question. Si je mise et qu’il paie, est-ce que je gagne plus d’une fois sur deux ? Pas contre toutes ses mains. Contre celles qui paient.'],
-    ['J', 'Et si oui ?'],
-    ['Y', 'Tu mises. C’est là que les joueurs serrés perdent beaucoup. Ils checkent des mains qui auraient été payées par pire.'],
-    ['J', 'Même avec une paire moyenne ?'],
-    ['Y', 'Ça dépend de l’adversaire. Contre un joueur qui paie large, une petite mise avec une top paire moyenne rapporte. Il paie avec sa deuxième paire, sa petite paire.'],
-    ['J', 'Et contre un nit ?'],
-    ['Y', 'Il ne paie qu’avec mieux. Tu checkes.'],
-    ['J', 'Et les bluffs ?'],
-    ['Y', 'Les meilleurs bluffs sont des tirages ratés. Des mains qui ne gagnent jamais en checkant. Et encore mieux : qui bloquent ses meilleures mains.'],
-    ['J', 'Bloquent ?'],
-    ['Y', 'Le tableau a trois piques. Tu as l’as de pique, sans la couleur. Il ne peut pas avoir la couleur à l’as. Tu enlèves sa meilleure main.'],
-    ['J', 'Malin. Et je bluffe souvent ?'],
-    ['Y', 'Pour une mise du pot, à peu près une mise sur trois peut être un bluff. Deux de valeur pour un bluff. Mais au club, contre des joueurs qui paient beaucoup, on bluffe moins que ça.'],
-    ['J', 'Et l’erreur à éviter ?'],
-    ['Y', 'Bluffer avec une paire moyenne qui gagnait souvent en checkant. Tu as une paire de huit. En checkant, tu gagnes souvent. Si tu mises, les mains pires se couchent, les meilleures paient.'],
-    ['J', 'J’ai transformé une main gagnante en main perdante.'],
-    ['Y', 'Exactement. Les paires moyennes, à la river, sont des attrape-bluffs. Pas des bluffs.'],
-    ['J', 'Et quand c’est lui qui mise, et que j’ai un attrape-bluff ?'],
-    ['Y', 'Deux étapes. Un : le prix. Face à une mise du pot, trente-trois pour cent. Deux : combien de bluffs il a vraiment.'],
-    ['J', 'Et ça dépend du joueur.'],
-    ['Y', 'Voilà. Un nit qui a payé deux fois et mise gros : presque jamais de bluff. Couche-toi. Un joueur agressif : beaucoup. Paie plus large. Et un récréatif qui mise petit : souvent une main moyenne. Tu paies.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Tu ouvres au bouton avec dame-valet de cœur. La grosse blinde paie. Flop : dix de pique, neuf de pique, deux de carreau. Tu as un tirage quinte. Tu mises, elle paie.'],
-    ['J', 'Et la turn ?'],
-    ['Y', 'Quatre de trèfle. Tu checkes. River : as de pique. Tu as raté. Hauteur dame. Elle checke.'],
-    ['J', 'Je ne gagne jamais en checkant.'],
-    ['Y', 'Exactement. Et l’as fait peur. Elle avait souvent une paire de neuf ou de dix. Tu peux miser les deux tiers. Et si ton valet avait été le valet de pique ?'],
-    ['J', 'Je bloquerais une partie de ses couleurs. Encore mieux.'],
-    ['Y', 'Parfait. Le quiz ?'],
-    ['Y', 'Première question. Une paire moyenne qui bat les bluffs, mais pas la valeur ?'],
+    ['J', 'Salut Yo ! Aujourd’hui, la river. C’est là que je perds le plus de jetons.'],
+    ['Y', 'Salut ! Normal : c’est la rue des gros pots. Mais il y a une bonne nouvelle : plus de carte à venir, ta main ne changera plus. Chaque main se range dans une de trois familles.'],
+    ['J', 'Lesquelles ?'],
+    ['Y', 'La valeur : ta main bat la plupart des mains qui paieront, tu mises. Le bluff-catcher : elle bat ses bluffs mais perd contre sa valeur, tu checkes et tu décides si tu paies. Et le bluff : elle ne gagne presque jamais à l’abattage, soit tu bluffes, soit tu lâches le pot.'],
+    ['J', 'Et comment je classe ma main ?'],
+    ['Y', 'Trois questions. Que bat ma main ? S’il paie, avec quoi ? Et si je checke, que fait-il ? Si la plupart des mains qui paieraient sont moins bonnes, tu mises pour la valeur. Si seules les meilleures paieraient, tu checkes.'],
+    ['J', 'Et les tailles du club ?'],
+    ['Y', 'Valeur forte : deux tiers à trois quarts du pot. Valeur fine : un quart à quarante pour cent, contre un joueur qui paie large. Mise de blocage, hors de position avec une main moyenne : vingt à trente-trois pour cent. Et ton bluff prend la même taille que ta valeur forte, sinon ta taille trahit ta main. Ces repères attendent encore la validation de Lionel.'],
+    ['J', 'Un exemple de valeur fine ?'],
+    ['Y', 'Tableau dix-sept-quatre-deux, river neuf. Tu as as-dix, tu as misé flop et turn, un récréatif a payé deux fois. Il paie avec ses dix plus faibles, ses paires de sept, ses neuf qui viennent de toucher. Ce qui te bat : deux paires, brelans, la quinte. Tu bats bien plus de mains qui paient : petite mise.'],
+    ['J', 'Et si je checke pour ne pas perdre plus ?'],
+    ['Y', 'C’est l’erreur classique. Contre un joueur qui paie, chaque river checkée avec une main de valeur est un gain laissé sur la table.'],
+    ['J', 'Et mes bluffs ?'],
+    ['Y', 'Les meilleurs : des tirages manqués qui bloquent ses payes. L’as de pique sur un board à trois piques retire ses couleurs à l’as : il a moins de mains pour payer. Et ne bluffe jamais avec une paire moyenne qui gagnait souvent au check : tu transformes une main qui gagne en main qui perd.'],
+    ['J', 'Et face à une grosse mise ?'],
+    ['Y', 'Pot de vingt, il mise quinze. Tu paies quinze pour un pot final de cinquante : il te faut trente pour cent de bluffs dans sa range. S’il a dix combinaisons de valeur et cinq de bluff, cinq sur quinze, trente-trois pour cent : tu paies de justesse. S’il n’a que deux bluffs, tu te couches.'],
+    ['J', 'Et au club ?'],
+    ['Y', 'La plupart des grosses mises à la river sont de la valeur. Pour payer, il te faut une raison précise : un tirage manqué qui colle à sa ligne, un joueur connu pour bluffer, une taille qui ne ressemble pas à ses mises de valeur.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Une paire moyenne qui bat les bluffs mais pas la valeur, c’est…'],
     ['P', 5],
-    ['J', 'Un attrape-bluff.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Trois piques au tableau. Meilleur bluff : un tirage raté avec l’as de pique, ou une paire de deux ?'],
+    ['J', 'Un bluff-catcher.'],
+    ['Y', 'Oui. Deuxième question. Meilleur bluff à la river sur un board à trois piques ?'],
     ['P', 5],
-    ['J', 'L’as de pique.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Un nit mise gros à la river. Tu as un attrape-bluff.'],
+    ['J', 'Une main avec l’as de pique.'],
+    ['Y', 'Parfait. Troisième question. Pot de vingt, il mise quinze. Part de bluffs nécessaire pour payer ?'],
     ['P', 5],
-    ['J', 'Je me couche.'],
-    ['Y', 'Parfait. On résume. À la river, range ta main : valeur, attrape-bluff, ou bluff. Mise pour la valeur si tu bats plus de la moitié des mains qui paient. Bluffe avec des tirages ratés qui bloquent. Jamais avec une paire qui gagnait en checkant. Et avec un attrape-bluff, compare le prix aux vrais bluffs du joueur. À bientôt !']
+    ['J', 'Trente pour cent.'],
+    ['Y', 'Exact. On résume. Valeur, bluff-catcher ou bluff. Trois questions : que bat ma main, avec quoi paie-t-il, que fait-il si je checke. Valeur fine contre ceux qui paient large. Bluffs avec bloqueurs, de la même taille que ta valeur. Et pour payer, compare la part de bluffs nécessaire aux vrais bluffs du joueur. À bientôt !']
   ];
   L[31].podcast = [
-    ['J', 'Salut Yo ! Le SPR. Encore un sigle.'],
-    ['Y', 'Salut ! Celui-là est précieux. Il te dit, avant même le flop, quelles mains pourront aller à tapis.'],
-    ['J', 'Ça se calcule comment ?'],
-    ['Y', 'Tu prends le tapis qui reste. Le plus petit des deux. Et tu le divises par le pot au flop.'],
-    ['J', 'Un exemple ?'],
-    ['Y', 'Tu ouvres à deux et demie. Le bouton sur-relance à huit. Tu paies. Les blindes se sont couchées. Le pot au flop fait environ dix-sept grosses blindes et demie.'],
-    ['J', 'Et il nous reste ?'],
-    ['Y', 'Vous aviez cent. Il vous reste quatre-vingt-douze. Quatre-vingt-douze divisé par dix-sept et demie : environ cinq.'],
-    ['J', 'Et ça me dit quoi, cinq ?'],
-    ['Y', 'Combien de mises il faut pour mettre tout l’argent au milieu. Avec cinq, deux mises suffisent. Avec dix-sept, il en faut trois grosses.'],
-    ['J', 'Et donc ?'],
-    ['Y', 'Donc voilà les repères. Sous trois : top paire bon kicker, et mieux, part à tapis sans hésiter. De trois à six : une overpaire, une top paire forte s’engagent. De six à treize : il faut une double paire ou mieux. Au-dessus de treize : les mains moyennes contrôlent le pot.'],
+    ['J', 'Salut Yo ! Le SPR… encore un sigle.'],
+    ['Y', 'Salut ! Mais un sigle très utile. Le SPR, c’est ton tapis restant divisé par le pot au flop. Il te dit à l’avance quelles mains peuvent partir à tapis.'],
+    ['J', 'Un exemple de calcul ?'],
+    ['Y', 'Cent blindes. Tu relances à deux et demie, le bouton sur-relance à huit, tu paies. Pot au flop : huit plus huit plus les blindes, dix-sept et demie. Il te reste quatre-vingt-douze. Quatre-vingt-douze divisé par dix-sept et demie : environ cinq.'],
+    ['J', 'Et ça me dit quoi ?'],
+    ['Y', 'Plus il est bas, moins il te faut de main pour mettre ton tapis. Sous trois : top paire bon kicker et mieux, tapis sans hésiter. De trois à six : overpaire et top paire forte s’engagent. De six à treize : il faut double paire ou mieux. Au-dessus de treize : les mains moyennes contrôlent le pot, seuls brelans, quintes et couleurs veulent tout jouer.'],
     ['J', 'Et les valeurs habituelles ?'],
-    ['Y', 'À cent grosses blindes, une ouverture payée : environ dix-sept. Un pot sur-relancé : environ cinq. Un pot quatre-bet : environ deux.'],
-    ['J', 'Et en tournoi ?'],
-    ['Y', 'Les tapis sont plus courts. Donc les SPR sont plus bas. À trente grosses blindes, même une simple ouverture payée tourne autour de six.'],
-    ['J', 'Donc en pot sur-relancé, ma top paire vaut plus cher.'],
-    ['Y', 'Exactement. L’erreur classique, c’est de jouer une top paire en checkant et en payant, dans un pot sur-relancé, avec un SPR de quatre.'],
-    ['J', 'Et pourquoi c’est une erreur ?'],
-    ['Y', 'Tu laisses passer de la valeur. Tu offres des cartes gratuites. Et à la fin, tu paies quand même ton tapis à la river, contre une range plus forte. Avec un SPR de quatre, une top paire bon kicker prépare le tapis dès le flop.'],
-    ['J', 'Et la différence entre celui qui sur-relance et celui qui paie ?'],
-    ['Y', 'Celui qui sur-relance a une range plus forte. Sur un tableau avec un as ou un roi, il mise souvent et petit. Celui qui paie a une range plafonnée.'],
-    ['J', 'Plafonnée ?'],
-    ['Y', 'Il aurait relancé encore avec les as et les rois. Donc il ne les a presque jamais. Face à une grosse mise sur un tableau effrayant, il ne doit pas tout payer.'],
+    ['Y', 'À cent blindes : environ dix-sept en pot simple, cinq en pot trois-bet, deux en pot quatre-bet.'],
+    ['J', 'Et au club, avec nos ouvertures à deux blindes ?'],
+    ['Y', 'Ouverture à deux payée par la grosse blinde, avec l’ante : cinq blindes et demie au flop. À cent blindes, SPR de dix-huit. À quarante, sept. À trente, cinq. Autrement dit : à trente blindes, une top paire forte suffit pour mettre tout ton tapis contre un seul adversaire.'],
+    ['J', 'Et comment j’arrive à tapis à trente blindes ?'],
+    ['Y', 'En deux mises. La moitié du pot au flop, environ trois blindes. Puis le pot à la turn, environ onze. Il te reste à peine douze blindes : le tapis à la river, ou même dès la turn, devient naturel.'],
+    ['J', 'Et dans un pot trois-bet ?'],
+    ['Y', 'Celui qui a sur-relancé a la range la plus forte. Il fait des c-bets fréquents et petits sur les boards avec as ou roi, et avec une main de valeur, il prépare le tapis dès le flop. Celui qui a payé a une range plafonnée : il aurait quatre-bet les as et les rois. Face à une grosse mise sur un board effrayant, il ne paie pas tout.'],
+    ['J', 'Et l’erreur classique ?'],
+    ['Y', 'Jouer une top paire en check-call dans un pot trois-bet, avec un SPR de quatre. Tu perds la valeur et tu offres des cartes gratuites. À ce SPR, top paire bon kicker, c’est une main d’engagement.'],
     ['J', 'Et la surmise ?'],
-    ['Y', 'Avec un SPR de deux ou trois, une surmise au flop, c’est un tapis. Et c’est souvent la meilleure taille avec une main forte : tu ne laisses aucune carte gratuite.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Tournoi en ligne. Tu as trente-cinq grosses blindes au cut-off. Tu ouvres à deux. Le bouton paie. Les blindes se couchent. Avec les antes, il y a environ six grosses blindes et demie au milieu. Il te reste trente-trois.'],
-    ['J', 'SPR d’à peu près cinq.'],
-    ['Y', 'Bravo. Tu as as-roi. Flop : roi, neuf, quatre.'],
-    ['J', 'Top paire, meilleur kicker, SPR cinq… c’est une main d’engagement.'],
-    ['Y', 'Exactement. Tu mises la moitié du pot. Il paie. Turn : une petite carte. Tu mises encore. Et à la river, ton tapis part facilement.'],
-    ['J', 'Et avec cent grosses blindes ?'],
-    ['Y', 'SPR de quinze. La même main devrait contrôler le pot. Tu vois, c’est la profondeur qui décide. Le quiz ?'],
-    ['Y', 'Première question. Pot de vingt grosses blindes au flop. Il te reste quatre-vingt-dix. SPR ?'],
+    ['Y', 'Avec un SPR de deux ou trois, la surmise au flop met simplement tapis : souvent la meilleure taille avec une main forte, elle évite une carte gratuite. Avec un SPR haut, garde-la pour la turn ou la river, quand tu as l’avantage des nuts.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Pot au flop vingt blindes, il te reste quatre-vingt-dix. SPR ?'],
     ['P', 5],
     ['J', 'Quatre et demi.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. SPR de deux, en pot quatre-bet, avec top paire bon kicker.'],
+    ['Y', 'Oui. Deuxième question. SPR typique d’un pot trois-bet à cent blindes ?'],
     ['P', 5],
-    ['J', 'J’engage mon tapis.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Tu as payé une sur-relance. Ta range est forte, ou plafonnée ?'],
+    ['J', 'Environ cinq.'],
+    ['Y', 'Parfait. Troisième question. SPR de quinze avec top paire kicker moyen. Ton plan ?'],
     ['P', 5],
-    ['J', 'Plafonnée.'],
-    ['Y', 'Parfait. On résume. Le SPR, c’est le tapis divisé par le pot au flop. Environ dix-sept, cinq, et deux, selon le pot. SPR bas : les paires fortes s’engagent. SPR haut : il faut une double paire. Et en tournoi, les tapis courts font des SPR bas : tes top paires valent plus cher. À bientôt !']
+    ['J', 'Contrôler le pot.'],
+    ['Y', 'Exact. On résume. SPR : tapis restant divisé par le pot au flop. Pot simple dix-sept, pot trois-bet cinq, pot quatre-bet deux. SPR bas : les paires fortes s’engagent. SPR haut : il faut double paire ou mieux. Et au club, à trente blindes, la top paire forte va à tapis. À bientôt !']
   ];
 
   L[32].podcast = [
-    ['J', 'Salut Yo ! Les pots à plusieurs. Au club, c’est presque tous les coups.'],
-    ['Y', 'Salut ! Exactement. Et c’est là que beaucoup de joueurs serrés perdent leur avantage. Parce qu’ils jouent un pot à quatre comme un pot à deux.'],
-    ['J', 'Qu’est-ce qui change, concrètement ?'],
-    ['Y', 'Un chiffre pour commencer. Au flop, contre un seul adversaire, il a au moins une paire une fois sur deux. Contre trois adversaires, plus de huit fois sur dix.'],
-    ['J', 'Huit fois sur dix ? Donc quelqu’un a presque toujours touché.'],
-    ['Y', 'Voilà. Conséquence numéro un : on bluffe beaucoup moins. Conséquence numéro deux : il faut une meilleure main pour miser et pour payer.'],
-    ['J', 'Et avant le flop ? Mes grosses mains valent moins ?'],
-    ['Y', 'Elles gagnent moins souvent, mais elles restent très fortes. À quatre joueurs, chacun a droit à un quart du pot. As-roi gagne trente-neuf pour cent contre trois mains au hasard. Dame-dame, cinquante-quatre.'],
-    ['J', 'Bien au-dessus du quart.'],
-    ['Y', 'Oui. Alors avec les grosses mains, on relance, pour réduire le nombre de joueurs. Moins il y a d’adversaires, plus elles gagnent souvent.'],
-    ['J', 'Et les petites paires ?'],
-    ['Y', 'Deux-deux tombe à vingt-deux pour cent contre trois. Huit-sept assortis, vingt-six. Ils sont autour de leur part. Mais quand ils touchent un brelan ou une couleur, ils gagnent un énorme pot.'],
-    ['J', 'Donc ces mains aiment entrer pas cher, à plusieurs.'],
-    ['Y', 'Exactement. Petites paires, connecteurs assortis, as assortis. Et à l’inverse, les mains comme roi-valet dépareillé, dame-dix, as-neuf…'],
-    ['J', 'Elles sont mauvaises ?'],
-    ['Y', 'Sur le papier, roi-valet a même plus d’équité que huit-sept assortis. Mais quand il touche une paire, il est souvent dominé. Et il fait rarement une couleur ou une quinte. Ce sont les mains qui perdent le plus d’argent dans les pots à plusieurs.'],
-    ['J', 'Passons au flop. Je relance avec roi-dame, trois joueurs paient. Flop roi, sept, deux.'],
-    ['Y', 'Top paire, bon kicker. Contre un adversaire, tu gagnes quatre-vingt-sept pour cent. Contre trois, encore soixante-huit. Tu mises pour la valeur.'],
-    ['J', 'Et si j’ai neuf-neuf sur ce flop ?'],
-    ['Y', 'Là, c’est différent. Contre un adversaire, soixante-treize pour cent : tu mises. Contre trois, quarante pour cent : tu checkes. C’est exactement le genre de main qui coûte cher quand on oublie qu’on est à quatre.'],
-    ['J', 'Et quelle taille quand je mise ?'],
-    ['Y', 'La moitié aux deux tiers du pot. Il y a plus de tirages en face, il faut les faire payer cher. Une petite mise à quatre fait payer tout le monde.'],
-    ['J', 'Et mes tirages, justement ?'],
-    ['Y', 'Ils prennent de la valeur. As-cinq de cœur sur roi, huit de cœur, trois. Tirage couleur max. Contre trois adversaires, tu gardes quarante-six pour cent. Avec autant d’argent dans le pot, tu paies sans hésiter, et tu peux même relancer pour grossir le pot.'],
-    ['J', 'Mais le semi-bluff ?'],
-    ['Y', 'Il marche moins bien. Avec trois joueurs, il est rare que tout le monde se couche. Tu mises ton tirage pour grossir le pot, pas pour faire coucher.'],
-    ['J', 'Et un petit tirage couleur, au sept ?'],
-    ['Y', 'Prudence. Contre trois joueurs, une couleur plus haute est souvent déjà là quand la tienne rentre. Tu perds un gros pot avec une belle main. C’est pour ça qu’on préfère les as assortis.'],
-    ['J', 'En ligne, il y a souvent trois limpers avant moi. Je fais quoi ?'],
-    ['Y', 'Ça dépend de ta main. Avec une main forte, paires de neuf et plus, as-roi, as-dame, tu relances pour isoler. Trois blindes, plus une par limper. Avec trois limpers, six blindes.'],
-    ['J', 'Et avec cinq-cinq ?'],
-    ['Y', 'Tu limpes derrière. Tu entres pas cher dans un pot à plusieurs, exactement ce que ta main aime. Si tu touches ton brelan, tu gagnes un gros pot.'],
-    ['J', 'Et roi-valet dépareillé ?'],
-    ['Y', 'Ne limpe pas. Relance si tu es en position et que les limpers sont faibles, sinon couche-toi. C’est la main piège des pots à plusieurs.'],
-    ['J', 'Dernière chose : quelqu’un mise devant moi, et il reste deux joueurs derrière.'],
-    ['Y', 'Paie plus serré. Un joueur derrière peut encore relancer, et tu te retrouves coincé. Et au club, une mise dans un pot à quatre, c’est souvent une vraie main. Une relance au flop à plusieurs, c’est presque toujours deux paires ou mieux.'],
-    ['J', 'Donc je me couche plus.'],
-    ['Y', 'Avec tes mains moyennes, oui. Avec tes tirages max et tes grosses mains, tu continues.'],
-    ['J', 'On fait le quiz ?'],
+    ['J', 'Salut Yo ! Aujourd’hui, les pots à plusieurs joueurs.'],
+    ['Y', 'Salut ! Le multiway. Un chiffre pour commencer : contre trois adversaires, l’un d’eux a au moins une paire au flop plus de huit fois sur dix. Contre un seul, une fois sur deux.'],
+    ['J', 'Donc je bluffe moins.'],
+    ['Y', 'Beaucoup moins. Et tu mises pour la valeur avec des mains plus fortes. Une main qui gagne à deux peut perdre à quatre.'],
+    ['J', 'Un exemple ?'],
+    ['Y', 'Roi-dame sur roi-sept-deux : quatre-vingt-sept pour cent contre un adversaire, soixante-huit contre trois. Encore une mise. Mais neuf-neuf sur le même flop : soixante-treize contre un, quarante contre trois. À deux tu mises, à quatre tu checkes.'],
+    ['J', 'Et quelles mains aiment le multiway ?'],
+    ['Y', 'Celles qui font des mains très fortes : petites paires, connecteurs assortis, as assortis. Brelan, quinte, couleur max : elles gagnent les gros pots. Et le piège, ce sont les dépareillées moyennes : roi-valet, dame-dix, as-neuf. Roi-valet a trente-quatre pour cent contre trois mains, ça paraît correct, mais ses paires sont souvent dominées, et elle fait rarement couleur ou quinte.'],
+    ['J', 'Et la part équitable ?'],
+    ['Y', 'À quatre, chacun a droit à un quart du pot. Une main est bonne si elle gagne plus que sa part. Dame-dame : cinquante-quatre pour cent contre trois mains, largement au-dessus : relance-la pour réduire le nombre de joueurs.'],
+    ['J', 'Et mon c-bet à plusieurs ?'],
+    ['Y', 'Plus gros : la moitié aux deux tiers du pot, pour faire payer cher les tirages. Un petit c-bet fait payer tout le monde. Et pas de c-bet en bluff avec as-roi sans rien sur neuf-huit-six à quatre : quelqu’un a presque toujours touché.'],
+    ['J', 'Et les tirages ?'],
+    ['Y', 'Un tirage max adore les pots à plusieurs. As-cinq de cœur sur roi-huit-trois avec deux cœurs : quarante-six pour cent contre trois adversaires, la cote est excellente. Tu paies, et tu relances parfois pour grossir le pot. Mais le semi-bluff marche moins : à trois, il est rare que tout le monde se couche. Et méfie-toi des petits tirages couleur : une couleur à l’as ou au roi est souvent là quand la tienne rentre.'],
+    ['J', 'Et face aux limpers ?'],
+    ['Y', 'Main forte, neuf-neuf et mieux, as-roi, as-dame : tu isoles, trois blindes plus une par limper. Petite paire ou connecteur assorti : tu entres pas cher. Dépareillée moyenne : jamais de limp, tu te couches ou tu relances.'],
+    ['J', 'Et face à une mise avec des joueurs derrière moi ?'],
+    ['Y', 'Paie plus serré : un joueur derrière peut encore relancer. Et au club, une mise dans un pot à quatre, c’est souvent une vraie main : les récréatifs bluffent rarement dans ces coups-là. Une relance au flop à plusieurs, c’est presque toujours deux paires ou mieux.'],
+    ['J', 'Le quiz ?'],
     ['Y', 'Première question. Contre trois adversaires, à quelle fréquence au moins l’un d’eux a une paire au flop ?'],
     ['P', 5],
     ['J', 'Plus de huit fois sur dix.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Roi, sept, deux, quatre joueurs. Tu as neuf-neuf.'],
+    ['Y', 'Oui. Deuxième question. Roi-sept-deux à quatre joueurs, tu as neuf-neuf. Tu…'],
     ['P', 5],
-    ['J', 'Je checke : contre trois, ma paire ne gagne que quarante pour cent.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Trois limpers, tu es au bouton avec cinq-cinq.'],
+    ['J', 'Je checke.'],
+    ['Y', 'Parfait. Troisième question. Quelle main préfère un pot à plusieurs : cinq-cinq ou roi-valet dépareillé ?'],
     ['P', 5],
-    ['J', 'Je limpe derrière.'],
-    ['Y', 'Parfait. On résume. À plusieurs, quelqu’un a presque toujours touché : moins de bluffs, plus de valeur. Les grosses mains relancent pour réduire le nombre de joueurs. Les petites paires et les connecteurs assortis entrent pas cher. Top paire bon kicker se mise encore, une paire moyenne checke. Les tirages max paient et grossissent le pot. Et face aux limpers, isole avec les mains fortes, limpe derrière avec les mains spéculatives. À bientôt !']
+    ['J', 'Cinq-cinq.'],
+    ['Y', 'Exact. On résume. À plusieurs, moins de bluffs, plus de valeur. Petites paires, connecteurs assortis et as assortis aiment le multiway ; les dépareillées moyennes non. Top paire bon kicker se mise encore à quatre, la paire moyenne checke. Tirage max : paie et grossis le pot. Et au club, une mise à quatre, c’est une vraie main. À bientôt !']
   ];
 
   L[33].podcast = [
-    ['J', 'Salut Yo ! Les phases d’un tournoi. Je crois que je joue pareil du début à la fin.'],
-    ['Y', 'Salut ! C’est très fréquent. Et ça coûte cher. Un tournoi, c’est une suite de phases. Chacune a ses règles.'],
-    ['J', 'On commence par le début.'],
-    ['Y', 'Tapis profonds. Cent grosses blindes et plus. Là, tu joues serré-agressif. Tu cherches les gros pots avec les grosses mains. Et tu évites les gros bluffs.'],
-    ['J', 'Pourquoi pas de bluffs ?'],
-    ['Y', 'Parce que c’est la phase où les récréatifs donnent le plus de jetons. Ils paient trop. Ton arme, c’est la mise de valeur.'],
+    ['J', 'Salut Yo ! Aujourd’hui, les phases d’un tournoi.'],
+    ['Y', 'Salut ! Première idée : ta phase de tournoi se lit à ton tapis en grosses blindes, pas à la pendule. Au même moment, un joueur à soixante blindes joue encore profond, pendant qu’un autre à quinze est déjà en tapis ou rien.'],
+    ['J', 'Donc je compte mes blindes à chaque niveau.'],
+    ['Y', 'Voilà. Et tu te compares au tapis moyen de l’horloge du club. Quarante blindes et plus : jeu normal, chapitres cinq à trente-deux. Vingt-cinq à quarante : le trois-bet devient un tapis, chapitre trente-cinq. Quinze à vingt-cinq : re-shove et ouverture à tapis, chapitre trente-six. Onze et moins : tapis ou rien, chapitre trente-sept.'],
+    ['J', 'Et les blindes montent vite au club ?'],
+    ['Y', 'D’environ un tiers toutes les vingt minutes. Un tapis qui ne gagne aucun pot perd la moitié de sa valeur en grosses blindes en une heure. C’est pour ça qu’il faut voler.'],
+    ['J', 'Et le début de tournoi ?'],
+    ['Y', 'Tapis profonds : c’est la phase où les récréatifs donnent le plus de jetons. Serré-agressif, gros pots avec les grosses mains, peu de bluffs.'],
     ['J', 'Et le milieu ?'],
-    ['Y', 'Les antes arrivent. Et ça change tout. Avec l’ante de la grosse blinde, le pot de départ passe d’une grosse blinde et demie à deux et demie.'],
-    ['J', 'Donc voler rapporte plus.'],
-    ['Y', 'Beaucoup plus, pour le même risque. Tu élargis tes ouvertures en fin de table. Et tu défends plus en grosse blinde.'],
-    ['J', 'Et la bulle ?'],
-    ['Y', 'Juste avant les places payées, les tapis moyens se crispent. Ils ne veulent pas sauter juste avant l’argent. Résultat ?'],
-    ['J', 'Ils se couchent trop.'],
-    ['Y', 'Voilà. C’est le moment de les voler. Les petits tapis, eux, doivent pousser avant d’être trop courts. Et les gros tapis attaquent.'],
-    ['J', 'Et si c’est moi, le tapis moyen ?'],
-    ['Y', 'Alors c’est toi qui dois faire attention… à payer. Payer un tapis devient très cher. Perdre te coûte bien plus que gagner ne te rapporte. On le verra avec l’ICM.'],
-    ['J', 'Mais je peux encore pousser ?'],
-    ['Y', 'Oui. Ce sont les autres qui doivent payer. C’est l’erreur classique : payer un tapis à la limite, à la bulle, comme en début de tournoi.'],
-    ['J', 'Et quand je suis gros tapis ?'],
-    ['Y', 'Là, tu as une arme. Tu ouvres plus large, surtout quand les tapis moyens sont à ta gauche. Ils ne peuvent pas te contrer sans risquer leur tournoi.'],
-    ['J', 'Et l’autre gros tapis ?'],
-    ['Y', 'Tu l’évites. Vous avez tous les deux beaucoup à perdre. Un coup moyen contre lui, et tu redeviens tapis moyen.'],
+    ['Y', 'Les antes changent tout. Avec l’ante de grosse blinde, il y a deux blindes et demie au milieu au lieu d’une et demie : voler rapporte bien plus. On élargit les ouvertures en fin de table, on défend plus large en grosse blinde.'],
+    ['J', 'Et à l’approche de la bulle ?'],
+    ['Y', 'Les tapis moyens se crispent. Gros tapis : tu attaques avec de petites relances répétées. Tapis moyen : tu resserres tes calls, payer un tapis te coûte plus cher que gagner ne te rapporte. Petit tapis : tu pousses avant d’être trop court, quand les joueurs derrière toi sont des tapis moyens prudents.'],
+    ['J', 'Et quand je suis gros tapis, je paie tout ?'],
+    ['Y', 'Non ! Pression oui, cadeaux non. Ouvre large, surtout quand les tapis moyens sont à ta gauche : ils ne peuvent pas te sur-relancer sans risquer leur tournoi. Paie large les petits tapis : perdre te coûte peu. Mais évite l’autre gros tapis : une confrontation entre vous ferait le bonheur de toute la table. Et payer avec sept-deux « parce que j’ai des jetons », non : ça reste une décision de cote.'],
+    ['J', 'Et quand je suis petit tapis ?'],
+    ['Y', 'Pas de panique : c’est une autre façon de jouer, plus simple. Mais regarde : douze blindes au départ, sans jouer, il t’en reste neuf et demie après un tour, sept après deux, quatre et demie après trois. Attendre une grosse main avec douze blindes, c’est l’erreur : pousse quand tu as encore assez pour faire peur.'],
     ['J', 'Et après la bulle ?'],
-    ['Y', 'Beaucoup de joueurs se relâchent. Ils sont dans l’argent, ils poussent plus large. Tu paies un peu plus large contre eux. Puis, à chaque palier de gains, la prudence revient.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Freeroll du club. Cinquante et un joueurs, quinze payés. Il en reste seize. Tu as soixante grosses blindes, le plus gros tapis de ta table.'],
-    ['J', 'Et à ma gauche ?'],
-    ['Y', 'Deux joueurs avec vingt grosses blindes, très serrés depuis dix minutes. Tout le monde se couche jusqu’à toi, au cut-off. Tu as dix-sept assorti.'],
-    ['J', 'En temps normal, je me couche.'],
-    ['Y', 'Ici, tu ouvres à deux. Ils vont se coucher presque à chaque fois. Et si l’un d’eux pousse son tapis ?'],
-    ['J', 'Je me couche. Je n’ai risqué que deux grosses blindes.'],
-    ['Y', 'Exactement. Le quiz ?'],
-    ['Y', 'Première question. Avec l’ante de la grosse blinde, combien vaut le pot de départ ?'],
+    ['Y', 'Beaucoup de joueurs se relâchent et poussent large : paie un peu plus large. Puis chaque palier de gains réactive la prudence.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Ce qui fixe ta phase de tournoi, c’est…'],
     ['P', 5],
-    ['J', 'Deux grosses blindes et demie.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Gros tapis à la bulle, tapis moyens à ta gauche. Tu ouvres plus large ou plus serré ?'],
+    ['J', 'Mon tapis en grosses blindes.'],
+    ['Y', 'Oui. Deuxième question. Tu es gros tapis à la bulle, les tapis moyens sont à ta gauche. Tu…'],
     ['P', 5],
-    ['J', 'Plus large.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Juste après la bulle, les autres poussent plus large. Tu paies plus large ?'],
+    ['J', 'J’ouvre large.'],
+    ['Y', 'Parfait. Troisième question. Douze blindes, et tu attends une grosse main. Le risque ?'],
     ['P', 5],
-    ['J', 'Un peu plus large, oui.'],
-    ['Y', 'Parfait. On résume. Au début : serré-agressif, et la valeur contre les récréatifs. Avec les antes : on vole et on défend plus. À la bulle : les tapis moyens se crispent, le gros tapis attaque, et on paie moins. Après la bulle : on paie un peu plus. À bientôt !']
+    ['J', 'Que les blindes me mangent avant que je puisse faire peur.'],
+    ['Y', 'Exact. On résume. Ta phase se lit à ton tapis en blindes. Début : valeur contre les récréatifs. Antes : on vole et on défend plus large. Bulle : les tapis moyens se crispent, le gros tapis attaque, les calls se resserrent. Et le petit tapis pousse avant d’être trop court. À bientôt !']
   ];
 
   L[35].podcast = [
-   [
-    "J",
-    "Salut Yo ! Aujourd’hui, le tapis moyen : entre vingt-cinq et quarante grosses blindes. Au club, j’y suis très souvent."
-   ],
-   [
-    "Y",
-    "Salut ! Tout le monde y est souvent. Avec nos niveaux de vingt minutes, on y arrive vite. Et c’est là qu’on fait le plus d’erreurs. On commence par une question : pourquoi quarante grosses blindes, c’est une frontière ?"
-   ],
-   [
-    "J",
-    "Parce que la règle du club change à quarante ?"
-   ],
-   [
-    "Y",
-    "Aussi. Mais surtout à cause d’un calcul. Tu ouvres à deux grosses blindes, la grosse blinde paie. Avec la petite blinde et l’ante, il y a combien au milieu ?"
-   ],
-   [
-    "J",
-    "Deux, plus deux, plus un demi, plus un… cinq et demi."
-   ],
-   [
-    "Y",
-    "Voilà. Avec cent grosses blindes, il te reste quatre-vingt-dix-huit derrière : presque dix-huit fois le pot. Tu as de la marge pour jouer trois rues, te coucher sur une grosse relance."
-   ],
-   [
-    "J",
-    "Et avec trente ?"
-   ],
-   [
-    "Y",
-    "Il te reste vingt-huit. Cinq fois le pot. Une mise de la moitié au flop, une à la turn, et tout ton tapis est au milieu. On appelle ce rapport le SPR. Plus il est petit, plus une simple paire forte suffit pour s’engager."
-   ],
-   [
-    "J",
-    "Donc à trente, je réfléchis autrement."
-   ],
-   [
-    "Y",
-    "Avant même le flop, la vraie question devient : suis-je prêt à mettre tout mon tapis avec cette main ?"
-   ],
-   [
-    "J",
-    "Et mes ouvertures, elles changent ?"
-   ],
-   [
-    "Y",
-    "D’un cran à chaque place. Dix-sept et demi pour cent aux premières places, vingt-deux et demi au hijack, vingt-huit au cut-off, trente-cinq au bouton et en petite blinde. Mais ce ne sont pas n’importe quelles mains qui sortent."
-   ],
-   [
-    "J",
-    "Lesquelles ?"
-   ],
-   [
-    "Y",
-    "Celles qui gagnent grâce aux gros pots après le flop. Sept-six assortis, six-cinq assortis. Elles comptaient sur les cotes implicites : les jetons qu’on gagne plus tard quand on touche la quinte. À trente grosses blindes, l’adversaire n’a plus assez derrière pour te les payer."
-   ],
-   [
-    "J",
-    "Et celles qui restent ?"
-   ],
-   [
-    "Y",
-    "Les mains qui aiment le tapis : les paires, les as avec un bon kicker, roi-dame, roi-valet. Exemple : sept-six de cœur au hijack. Ouvert à quarante grosses blindes et plus, plus à trente. As-neuf au hijack, lui, reste une ouverture à trente."
-   ],
-   [
-    "J",
-    "Et la taille ?"
-   ],
-   [
-    "Y",
-    "Toujours deux grosses blindes. Plus gros ne sert à rien : tu perdrais plus quand tu dois te coucher sur un tapis."
-   ],
-   [
-    "J",
-    "Justement, le tapis derrière moi. C’est là que je bloque. J’ouvre, on me relance à tapis, et je ne sais jamais si je paie."
-   ],
-   [
-    "Y",
-    "Alors on calcule ensemble, une fois, et tu garderas la méthode. Trente grosses blindes. Tu ouvres à deux au cut-off avec as-dix dépareillé. Le bouton fait tapis pour vingt-cinq. Qu’est-ce qu’il y a dans le pot ?"
-   ],
-   [
-    "J",
-    "Ses vingt-cinq, mes deux, la petite blinde, la grosse blinde, l’ante… vingt-neuf et demi."
-   ],
-   [
-    "Y",
-    "Parfait. Et tu dois payer combien ?"
-   ],
-   [
-    "J",
-    "Vingt-trois."
-   ],
-   [
-    "Y",
-    "Pour un pot final de cinquante-deux et demi. Vingt-trois divisé par cinquante-deux et demi : il te faut quarante-quatre pour cent de chances."
-   ],
-   [
-    "J",
-    "Et as-dix, il a combien ?"
-   ],
-   [
-    "Y",
-    "Ça dépend de sa range. Un bouton qui fait tapis sur un cut-off, c’est environ douze pour cent des mains : les paires à partir de quatre-quatre, les as assortis à partir de as-neuf, roi-dix assortis et mieux, dame-valet assortis, as-dix et mieux, roi-dame. Contre ça, as-dix gagne environ quarante pour cent."
-   ],
-   [
-    "J",
-    "Quarante, c’est moins que quarante-quatre."
-   ],
-   [
-    "Y",
-    "Donc tu te couches, même si ça fait mal. Avec as-valet, tu as environ quarante-six pour cent : tu paies."
-   ],
-   [
-    "J",
-    "Et me coucher après avoir ouvert, ce n’est pas une erreur ?"
-   ],
-   [
-    "Y",
-    "Non. Tu perds deux grosses blindes. C’est le prix normal de toutes les fois où ton ouverture prend les blindes sans combat."
-   ],
-   [
-    "J",
-    "Et le resteal ? Tu en parles souvent."
-   ],
-   [
-    "Y",
-    "C’est l’autre côté du même coup. Tu as vingt-cinq grosses blindes au bouton avec as-cinq de carreau. Le cut-off ouvre. Tu fais tapis."
-   ],
-   [
-    "J",
-    "Avec as-cinq ? C’est léger."
-   ],
-   [
-    "Y",
-    "Regarde les chiffres. Le cut-off ouvre vingt-huit pour cent des mains. Il ne paie ton tapis qu’avec environ un quart : sept-sept et mieux, as-valet assortis et mieux, roi-dame assortis, as-dame et mieux. Trois fois sur quatre, il se couche et tu gagnes quatre grosses blindes et demie."
-   ],
-   [
-    "J",
-    "Et la fois où il paie ?"
-   ],
-   [
-    "Y",
-    "As-cinq assorti gagne encore environ trente-trois pour cent. Si tu fais le calcul, tu gagnes en moyenne une grosse blinde et demie à chaque fois. Alors que te coucher rapporte zéro."
-   ],
-   [
-    "J",
-    "Même en étant derrière quand il paie."
-   ],
-   [
-    "Y",
-    "Voilà toute la force du tapis. Et pourquoi as-cinq plutôt que sept-sept ? Les deux marchent, mais ton as retire des as forts à sa range de call. On dit que c’est un bloqueur. Les as assortis et les grosses figures sont les meilleurs resteals."
-   ],
-   [
-    "J",
-    "Et en grosse blinde, avec la règle du club ?"
-   ],
-   [
-    "Y",
-    "Sous quarante grosses blindes, pas de call et pas de petit trois-bet. Le resteal à tapis, lui, reste permis. C’est même la seule option qui reste."
-   ],
-   [
-    "J",
-    "Et après le flop, à trente ?"
-   ],
-   [
-    "Y",
-    "Une règle. Si ta main est assez bonne pour miser pour la valeur, demande-toi tout de suite si elle est prête à aller au bout. Si oui, mise la moitié du pot au flop et prépare le tapis à la turn. Si non, checke et garde le pot petit. Ce que tu ne veux plus : payer au flop, payer à la turn, et te coucher à la river."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Tu ouvres à deux, on te fait tapis vingt-cinq, il y a vingt-neuf et demi dans le pot. Quelle équité te faut-il ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Quarante-quatre pour cent."
-   ],
-   [
-    "Y",
-    "Oui. Deuxième question. Pourquoi sept-six assortis sort de l’ouverture du hijack à trente grosses blindes ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Parce qu’il comptait sur les cotes implicites, et qu’il n’y a plus assez de jetons derrière."
-   ],
-   [
-    "Y",
-    "Parfait. Troisième question. Au club, trente grosses blindes en grosse blinde, le bouton ouvre. Tes options ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Tapis ou fold."
-   ],
-   [
-    "Y",
-    "Exact. On résume. Sous quarante grosses blindes, le rapport tapis-pot devient petit : chaque décision avant le flop pose la question du tapis. Les mains spéculatives sortent, les mains qui aiment le tapis restent. Face à un tapis, tu calcules la cote et ton équité contre sa range. Et le resteal à tapis rapporte même quand on te paie. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, le tapis de vingt-cinq à quarante blindes. C’est là que je passe le plus de temps au club.'],
+    ['Y', 'Salut ! Et c’est une zone à part. Chaque ouverture pose une question : suis-je prêt à mettre tout mon tapis avec cette main ?'],
+    ['J', 'Pourquoi quarante blindes change tout ?'],
+    ['Y', 'Le rapport tapis-pot. Ouverture à deux payée par la grosse blinde, pot de cinq et demie. À cent blindes, il te reste dix-huit fois le pot. À trente, à peine cinq. Deux mises, et tout ton tapis est au milieu.'],
+    ['J', 'Et pour mes ouvertures ?'],
+    ['Y', 'Un cran plus serré : chaque place joue la ligne de la place d’avant. Le hijack ouvre comme le M P, le cut-off comme le hijack, le bouton comme le cut-off. Sortent d’abord les petites connectées assorties, dame-huit, valet-huit assortis : elles vivaient des cotes implicites, et à trente blindes, il n’y a plus assez de jetons derrière.'],
+    ['J', 'Et ce qui reste ?'],
+    ['Y', 'Les paires, les as bon kicker, les grosses figures : elles aiment le tapis avant le flop. Exemple : sept-six de cœur au hijack s’ouvre à quarante, plus à trente. As-neuf au hijack reste une ouverture. Et la taille reste deux blindes.'],
+    ['J', 'Et le trois-bet ?'],
+    ['Y', 'Il devient un tapis. Un trois-bet à sept blindes avec trente te laisse sans bonne option face à un tapis. Tu fais tapis directement : c’est le resteal. Et au club, en grosse blinde sous quarante blindes, pas de call ni de petit trois-bet : le resteal à tapis est exactement l’option qui reste.'],
+    ['J', 'Et le resteal rapporte vraiment ?'],
+    ['Y', 'Calculons. Vingt-cinq blindes au bouton, le cut-off ouvre à deux. Tu as as-cinq de carreau. Il ne paie qu’avec un quart de sa range : sept-sept et mieux, as-valet assortis, roi-dame assortis, as-dame. Les trois quarts du temps, il se couche : tu gagnes quatre blindes et demie. Et quand il paie, as-cinq assortis a encore environ un tiers.'],
+    ['J', 'Pourquoi as-cinq et pas roi-dix dépareillé ?'],
+    ['Y', 'L’as bloque ses as forts : c’est un bloqueur. Les as assortis, roi-dame et roi-valet assortis sont les meilleurs candidats. Et contre un joueur qui ouvre très peu, ou qui ne se couche jamais, tapis seulement avec ta valeur.'],
+    ['J', 'Et quand c’est moi qu’on relance à tapis ?'],
+    ['Y', 'Deux chiffres : la cote, et ton équité contre sa range. Trente blindes, tu ouvres au cut-off, le bouton fait tapis vingt-cinq. Tu paies vingt-trois pour un pot final de cinquante-deux et demie : il te faut quarante-quatre pour cent. Avec as-dix, environ quarante contre sa range : tu te couches. Avec as-valet, quarante-six : tu paies.'],
+    ['J', 'Et me coucher après avoir ouvert, c’est pas une erreur ?'],
+    ['Y', 'Non. Deux blindes, c’est le prix normal de toutes les fois où ton ouverture gagne sans combat. L’erreur, c’est le petit trois-bet à trente blindes puis se coucher face au tapis : vingt pour cent de ton tapis perdus sans voir de flop.'],
+    ['J', 'Et le M, on en parle ?'],
+    ['Y', 'M, c’est ton tapis divisé par le coût d’un tour de table : deux blindes et demie avec l’ante. Trente blindes, M de douze : zone jaune, on vole davantage. De six à dix : zone orange, tapis ou se coucher. Cinq et moins : zone rouge.'],
+    ['J', 'Et après le flop ?'],
+    ['Y', 'Si ta main mérite une mise de valeur, demande-toi tout de suite si elle va au bout. Oui : la moitié du pot au flop, tapis à la turn. Non : checke et garde le pot petit. Et payer flop, payer turn, puis se coucher à la river, à ce tapis, ça coûte la moitié de tes jetons sans jamais gagner le pot.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Pourquoi éviter le petit trois-bet à trente blindes ?'],
+    ['P', 5],
+    ['J', 'Parce que face à un tapis, je n’ai plus de bonne option.'],
+    ['Y', 'Oui. Deuxième question. Trente blindes : quel M ?'],
+    ['P', 5],
+    ['J', 'Douze.'],
+    ['Y', 'Parfait. Troisième question. Resteal avec as-cinq assortis : pourquoi l’as est-il utile ?'],
+    ['P', 5],
+    ['J', 'Il bloque ses as forts.'],
+    ['Y', 'Exact. On résume. Entre vingt-cinq et quarante blindes, chaque place joue la ligne de la place d’avant. Le trois-bet devient un tapis, le resteal contre les voleurs. Pour payer un tapis : la cote, puis ton équité contre sa range. Et au flop, tu t’engages ou tu lâches, mais tu décides tout de suite. À bientôt !']
   ];
   L[36].podcast = [
     ["J","Salut Yo ! Aujourd’hui, le tapis de quinze à vingt-cinq grosses blindes."],
@@ -3158,67 +2495,67 @@
   ];
 
   L[41].podcast = [
-    ['J', 'Salut Yo ! La table finale. J’en ai fait quelques-unes au club, et je ne sais jamais trop comment jouer.'],
-    ['Y', 'Salut ! La table finale, c’est la bulle qui revient à chaque élimination. Chaque joueur qui saute fait monter les gains des autres.'],
-    ['J', 'Donc je pense ICM tout le temps.'],
-    ['Y', 'Avant chaque gros call, oui. Et un réflexe : repère le plus petit tapis.'],
-    ['J', 'Pourquoi ?'],
-    ['Y', 'Tant qu’il est là, les tapis moyens doivent éviter les gros coups entre eux. Son élimination leur rapporterait à tous les deux.'],
-    ['J', 'Et selon mon tapis ?'],
-    ['Y', 'Petit tapis : cherche le bon moment pour pousser, avant d’être trop court. Sous dix grosses blindes, plus personne ne se couche.'],
-    ['J', 'Tapis moyen ?'],
-    ['Y', 'Vole les blindes des gros tapis qui jouent serré. Et évite de payer les tapis des autres moyens.'],
-    ['J', 'Et gros tapis ?'],
-    ['Y', 'Presse les moyens avec des petites relances fréquentes. Et évite le duel avec l’autre gros tapis.'],
-    ['J', 'Et le deal ? Au club, on propose parfois de partager.'],
-    ['Y', 'C’est ton choix. Un deal partage les gains selon les tapis. Il sécurise une somme. Mais si tu es meilleur que les autres, continuer rapporte plus, en moyenne.'],
-    ['J', 'Donc j’accepte quand ?'],
-    ['Y', 'Quand la somme te convient. Pas par fatigue.'],
-    ['J', 'Et le face-à-face final ?'],
-    ['Y', 'Le heads-up, c’est un autre jeu. D’abord, le bouton est aussi la petite blinde. Il parle en premier avant le flop, et en dernier après.'],
-    ['J', 'D’accord.'],
-    ['Y', 'Ensuite, les ranges explosent. Au bouton, avec vingt-cinq grosses blindes ou plus, tu joues soixante-quinze à quatre-vingt-cinq pour cent des mains.'],
-    ['J', 'Même roi-quatre ?'],
-    ['Y', 'Même roi-quatre. Même neuf-six. Il n’y a qu’un adversaire, tu as la position, et les blindes reviennent toutes les deux mains.'],
-    ['J', 'Et en grosse blinde ?'],
-    ['Y', 'Tu défends plus de soixante pour cent face à une relance minimum. Si tu te couches trop, il te vole à chaque main. C’est l’erreur classique : jouer le face-à-face comme une table pleine.'],
-    ['J', 'Et quand on est court ?'],
-    ['Y', 'Sous quinze grosses blindes, tapis ou fold. Et bonne nouvelle : les tables de la petite et de la grosse blinde sont exactes en face-à-face.'],
-    ['J', 'Et les surmises ?'],
-    ['Y', 'Elles sont bien plus fréquentes, parce que les ranges sont larges. Et pour te défendre, tu comptes. Face à une fois et demie le pot, il te faut trente-sept et demi pour cent.'],
-    ['J', 'Donc une paire moyenne…'],
-    ['Y', 'Suffit souvent, contre une range aussi large. Ne te couche pas par réflexe.'],
-    ['J', 'Une main ?'],
-    ['Y', 'Face-à-face final au club. Trente grosses blindes chacun. Tu es au bouton avec dame-cinq dépareillé.'],
-    ['J', 'À table pleine, poubelle.'],
-    ['Y', 'Ici, tu ouvres à deux. Il paie. Flop : dame, huit, trois. Il checke. Tu mises un tiers. Il paie. Turn : un deux. Vous checkez tous les deux. River : un roi. Il mise le pot.'],
-    ['J', 'Il me faut trente-trois pour cent.'],
-    ['Y', 'Et contre un joueur qui bluffe en face-à-face, ta paire de dames est souvent devant. Tu paies. Il montre valet-dix. Tirage raté.'],
-    ['J', 'Avant le quiz : et à trois joueurs ? On finit souvent comme ça au club.'],
-    ['Y', 'Bonne question. À trois, le bouton n’a que les deux blindes derrière lui. C’est exactement la situation du bouton à neuf quand tout le monde s’est couché.'],
-    ['J', 'Donc il ouvre sa range de bouton.'],
-    ['Y', 'Voilà. Environ la moitié des mains avec un tapis profond, un tiers entre vingt et quarante blindes. Et la petite blinde ouvre à peu près un tiers de ses mains.'],
-    ['J', 'Et on élargit ?'],
-    ['Y', 'Un peu. À trois, les blindes reviennent tous les trois coups. Attendre coûte trois fois plus cher.'],
-    ['J', 'Et en heads-up, les chiffres ?'],
-    ['Y', 'Sous quinze blindes, la petite blinde pousse. À dix blindes, trois mains sur quatre. Roi-sept, dame-cinq dépareillés : tapis.'],
-    ['J', 'Et la grosse blinde paie avec quoi ?'],
-    ['Y', 'À dix blindes, un peu plus de la moitié des mains. Roi-deux paie. Valet-six se couche. À cinq blindes, presque tout paie.'],
-    ['J', 'Et l’ICM à trois ?'],
-    ['Y', 'Si tu es le tapis moyen et que le petit tapis risque de sauter, évite de payer le tapis du gros. C’est là que tu perds le plus. Et vérifie tes coups avec l’outil ICM de l’appli.'],
-    ['J', 'Le quiz ?'],
-    ['Y', 'Première question. En face-à-face, qui est la petite blinde ?'],
-    ['P', 5],
-    ['J', 'Le bouton.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Quelle part des mains ouvrir au bouton en face-à-face, à trente grosses blindes ?'],
-    ['P', 5],
-    ['J', 'Soixante-dix à quatre-vingts pour cent.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Le petit tapis est encore là. Deux tapis moyens doivent faire quoi ?'],
-    ['P', 5],
-    ['J', 'Éviter les gros coups entre eux.'],
-    ['Y', 'Parfait. On résume. Chaque palier réactive l’ICM : les tapis moyens évitent de s’affronter. Le deal, c’est ton choix. En face-à-face, on joue soixante-quinze à quatre-vingt-cinq pour cent au bouton, et on défend très large. Et face à une surmise, on compte. À bientôt !']
+    ["J","Salut Yo ! La table finale. J’en ai fait quelques-unes au club, et je ne sais jamais trop comment jouer."],
+    ["Y","Salut ! La table finale, c’est la bulle qui revient à chaque élimination. Chaque joueur qui saute fait monter les gains des autres."],
+    ["J","Donc je pense ICM tout le temps."],
+    ["Y","Avant chaque gros call, oui. Et un réflexe : repère le plus petit tapis."],
+    ["J","Pourquoi ?"],
+    ["Y","Tant qu’il est là, les tapis moyens doivent éviter les gros coups entre eux. Son élimination leur rapporterait à tous les deux."],
+    ["J","Et selon mon tapis ?"],
+    ["Y","Petit tapis : cherche le bon moment pour pousser, avant d’être trop court. Sous dix grosses blindes, on te paie de plus en plus souvent : ta fold equity fond."],
+    ["J","Tapis moyen ?"],
+    ["Y","Vole les blindes des gros tapis qui jouent serré. Et évite de payer les tapis des autres moyens."],
+    ["J","Et gros tapis ?"],
+    ["Y","Presse les moyens avec des petites relances fréquentes. Et évite le duel avec l’autre gros tapis."],
+    ["J","Et le deal ? Au club, on propose parfois de partager."],
+    ["Y","C’est ton choix. Un deal partage les gains selon les tapis. Il sécurise une somme. Mais si tu es meilleur que les autres, continuer rapporte plus, en moyenne."],
+    ["J","Donc j’accepte quand ?"],
+    ["Y","Quand la somme te convient. Pas par fatigue."],
+    ["J","Et le face-à-face final ?"],
+    ["Y","Le heads-up, c’est un autre jeu. D’abord, le bouton est aussi la petite blinde. Il parle en premier avant le flop, et en dernier après."],
+    ["J","D’accord."],
+    ["Y","Ensuite, les ranges explosent. Au bouton, avec vingt-cinq grosses blindes ou plus, tu joues soixante-quinze à quatre-vingt-cinq pour cent des mains."],
+    ["J","Même roi-quatre ?"],
+    ["Y","Même roi-quatre. Même neuf-six. Il n’y a qu’un adversaire, tu as la position, et les blindes reviennent toutes les deux mains."],
+    ["J","Et en grosse blinde ?"],
+    ["Y","Tu défends plus de soixante pour cent face à une relance minimum. Si tu te couches trop, il te vole à chaque main. C’est l’erreur classique : jouer le face-à-face comme une table pleine."],
+    ["J","Et quand on est court ?"],
+    ["Y","Sous quinze grosses blindes, tapis ou fold. Et bonne nouvelle : les tables de la petite et de la grosse blinde sont exactes en face-à-face."],
+    ["J","Et les surmises ?"],
+    ["Y","Elles sont bien plus fréquentes, parce que les ranges sont larges. Et pour te défendre, tu comptes. Face à une fois et demie le pot, il te faut trente-sept et demi pour cent."],
+    ["J","Donc une paire moyenne…"],
+    ["Y","Suffit souvent, contre une range aussi large. Ne te couche pas par réflexe."],
+    ["J","Une main ?"],
+    ["Y","Face-à-face final au club. Trente grosses blindes chacun. Tu es au bouton avec dame-cinq dépareillé."],
+    ["J","À table pleine, poubelle."],
+    ["Y","Ici, tu ouvres à deux. Il paie. Flop : dame, huit, trois. Il checke. Tu mises un tiers. Il paie. Turn : un deux. Vous checkez tous les deux. River : un roi. Il mise le pot."],
+    ["J","Il me faut trente-trois pour cent."],
+    ["Y","Et contre un joueur qui bluffe en face-à-face, ta paire de dames est souvent devant. Tu paies. Il montre valet-dix. Tirage raté."],
+    ["J","Avant le quiz : et à trois joueurs ? On finit souvent comme ça au club."],
+    ["Y","Bonne question. À trois, le bouton n’a que les deux blindes derrière lui. C’est exactement la situation du bouton à neuf quand tout le monde s’est couché."],
+    ["J","Donc il ouvre sa range de bouton."],
+    ["Y","Voilà. Environ la moitié des mains avec un tapis profond, un tiers entre vingt et quarante blindes. Et la petite blinde ouvre à peu près un tiers de ses mains."],
+    ["J","Et on élargit ?"],
+    ["Y","Un peu. À trois, les blindes reviennent tous les trois coups. Attendre coûte trois fois plus cher."],
+    ["J","Et en heads-up, les chiffres ?"],
+    ["Y","Sous quinze blindes, la petite blinde pousse. À dix blindes, trois mains sur quatre. Roi-sept, dame-cinq dépareillés : tapis."],
+    ["J","Et la grosse blinde paie avec quoi ?"],
+    ["Y","À dix blindes, un peu plus de la moitié des mains. Roi-deux paie. Valet-six se couche. À cinq blindes, presque tout paie."],
+    ["J","Et l’ICM à trois ?"],
+    ["Y","Si tu es le tapis moyen et que le petit tapis risque de sauter, évite de payer le tapis du gros. C’est là que tu perds le plus. Et vérifie tes coups avec l’outil ICM de l’appli."],
+    ["J","Le quiz ?"],
+    ["Y","Première question. En face-à-face, qui est la petite blinde ?"],
+    ["P",5],
+    ["J","Le bouton."],
+    ["Y","Oui."],
+    ["Y","Deuxième question. Quelle part des mains ouvrir au bouton en face-à-face, à trente grosses blindes ?"],
+    ["P",5],
+    ["J","Soixante-quinze à quatre-vingt-cinq pour cent."],
+    ["Y","Bravo."],
+    ["Y","Troisième question. Le petit tapis est encore là. Deux tapis moyens doivent faire quoi ?"],
+    ["P",5],
+    ["J","Éviter les gros coups entre eux."],
+    ["Y","Parfait. On résume. Chaque palier réactive l’ICM : les tapis moyens évitent de s’affronter. Le deal, c’est ton choix. En face-à-face, on joue soixante-quinze à quatre-vingt-cinq pour cent au bouton, et on défend très large. Et face à une surmise, on compte. À bientôt !"]
   ];
   L[43].podcast = [
     ['J', 'Salut Yo ! Les PKO, et les Space KO. En ligne, il y en a plein.'],
@@ -3729,49 +3066,51 @@
   ];
 
   L[50].podcast = [
-    ['J', 'Salut Yo ! Dernier épisode. Le plan de progression.'],
-    ['Y', 'Salut ! Le dernier, et peut-être le plus important. Comment transformer tout ce qu’on a vu en réflexes.'],
-    ['J', 'Et la règle ?'],
-    ['Y', 'On progresse par répétition courte et régulière. Pas par de longues séances rares. Trois heures un dimanche, puis plus rien de la semaine : ça ne marche pas.'],
-    ['J', 'Et dix minutes par jour ?'],
-    ['Y', 'Ça, oui. La mémoire retient mieux ce qu’on revoit souvent, à intervalles de plus en plus longs.'],
-    ['J', 'C’est ce que fait l’appli avec les mains ratées ?'],
-    ['Y', 'Exactement. Une main ratée revient après un jour. Puis trois. Puis sept. Puis vingt et un. Une décision répétée cent fois devient automatique.'],
-    ['J', 'Et à la table ?'],
-    ['Y', 'Tu n’y penses plus. Et tu gardes ton attention pour les coups difficiles.'],
-    ['J', 'Concrètement, ma semaine ?'],
-    ['Y', 'Chaque jour : la séance du jour. Dix minutes. Deux fois par semaine : une leçon et son quiz, ou un podcast comme celui-ci.'],
-    ['J', 'Et après les tournois ?'],
-    ['Y', 'Deux ou trois mains à revoir, avec les quatre questions. Et une fois par semaine, un Sit and Go dans l’appli, sans le coach. Pour mesurer tes progrès.'],
-    ['J', 'Et je commence par quoi ?'],
-    ['Y', 'Par ordre de priorité. Un : les ouvertures et la défense. Ce sont les décisions les plus fréquentes. Deux : le tapis ou fold. Trois : le flop et la turn. Quatre : l’ICM et la bulle.'],
-    ['J', 'Et le solveur ?'],
-    ['Y', 'Bien après. Tant que tu jettes as-dame en UTG par peur, aucun solveur ne t’apportera plus que ta propre range bien apprise.'],
-    ['J', 'Et comment je sais que je progresse ?'],
-    ['Y', 'Trois indicateurs. Le test de profil, refait chaque mois. Tes statistiques dans Analyser, sur tes vraies mains. Et le meilleur de tous…'],
-    ['J', 'Lequel ?'],
-    ['Y', 'Le nombre de fois où tu ouvres Ma range pendant tes parties. Quand il tombe à zéro, ta range est acquise.'],
-    ['J', 'Et si j’ai une mauvaise série ?'],
-    ['Y', 'Tu reviens à tes décisions. Pas à tes résultats. Tu relis tes mains. Tu appliques ta limite de perte. Et tu continues la routine. La variance peut durer des semaines. Les réflexes, eux, restent.'],
-    ['J', 'Un dernier conseil ?'],
-    ['Y', 'Joue avec plaisir. Le club, c’est d’abord des gens avec qui on passe de bonnes soirées. Ce qu’on apprend ici, c’est pour mieux profiter de ces soirées. Pas pour les rendre stressantes.'],
-    ['J', 'Et quand je doute ?'],
-    ['Y', 'Souviens-toi du premier épisode. Peu de mains. Jouées en relançant.'],
-    ['J', 'Le quiz, une dernière fois ?'],
-    ['Y', 'Première question. La séance du jour, c’est quand ?'],
-    ['P', 5],
-    ['J', 'Chaque jour. Dix minutes.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Première priorité de travail ?'],
-    ['P', 5],
-    ['J', 'Les ouvertures et la défense.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Une main ratée revient après combien de jours ?'],
-    ['P', 5],
-    ['J', 'Un, trois, sept, et vingt et un.'],
-    ['Y', 'Parfait.'],
-    ['J', 'Merci, Yo. Pour tout le cours.'],
-    ['Y', 'Merci à toi. On résume une dernière fois. Dix minutes par jour valent mieux qu’une longue séance. Le préflop d’abord, puis le tapis ou fold, le flop et la turn, et l’ICM. Mesure tes progrès avec le test et tes statistiques. Et quand tu n’ouvres plus ta range, elle est acquise. On se retrouve au club. À bientôt !']
+    ["J","Salut Yo ! Dernier épisode. Le plan de progression."],
+    ["Y","Salut ! Le dernier, et peut-être le plus important. Comment transformer tout ce qu’on a vu en réflexes."],
+    ["J","Et la règle ?"],
+    ["Y","On progresse par répétition courte et régulière. Pas par de longues séances rares. Trois heures un dimanche, puis plus rien de la semaine : ça ne marche pas."],
+    ["J","Et dix minutes par jour ?"],
+    ["Y","Ça, oui. La mémoire retient mieux ce qu’on revoit souvent, à intervalles de plus en plus longs."],
+    ["J","C’est ce que fait l’appli avec les mains ratées ?"],
+    ["Y","Exactement. Une main ratée revient après un jour. Puis trois. Puis sept. Puis vingt et un. Une décision répétée cent fois devient automatique."],
+    ["J","Et à la table ?"],
+    ["Y","Tu n’y penses plus. Et tu gardes ton attention pour les coups difficiles."],
+    ["J","Concrètement, ma semaine ?"],
+    ["Y","Chaque jour : la séance du jour. Dix minutes. Deux fois par semaine : une leçon et son quiz, ou un podcast comme celui-ci."],
+    ["J","Et après les tournois ?"],
+    ["Y","Deux ou trois mains à revoir, avec les quatre questions. Et une fois par semaine, un Sit and Go dans l’appli, sans le coach. Pour mesurer tes progrès."],
+    ["J","Et je commence par quoi ?"],
+    ["Y","Par ordre de priorité. Un : les ouvertures et la défense. Ce sont les décisions les plus fréquentes. Deux : le tapis ou fold. Trois : le flop et la turn. Quatre : l’ICM et la bulle."],
+    ["J","Et le solveur ?"],
+    ["Y","Bien après. Tant que tu jettes as-dame en UTG par peur, aucun solveur ne t’apportera plus que ta propre range bien apprise."],
+    ["J","Et dans quel ordre je lis le cours ?"],
+    ["Y","Premier mois, les fondations : les chapitres un à sept, la bataille des blindes au cinquante et un, et les tournois du club au quarante. Deuxième mois, le tapis court : les chapitres trente-trois et trente-cinq à trente-sept, parce qu’au club on passe vite sous trente blindes. Troisième mois, l’après-flop. Ensuite la bulle, l’adversaire et le mental."],
+    ["J","Et comment je sais que je progresse ?"],
+    ["Y","Trois indicateurs. Le test de profil, refait chaque mois. Tes statistiques dans Analyser, sur tes vraies mains. Et le meilleur de tous…"],
+    ["J","Lequel ?"],
+    ["Y","Le nombre de fois où tu ouvres Ma range pendant tes parties. Quand il tombe à zéro, ta range est acquise."],
+    ["J","Et si j’ai une mauvaise série ?"],
+    ["Y","Tu reviens à tes décisions. Pas à tes résultats. Tu relis tes mains. Tu appliques ta limite de perte. Et tu continues la routine. La variance peut durer des semaines. Les réflexes, eux, restent."],
+    ["J","Un dernier conseil ?"],
+    ["Y","Joue avec plaisir. Le club, c’est d’abord des gens avec qui on passe de bonnes soirées. Ce qu’on apprend ici, c’est pour mieux profiter de ces soirées. Pas pour les rendre stressantes."],
+    ["J","Et quand je doute ?"],
+    ["Y","Souviens-toi du premier épisode. Peu de mains. Jouées en relançant."],
+    ["J","Le quiz, une dernière fois ?"],
+    ["Y","Première question. La séance du jour, c’est quand ?"],
+    ["P",5],
+    ["J","Chaque jour. Dix minutes."],
+    ["Y","Oui."],
+    ["Y","Deuxième question. Première priorité de travail ?"],
+    ["P",5],
+    ["J","Les ouvertures et la défense."],
+    ["Y","Bravo."],
+    ["Y","Troisième question. Une main ratée revient après combien de jours ?"],
+    ["P",5],
+    ["J","Un, trois, sept, et vingt et un."],
+    ["Y","Parfait."],
+    ["J","Merci, Yo. Pour tout le cours."],
+    ["Y","Merci à toi. On résume une dernière fois. Dix minutes par jour valent mieux qu’une longue séance. Le préflop d’abord, puis le tapis ou fold, le flop et la turn, et l’ICM. Mesure tes progrès avec le test et tes statistiques. Et quand tu n’ouvres plus ta range, elle est acquise. On se retrouve au club. À bientôt !"]
   ];
 
   L[23] = {
@@ -3858,69 +3197,39 @@
   };
 
   L[23].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, une question que je me pose souvent : combien miser quand j’ai une paire servie ?'],
-    ['Y', 'Salut ! Bonne question, parce que la réponse change complètement selon ce que la paire devient au flop. On va prendre quatre cas.'],
-    ['J', 'Lesquels ?'],
-    ['Y', 'Le brelan. L’overpaire. La paire sous le tableau. Et pour comparer, la top paire. Et on se place sur un tableau sec, sans tirage couleur.'],
-    ['J', 'Commençons par le plus beau. J’ai une paire de huit, le flop vient roi, huit, trois. Brelan.'],
-    ['Y', 'Tu es au bouton, la grosse blinde checke. Que fait le solveur ?'],
-    ['J', 'Il mise gros, je suppose. Pour gagner beaucoup.'],
-    ['Y', 'Non. Il mise petit. Un tiers ou la moitié du pot, deux fois sur trois environ. Il checke une fois sur cinq, et il ne surmise presque jamais.'],
-    ['J', 'Pourquoi petit ?'],
-    ['Y', 'Parce que sur un tableau sec, l’adversaire a très peu de mains qui peuvent payer une grosse mise. Une petite mise garde dans le coup ses rois faibles, ses paires de huit, ses petites paires. Et ton brelan ne craint presque rien.'],
-    ['J', 'Donc je ne gagne pas grand-chose au flop.'],
-    ['Y', 'Au flop, non. Le gros pot se construit à la turn et à la river. Et c’est là que ça devient intéressant.'],
-    ['J', 'Raconte.'],
-    ['Y', 'Avec quarante grosses blindes, après une mise d’un tiers payée au flop, le pot fait environ neuf blindes. Il te reste trente-six. À la turn, le solveur fait le plus souvent tapis avec son brelan. Sinon il mise deux tiers du pot ou le pot.'],
-    ['J', 'Tapis à la turn ? C’est énorme.'],
-    ['Y', 'C’est le calcul qui le veut. Ton but, avec un brelan, c’est que tout le tapis soit au milieu à la river. Petit au flop, gros à la turn, le reste à la river. Trois rues pour remplir le pot.'],
-    ['J', 'Et si la grosse blinde ne fait que payer ?'],
-    ['Y', 'À la river, tu mises tout ce qui reste. Un brelan sur un tableau sec bat presque toutes les mains qui paient.'],
-    ['J', 'Et quand c’est moi qui suis en grosse blinde, avec le brelan ?'],
-    ['Y', 'Là, c’est simple. Il mise, tu relances. Le solveur relance à cent pour cent, que la mise soit petite ou grosse.'],
-    ['J', 'Pas de piège ? Payer, et relancer plus tard ?'],
-    ['Y', 'Presque jamais. Le piège te fait perdre une rue de mise. Et la relance gagne beaucoup, parce que ses tops paires paient.'],
-    ['J', 'D’accord. L’overpaire maintenant.'],
-    ['Y', 'Paire d’as sur roi, huit, trois. Là, le solveur mise toujours. Et souvent très gros : plus que le pot, quatre fois sur dix.'],
-    ['J', 'Plus gros qu’avec un brelan ? C’est bizarre.'],
-    ['Y', 'Pas tant que ça. Ses rois ne peuvent pas te battre, et ils paient une grosse mise. Avec l’overpaire, tu veux faire payer les tops paires tout de suite, avant qu’une carte gênante arrive.'],
+    ['J', 'Salut Yo ! Aujourd’hui, les paires et les as forts après le flop.'],
+    ['Y', 'Salut ! Une paire servie ne se joue pas pareil selon ce qu’elle devient au flop : brelan, overpaire, ou paire sous le tableau. On commence par le plus agréable : le brelan.'],
+    ['J', 'Je mise gros tout de suite ?'],
+    ['Y', 'Non, et c’est le piège. Tu es au bouton avec huit-huit, quarante blindes, flop roi-huit-trois, la grosse blinde checke. Au flop, tu mises petit, un tiers ou la moitié du pot. Sur un tableau sec, elle a peu de mains qui paient une grosse mise. La petite garde ses rois faibles et ses petites paires dans le coup.'],
+    ['J', 'Et ensuite ?'],
+    ['Y', 'À la turn, tu grossis : souvent tapis, sinon deux tiers du pot. Et à la river, tapis. Petit, gros, tapis : tu construis le pot sur trois rues.'],
+    ['J', 'Et si je suis en grosse blinde avec mon brelan ?'],
+    ['Y', 'Face à une mise du bouton, le solveur relance à chaque fois. Le piège qui consiste à payer pour relancer plus tard lui fait perdre une rue, alors que les tops paires adverses paient la relance.'],
+    ['J', 'Et l’overpaire ?'],
+    ['Y', 'As-as sur roi-huit-trois : le solveur mise toujours, et plus que le pot quatre fois sur dix. Ses rois paient une grosse mise et ne peuvent pas te battre.'],
     ['J', 'Et la top paire ?'],
-    ['Y', 'Petite mise au flop, le plus souvent. Elle checke de temps en temps. À la turn, sur une carte neutre, elle mise souvent le pot.'],
-    ['J', 'Et si un as tombe à la turn ?'],
-    ['Y', 'Elle checke neuf fois sur dix. Ta top paire de roi est devenue une main qui attrape les bluffs. Tu ne mises plus pour la valeur.'],
-    ['J', 'Et le cas qui m’embête : une paire de sept sur un tableau dame, valet, dix.'],
-    ['Y', 'C’est une paire sous le tableau. Elle a une valeur d’abattage, mais elle ne supporte pas la pression.'],
-    ['J', 'Si c’est moi qui ai ouvert ?'],
-    ['Y', 'Tu checkes la plupart du temps. Sur roi, huit, trois, le solveur checke les petites paires plus de huit fois sur dix.'],
-    ['J', 'Et si je suis en grosse blinde, et qu’il mise ?'],
-    ['Y', 'Ça dépend de la taille. Face à un tiers du pot, tu paies, presque toujours sur un tableau sec. Face à trois quarts du pot, tu te couches souvent. Et sur dame, valet, dix, tu te couches tout le temps face à une grosse mise.'],
-    ['J', 'Et à la turn, s’il mise encore ?'],
-    ['Y', 'Sans amélioration, tu te couches le plus souvent. Tu n’as que deux cartes pour toucher ton brelan. Et une deuxième mise, c’est rarement du vent.'],
-    ['J', 'Un dernier conseil ?'],
-    ['Y', 'Contre une calling station de club, on mise plus gros dès le flop avec les brelans. Elle paie de toute façon.'],
-    ['J', 'Et avec as-roi, as-dame ou as-valet ? Ce ne sont pas des paires, mais je les joue souvent.'],
-    ['Y', 'Même logique : tout dépend de ce que tu touches. Si l’as tombe, tu as top paire avec un bon kicker. C’est de la valeur. Petite mise au flop, le pot à la turn.'],
-    ['J', 'Et si je rate ? Par exemple as-dame sur roi, huit, trois.'],
-    ['Y', 'Tu checkes un peu plus d’une fois sur deux. Sinon, une petite mise. Mais si elle est payée et que la turn ne t’aide pas, tu abandonnes. Le solveur checke à cent pour cent.'],
-    ['J', 'Une seule balle, donc.'],
-    ['Y', 'Exactement. Sauf si un as tombe à la turn. Là, tu mises le pot.'],
-    ['J', 'Et sur un flop bas ?'],
-    ['Y', 'Sept, six, deux, tableau sec : tu peux miser, et même assez gros. Deux cartes hautes peuvent encore toucher. Neuf, sept, cinq, tableau connecté : tu checkes. Ce flop touche trop la grosse blinde.'],
-    ['J', 'Et as-valet comme as-roi ?'],
-    ['Y', 'Non. As-valet est plus fragile. Il checke plus souvent quand il rate. Et quand il touche l’as, il est parfois dominé par as-dame ou as-roi.'],
-    ['J', 'Un petit quiz ?'],
-    ['Y', 'Première question. Brelan au bouton, sur un flop sec. La taille la plus fréquente ?'],
+    ['Y', 'Petite mise au flop, puis souvent le pot à la turn sur une carte neutre. Mais si une carte plus haute tombe, un as sur roi-huit-trois, ta top paire checke neuf fois sur dix : elle est devenue un attrape-bluff.'],
+    ['J', 'Et as-roi, as-dame, quand je rate ?'],
+    ['Y', 'Sur un flop sec, un seul tir, puis abandon à la turn si on te paie. Sur un flop bas et connecté, neuf-sept-cinq, tu checkes le plus souvent : as-dame et as-valet checkent quatre-vingts à quatre-vingt-dix pour cent du temps. Ce tableau touche la grosse blinde.'],
+    ['J', 'Et quand je touche l’as ?'],
+    ['Y', 'Top paire bon kicker : valeur sur trois rues. Tu mises presque toujours un tiers au flop, puis le pot à la turn. Et as-valet est plus fragile qu’as-roi : quand il touche, il est parfois dominé par as-dame ou as-roi.'],
+    ['J', 'Et la paire sous le tableau ? Six-six sur dame-valet-dix…'],
+    ['Y', 'Elle vaut quelque chose à l’abattage, mais elle ne supporte pas une relance. Si tu as ouvert, tu checkes le plus souvent. En grosse blinde face à un tiers du pot, tu paies sur un tableau sec. Face à trois quarts du pot, tu te couches souvent. Et à la turn, face à une deuxième mise sans amélioration, couche-toi : tu n’as plus que deux cartes pour le brelan.'],
+    ['J', 'Et contre une calling station ?'],
+    ['Y', 'Mise plus gros dès le flop avec tes brelans et tes overpaires : elle paie de toute façon. Et avec une paire sous le tableau, reste prudent : ses mises sont rarement des bluffs.'],
+    ['J', 'Et l’erreur classique ?'],
+    ['Y', 'Checker un brelan au flop puis à la turn pour piéger sur un tableau sec. L’adversaire n’a rien et checke derrière : tu ne gagnes presque rien.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Brelan au bouton, flop sec, la grosse blinde checke. Taille la plus fréquente ?'],
     ['P', 5],
-    ['J', 'Petite. Un tiers ou la moitié du pot.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Deuxième question. Brelan en grosse blinde, le bouton mise. Tu fais quoi ?'],
+    ['J', 'Petite : un tiers ou la moitié du pot.'],
+    ['Y', 'Oui. Deuxième question. Top paire de rois au bouton, un as tombe à la turn. Le plus souvent…'],
     ['P', 5],
-    ['J', 'Je relance.'],
-    ['Y', 'Oui, toujours.'],
-    ['Y', 'Troisième question. Paire de six sur dame, valet, dix. Il mise trois quarts du pot.'],
+    ['J', 'Je checke.'],
+    ['Y', 'Parfait. Troisième question. As-roi sur neuf-sept-cinq, la grosse blinde checke. Le plus souvent…'],
     ['P', 5],
-    ['J', 'Je me couche.'],
-    ['Y', 'Parfait. On résume. Brelan : petit au flop, gros à la turn, tapis à la river. Relance-le toujours en grosse blinde. Overpaire : mise souvent et gros. Top paire : petite mise, et check si une carte plus haute tombe. As-roi, as-dame, as-valet ratés : un seul tir, puis abandon. Paire sous le tableau : check, paie les petites mises, couche-toi face aux grosses. À bientôt !']
+    ['J', 'Je checke aussi : le tableau la favorise.'],
+    ['Y', 'Exact. On résume. Brelan : petit au flop, gros à la turn, tapis à la river ; en grosse blinde, check-raise. Overpaire : mise souvent et gros. Top paire : petit, et check si une carte plus haute tombe. Paire sous le tableau : check, paie les petites mises, couche-toi face aux grosses. Et as-roi raté : un seul tir sur flop sec, check sur flop connecté. À bientôt !']
   ];
 
   L[9].podcast = [
@@ -3999,49 +3308,37 @@
   };
 
   L[29].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, la river. Mais avec le solveur.'],
-    ['Y', 'Salut ! Oui. On a enfin une river calculée exactement dans l’appli. Alors on va regarder ce qu’elle nous apprend.'],
-    ['J', 'Je t’écoute.'],
-    ['Y', 'À la river, plus aucune carte ne viendra. Le solveur mise donc avec deux sortes de mains. Celles qui se font payer par pire. Et celles qui ne gagnent jamais si on checke.'],
-    ['J', 'La valeur et les bluffs.'],
-    ['Y', 'Exactement. Et le milieu checke. Les mains qui gagnent souvent, mais que personne de pire ne paie.'],
+    ['J', 'Salut Yo ! La river avec le solveur : il fait quoi de différent ?'],
+    ['Y', 'Salut ! Il mise avec deux sortes de mains seulement : celles qui battent les mains qui paient, la valeur, et celles qui ne gagnent jamais au check, les bluffs. Les mains du milieu, elles, checkent.'],
+    ['J', 'Pourquoi le milieu checke ?'],
+    ['Y', 'Parce qu’il gagne souvent au check, mais se fait rarement payer par pire. Miser ne lui rapporte rien.'],
     ['J', 'Un exemple ?'],
-    ['Y', 'Tu es au bouton, la grosse blinde a payé. Flop as, sept, deux. Turn roi. River trois. Tout a été checké.'],
-    ['J', 'Le pot est tout petit.'],
-    ['Y', 'Cinq blindes et demie. La grosse blinde checke encore. Le bouton mise un peu plus de quatre fois sur dix.'],
+    ['Y', 'Bouton contre grosse blinde, quarante blindes. Tableau as-sept-deux, turn roi, river trois. Personne n’a misé, le pot fait cinq blindes et demie. La grosse blinde checke. Le bouton mise quarante-quatre pour cent de sa range.'],
     ['J', 'Avec quoi ?'],
-    ['Y', 'Avec une paire de rois faible, il mise souvent : deux fois sur trois. La grosse blinde a plein de mains plus faibles qui vont payer.'],
-    ['J', 'Et avec une petite paire ?'],
-    ['Y', 'Il checke. Presque toujours. Elle gagne souvent si on montre, mais aucune main pire ne la paiera.'],
-    ['J', 'Et sans rien ?'],
-    ['Y', 'Il bluffe deux fois sur cinq. Et en face, la grosse blinde se couche quatre fois sur cinq face à une mise du pot.'],
-    ['J', 'Et si on avait misé avant ?'],
-    ['Y', 'Là, ça change tout. Même tableau, mais le bouton a misé au flop et à la turn, et la grosse blinde a payé deux fois. Le pot fait vingt et une blindes, il en reste trente.'],
-    ['J', 'Et alors ?'],
-    ['Y', 'Le bouton fait tapis quatre fois sur dix. Une surmise : près d’une fois et demie le pot. Avec ses doubles paires, toujours. Avec ses brelans, quatre fois sur dix. Et avec quatre sur dix de ses mains sans rien.'],
+    ['Y', 'Sa paire de rois faible mise soixante-quatre pour cent : la grosse blinde a beaucoup de mains plus faibles qui paient. Sa petite paire checke toujours : elle gagne au check, et rien de pire ne la paierait. Et ses mains sans rien bluffent quarante pour cent.'],
+    ['J', 'Et en face ?'],
+    ['Y', 'Face à une mise du pot, la grosse blinde se couche quatre-vingt-deux pour cent du temps. Ses mains sans rien presque toutes. Mais ses paires moyennes, elle les garde toutes.'],
+    ['J', 'Et si les mises ont été payées avant ?'],
+    ['Y', 'Là, la river se polarise. Même tableau, mais un tiers au flop et deux tiers à la turn ont été payés. Pot de vingt et un, trente derrière. Le bouton fait tapis avec quarante pour cent de sa range : toutes ses doubles paires, une partie de ses brelans, et quarante-deux pour cent de ses mains sans rien.'],
     ['J', 'Et sa top paire ?'],
-    ['Y', 'Elle checke. Plus de trois fois sur quatre.'],
-    ['J', 'Pourquoi ? C’est une bonne main.'],
-    ['Y', 'Après deux rues payées, la grosse blinde n’a plus beaucoup de mains pires qui paieraient un tapis. Si tu mises, les pires se couchent, les meilleures paient. En checkant, ta top paire attrape les bluffs.'],
-    ['J', 'Et côté grosse blinde, quand le bouton mise ?'],
-    ['Y', 'Face à une mise du pot, elle paie avec sa top paire, le plus souvent. Et elle jette ses paires moyennes. Au total, elle se couche à peu près une fois sur deux.'],
-    ['J', 'Une fois sur deux, c’est une règle ?'],
-    ['Y', 'C’est la défense minimale. Face à une mise du pot, tu gardes environ la moitié de ta range. Face à une demi-mise, à peu près deux tiers. Sinon, tous ses bluffs rapportent.'],
-    ['J', 'Et au club ?'],
-    ['Y', 'Les joueurs récréatifs bluffent peu à la river. Contre eux, couche-toi plus souvent avec tes attrape-bluffs. Et mise plus fin pour la valeur : ils paient avec des mains moyennes.'],
-    ['J', 'Un petit quiz ?'],
+    ['Y', 'Elle checke soixante-dix-sept pour cent. Elle bat les bluffs mais se fait rarement payer par pire. Et en face, la grosse blinde paie avec sa top paire et jette toutes ses paires moyennes.'],
+    ['J', 'Donc miser une top paire à la river après deux rues payées…'],
+    ['Y', 'C’est l’erreur classique, « pour protéger ». Les mains pires se couchent, les meilleures paient. Check, et paie si on mise.'],
+    ['J', 'Et combien de mains je garde face à une mise ?'],
+    ['Y', 'Face au pot, environ la moitié de ta range. Face à une demi-mise, les deux tiers. Et toujours avec tes meilleures mains d’abord : top paire avant paire moyenne, paire moyenne avant petite paire.'],
+    ['J', 'Et au club, ça marche pareil ?'],
+    ['Y', 'Non. Les récréatifs bluffent trop peu à la river. Contre eux, couche-toi plus souvent avec tes attrape-bluffs, et mise plus fin pour la valeur. Le solveur te donne la carte, les joueurs du club te disent où t’en écarter.'],
+    ['J', 'Le quiz ?'],
     ['Y', 'Première question. À la river, quelles mains checkent le plus ?'],
     ['P', 5],
-    ['J', 'Les mains moyennes.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Deux rues payées, tu as top paire au bouton. La grosse blinde checke.'],
+    ['J', 'Les mains du milieu.'],
+    ['Y', 'Oui. Deuxième question. Après deux rues payées, le bouton avec une top paire…'],
     ['P', 5],
-    ['J', 'Je checke, pour attraper les bluffs.'],
-    ['Y', 'Bravo.'],
-    ['Y', 'Troisième question. Face à une mise du pot, quelle part de ta range tu défends ?'],
+    ['J', 'Checke, pour attraper les bluffs.'],
+    ['Y', 'Parfait. Troisième question. Contre un récréatif qui bluffe peu à la river, avec un attrape-bluff…'],
     ['P', 5],
-    ['J', 'Environ la moitié.'],
-    ['Y', 'Parfait. On résume. À la river, mise la valeur et les bluffs, checke le milieu. Après deux rues payées, tapis avec les grosses mains et les bluffs, check avec la top paire. Défends environ la moitié face au pot. Et contre les récréatifs, moins de bluffs payés, plus de valeur fine. Ouvre les exemples dans le solveur pour voir chaque famille de mains. À bientôt !']
+    ['J', 'Je me couche plus souvent.'],
+    ['Y', 'Exact. On résume. À la river, on mise la valeur et les bluffs, et le milieu checke. Plus le coup a été chargé, plus la river se polarise : tapis avec les grosses mains et les bluffs, top paire en check. Face au pot, garde la moitié de ta range, les meilleures d’abord. Et contre les récréatifs, moins de payes, plus de valeur fine. À bientôt !']
   ];
 
   L[42] = {
@@ -4217,41 +3514,37 @@
   };
 
   L[6].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, voler les blindes. On en parle souvent au club, mais je ne sais pas si je le fais bien.'],
-    ['Y', 'Salut ! Le vol, c’est simple : tout le monde se couche jusqu’à toi, en fin de table, et tu ouvres pour ramasser les blindes et l’ante. Pas pour jouer un gros coup.'],
-    ['J', 'Et c’est rentable ?'],
-    ['Y', 'Fais le compte. Avec l’ante de grosse blinde, il y a déjà deux blindes et demie au milieu. Tu ouvres à deux. Tu risques deux pour en gagner deux et demie.'],
-    ['J', 'Donc il faut qu’ils se couchent souvent.'],
-    ['Y', 'Plus de quarante-quatre pour cent du temps. Et c’est un minimum, parce que quand on te paie, tu gagnes encore une partie des coups après le flop.'],
-    ['J', 'Et en vrai, ils se couchent combien ?'],
-    ['Y', 'Contre des joueurs réguliers, environ une fois sur deux derrière le cut-off. Deux fois sur trois derrière la petite blinde. Et contre des joueurs serrés, jusqu’à sept fois sur dix.'],
-    ['J', 'Combien de mains j’ouvre ?'],
-    ['Y', 'Avec la range du club, à quarante blindes : hijack vingt-huit pour cent, cut-off trente-cinq, bouton et petite blinde quarante-trois.'],
-    ['J', 'Et depuis la petite blinde, c’est spécial ?'],
-    ['Y', 'Oui. Il ne reste que la grosse blinde. Tu ouvres à trois blindes : il faut qu’elle se couche une fois sur deux. Mais tu joueras hors de position. Alors après le flop, le solveur checke plus d’une fois sur deux, même sur un flop roi sec.'],
-    ['J', 'Et le hijack ?'],
-    ['Y', 'Encore du vol, mais plus prudent. Il reste quatre joueurs. On vole avec des mains qui jouent bien si on te paie : as assortis, connecteurs assortis, figures.'],
-    ['J', 'Et si la grosse blinde me relance ?'],
-    ['Y', 'Prépare ta réponse avant d’ouvrir. Le plan de jeu de Ma range te le dit main par main. À quarante blindes, un quatre-bet, c’est ton tapis : tu continues avec tes mains fortes, tu jettes le reste sans regret.'],
-    ['J', 'Et si j’ouvre de la petite blinde, et que la grosse blinde me sur-relance ?'],
-    ['Y', 'C’est un cas à part. Elle sait que tu ouvres large de la petite blinde, alors elle sur-relance souvent, autour de neuf blindes. Et elle aura la position sur toi pour tout le coup.'],
-    ['J', 'Je me couche, alors ?'],
-    ['Y', 'Pas si vite. Sa range est large : tu continues avec plus de mains qu’au cut-off face au bouton. Mais tu joues hors de position, alors tu paies les mains qui jouent bien après le flop : les paires moyennes, les as et les rois assortis, les connecteurs assortis.'],
-    ['J', 'Et le quatre-bet ?'],
-    ['Y', 'Avec dame-dame et plus, et as-roi. En bluff, as-cinq et as-quatre assortis : l’as bloque ses grosses mains. Roi-neuf dépareillé, par contre, tu le jettes : souvent dominé, il joue mal hors de position.'],
-    ['J', 'Où je retrouve ça ?'],
-    ['Y', 'Dans Ma range, Face à un trois-bet, puis J’ouvre en petite blinde, trois-bet de la grosse blinde.'],
-    ['J', 'Et quand je vole plus, ou moins ?'],
-    ['Y', 'Plus contre les joueurs serrés, et à la bulle contre ceux qui ont peur. Moins contre une calling station en grosse blinde : elle paie tout. Contre elle, ouvre pour la valeur et mise gros après le flop.'],
+    ['J', 'Salut Yo ! Aujourd’hui, le vol de blindes. Ça sonne un peu malhonnête…'],
+    ['Y', 'Salut ! C’est pourtant la base du tournoi. Voler, c’est ouvrir une range plus large que tes seules bonnes mains, parce que tu veux surtout ramasser ce qui est déjà au milieu.'],
+    ['J', 'Et il y a combien au milieu ?'],
+    ['Y', 'Avec l’ante de grosse blinde : une demi-blinde, une blinde, et l’ante, une blinde. Deux blindes et demie. Toi, tu mises deux blindes pour les gagner.'],
+    ['J', 'Donc je risque deux pour gagner deux et demi.'],
+    ['Y', 'Voilà. Et le calcul est simple : deux divisé par deux plus deux et demi, quarante-quatre pour cent. Si tout le monde se couche plus de quarante-quatre pour cent du temps, ton vol gagne de l’argent. Sans même compter les coups que tu gagnes après le flop quand on te paie.'],
+    ['J', 'Et ça arrive souvent, que tout le monde se couche ?'],
+    ['Y', 'Contre des blindes qui défendent normalement : environ quarante-sept pour cent derrière le hijack, cinquante et un derrière le cut-off, quarante-quatre derrière le bouton, et soixante-sept derrière la petite blinde. Le vol est rentable à toutes les places de fin de table.'],
+    ['J', 'Et avec quelles mains je vole ?'],
+    ['Y', 'Ta range du club. Les lignes du hijack, du cut-off et du bouton. Vingt-huit pour cent des mains au hijack, trente-cinq au cut-off, quarante-trois au bouton et en petite blinde.'],
+    ['J', 'Pourquoi le hijack vole moins ?'],
+    ['Y', 'Il a quatre joueurs derrière lui, le bouton n’en a que deux. Au hijack, c’est le vol prudent : des mains qui jouent bien si on te paie, comme les as assortis, les connecteurs assortis, les figures. Au cut-off, le vrai vol. Et au bouton, le vol roi : il ne reste que les blindes, et tu auras la position à chaque tour.'],
+    ['J', 'Et depuis la petite blinde ?'],
+    ['Y', 'Il ne reste que la grosse blinde, mais tu joueras tout le coup hors de position. Tu ouvres à trois blindes, il faut qu’elle se couche une fois sur deux. Un joueur serré en grosse blinde ne défend qu’un tiers de ses mains : c’est rentable. Après le flop, le solveur checke plus d’une fois sur deux, même sur un flop roi sec. Et au club, tu peux aussi compléter, c’est le chapitre cinquante et un.'],
+    ['J', 'Et si on me relance mon vol ?'],
+    ['Y', 'C’est le re-steal. Ta réponse est déjà écrite dans la couleur de la case. Rouge : tu relances encore ou tu fais tapis. Vert : tu paies. Bleu : tu te couches, sans regret. Ton vol a déjà rapporté toutes les fois où tout le monde s’est couché.'],
+    ['J', 'Un cas concret ?'],
+    ['Y', 'Tu ouvres de la petite blinde, la grosse blinde te sur-relance à neuf blindes. Avec as-neuf assortis, tu paies : couleurs max, paires d’as, la main joue bien. Avec roi-neuf dépareillé, tu te couches : dominé, hors de position. Et avec as-cinq assortis, tu quatre-bet : l’as bloque ses grosses mains, et si elle fait tapis, tu lâches sans regret.'],
+    ['J', 'Et selon les joueurs ?'],
+    ['Y', 'Vole plus contre les serrés, à la bulle contre les tapis moyens qui ont peur, et contre les blindes courtes. Vole moins contre les calling stations, qui paient tout, et contre ceux qui sur-relancent souvent. Contre une station, ouvre pour la valeur, et mise gros après le flop.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. À partir de quelle fréquence d’abandons le vol est rentable ?'],
+    ['Y', 'Première question. Ouverture à deux blindes, ante de grosse blinde : le vol est rentable dès que tout le monde se couche…'],
     ['P', 5],
-    ['J', 'Quarante-quatre pour cent.'],
-    ['Y', 'Oui.'],
-    ['Y', 'Deuxième question. Depuis la petite blinde, la grosse blinde doit se coucher combien de fois ?'],
+    ['J', 'Quarante-quatre pour cent du temps.'],
+    ['Y', 'Oui. Deuxième question. Range du club : combien de mains ouvres-tu au bouton ?'],
     ['P', 5],
-    ['J', 'Une fois sur deux.'],
-    ['Y', 'Bravo. On résume. Vole en fin de table : quarante-quatre pour cent d’abandons suffisent. Cut-off et bouton sont les vraies places de vol, le hijack plus prudemment, la petite blinde avec une ouverture à trois et beaucoup de checks après le flop. Prépare ta réponse au trois-bet, y compris en petite blinde face à la grosse blinde : paie les mains qui jouent bien hors de position, quatre-bet la valeur et as-cinq, as-quatre. Et adapte-toi : plus contre les serrés, moins contre les stations. À bientôt !']
+    ['J', 'Quarante-trois pour cent.'],
+    ['Y', 'Parfait. Troisième question. Tu as ouvert une main bleue, on te sur-relance. Tu…'],
+    ['P', 5],
+    ['J', 'Je me couche, sans regret.'],
+    ['Y', 'Exact. On résume. Le vol est rentable dès quarante-quatre pour cent de couchés. Ta range de vol, c’est la range du club : hijack vingt-huit, cut-off trente-cinq, bouton quarante-trois. En petite blinde, trois blindes, ou compléter. Face au re-steal, la couleur de la case décide. Et on vole plus contre les serrés, moins contre les stations. À bientôt !']
   ];
 
   L[24] = {
@@ -4306,170 +3599,37 @@
   };
 
   L[24].podcast = [
-   [
-    "J",
-    "Salut Yo ! Aujourd’hui, des cas concrets après le flop. Avec de vraies mains."
-   ],
-   [
-    "Y",
-    "Salut ! Oui, tout vient du solveur de l’appli, à quarante blindes. Premier cas : tu es en grosse blinde, le bouton ouvre, tu trois-bet avec as-quatre assorti. Il paie."
-   ],
-   [
-    "J",
-    "Et je rate le flop."
-   ],
-   [
-    "Y",
-    "Ça dépend du flop. Roi, huit, trois : tu mises presque toujours, la moitié du pot. Tu représentes les as-roi, les rois, les as. Lui a peu de rois forts."
-   ],
-   [
-    "J",
-    "Et s’il fait tapis ?"
-   ],
-   [
-    "Y",
-    "Tu te couches. Mais il se couche très souvent avant. Maintenant, flop neuf, sept, cinq."
-   ],
-   [
-    "J",
-    "Là je continue ?"
-   ],
-   [
-    "Y",
-    "Non. Tu checkes neuf fois sur dix, et tu te couches s’il mise. Ce flop touche sa range à lui, pas la tienne. On abandonne, c’est normal."
-   ],
-   [
-    "J",
-    "Et si c’est moi qui trois-bet au bouton ?"
-   ],
-   [
-    "Y",
-    "En position, sur les flops qui ne t’aident pas, tu checkes souvent. Tu prends la carte gratuite. Sur roi, huit, trois, tu mises presque toujours."
-   ],
-   [
-    "J",
-    "Et as-roi qui rate en pot simple ?"
-   ],
-   [
-    "Y",
-    "Sur valet, cinq, deux, tu mises presque toujours, un tiers du pot. Sur neuf, sept, cinq, tu checkes plus d’une fois sur deux."
-   ],
-   [
-    "J",
-    "Et quand j’ai la top paire en grosse blinde ?"
-   ],
-   [
-    "Y",
-    "Roi-dix sur roi, huit, trois, le bouton mise un tiers du pot : tu relances près de deux fois sur trois. Tu fais payer ses paires tout de suite. S’il mise trois quarts du pot, tu paies, simplement."
-   ],
-   [
-    "J",
-    "Et une paire moyenne face à deux mises ?"
-   ],
-   [
-    "Y",
-    "À la turn, face à une mise du pot, c’est serré : le solveur paie un peu plus d’une fois sur deux. Une petite paire se couche sept fois sur dix."
-   ],
-   [
-    "J",
-    "Et l’overpaire sur un flop bas ?"
-   ],
-   [
-    "Y",
-    "Dame-dame sur huit, sept, quatre avec deux cœurs : grosse mise, quatre fois sur cinq, et plus gros que le pot plus d’une fois sur deux. Il y a plein de tirages à faire payer."
-   ],
-   [
-    "J",
-    "Et le check-raise ?"
-   ],
-   [
-    "Y",
-    "En grosse blinde, sur ce même flop bas, avec un tirage couleur : tu relances plus de huit fois sur dix. C’est le flop qui t’aide."
-   ],
-   [
-    "J",
-    "Donc toujours la même idée."
-   ],
-   [
-    "Y",
-    "Toujours. Regarde à qui le flop profite. S’il profite à ta range, mise. S’il profite à la sienne, checke ou abandonne."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo : qu’est-ce que je retiens de tous ces cas pour le club ?"
-   ],
-   [
-    "Y",
-    "Trois idées. Un : on bluffe quand le flop favorise celui qui a relancé avant, cartes hautes et flop sec. On renonce quand il favorise celui qui a payé, flop bas et connecté."
-   ],
-   [
-    "J",
-    "Deux ?"
-   ],
-   [
-    "Y",
-    "Avec une overpaire sur un flop bas et connecté, on mise gros. Au club, deux tiers à trois quarts du pot. Les tirages et les paires de l’adversaire paient cher pendant qu’ils sont derrière."
-   ],
-   [
-    "J",
-    "Et trois ?"
-   ],
-   [
-    "Y",
-    "Face à une deuxième grosse mise à la turn, la petite paire se couche. Le solveur la jette deux fois sur trois, et au club, les deuxièmes grosses mises sont rarement des bluffs."
-   ],
-   [
-    "J",
-    "Et le check-raise avec un tirage, au club ?"
-   ],
-   [
-    "Y",
-    "C’est un des meilleurs coups en grosse blinde sur un flop bas et connecté. Repère du club : trois à quatre fois la mise sur un tableau à tirages. Si on te paie, tu as encore beaucoup d’outs."
-   ],
-   [
-    "J",
-    "Et pour m’entraîner sur ces cas ?"
-   ],
-   [
-    "Y",
-    "L’exercice « Cas concrets » reprend ces situations, et « Quelle taille au flop » travaille les tailles avec d’autres flops, tirés au hasard."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Trois-bet avec as-quatre en grosse blinde, flop neuf, sept, cinq."
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Je checke, et je me couche s’il mise."
-   ],
-   [
-    "Y",
-    "Oui."
-   ],
-   [
-    "Y",
-    "Deuxième question. Dame-dame au bouton, flop huit, sept, quatre."
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Je mise gros, plus que le pot."
-   ],
-   [
-    "Y",
-    "Bravo. Et pour t’entraîner, l’exercice cas concrets te pose ces situations une par une. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, des cas concrets après le flop ?'],
+    ['Y', 'Salut ! Neuf cas tirés du solveur de l’appli, à quarante blindes. Et tu vas voir, une seule règle revient partout : on mise quand le flop favorise sa range, on checke ou on abandonne quand il favorise celle de l’adversaire.'],
+    ['J', 'Premier cas ?'],
+    ['Y', 'Tu as trois-bet as-quatre de cœur en grosse blinde, le bouton a payé. Tu parles en premier. Flop roi-huit-trois : ta range de trois-bet a beaucoup d’as-roi, de rois, d’as ; la sienne peu de rois forts. Tu mises la moitié du pot, soixante-treize pour cent du temps. Et s’il fait tapis, tu te couches.'],
+    ['J', 'Et sur neuf-sept-cinq ?'],
+    ['Y', 'Ce flop touche sa range de paye, pas la tienne. Tu checkes quatre-vingt-onze pour cent du temps, puis tu te couches s’il mise.'],
+    ['J', 'Et as-roi raté en pot simple ?'],
+    ['Y', 'Bouton contre grosse blinde, flop valet-cinq-deux : elle rate très souvent ce flop, et tu as six outs pour une top paire. Petite mise, quatre-vingt-quatorze pour cent. Mais sur neuf-sept-cinq, elle a plein de paires et de tirages : un petit bluff ne fait coucher personne, tu checkes une fois sur deux.'],
+    ['J', 'Et quand j’ai top paire en grosse blinde ?'],
+    ['Y', 'Roi-dix sur roi-huit-trois. Il mise un tiers : tu relances, soixante-deux pour cent du temps, pour faire payer ses paires et ses as tout de suite. Il mise trois quarts : tu paies, quatre-vingt-onze pour cent. Sa grosse mise représente plus de mains fortes, et ton kicker moyen préfère contrôler le pot.'],
+    ['J', 'Une petite mise, je relance ; une grosse, je paie. Pas intuitif !'],
+    ['Y', 'Non, mais logique. Une petite mise laisse trop de mains continuer à bas prix.'],
+    ['J', 'Et la paire moyenne face à deux mises ?'],
+    ['Y', 'Paire de huit, flop roi-huit-trois payé, turn deux, il mise le pot. Le solveur paie cinquante-huit pour cent, se couche trente-deux. C’est serré. Et au club, les deuxièmes grosses mises sont rarement des bluffs : penche vers le fold. Avec une petite paire, couche-toi.'],
+    ['J', 'Et le tirage couleur en pot trois-bet ?'],
+    ['Y', 'Tu as trois-bet au bouton, le cut-off checke, flop roi-sept-deux avec deux cœurs. Tu mises la moitié du pot, quatre-vingt-six pour cent. Il se couche, ou ta couleur rentre, et la mise prépare le tapis à la turn.'],
+    ['J', 'Et l’overpaire sur un flop bas ?'],
+    ['Y', 'Dame-dame au bouton, flop huit-sept-quatre avec deux cœurs. Mise gros : une fois et quart le pot ou trois quarts. Beaucoup de tirages et de paires à faire payer, et le tapis se prépare en deux rues. Et la grosse blinde, elle, check-raise ses brelans à cent pour cent et ses tirages couleur à quatre-vingt-deux.'],
+    ['J', 'Et le dernier cas ?'],
+    ['Y', 'Tu as volé de la petite blinde, la grosse blinde paie, flop roi-huit-trois. Hors de position, même sur ce flop roi sec, le solveur checke plus d’une fois sur deux. Ta top paire checke presque une fois sur deux : tu caches des mains fortes dans tes checks. Hors de position, n’espère pas gagner tous les pots au flop.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Trois-bet as-quatre assortis en grosse blinde, payé, flop neuf-sept-cinq. Le plus souvent ?'],
+    ['P', 5],
+    ['J', 'Check, puis je me couche.'],
+    ['Y', 'Oui. Deuxième question. Roi-dix en grosse blinde sur roi-huit-trois, il mise un tiers du pot.'],
+    ['P', 5],
+    ['J', 'Je relance.'],
+    ['Y', 'Parfait. Troisième question. La règle qui revient dans tous les cas ?'],
+    ['P', 5],
+    ['J', 'Miser quand le flop favorise ma range, checker quand il favorise la sienne.'],
+    ['Y', 'Exact. On résume. Trois-bet raté : mise sur les flops hauts et secs, abandonne sur les bas et connectés. As-roi raté : petit sur flop sec, check sur flop bas. Top paire en grosse blinde : relance une petite mise, paie une grosse. Paire moyenne face à deux grosses mises : serré ; petite paire : couche. Et overpaire sur flop bas : gros. À bientôt !']
   ];
 
   L[11] = {
@@ -4777,806 +3937,215 @@
   };
 
   L[11].podcast = [
-   [
-    "J",
-    "Salut Yo ! On entend tout le temps parler de trois-bet light, de trois-bet polarisé. Je m’y perds un peu."
-   ],
-   [
-    "Y",
-    "Salut ! On va remettre de l’ordre. Il y a deux façons de construire un trois-bet. La première, linéaire : tu prends tes meilleures mains, dans l’ordre, jusqu’à une limite. Pas de bluff."
-   ],
-   [
-    "J",
-    "Et la deuxième ?"
-   ],
-   [
-    "Y",
-    "Polarisée. Tu prends les deux bouts de l’échelle : les très grosses mains, et des bluffs bien choisis, comme as-cinq assortis. Les mains du milieu, comme les petites paires, ne relancent pas : elles paient."
-   ],
-   [
-    "J",
-    "Et je choisis comment ?"
-   ],
-   [
-    "Y",
-    "Si tu ne peux pas payer, tu joues linéaire. C’est le cas de la petite blinde : payer te laisse hors de position avec la grosse blinde derrière. Ton profil, face au bouton, relance environ onze pour cent des mains et ne paie presque jamais."
-   ],
-   [
-    "J",
-    "Et contre un joueur qui paie tout ?"
-   ],
-   [
-    "Y",
-    "Linéaire aussi. Il ne se couche pas, donc tes bluffs perdent. Par contre, as-valet ou roi-dame gagnent de la valeur contre ses mains plus faibles."
-   ],
-   [
-    "J",
-    "Et polarisé, c’est quand ?"
-   ],
-   [
-    "Y",
-    "Quand tu peux payer : au bouton, en position, ou en grosse blinde avec ta bonne cote. Et contre un joueur serré : il ne continue qu’avec ses meilleures mains, alors tes bluffs le font coucher."
-   ],
-   [
-    "J",
-    "Et le trois-bet light, alors ?"
-   ],
-   [
-    "Y",
-    "C’est le bluff de trois-bet contre un voleur. Fais le compte : au bouton, tu relances à six blindes et demie, il y a quatre blindes et demie au milieu. Ton bluff gagne si l’ouvreur se couche plus de cinquante-neuf pour cent du temps."
-   ],
-   [
-    "J",
-    "Et il se couche autant ?"
-   ],
-   [
-    "Y",
-    "Un joueur régulier au cut-off lâche soixante-douze pour cent de ses ouvertures face au trois-bet. Un nit, encore plus. Mais un récréatif du club, souvent moins d’une fois sur deux. Lui, tu ne le bluffes pas."
-   ],
-   [
-    "J",
-    "Avec quelles mains je bluffe ?"
-   ],
-   [
-    "Y",
-    "Des mains trop faibles pour payer, mais avec des bloqueurs et de la jouabilité. As-cinq à as-deux assortis, roi-neuf assortis, dix-neuf assortis. Jamais roi-sept dépareillés : payé, il ne vaut rien."
-   ],
-   [
-    "J",
-    "Et la taille ?"
-   ],
-   [
-    "Y",
-    "La même pour la valeur et le bluff. Trois fois l’ouverture en position, quatre fois hors position. Sinon, ta taille trahit ta main."
-   ],
-   [
-    "J",
-    "Et si on me paie ?"
-   ],
-   [
-    "Y",
-    "Sur un flop as ou roi, tu as l’avantage : le solveur mise presque toujours. Sur huit, sept, quatre, c’est le payeur qui a touché : il checke huit fois sur dix."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo, j’aimerais un exemple concret de trois-bet light au club."
-   ],
-   [
-    "Y",
-    "D’accord. Tu as soixante grosses blindes au bouton. Le cut-off, un habitué qui vole beaucoup, ouvre à deux grosses blindes. Tu as as-quatre de pique."
-   ],
-   [
-    "J",
-    "Trop faible pour payer."
-   ],
-   [
-    "Y",
-    "Oui. Mais il a deux qualités. Ton as retire des as forts à sa range : moins d’as-roi, moins d’as-dame, moins de paires d’as. Et si on te paie, tu peux toucher une couleur ou une quinte basse."
-   ],
-   [
-    "J",
-    "Je relance à combien ?"
-   ],
-   [
-    "Y",
-    "Trois fois son ouverture, en position : six grosses blindes, six et demie. Exactement la même taille que tes trois-bets de valeur. Sinon, ta taille trahit ta main."
-   ],
-   [
-    "J",
-    "Et il doit se coucher souvent ?"
-   ],
-   [
-    "Y",
-    "Fais le calcul. Il y a quatre grosses blindes et demie au milieu avant toi. Tu risques six et demie. Ton bluff gagne s’il se couche plus d’environ six fois sur dix. Un voleur du cut-off lâche souvent sept fois sur dix face au trois-bet. Ton bluff rapporte avant même le flop."
-   ],
-   [
-    "J",
-    "Et contre un récréatif qui ne se couche jamais ?"
-   ],
-   [
-    "Y",
-    "Là, oublie le trois-bet light. Il paie, tu joues un gros pot avec as-quatre, et tu perds. Contre lui, trois-bet linéaire : tes mains fortes et moyennes fortes pour la valeur, as-valet, roi-dame, neuf-neuf. Pas de bluff."
-   ],
-   [
-    "J",
-    "Et si le cut-off me fait tapis sur mon trois-bet light ?"
-   ],
-   [
-    "Y",
-    "Tu te couches sans regret. Ton bluff a fait son travail : il n’a pas marché cette fois. À soixante grosses blindes, tu as perdu six et demie, pas plus."
-   ],
-   [
-    "J",
-    "Et s’il paie ?"
-   ],
-   [
-    "Y",
-    "Tu as l’initiative et la range la plus forte sur les flops hauts. Sur un flop avec un as ou un roi, mise une fois, petit. Si on te paie et que la turn ne t’apporte rien, abandonne. N’insiste pas avec un bluff raté."
-   ],
-   [
-    "J",
-    "Et depuis la grosse blinde, au club ?"
-   ],
-   [
-    "Y",
-    "Attention à la règle. Sous quarante grosses blindes, en grosse blinde, pas de petit trois-bet : tapis ou fold. Le trois-bet light depuis les blindes, c’est donc pour les tapis de quarante grosses blindes et plus."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Au bouton contre un cut-off voleur : roi-sept dépareillés ou as-quatre assortis pour le trois-bet light ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "As-quatre assortis."
-   ],
-   [
-    "Y",
-    "Oui. Bloqueur d’as, et jouable si on te paie."
-   ],
-   [
-    "Y",
-    "Deuxième question. Contre un récréatif qui paie tous ses trois-bets, tu bluffes plus ou moins ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Moins. Je relance pour la valeur."
-   ],
-   [
-    "Y",
-    "Parfait. Et pour t’entraîner, l’exercice « trois-bet, squeeze ou pas » te pose ces situations. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, le trois-bet linéaire, polarisé, et le trois-bet light. Ça fait beaucoup de mots.'],
+    ['Y', 'Salut ! Une image suffit : une échelle de mains. Le trois-bet linéaire prend le haut de l’échelle, dans l’ordre. Le polarisé prend les deux bouts : les très fortes en haut, et quelques bluffs choisis en bas. Le milieu reste pour payer.'],
+    ['J', 'Un exemple de linéaire ?'],
+    ['Y', 'Huit-huit et mieux, as-dix assortis et mieux, roi-valet assortis, as-valet, roi-dame. Pas de bluff : tu relances parce que ta main est meilleure que celles qui vont payer.'],
+    ['J', 'Et le polarisé ?'],
+    ['Y', 'D’un côté dames et mieux, as-roi. De l’autre, as-cinq à as-deux assortis, roi-neuf assortis, dix-neuf assortis. Et les mains du milieu, petites paires, dame-valet assortis, as-dix, tu les paies ou tu les jettes.'],
+    ['J', 'Et quand je choisis l’un ou l’autre ?'],
+    ['Y', 'Linéaire quand tu ne peux pas payer. Typiquement en petite blinde face au bouton : payer te laisse hors de position avec la grosse blinde derrière qui peut squeezer. Le profil serré-agressif y sur-relance onze pour cent des mains et ne paie presque jamais. Et linéaire aussi contre le récréatif qui paie tout : inutile de bluffer, mais as-valet ou neuf-neuf gagnent de la valeur contre ses mains plus faibles.'],
+    ['J', 'Et polarisé ?'],
+    ['Y', 'En position, et depuis la grosse blinde, quand tu peux payer confortablement. En grosse blinde face au bouton, tu paies beaucoup, quarante pour cent des mains, et tu trois-bet onze pour cent, avec les petits as assortis en bluff.'],
+    ['J', 'Et le trois-bet light, alors ?'],
+    ['Y', 'C’est le bluff de trois-bet. Le calcul. Ouverture à deux blindes, plus les blindes et l’ante : quatre blindes et demie au milieu. Tu relances à six et demie au bouton. Tu risques six et demi pour gagner quatre et demi : il faut que l’ouvreur se couche plus de cinquante-neuf pour cent du temps.'],
+    ['J', 'Et il se couche autant ?'],
+    ['Y', 'Un joueur serré-agressif lâche soixante-douze pour cent de ses ouvertures au cut-off, soixante-dix-huit au bouton. Mais un récréatif du club qui paie tout, à peine quarante-cinq. Contre lui, pas de trois-bet light.'],
+    ['J', 'Et contre qui alors ?'],
+    ['Y', 'Contre les ouvertures les plus larges. Au bouton contre le cut-off ou le hijack. En petite blinde contre le bouton. En grosse blinde contre le bouton ou la petite blinde. Et jamais contre le premier à parler : sa range est forte, il continue près d’une fois sur deux.'],
+    ['J', 'Avec quelles mains ?'],
+    ['Y', 'Des mains trop faibles pour payer, mais avec deux qualités. Un bloqueur : un as dans ta main retire des as-as, as-roi, as-dame de sa range. Et de la jouabilité : assorties et connectées, elles touchent des couleurs et des quintes. As-cinq assortis, roi-neuf assortis, dix-neuf assortis. Jamais roi-sept dépareillé.'],
+    ['J', 'Et la taille ?'],
+    ['Y', 'La même pour la valeur et le bluff. Trois fois l’ouverture en position, quatre fois hors de position. Si tu relances les as à neuf blindes et as-quatre à six, au bout de quelques coups, tout le monde lit ta taille.'],
+    ['J', 'Et si on me paie mon trois-bet light ?'],
+    ['Y', 'Tu as l’initiative. Sur un flop haut, as-sept-deux ou roi-huit-trois, le solveur mise presque toujours. Sur un flop bas et connecté, huit-sept-quatre de cœur, c’est l’autre qui a touché : il checke quatre-vingt-deux pour cent du temps. Et si on te quatre-bet, tu lâches ta main light sans regret.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Une range de trois-bet linéaire, c’est…'],
+    ['P', 5],
+    ['J', 'Les meilleures mains, dans l’ordre, sans bluff.'],
+    ['Y', 'Oui. Deuxième question. Ton trois-bet light au bouton est rentable si l’ouvreur se couche plus de…'],
+    ['P', 5],
+    ['J', 'Cinquante-neuf pour cent.'],
+    ['Y', 'Parfait. Troisième question. Bonne main de trois-bet light au bouton contre un cut-off voleur ?'],
+    ['P', 5],
+    ['J', 'As-cinq assortis.'],
+    ['Y', 'Exact. On résume. Linéaire : le haut de tes mains, depuis la petite blinde et contre ceux qui paient trop. Polarisé : les très fortes et des bluffs, en position et en grosse blinde. Le trois-bet light vise les ouvreurs larges qui se couchent, avec des bloqueurs jouables. Et toujours la même taille. À bientôt !']
   ];
 
   L[14].podcast = [
-    ['J', 'Salut Yo ! Le squeeze, j’en ai parlé un peu, mais j’ai l’impression de ne jamais le faire au bon moment.'],
-    ['Y', 'Salut ! Rappel : un joueur ouvre, un autre paie, et toi tu sur-relances. C’est le squeeze. Et c’est un des coups les plus rentables du préflop.'],
-    ['J', 'Pourquoi ?'],
-    ['Y', 'Trois raisons. D’abord l’argent mort : il y a déjà six blindes et demie au milieu. Ensuite, le payeur est plafonné : avec as-as ou as-roi, il aurait relancé. Enfin, l’ouvreur parle avant le payeur, il est coincé entre les deux.'],
-    ['J', 'Et ils se couchent souvent ?'],
-    ['Y', 'Depuis la grosse blinde, tu squeezes à onze blindes. Ton bluff gagne si tout le monde se couche plus de soixante et un pour cent du temps. Contre des joueurs réguliers, ils se couchent environ deux fois sur trois.'],
-    ['J', 'D’où je le fais ?'],
-    ['Y', 'Le bouton, c’est le mieux : tu joues en position contre tout le monde. La grosse blinde, c’est bien aussi, personne ne parle après toi. La petite blinde, sois plus serré : la grosse blinde parle encore.'],
-    ['J', 'Et si je suis en milieu de table ?'],
-    ['Y', 'Alors il reste beaucoup de joueurs derrière toi, qui peuvent se réveiller avec une grosse main. Pas de bluff : tu squeezes seulement dame-dame et plus, et as-roi. Tu peux payer valet-valet à sept-sept, as-dame et as-valet assortis, roi-dame assorti.'],
-    ['J', 'Et au cut-off ?'],
-    ['Y', 'Encore surtout la valeur : valet-valet et plus, as-roi, as-dame assorti. Et un seul bluff, as-cinq assorti. Le bouton et les blindes parlent encore après toi.'],
-    ['J', 'Et en petite blinde, je peux payer ?'],
-    ['Y', 'Presque jamais. Tu joueras hors de position, et la grosse blinde peut encore squeezer derrière toi. En petite blinde, c’est squeeze ou couche.'],
-    ['J', 'Et en grosse blinde ?'],
-    ['Y', 'C’est l’inverse : tu fermes l’action, et la cote est très bonne. Tu squeezes ta valeur et tes as assortis faibles, et tu paies beaucoup : les petites paires, les assorties, as-dame à as-dix, roi-dame, roi-valet.'],
-    ['J', 'Où je m’entraîne ?'],
-    ['Y', 'Dans Ma range, onglet Squeeze : tu choisis ta place, celle de l’ouvreur et celle du payeur. Et l’exercice Squeezer.'],
-    ['J', 'Et contre qui ?'],
-    ['Y', 'Le client idéal : un voleur qui ouvre large en fin de table, et un payeur serré qui suit avec ses petites paires. Le mauvais client : la calling station. Contre elle, tu squeezes pour la valeur seulement.'],
-    ['J', 'Avec quelles mains ?'],
-    ['Y', 'Valeur : dix-dix et plus, as-dame assortis et plus, as-roi. Bluffs : as-cinq à as-deux assortis, roi-neuf assortis. Pas de roi-valet dépareillé : payé par deux joueurs, il est souvent dominé.'],
-    ['J', 'Et la taille ?'],
-    ['Y', 'Quatre fois l’ouverture, plus une blinde par payeur. Neuf blindes au bouton. Une ou deux de plus depuis les blindes.'],
-    ['J', 'Et avec vingt-cinq blindes ?'],
-    ['Y', 'Là, tu squeezes à tapis. Onze blindes, ce serait la moitié de ton tapis. Mais attention : ton tapis-bluff doit faire coucher tout le monde près de quatre fois sur cinq. Alors tu resserres : neuf-neuf et plus, as-valet assortis et plus, as-dame, roi-dame assortis.'],
-    ['J', 'Et quand c’est moi qui ai payé, et qu’on squeeze derrière ?'],
-    ['Y', 'Tu te couches presque toujours. Tu continues avec dame-dame et plus, et as-roi. Et la vraie leçon : si les blindes squeezent souvent, ne paie pas avec des mains fragiles.'],
+    ['J', 'Salut Yo ! On a déjà vu le squeeze. On y revient ?'],
+    ['Y', 'Salut ! Oui, en détail, parce que c’est un des coups les plus rentables d’avant le flop. Trois raisons le rendent si fort. Tu te souviens de la première ?'],
+    ['J', 'L’argent au milieu ?'],
+    ['Y', 'Voilà. Ouverture à deux, un call, plus les blindes et l’ante : six blindes et demie à prendre, contre quatre et demie pour un trois-bet simple. Deuxième raison : le payeur est plafonné. Avec les as ou as-roi, il aurait relancé. Il a sept-sept à deux-deux, dame-valet assortis, as-dix… des mains qui détestent une sur-relance.'],
+    ['J', 'Et la troisième ?'],
+    ['Y', 'L’ouvreur est coincé. Il parle avant le payeur, sans savoir ce qu’il va faire. Il ne continue qu’avec le haut de sa range.'],
+    ['J', 'Et ça fait combien d’abandons ?'],
+    ['Y', 'Faisons le calcul. Depuis la grosse blinde, tu squeezes à onze blindes, soit dix de plus. Tu risques dix pour gagner six et demi. Il faut que tout le monde se couche plus de soixante et un pour cent du temps. Et deux joueurs serrés-agressifs se couchent ensemble environ deux fois sur trois. Le squeeze light rapporte.'],
+    ['J', 'Et d’où on squeeze le mieux ?'],
+    ['Y', 'Du bouton, pour la position contre tout le monde. Et de la grosse blinde, parce que personne ne parle après toi. Mais hors de position, donc un peu plus gros. En petite blinde, la grosse blinde parle encore : tu squeezes plus serré, avec plus de valeur.'],
+    ['J', 'Et selon ma place, avec quelles mains ?'],
+    ['Y', 'Plus il reste de joueurs derrière toi, moins tu bluffes. En milieu de table : dames et mieux, as-roi, pas de bluff. Au cut-off, un seul bluff, as-cinq assortis. Au bouton : dix-dix et mieux, as-dame, as-roi, plus as-cinq, as-quatre et roi-neuf assortis. Tout est dans Ma range, onglet Squeeze.'],
+    ['J', 'Et les mains à ne jamais squeezer ?'],
+    ['Y', 'Roi-valet, dame-valet, as-dix dépareillés. Payées par deux joueurs, elles sont souvent dominées, et tu joues hors de position. Imagine roi-valet depuis la grosse blinde contre un ouvreur serré et une calling station : la station paie, et tu es dominé.'],
+    ['J', 'Justement, le bon client ?'],
+    ['Y', 'Un ouvreur voleur, qui ouvre large en fin de table et se couche souvent. Et un payeur serré-passif, qui paie ses petites paires et lâche sous la pression. Le mauvais client, c’est la calling station : contre elle, squeeze seulement pour la valeur, et deux blindes plus gros.'],
+    ['J', 'Et avec un tapis plus court ?'],
+    ['Y', 'À cent ou quarante blindes, la même taille : quatre fois l’ouverture plus une par payeur. Mais à quarante, c’est déjà un quart de ton tapis : avec ton bluff, tu te couches si on te fait tapis. Entre vingt et trente blindes, tapis direct, avec neuf-neuf et mieux, as-valet assortis, as-dame, roi-dame assortis.'],
+    ['J', 'Et si c’est moi qui ai payé, et qu’on squeeze derrière ?'],
+    ['Y', 'Ta range est plafonnée : tu te couches presque toujours. Tu continues avec dames et mieux, as-roi. Et la leçon : si les blindes squeezent souvent, ne paie pas avec des mains fragiles. Sur-relance ou couche-toi.'],
+    ['J', 'Et après le flop ?'],
+    ['Y', 'Le pot fait vingt-deux à vingt-quatre blindes. À quarante, il te reste à peu près un pot : avec top paire ou mieux, tu t’engages. Avec un squeeze light raté, une seule mise sur un flop haut, puis abandon.'],
     ['J', 'Le quiz ?'],
-    ['Y', 'Première question. Le cut-off ouvre, le bouton paie, tu es en grosse blinde avec roi-valet dépareillés. Tu squeezes ?'],
+    ['Y', 'Première question. Ouverture à deux et un call : combien d’argent mort au milieu, avec l’ante ?'],
     ['P', 5],
-    ['J', 'Non, je me couche ou je paie.'],
-    ['Y', 'Oui. Roi-valet est trop souvent dominé.'],
-    ['Y', 'Deuxième question. Tu as vingt-cinq blindes au bouton, ouverture et un call. Avec as-dame, tu fais quoi ?'],
+    ['J', 'Six blindes et demie.'],
+    ['Y', 'Oui. Deuxième question. À vingt-cinq blindes, ton squeeze se fait…'],
     ['P', 5],
-    ['J', 'Tapis.'],
-    ['Y', 'Bravo. À bientôt !']
+    ['J', 'À tapis.'],
+    ['Y', 'Parfait. Troisième question. Tu as payé au bouton avec six-six, la grosse blinde squeeze. Tu…'],
+    ['P', 5],
+    ['J', 'Je me couche.'],
+    ['Y', 'Exact. On résume. Six blindes et demie d’argent mort, un payeur plafonné, un ouvreur coincé. Le bluff de la grosse blinde gagne dès soixante et un pour cent d’abandons. Taille : quatre fois l’ouverture plus une par payeur, tapis entre vingt et trente blindes. Valeur et as assortis, jamais les dépareillées moyennes. Et payé puis squeezé, tu te couches. À bientôt !']
   ];
 
   L[15].podcast = [
-   [
-    "J",
-    "Salut Yo ! Aujourd’hui, le cold call. C’est quoi exactement ?"
-   ],
-   [
-    "Y",
-    "Salut ! C’est payer une relance alors que tu n’as encore rien mis au pot. Tu n’es pas en blinde. Par exemple, le cut-off ouvre, et tu paies au bouton."
-   ],
-   [
-    "J",
-    "C’est bien ou pas ?"
-   ],
-   [
-    "Y",
-    "Au bouton, oui. Tu joueras en position, et il ne reste que les blindes derrière. Avec tes petites paires, tes figures assorties, et contre un ouvreur large, as-dix ou roi-valet."
-   ],
-   [
-    "J",
-    "Pourquoi les petites paires ?"
-   ],
-   [
-    "Y",
-    "Tu cherches le brelan. Il arrive une fois sur huit. Alors il faut qu’il reste assez de jetons derrière pour gagner gros : au moins quinze fois ta mise."
-   ],
-   [
-    "J",
-    "Et où c’est un piège ?"
-   ],
-   [
-    "Y",
-    "Depuis la petite blinde : tu es hors de position et la grosse blinde peut squeezer. Là, c’est trois-bet ou couche. En milieu de table face à UTG, avec as-valet dépareillés : tu es dominé. Et entre vingt et trente blindes, payer deux blindes, c’est dix pour cent de ton tapis. Mieux vaut tapis ou couche."
-   ],
-   [
-    "J",
-    "Et face à un quatre-bet ?"
-   ],
-   [
-    "Y",
-    "À cent blindes : tu as relancé à sept et demie, il quatre-bet à dix-huit. Avec dame-dame et plus, ou as-roi, tu fais tapis. Contre un joueur large, en position, tu peux payer valet-valet ou as-dame assortis. Et tu couches tous tes bluffs."
-   ],
-   [
-    "J",
-    "Et contre un nit ?"
-   ],
-   [
-    "Y",
-    "Son quatre-bet, c’est souvent roi-roi ou as-as. Coucher dame-dame, ce n’est pas une faute."
-   ],
-   [
-    "J",
-    "Et à quarante blindes ?"
-   ],
-   [
-    "Y",
-    "Le quatre-bet est déjà un tapis. Tu as relancé à huit, il fait tapis : il te faut environ trente-neuf pour cent d’équité. Contre dame-dame et plus et as-roi, valet-valet n’a que trente-six pour cent. Tu te couches. Contre un joueur plus large, tu paies."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo, une situation que je vis souvent. Le hijack ouvre, j’ai six-six au bouton. Je paie ?"
-   ],
-   [
-    "Y",
-    "Avec combien de jetons ?"
-   ],
-   [
-    "J",
-    "Disons soixante grosses blindes."
-   ],
-   [
-    "Y",
-    "Alors oui, c’est un bon cold call. Tu joueras en position, il ne reste que les blindes derrière. Ta paire touche un brelan environ une fois sur huit, et avec soixante grosses blindes, il reste assez de jetons pour te payer quand tu touches."
-   ],
-   [
-    "J",
-    "Et avec vingt-cinq grosses blindes ?"
-   ],
-   [
-    "Y",
-    "Là, payer deux grosses blindes, c’est huit pour cent de ton tapis, pour une main qui touche une fois sur huit, et l’adversaire n’aura plus assez de jetons pour te payer gros. Préfère le tapis, ou couche-toi. Six-six est même un bon resteal contre un voleur."
-   ],
-   [
-    "J",
-    "Et depuis la petite blinde ?"
-   ],
-   [
-    "Y",
-    "Pas de cold call. Tu es hors de position, et la grosse blinde peut squeezer derrière toi. Trois-bet ou couche."
-   ],
-   [
-    "J",
-    "Et face à un quatre-bet, comment je décide ?"
-   ],
-   [
-    "Y",
-    "Prends un exemple à quarante grosses blindes. Tu as trois-bet à huit, il fait tapis. Tu dois payer trente-deux pour un pot d’environ cinquante. Il te faut à peu près trente-neuf pour cent."
-   ],
-   [
-    "J",
-    "Et avec dame-dame ?"
-   ],
-   [
-    "Y",
-    "Contre un tapis serré, dames et mieux plus as-roi, dame-dame a environ quarante-deux pour cent : tu paies. Valet-valet n’a que trente-six : tu te couches. Contre un joueur qui fait tapis plus large, valet-valet monte à quarante-huit : tu paies."
-   ],
-   [
-    "J",
-    "Donc tout dépend de qui fait tapis."
-   ],
-   [
-    "Y",
-    "Exactement. Au club, la plupart des quatre-bets sont des mains fortes. Contre un joueur prudent, coucher dame-dame face à un quatre-bet n’est pas une faute. Et la vraie règle : prépare ta réponse avant de trois-bet. Le Plan de jeu de Ma range te la montre."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Petite blinde, le bouton ouvre, tu as neuf-huit assortis. Tu paies ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Non. Trois-bet ou couche."
-   ],
-   [
-    "Y",
-    "Exact."
-   ],
-   [
-    "Y",
-    "Deuxième question. À cent blindes, ton cinq-bet se fait à combien ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "À tapis."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, le cold call, le quatre-bet et le cinq-bet.'],
+    ['Y', 'Salut ! Le cold call, c’est payer une ouverture alors que tu n’as encore rien mis au pot. Le cut-off ouvre, tu paies au bouton.'],
+    ['J', 'Comme quand je défends ma grosse blinde ?'],
+    ['Y', 'Non, et c’est toute la différence. En grosse blinde, tu avais déjà une blinde et l’ante dedans : une bien meilleure cote. À froid, tu paies le prix plein.'],
+    ['J', 'Alors quand est-ce que ça marche ?'],
+    ['Y', 'Surtout au bouton : tu joueras en position, et il ne reste que les blindes derrière. Avec trois familles de mains. Les petites paires, de sept-sept à deux-deux, qui cherchent le brelan. Les assorties hautes, dame-valet, roi-dix. Et contre un ouvreur large, as-dix ou roi-valet.'],
+    ['J', 'Les petites paires, elles touchent souvent ?'],
+    ['Y', 'Une fois sur huit environ. Les sept autres fois, tu lâches. Donc il faut gagner gros la fois où tu touches : au moins quinze fois la mise dans les tapis. Si tu paies deux blindes, il faut trente blindes chez toi et chez lui.'],
+    ['J', 'Et les cold calls à éviter ?'],
+    ['Y', 'En petite blinde : hors de position, et la grosse blinde peut squeezer. Là, on sur-relance ou on se couche. En milieu de table face à U T G avec as-valet ou roi-dame : dominé, avec des joueurs qui parlent après toi. Et entre vingt et trente blindes : payer deux blindes, c’est dix pour cent de ton tapis pour une main qui ne pourra pas continuer.'],
+    ['J', 'Passons au quatre-bet. On me quatre-bet, je fais quoi ?'],
+    ['Y', 'D’abord, la cote. Tu as relancé à sept et demie, il quatre-bet à dix-huit. Payer coûte dix et demie pour un pot de vingt-huit : environ vingt-sept pour cent. Pas cher, mais tu joueras un gros pot, souvent hors de position.'],
+    ['J', 'Et avec quelles mains je continue ?'],
+    ['Y', 'À cent blindes : tapis avec dames et mieux, as-roi. Tu paies en position valet-valet, dix-dix, as-dame assortis contre un joueur qui quatre-bet large. Et tous tes trois-bets light, tu les jettes : ils ont fait leur travail, la plupart du temps l’ouvreur s’était couché.'],
+    ['J', 'Et contre un nit qui quatre-bet ?'],
+    ['Y', 'Son quatre-bet veut dire rois et mieux. Coucher dames ou as-roi contre lui, ce n’est pas une faute.'],
+    ['J', 'Et le cinq-bet ?'],
+    ['Y', 'À cent blindes, il se fait à tapis : une relance à quarante engagerait de toute façon la moitié de ton tapis. En bluff, as-cinq ou as-quatre assortis, contre un joueur qui quatre-bet léger. Au club, c’est rare : la plupart des quatre-bets sont des mains fortes.'],
+    ['J', 'Et à quarante blindes ?'],
+    ['Y', 'Là, le quatre-bet est déjà un tapis. Tu as relancé à huit, il fait tapis. Tu dois payer trente-deux pour un pot final de quatre-vingt-deux et demi : trente-neuf pour cent.'],
+    ['J', 'Et mes mains ont combien contre lui ?'],
+    ['Y', 'Contre un tapis serré, dames et mieux, as-roi : dame-dame a quarante-deux pour cent, tu paies. As-roi est pile à la limite, trente-huit. Valet-valet, trente-six : tu te couches. Mais contre un tapis plus large, valet-valet monte à quarante-huit : tu paies. Tout dépend de qui fait tapis.'],
+    ['J', 'Donc il faut savoir avant de relancer.'],
+    ['Y', 'Exactement. C’est ce que montre le Plan de jeu dans Ma range.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. La meilleure place pour un cold call ?'],
+    ['P', 5],
+    ['J', 'Le bouton.'],
+    ['Y', 'Oui. Deuxième question. Pour payer une ouverture avec une petite paire, il faut au moins…'],
+    ['P', 5],
+    ['J', 'Quinze fois la mise dans les tapis.'],
+    ['Y', 'Parfait. Troisième question. Que fais-tu de tes trois-bets light face à un quatre-bet ?'],
+    ['P', 5],
+    ['J', 'Je les couche.'],
+    ['Y', 'Exact. On résume. Cold call surtout au bouton : petites paires, assorties hautes. Petite blinde : trois-bet ou se coucher. Face au quatre-bet à cent blindes : tapis dames et mieux et as-roi, couche tes bluffs. Le cinq-bet est un tapis. Et à quarante blindes, face à un tapis après ton trois-bet, il te faut environ trente-neuf pour cent. À bientôt !']
   ];
 
   L[18].podcast = [
-   [
-    "J",
-    "Salut Yo ! Avantage de range, avantage de nuts : ça sonne compliqué."
-   ],
-   [
-    "Y",
-    "Salut ! C’est plus simple que ça en a l’air. L’avantage de range, c’est qui a les meilleures mains en moyenne sur ce flop. L’avantage de nuts, c’est qui a le plus de mains très fortes : brelans, doubles paires, quintes."
-   ],
-   [
-    "J",
-    "Un exemple ?"
-   ],
-   [
-    "Y",
-    "Le bouton ouvre, la grosse blinde paie. Flop as, sept, deux. Le bouton a tous les as forts. La grosse blinde en a moins : elle aurait souvent relancé as-roi et as-dame. Le solveur fait miser le bouton trois fois sur quatre, et petit."
-   ],
-   [
-    "J",
-    "Et l’avantage de nuts ?"
-   ],
-   [
-    "Y",
-    "Flop huit, sept, quatre avec deux cœurs. La grosse blinde a huit-sept, sept-quatre, six-cinq, des petites paires. Elle a plus de doubles paires et de quintes. Le bouton checke une fois sur deux. Mais quand il mise, il mise gros, avec ses overpaires et ses tirages."
-   ],
-   [
-    "J",
-    "Donc la règle ?"
-   ],
-   [
-    "Y",
-    "Avantage de range : mise souvent et petit. Avantage de nuts : mise moins souvent, mais gros. Aucun avantage : checke beaucoup."
-   ],
-   [
-    "J",
-    "Et la fréquence de défense ?"
-   ],
-   [
-    "Y",
-    "C’est combien de mains tu dois garder face à une mise, pour qu’il ne gagne pas en bluffant avec tout. La formule : le pot, divisé par le pot plus la mise. Face à un tiers du pot, soixante-quinze pour cent. Face à la moitié, soixante-sept. Face au pot, cinquante."
-   ],
-   [
-    "J",
-    "Je dois toujours défendre autant ?"
-   ],
-   [
-    "Y",
-    "Au flop, non. Sur roi, huit, trois, face à un tiers du pot, le solveur se couche quarante pour cent du temps. Les mises adverses ont de l’équité, et tes mains sans rien n’en ont pas. À la river, par contre, la règle te protège vraiment des bluffs."
-   ],
-   [
-    "J",
-    "Et au club ?"
-   ],
-   [
-    "Y",
-    "Contre un passif qui bluffe peu, couche-toi plus souvent. Contre un agressif qui mise tout, défends au moins jusqu’à la règle."
-   ],
-   [
-    "J",
-    "Yo, avant le quiz : comment je m’en sers concrètement à la table, de l’avantage de range ?"
-   ],
-   [
-    "Y",
-    "Avec deux questions, à chaque flop. Qui a le plus de bonnes mains en moyenne ? Et qui a le plus de mains très fortes ?"
-   ],
-   [
-    "J",
-    "Un exemple."
-   ],
-   [
-    "Y",
-    "Tu ouvres au bouton, la grosse blinde paie. Flop as, sept, deux de couleurs différentes. Toi, tu as tous les as forts : as-roi, as-dame, as-valet. Elle, beaucoup moins, parce qu’elle les aurait souvent sur-relancés. Tu as l’avantage de range."
-   ],
-   [
-    "J",
-    "Et l’avantage de nuts ?"
-   ],
-   [
-    "Y",
-    "Personne n’a beaucoup de brelans ou de doubles paires sur ce flop. Donc avantage de range sans avantage de nuts. La règle : mise souvent, et petit. Un tiers du pot, avec presque toute ta range."
-   ],
-   [
-    "J",
-    "Et sur huit, sept, quatre avec deux cœurs ?"
-   ],
-   [
-    "Y",
-    "Là, c’est elle qui a huit-sept assortis, sept-quatre, six-cinq, les petites paires. Plus de doubles paires et de quintes. Elle a l’avantage de nuts. Toi, tu checkes beaucoup, et quand tu mises, c’est gros, avec tes overpaires et tes gros tirages."
-   ],
-   [
-    "J",
-    "Et la défense minimale, ça marche au flop ?"
-   ],
-   [
-    "Y",
-    "Pas vraiment. Au flop, les mains ont encore de l’équité, et tes mains sans rien n’en ont pas. Le solveur se couche plus souvent que la formule. À la river, en revanche, la formule sert vraiment."
-   ],
-   [
-    "J",
-    "Et au club ?"
-   ],
-   [
-    "Y",
-    "Adapte-toi. Contre un récréatif passif qui bluffe peu, couche-toi plus souvent que la règle. Contre un agressif qui mise tout, défends au moins jusqu’à la règle."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Flop as, sept, deux, tu as ouvert au bouton. Tu mises souvent et petit, ou rarement et gros ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Souvent et petit."
-   ],
-   [
-    "Y",
-    "Oui."
-   ],
-   [
-    "Y",
-    "Deuxième question. Face à une mise de la taille du pot, quelle part de ta range dois-tu garder au minimum ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "La moitié."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Avantage de range, avantage de nuts… c’est quoi la différence ?'],
+    ['Y', 'Salut ! L’avantage de range, c’est avoir plus de bonnes mains en moyenne. L’avantage de nuts, c’est avoir plus de mains très fortes : brelans, doubles paires, quintes. Le premier fait miser souvent et petit. Le second fait miser gros.'],
+    ['J', 'Un exemple du premier ?'],
+    ['Y', 'Le bouton ouvre, la grosse blinde paie, flop as-sept-deux. Le bouton a tous les as forts : as-roi, as-dame, as-valet. La grosse blinde en a moins, elle aurait souvent sur-relancé as-roi et as-dame. Le solveur, au bouton, mise soixante-dix-sept pour cent du temps, surtout un tiers du pot.'],
+    ['J', 'Et l’avantage de nuts ?'],
+    ['Y', 'Flop huit-sept-quatre, deux cœurs. La grosse blinde a défendu huit-sept assortis, sept-quatre assortis, six-cinq, quatre-quatre, sept-sept. Elle a plus de doubles paires et de quintes. Le bouton checke la moitié du temps. Mais quand il mise, il mise gros : avec as-as, une fois sur deux à une fois et quart le pot.'],
+    ['J', 'Gros avec les as sur un flop dangereux ?'],
+    ['Y', 'Oui, pour faire payer cher les tirages. Et ses mains moyennes, elles, checkent. Sa range de mise est polarisée : très fortes, ou tirages.'],
+    ['J', 'Donc la règle ?'],
+    ['Y', 'Avantage de range seul : souvent et petit. Avantage de nuts : moins souvent, gros, jusqu’à la surmise. Aucun des deux : tu checkes beaucoup, et tu mises seulement tes meilleures mains et tes meilleurs tirages.'],
+    ['J', 'Et l’erreur classique ?'],
+    ['Y', 'Deux, en miroir. Miser gros sur as-sept-deux sec avec toute ta range : tu fais coucher les mains qui auraient payé une petite mise. Et miser petit sur huit-sept-quatre avec une overpaire : tu offres une cote aux tirages.'],
+    ['J', 'Et dans un pot trois-bet ?'],
+    ['Y', 'Celui qui a sur-relancé a une range encore plus forte. Sur as-sept-deux ou roi-huit-trois, il mise presque toujours. Mais sur huit-sept-quatre, c’est l’autre qui a touché avec ses connecteurs : il checke quatre-vingt-deux pour cent du temps.'],
+    ['J', 'Passons à la défense. Combien de mains je garde face à une mise ?'],
+    ['Y', 'Au moins le pot divisé par le pot plus la mise. Face à un tiers du pot, trois quarts de tes mains. Face à la moitié, deux tiers. Face au pot, la moitié. Sinon, il bluffe avec n’importe quoi.'],
+    ['J', 'Et ça s’applique toujours ?'],
+    ['Y', 'Non, et c’est important. Au flop, tu peux te coucher plus que la règle. Sur roi-huit-trois, face à un tiers du pot, la grosse blinde du solveur se couche trente-neuf pour cent du temps, pas vingt-cinq. Pourquoi ? Les mises du bouton ne sont pas des bluffs purs : ses mains ont de l’équité, tes mains sans rien n’en ont pas.'],
+    ['J', 'Et à la river ?'],
+    ['Y', 'Là, tu l’appliques. Plus de carte à venir : les mains sont faites ou ratées. C’est là que la règle te protège des bluffs. Et au club, selon le joueur : contre un récréatif passif qui bluffe peu, couche-toi plus souvent ; contre un agressif qui mise tout, défends au moins jusqu’à la règle.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Bouton contre grosse blinde, flop as-sept-deux. Qui a l’avantage de range ?'],
+    ['P', 5],
+    ['J', 'Le bouton.'],
+    ['Y', 'Oui. Deuxième question. Face à une mise de la moitié du pot, la défense minimale est…'],
+    ['P', 5],
+    ['J', 'Deux tiers de mes mains.'],
+    ['Y', 'Parfait. Troisième question. Pas d’avantage de range ni de nuts : tu…'],
+    ['P', 5],
+    ['J', 'Je checke beaucoup.'],
+    ['Y', 'Exact. On résume. Avantage de range : souvent et petit. Avantage de nuts : gros, range polarisée. Aucun : on checke. Défense minimale : le pot divisé par le pot plus la mise. Au flop, on peut se coucher plus ; à la river, elle te protège des bluffs. À bientôt !']
   ];
 
   L[26].podcast = [
-   [
-    "J",
-    "Salut Yo ! Float, mise sonde, donk bet… on dirait des noms de cocktails."
-   ],
-   [
-    "Y",
-    "Salut ! Ce sont quatre coups qu’on n’avait pas encore vus. On commence par le float : tu es en position, il fait son c-bet, et tu paies avec une main faible. Pas pour gagner à l’abattage, mais pour miser quand il checkera la turn."
-   ],
-   [
-    "J",
-    "Et ça marche ?"
-   ],
-   [
-    "Y",
-    "Le solveur le fait beaucoup. Le hijack ouvre, le bouton paie, flop roi, huit, trois. Le hijack mise un tiers du pot : le bouton ne se couche qu’une fois sur cinq. Et quand le hijack checke la turn, le bouton mise une fois sur deux."
-   ],
-   [
-    "J",
-    "Avec quelles mains ?"
-   ],
-   [
-    "Y",
-    "Des cartes hautes, une porte arrière de couleur, un tirage ventral. Un peu d’équité. Et jamais contre une calling station : elle ne se couche pas."
-   ],
-   [
-    "J",
-    "Et la mise sonde ?"
-   ],
-   [
-    "Y",
-    "Le flop a été checké, l’ouvreur n’a pas misé. À la turn, tu parles en premier, et tu mises. Son check montre souvent une main moyenne. La grosse blinde du solveur fait ça près d’une fois sur deux sur roi, huit, trois. Et plus d’une fois sur deux sur huit, sept, quatre."
-   ],
-   [
-    "J",
-    "Et le c-bet retardé ?"
-   ],
-   [
-    "Y",
-    "C’est toi l’ouvreur. Tu checkes le flop derrière, il checke encore la turn, et là tu mises. Le solveur le fait deux à trois fois sur quatre."
-   ],
-   [
-    "J",
-    "Et la donk bet ?"
-   ],
-   [
-    "Y",
-    "Tu as payé avant le flop, et tu mises en premier vers celui qui a relancé. Au flop, les bons joueurs le font rarement. À la turn, c’est plus utile, quand la carte t’aide : plus d’une fois sur trois pour le solveur, et le plus souvent petit, un tiers du pot."
-   ],
-   [
-    "J",
-    "Et au club, quand on me fait une donk bet ?"
-   ],
-   [
-    "Y",
-    "Un récréatif qui mise petit en premier teste souvent avec une main moyenne. Relance tes mains fortes, paie tes mains moyennes. Un passif qui mise gros d’un coup à la turn : méfie-toi, c’est souvent très fort."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo : le float, je le fais contre qui au club ?"
-   ],
-   [
-    "Y",
-    "Contre le joueur qui fait son c-bet à chaque flop et qui abandonne à la turn dès qu’on le paie. Tu le repères vite : il mise toujours au flop, puis il checke souvent la turn."
-   ],
-   [
-    "J",
-    "Et avec quelles mains ?"
-   ],
-   [
-    "Y",
-    "Des mains qui ont un peu d’équité : deux cartes hautes, un tirage ventral, une porte arrière de couleur. Exemple : tu es au bouton avec dame-valet de pique, flop roi, huit, trois avec un pique. Il mise un tiers. Tu paies. Il checke la turn : tu mises la moitié du pot, il lâche souvent."
-   ],
-   [
-    "J",
-    "Et contre une calling station ?"
-   ],
-   [
-    "Y",
-    "Jamais. Elle ne se couche pas. Le float ne marche que contre quelqu’un qui abandonne."
-   ],
-   [
-    "J",
-    "Et la mise sonde, concrètement ?"
-   ],
-   [
-    "Y",
-    "Tu es en grosse blinde, le bouton a ouvert, tu as payé. Il checke le flop derrière toi. À la turn, tu mises. Son check au flop montre souvent une main moyenne ou rien : il aurait misé ses bonnes mains. Avec tes paires, même petites, et tes tirages, tu mises entre la moitié et le pot."
-   ],
-   [
-    "J",
-    "Et la donk bet au club ?"
-   ],
-   [
-    "Y",
-    "Repère du club : cinquante pour cent du pot, et seulement sur un flop bas et connecté qui t’aide plus que le relanceur. Sur un flop avec un as ou un roi, jamais : il favorise celui qui a ouvert."
-   ],
-   [
-    "J",
-    "Et quand c’est un récréatif qui me donke ?"
-   ],
-   [
-    "Y",
-    "Une petite mise en premier, c’est souvent une main moyenne qui teste : relance tes mains fortes, paie tes mains moyennes. Une grosse mise soudaine d’un joueur passif à la turn, c’est souvent une double paire ou un brelan : ralentis."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Contre une calling station, tu floates ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Non, jamais."
-   ],
-   [
-    "Y",
-    "Exact."
-   ],
-   [
-    "Y",
-    "Deuxième question. Le bouton a checké le flop, tu es en grosse blinde avec une petite paire à la turn. Tu fais quoi ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Une mise sonde."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Float, mise sonde, c-bet retardé, donk bet… quatre mots barbares.'],
+    ['Y', 'Salut ! Quatre coups pour prendre des pots que personne ne veut. Et une seule idée derrière : un check montre souvent de la faiblesse, et celui qui mise ensuite ramasse le pot.'],
+    ['J', 'Le float d’abord.'],
+    ['Y', 'Tu es en position. Il fait son c-bet au flop, tu paies avec une main faible. Pas pour gagner à l’abattage : pour miser quand il abandonnera à la turn.'],
+    ['J', 'Un exemple ?'],
+    ['Y', 'Le hijack ouvre, tu paies au bouton, flop roi-huit-trois, il mise un tiers. Le solveur, au bouton, se couche seulement vingt pour cent, et paie soixante et un. Le hijack checke la turn : le bouton mise cinquante-trois pour cent du temps.'],
+    ['J', 'Avec quelles mains ?'],
+    ['Y', 'Des cartes hautes, des tirages par la porte de derrière, une quinte ventrale : un peu d’équité si on te paie. Et jamais contre une calling station, elle ne se couche pas. Jamais hors de position non plus : tu ne peux pas lui voler le pot.'],
+    ['J', 'Et la mise sonde ?'],
+    ['Y', 'Cette fois, tu es hors de position. L’ouvreur n’a pas misé le flop. Il aurait misé ses bonnes mains : son check montre souvent une main moyenne ou rien. Alors tu mises en premier à la turn. La grosse blinde du solveur le fait quarante-deux pour cent du temps sur as-sept-deux, et cinquante-neuf sur huit-sept-quatre.'],
+    ['J', 'Avec quoi ?'],
+    ['Y', 'Tes paires, même petites, tes tirages, et les cartes qui t’ont aidé à la turn. La moitié du pot à la taille du pot.'],
+    ['J', 'Et le c-bet retardé ?'],
+    ['Y', 'C’est toi l’ouvreur. Tu checkes le flop derrière, il checke encore la turn : tu mises. Son double check montre de la faiblesse, et tes mains moyennes protégées au flop sont souvent devant. Le bouton mise soixante-cinq à soixante-quinze pour cent du temps dans ce cas, la moitié du pot.'],
+    ['J', 'Et la donk bet ?'],
+    ['Y', 'Miser en premier vers celui qui a relancé. Au flop, c’est rare : le relanceur a souvent l’avantage, et le solveur de l’appli ne la propose pas. À la turn, c’est utile quand la carte t’aide : environ trente-huit pour cent du temps sur roi-huit-trois, plutôt petit. Au club, la donk bet se fait à la moitié du pot.'],
+    ['J', 'Et quand on me la fait, au club ?'],
+    ['Y', 'Une petite donk bet d’un récréatif : une paire faible ou un tirage qui teste. Relance tes mains fortes, paie tes mains moyennes. Mais un passif qui mise soudain gros en premier à la turn : double paire, brelan. Ralentis.'],
+    ['J', 'Et comment je me défends contre ces coups ?'],
+    ['Y', 'Contre un floateur, fais moins de c-bets en bluff, et mise plus souvent une deuxième fois à la turn avec tes mains qui ont de l’équité. Contre une mise sonde, ça dépend du joueur : prudent, prends-la au sérieux ; agressif, paie plus large.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Le float, c’est…'],
+    ['P', 5],
+    ['J', 'Payer en position au flop pour miser quand il checke la turn.'],
+    ['Y', 'Oui. Deuxième question. Contre qui ne faut-il jamais floater ?'],
+    ['P', 5],
+    ['J', 'Une calling station.'],
+    ['Y', 'Parfait. Troisième question. Un passif mise soudain gros en premier à la turn. C’est souvent…'],
+    ['P', 5],
+    ['J', 'Une main très forte.'],
+    ['Y', 'Exact. On résume. Float : payer en position, miser quand il abandonne. Mise sonde : flop checké par l’ouvreur, tu mises la turn hors de position. C-bet retardé : check au flop, mise à la turn quand il checke encore. Donk bet : rare au flop, utile à la turn. Et un check, c’est souvent de la faiblesse. À bientôt !']
   ];
 
   L[22].podcast = [
-   [
-    "J",
-    "Salut Yo ! Le slowplay, j’adore. Je checke mes brelans et j’attends."
-   ],
-   [
-    "Y",
-    "Salut ! Attention, le slowplay, c’est bien seulement dans des cas précis. Tu as cinq-cinq sur roi, roi, cinq : un full. Là, le solveur checke presque toujours."
-   ],
-   [
-    "J",
-    "Pourquoi là ?"
-   ],
-   [
-    "Y",
-    "Le tableau est sec, tu bloques presque tout, et l’adversaire n’a rien qui puisse payer. Lui donner une carte ne coûte presque rien."
-   ],
-   [
-    "J",
-    "Et mon brelan de huit sur huit, sept, quatre avec deux cœurs ?"
-   ],
-   [
-    "Y",
-    "Là, tu mises, et souvent gros. Chaque cœur, chaque carte de quinte peut te battre. Et les tirages veulent payer. Pas de slowplay sur un tableau humide, ni contre une calling station, ni à plusieurs."
-   ],
-   [
-    "J",
-    "Et le check-raise ?"
-   ],
-   [
-    "Y",
-    "Deux familles. La valeur : tes brelans, tes doubles paires. Et le semi-bluff : tes gros tirages. Sur huit, sept, quatre avec deux cœurs, le solveur relance toujours dix-neuf de cœur et six-cinq assortis."
-   ],
-   [
-    "J",
-    "Et avec rien du tout ?"
-   ],
-   [
-    "Y",
-    "Jamais. Dame-valet de cœur sur roi, huit, trois se couche presque toujours. Un check-raise sans outs, c’est jeter des jetons."
-   ],
-   [
-    "J",
-    "Quelle taille ?"
-   ],
-   [
-    "Y",
-    "Environ trois fois sa mise. Un peu plus sur un tableau humide."
-   ],
-   [
-    "J",
-    "Et face à un check-raise au club ?"
-   ],
-   [
-    "Y",
-    "Un joueur passif qui check-raise a presque toujours une très grosse main. Couche ta paire simple sans regret."
-   ],
-   [
-    "J",
-    "Avant le quiz : je slowplaye souvent mes brelans. C’est une erreur ?"
-   ],
-   [
-    "Y",
-    "Souvent, oui. Le slowplay n’est bon que sur un tableau sec, quand l’adversaire n’a presque rien qui puisse payer. Exemple : tu as cinq-cinq sur roi, roi, cinq. Tu as un full, tu as presque tout bloqué : là, tu checkes."
-   ],
-   [
-    "J",
-    "Et sur un tableau avec des tirages ?"
-   ],
-   [
-    "Y",
-    "Mise. Sur huit, sept, quatre avec deux cœurs, ton brelan de huit mise à chaque fois : chaque cœur et chaque carte de quinte peut te battre, et les tirages paient maintenant."
-   ],
-   [
-    "J",
-    "Et contre un joueur qui paie tout ?"
-   ],
-   [
-    "Y",
-    "Jamais de slowplay contre lui. Il paie de toute façon : fais-le payer."
-   ],
-   [
-    "J",
-    "Et le check-raise, la taille au club ?"
-   ],
-   [
-    "Y",
-    "Repère du club. Face à une petite mise, deux fois deux à deux fois et demie la mise sur un tableau sec, pour garder les mains plus faibles dans le coup. Trois à quatre fois sur un tableau à tirages, pour faire payer cher."
-   ],
-   [
-    "J",
-    "Exemple ?"
-   ],
-   [
-    "Y",
-    "Tu es en grosse blinde avec neuf-huit de cœur. Flop huit, sept, quatre avec deux cœurs. Le bouton mise un tiers du pot, disons deux grosses blindes. Tu as une paire, un tirage quinte et un tirage couleur. Check-raise à environ sept grosses blindes : il peut se coucher tout de suite, et s’il paie, tu as beaucoup d’outs."
-   ],
-   [
-    "J",
-    "Et un check-raise avec rien du tout ?"
-   ],
-   [
-    "Y",
-    "Jamais. Sans outs, c’est jeter des jetons. Et retiens l’autre sens : quand un joueur passif te check-raise, il a presque toujours une main très forte. Couche ta paire simple sans regret."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Brelan sur un tableau avec deux cœurs connectés : slowplay ou mise ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Mise."
-   ],
-   [
-    "Y",
-    "Oui."
-   ],
-   [
-    "Y",
-    "Deuxième question. Quelle main pour un check-raise bluff sur huit, sept, quatre avec deux cœurs : dame-valet dépareillés, ou dix-neuf de cœur ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Dix-neuf de cœur."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, le slowplay et le check-raise. Le slowplay, c’est jouer lentement une grosse main ?'],
+    ['Y', 'Salut ! Oui : tu checkes ou tu paies au lieu de miser, pour laisser l’adversaire bluffer, ou toucher une deuxième meilleure main. Mais il ne se fait que dans un cas précis.'],
+    ['J', 'Lequel ?'],
+    ['Y', 'Quand le tableau est sec et que l’adversaire n’a rien à payer. Exemple : tu es au bouton avec cinq-cinq, flop roi-roi-cinq. Tu as un full. L’adversaire n’a presque rien qui paie une mise, et lui donner une carte ne coûte presque rien. Le solveur checke quatre-vingt-dix pour cent du temps.'],
+    ['J', 'Et quand on ne slowplay pas ?'],
+    ['Y', 'Quatre cas. Tableau humide : sur huit-sept-quatre avec deux cœurs, ton brelan de huit mise à chaque fois, chaque cœur ou carte de quinte peut te battre, et les tirages paient. Tableau où il a touché : sur roi-huit-trois, tes brelans misent presque toujours, parce qu’il a des rois qui paieront. Contre une calling station : jamais, elle paie de toute façon. Et à plusieurs : quelqu’un a souvent touché.'],
+    ['J', 'Et l’erreur classique ?'],
+    ['Y', 'Slowplay un brelan sur un tableau à deux cœurs connectés, et perdre contre la couleur qui tombe à la turn.'],
+    ['J', 'Passons au check-raise.'],
+    ['Y', 'Hors de position, tu checkes, il mise, tu relances. Tu grossis le pot tout de suite et tu fais payer les tirages. Deux familles : la valeur, brelans et doubles paires, et les tirages avec beaucoup d’outs.'],
+    ['J', 'Les tirages ?'],
+    ['Y', 'Un tirage qui check-raise gagne deux fois : il se couche tout de suite, ou il paie et tu touches. Sur huit-sept-quatre avec deux cœurs, dix-neuf de cœur ou six-cinq de pique : le solveur les relance à cent pour cent. Des dizaines d’outs, et l’adversaire peut se coucher.'],
+    ['J', 'Et dame-valet de cœur sur roi-huit-trois ?'],
+    ['Y', 'Jamais. Sans outs, elle se couche quatre-vingt-seize pour cent du temps face à une petite mise. Check-raiser sans outs, c’est jeter des jetons.'],
+    ['J', 'Et la taille ?'],
+    ['Y', 'Deux virgule deux à deux virgule cinq fois la mise sur un tableau sec : il mise deux blindes dans un pot de six sur roi-roi-x, tu relances à cinq. Trois à quatre fois sur un tableau humide : sur neuf-huit-six avec deux cœurs, tu relances à six ou huit, pour faire payer cher les tirages.'],
+    ['J', 'Et à quarante blindes ?'],
+    ['Y', 'Un check-raise au flop met souvent ton tapis en jeu à la turn. Avec ton tirage, sois prêt à aller à tapis.'],
+    ['J', 'Et quand c’est moi qui me fais check-raiser ?'],
+    ['Y', 'Ça dépend du joueur. Le check-raise d’un passif, c’est presque toujours une main très forte : couche une paire simple sans regret. Celui d’un agressif mélange valeur et tirages : avec top paire bon kicker, paie, et observe la turn.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Cinq-cinq au bouton sur roi-roi-cinq. Le solveur…'],
+    ['P', 5],
+    ['J', 'Checke, presque toujours.'],
+    ['Y', 'Oui. Deuxième question. Brelan de huit sur huit-sept-quatre avec deux cœurs. Tu…'],
+    ['P', 5],
+    ['J', 'Je mise : le tableau est humide.'],
+    ['Y', 'Parfait. Troisième question. Un joueur passif du club te check-raise. Avec une paire simple…'],
+    ['P', 5],
+    ['J', 'Je me couche.'],
+    ['Y', 'Exact. On résume. Slowplay seulement sur un tableau sec, quand l’adversaire n’a rien à payer. Pas de slowplay sur tableau humide, contre une station ou à plusieurs. Check-raise avec la valeur et les tirages à beaucoup d’outs, jamais sans outs. Deux fois et demie sur sec, trois à quatre fois sur tirages. Et le check-raise d’un passif, c’est une main très forte. À bientôt !']
   ];
 
   L[12] = {
@@ -5872,321 +4441,71 @@
   ];
 
   L[27].podcast = [
-   [
-    "J",
-    "Salut Yo ! Checker derrière, range bet, triple barrel… On parle du flop et de la turn aujourd’hui ?"
-   ],
-   [
-    "Y",
-    "Salut ! Oui, six coups qui manquaient. D’abord, checker derrière : l’adversaire checke, et toi, le dernier à parler, tu checkes aussi."
-   ],
-   [
-    "J",
-    "C’est pas un peu faible ?"
-   ],
-   [
-    "Y",
-    "Non, c’est un choix. Sur roi, huit, trois, le bouton du solveur checke quatre fois sur dix. Avec seulement la hauteur as, plus de six fois sur dix : sa main gagne souvent au check, et une mise ne ferait coucher que pire."
-   ],
-   [
-    "J",
-    "Et le range bet ?"
-   ],
-   [
-    "Y",
-    "Miser toute sa range, petit. Seulement avec un gros avantage de range. En pot trois-bet, la grosse blinde du solveur mise quatre-vingt-dix-neuf pour cent du temps sur as, sept, deux. Mais sur huit, sept, quatre, jamais : le bouton y checke environ la moitié de ses mains."
-   ],
-   [
-    "J",
-    "Je peux relancer un c-bet en position ?"
-   ],
-   [
-    "Y",
-    "Oui. Le hijack ouvre, tu paies au bouton, il mise un tiers du pot sur roi, huit, trois. Le solveur relance presque une fois sur cinq. Avec la valeur et les tirages. Les mains moyennes, elles, paient."
-   ],
-   [
-    "J",
-    "Et le double barrel, le triple barrel ?"
-   ],
-   [
-    "Y",
-    "Miser deux ou trois rues de suite. Chaque mise a besoin d’une raison : la valeur, ou un bluff qui a encore de l’équité. Le triple barrel est polarisé : grosses mains et bluffs. La top paire, elle, checke souvent la river."
-   ],
-   [
-    "J",
-    "Et contre une calling station ?"
-   ],
-   [
-    "Y",
-    "Pas de triple barrel en bluff : elle paie. Garde tes trois mises pour la valeur."
-   ],
-   [
-    "J",
-    "Comment je choisis mes tailles pour arriver à tapis ?"
-   ],
-   [
-    "Y",
-    "Le sizing géométrique : la même fraction du pot à chaque rue. Pot de cinq blindes et demie, trente-huit derrière : trois mises d’environ trois quarts du pot, et tu es à tapis à la river. Si tu as checké le flop, il faut presque une fois et demie le pot à chaque fois."
-   ],
-   [
-    "J",
-    "Et le contrôle du pot ?"
-   ],
-   [
-    "Y",
-    "Avec une main moyenne, tu checkes une rue pour garder le pot petit. Paire moyenne à la turn sur roi, huit, trois : le solveur checke plus de quatre fois sur cinq."
-   ],
-   [
-    "J",
-    "Et miser pour protéger ?"
-   ],
-   [
-    "Y",
-    "Oui, sur les tableaux humides. Neuf-neuf sur huit, sept, quatre contre as-roi : six outs, environ vingt-quatre pour cent jusqu’à la river. Ne lui donne pas la carte gratuite. Sur un tableau sec, il y a peu à protéger."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo : le contrôle du pot, je le fais trop, je crois."
-   ],
-   [
-    "Y",
-    "C’est fréquent. Le contrôle du pot, c’est pour les mains moyennes : une paire moyenne, une top paire avec un petit kicker. Tu checkes une rue, souvent la turn, pour arriver à la river à bon prix."
-   ],
-   [
-    "J",
-    "Et avec top paire bon kicker ?"
-   ],
-   [
-    "Y",
-    "Là, ce n’est plus du contrôle, c’est laisser filer de la valeur. En pot simple, top paire bon kicker mise. Surtout au club, où on te paie avec des mains plus faibles."
-   ],
-   [
-    "J",
-    "Et le double barrel, je le fais quand ?"
-   ],
-   [
-    "Y",
-    "Quand la turn te donne une raison. Une carte haute sur un tableau bas, qui aide ta range d’ouvreur. Ou une carte qui donne de l’équité à ton tirage. Pas quand la turn complète les tirages de l’adversaire et que tu n’en as pas."
-   ],
-   [
-    "J",
-    "Et le triple barrel en bluff ?"
-   ],
-   [
-    "Y",
-    "Contre une calling station, jamais : elle paie. Contre un joueur prudent qui a payé deux fois sur un tableau qui s’est complété, parfois. Mais il te faut une vraie carte à représenter."
-   ],
-   [
-    "J",
-    "Et le sizing géométrique, tu peux me le redire simplement ?"
-   ],
-   [
-    "Y",
-    "Avec une très grosse main, tu veux mettre tout ton tapis en trois mises. Tu mises la même fraction du pot à chaque rue. À quarante grosses blindes, après une ouverture payée, environ trois quarts du pot à chaque fois, et tu arrives au tapis à la river. Si tu as checké une rue, il faut miser plus gros ensuite."
-   ],
-   [
-    "J",
-    "Et la protection ?"
-   ],
-   [
-    "Y",
-    "Sur un tableau humide, avec une overpaire, mise gros pour faire payer les tirages pendant qu’ils sont derrière. Sur un tableau sec, l’adversaire a peu d’outs : rien à protéger, tu peux checker."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. En pot trois-bet, sur as, sept, deux, la grosse blinde mise quelle part de sa range ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Presque tout, petit."
-   ],
-   [
-    "Y",
-    "Exact. Deuxième question. Paire moyenne à la turn, tableau sec, en position. Tu mises ou tu checkes ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Je checke : contrôle du pot."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Check derrière, range bet, barrels, contrôle du pot, protection… gros programme.'],
+    ['Y', 'Salut ! Tout tourne autour d’une question : quand tu as l’initiative, tu mises toute ta range, une partie, ou tu checkes ? Commençons par le check derrière.'],
+    ['J', 'Je suis le dernier à parler, et je checke aussi.'],
+    ['Y', 'Voilà : la carte suivante arrive gratuitement. C’est un choix, pas un aveu. Le bouton du solveur checke quarante pour cent de sa range sur roi-huit-trois, et soixante-quatre pour cent de ses as hauteur. Trois raisons : ta main gagne souvent à l’abattage sans se faire payer par pire ; tu gardes quelques mains fortes dans tes checks ; ou le flop l’aide, et ton bluff ne ferait coucher personne.'],
+    ['J', 'Et le range bet ?'],
+    ['Y', 'Miser petit avec toutes tes mains. Seulement quand tu as un gros avantage de range. Dans un pot trois-bet sur as-sept-deux, la grosse blinde du solveur mise quatre-vingt-dix-neuf pour cent. Mais jamais sur un flop bas et connecté.'],
+    ['J', 'Et si on me fait un range bet ?'],
+    ['Y', 'Défends large : la mise est petite, et elle contient beaucoup de mains faibles. Face à un tiers du pot, garde les trois quarts de ta range.'],
+    ['J', 'Et relancer le c-bet ?'],
+    ['Y', 'En position : la valeur et les semi-bluffs relancent, environ trois fois la mise. Les mains moyennes paient : les relancer ferait coucher pire et payer mieux. Au club, un récréatif abandonne souvent un c-bet relancé. Mais face à la relance d’un passif, couche tes paires moyennes : c’est deux paires ou mieux.'],
+    ['J', 'Et les barrels ?'],
+    ['Y', 'Chaque mise doit avoir une raison. Sur roi-huit-trois, turn deux, le bouton ne remise que quarante pour cent : la top paire mise toujours, la paire moyenne checke. Et le triple barrel est polarisé : sur as-sept-deux, roi, trois, après deux mises payées, le bouton fait tapis avec ses doubles paires et une partie de ses bluffs. Sa top paire, elle, checke.'],
+    ['J', 'Trois mises en bluff contre une calling station ?'],
+    ['Y', 'Surtout pas : elle paie. Garde tes trois mises pour la valeur.'],
+    ['J', 'Et pour arriver à tapis à la river ?'],
+    ['Y', 'Le sizing géométrique. En pot simple à quarante blindes, trois mises d’environ soixante-treize pour cent du pot. Si tu as checké une rue, il faut miser plus gros ensuite, d’où les surmises.'],
+    ['J', 'Et le contrôle du pot ?'],
+    ['Y', 'Avec une main moyenne, paire moyenne ou top paire petit kicker, tu checkes une rue pour garder le pot petit et arriver à la river à bon prix. Contre les grosses mises, tu es souvent battu, et les mains plus faibles ne paient pas trois rues. Mais avec une main forte, ne le fais pas : tu laisses filer de la valeur.'],
+    ['J', 'Et la protection ?'],
+    ['Y', 'Miser pour faire payer, ou coucher, les mains qui ont des outs contre toi. Neuf-neuf sur huit-sept-quatre avec deux cœurs : as-roi a six outs, plus tous les tirages. Un check leur donne une carte gratuite. Mise, plutôt gros. Mais sur roi-huit-trois sec, il n’y a rien à protéger.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Quand le range bet marche-t-il ?'],
+    ['P', 5],
+    ['J', 'Avec un gros avantage de range, sur un flop qui me favorise.'],
+    ['Y', 'Oui. Deuxième question. Tu as une paire moyenne à la turn sur roi-huit-trois-deux. Le solveur…'],
+    ['P', 5],
+    ['J', 'Checke : contrôle du pot.'],
+    ['Y', 'Parfait. Troisième question. Neuf-neuf sur huit-sept-quatre avec deux cœurs, face à une range pleine de cartes hautes et de tirages. Tu…'],
+    ['P', 5],
+    ['J', 'Je mise, plutôt gros, pour protéger.'],
+    ['Y', 'Exact. On résume. Check derrière avec les mains qui gagnent au check. Range bet seulement avec un gros avantage. Relance du c-bet : valeur et semi-bluffs. Chaque barrel a une raison, et le troisième est polarisé. Contrôle du pot avec les mains moyennes, protection avec les mains fortes sur tableau humide. À bientôt !']
   ];
 
   L[30].podcast = [
-   [
-    "J",
-    "Salut Yo ! Valeur fine, block bet, hero call… Aujourd’hui, c’est la river ?"
-   ],
-   [
-    "Y",
-    "Salut ! Oui, les coups de river qu’on n’avait pas encore vus. On commence par la valeur fine : tu mises une main moyenne, parce que l’adversaire paiera encore avec pire."
-   ],
-   [
-    "J",
-    "Comment je sais si c’est assez fort ?"
-   ],
-   [
-    "Y",
-    "Mise si tu bats plus de la moitié des mains qui paient. Le solveur, avec une petite paire de rois après un coup checké, mise près de deux fois sur trois. Et petit : un quart à deux cinquièmes du pot. Contre un récréatif qui paie tout, c’est là que se gagne l’argent du club."
-   ],
-   [
-    "J",
-    "Et une range fusionnée ?"
-   ],
-   [
-    "Y",
-    "Une range de mise sans vrais bluffs : les mains fortes et les moyennes ensemble. Contre une calling station : elle ne se couche pas, mais elle paie avec pire."
-   ],
-   [
-    "J",
-    "La block bet, c’est quoi ?"
-   ],
-   [
-    "Y",
-    "Hors position, avec une main moyenne, tu mises petit, un quart du pot, pour fixer le prix. Sinon, l’adversaire peut miser gros. Au club, beaucoup paient ta petite mise avec pire, et relancent rarement en bluff."
-   ],
-   [
-    "J",
-    "Et miser puis se coucher ?"
-   ],
-   [
-    "Y",
-    "Tu mises top paire pour la valeur. Un récréatif passif relance : c’est presque toujours deux paires ou mieux. Tu te couches sans regret. Tu bats ceux qui paient, pas ceux qui relancent."
-   ],
-   [
-    "J",
-    "Et le hero call ?"
-   ],
-   [
-    "Y",
-    "Payer avec une main faible parce que tu lis un bluff. Pot de douze blindes, il fait tapis pour douze : il te faut un tiers d’équité. S’il bluffe plus d’une fois sur trois, paie. Mais il faut une vraie raison, pas une intuition."
-   ],
-   [
-    "J",
-    "Et l’inverse ?"
-   ],
-   [
-    "Y",
-    "Le hero fold. Un nit qui n’a rien relancé de la soirée te relance la river : couche ta top paire."
-   ],
-   [
-    "J",
-    "Et induire ?"
-   ],
-   [
-    "Y",
-    "Contre un agressif, checke ta main forte à la river : il bluffera avec des mains qui n’auraient jamais payé. Contre un passif, n’essaie pas : mise toi-même."
-   ],
-   [
-    "J",
-    "Et quand quelqu’un paie tout de suite ?"
-   ],
-   [
-    "Y",
-    "Le snap call. Au club, c’est souvent une main moyenne déjà décidée. Avec un monstre, la plupart réfléchissent à relancer."
-   ],
-   [
-    "J",
-    "Et quand je perds rois contre as ?"
-   ],
-   [
-    "Y",
-    "C’est un cooler : perte inévitable, pas une erreur. Et le bad beat, c’est quand les rois gagnent : environ dix-huit pour cent du temps. Ni l’un ni l’autre ne se corrige. Ne change pas ton jeu après."
-   ],
-   [
-    "J",
-    "Avant le quiz, Yo : la valeur fine, c’est vraiment là que se gagne l’argent du club ?"
-   ],
-   [
-    "Y",
-    "Oui. Les joueurs du club paient beaucoup à la river avec des paires moyennes. Chaque fois que tu checkes une main qui bat la plupart de leurs payes, tu laisses des jetons."
-   ],
-   [
-    "J",
-    "Un exemple ?"
-   ],
-   [
-    "Y",
-    "Tu as as-dix sur dix, sept, quatre, deux, neuf. Tu as misé le flop et la turn, un récréatif a payé deux fois. À la river, il paie avec ses dix plus faibles, ses sept, ses neuf. Tu mises petit, un quart à deux cinquièmes du pot. Une grosse mise ne se ferait payer que par mieux."
-   ],
-   [
-    "J",
-    "Et s’il relance ma petite mise ?"
-   ],
-   [
-    "Y",
-    "Un récréatif passif qui relance la river a presque toujours deux paires ou mieux. Tu te couches sans regret. C’est le « mise puis couche »."
-   ],
-   [
-    "J",
-    "Et la block bet ?"
-   ],
-   [
-    "Y",
-    "Tu es hors de position avec une main moyenne. Si tu checkes, il peut miser gros. Alors tu mises petit, vingt à trente pour cent du pot : tu fixes le prix. Repère du club : vingt à trente-trois pour cent. Mais contre un agressif qui relance tout ce qui est petit, préfère le check-call."
-   ],
-   [
-    "J",
-    "Et le hero call ?"
-   ],
-   [
-    "Y",
-    "Il faut une vraie raison : une ligne qui n’a aucun sens pour la valeur, un tirage manqué évident, un joueur que tu as déjà vu bluffer. Sans raison, c’est un call cher. Au club, la plupart des grosses mises à la river sont de la valeur."
-   ],
-   [
-    "J",
-    "Et après un cooler, je fais quoi ?"
-   ],
-   [
-    "Y",
-    "Rien de spécial. Roi-roi contre as-as, ce n’est pas une erreur. Ne change pas ton jeu après. Seules tes erreurs se travaillent."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. Tu mises top paire à la river, un passif relance. Tu fais quoi ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Je me couche."
-   ],
-   [
-    "Y",
-    "Oui. Deuxième question. Rois contre as, tu perds. Erreur, cooler ou bad beat ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Cooler."
-   ],
-   [
-    "Y",
-    "Bravo. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Valeur fine, block bet, hero call… les coups de la river.'],
+    ['Y', 'Salut ! On commence par celui qui rapporte le plus au club : la valeur fine. Tu mises si tu bats plus de la moitié des mains qui paient. Et tu mises petit, un quart à quarante pour cent du pot.'],
+    ['J', 'Un exemple ?'],
+    ['Y', 'As-sept-deux, roi, trois. Tout a été checké, tu es au bouton avec une paire de rois faible. La grosse blinde a beaucoup de paires plus faibles qui paient une petite mise. Une grosse mise ne serait payée que par mieux. Petite mise : le solveur le fait soixante-quatre pour cent du temps.'],
+    ['J', 'Et contre un nit ?'],
+    ['Y', 'Il ne paie qu’avec mieux : checke. La valeur fine, c’est contre ceux qui paient large. Et contre une calling station, on va plus loin : une range fusionnée. Tu mises petit avec top paire, paire moyenne correcte et mieux, et tu checkes tes mains sans valeur au lieu de bluffer.'],
+    ['J', 'Et la block bet ?'],
+    ['Y', 'Hors de position avec une main moyenne, tu mises vingt à trente pour cent du pot. Tu fixes le prix au lieu de subir une grosse mise. Beaucoup de joueurs du club paient ta petite mise avec pire et relancent rarement en bluff. Mais contre un agressif qui la lit comme faible, préfère le check-call.'],
+    ['J', 'Et mise puis couche ?'],
+    ['Y', 'Top paire, kicker moyen, contre un récréatif passif. Il paie avec ses paires plus faibles : tu mises petit. S’il relance, c’est presque toujours deux paires ou mieux : tu te couches.'],
+    ['J', 'Et le hero call ?'],
+    ['Y', 'Payer avec une main faible, en sortant de la règle. Pot de douze, il fait tapis pour douze : il te faut trente-trois pour cent. S’il bluffe plus d’une fois sur trois, paie, même avec une paire faible. Mais il faut une vraie raison : une ligne absurde pour la valeur, un tirage manqué évident, un joueur connu pour bluffer.'],
+    ['J', 'Et contre un passif qui mise gros ?'],
+    ['Y', 'Jamais de hero call : il bluffe très peu. À l’inverse, le hero fold : un nit qui n’a jamais relancé de la soirée te relance la river. Ta top paire bon kicker se couche.'],
+    ['J', 'Et induire ?'],
+    ['Y', 'Faire jouer l’autre à ta place. Contre un agressif qui mise dès qu’on checke, tu checkes ta main forte à la river, puis tu paies ou tu relances. Il bluffera avec des mains qui n’auraient jamais payé ta mise. Contre un passif, n’essaie pas : il checkera derrière.'],
+    ['J', 'Et le snap call ?'],
+    ['Y', 'Payer instantanément. Au club, c’est souvent une main moyenne déjà décidée à payer. Avec une très grosse main, la plupart des joueurs réfléchissent à relancer.'],
+    ['J', 'Et quand je perds rois contre as ?'],
+    ['Y', 'C’est un cooler : deux très grosses mains l’une contre l’autre. Tu as bien joué, tu as perdu. Et le bad beat, c’est quand il touche alors que tu étais loin devant : as contre rois à tapis, les rois gagnent environ dix-huit pour cent du temps. Ni l’un ni l’autre ne se corrige. Seules tes erreurs se travaillent.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. Valeur fine : tu mises si…'],
+    ['P', 5],
+    ['J', 'Je bats plus de la moitié des mains qui paient.'],
+    ['Y', 'Oui. Deuxième question. Pot de douze, il fait tapis pour douze. Pour un hero call, il doit bluffer plus de…'],
+    ['P', 5],
+    ['J', 'Une fois sur trois.'],
+    ['Y', 'Parfait. Troisième question. Rois contre as à tapis avant le flop, tu perds. C’est…'],
+    ['P', 5],
+    ['J', 'Un cooler.'],
+    ['Y', 'Exact. On résume. Valeur fine petite contre ceux qui paient large, range fusionnée contre les stations. Block bet hors de position avec une main moyenne. Mise puis couche face à la relance d’un passif. Hero call seulement avec une vraie lecture, hero fold face au nit qui relance. Induire contre les agressifs. Et cooler ou bad beat ne sont pas des erreurs. À bientôt !']
   ];
 
   L[39] = {
@@ -6413,170 +4732,35 @@
   };
 
   L[34].podcast = [
-   [
-    "J",
-    "Salut Yo ! Aujourd’hui, une question qui me travaille : la re-entry. Quand je saute tôt, je me réinscris presque toujours."
-   ],
-   [
-    "Y",
-    "Salut ! Bonne question, parce que c’est là qu’on perd beaucoup d’argent sans s’en rendre compte. D’abord, les mots. La re-entry, c’est quoi pour toi ?"
-   ],
-   [
-    "J",
-    "Je suis éliminé, je repaie, et je repars avec un tapis neuf."
-   ],
-   [
-    "Y",
-    "Exact. Et l’add-on ?"
-   ],
-   [
-    "J",
-    "À la pause, on peut acheter des jetons en plus, une seule fois."
-   ],
-   [
-    "Y",
-    "C’est ça. Et la recave, c’est racheter des jetons alors qu’on est encore en jeu, quand on est passé sous le tapis de départ. C’est plus rare chez nous. Les montants, c’est le club qui les fixe pour chaque tournoi, et l’horloge annonce la fin des re-entry et le moment de l’add-on."
-   ],
-   [
-    "J",
-    "Alors, la re-entry, je la prends ou pas ?"
-   ],
-   [
-    "Y",
-    "Pose-toi une seule question. Est-ce que je paierais ce prix pour m’inscrire maintenant, à ce niveau, avec ce tapis ?"
-   ],
-   [
-    "J",
-    "Pourquoi pas « est-ce que je peux me refaire » ?"
-   ],
-   [
-    "Y",
-    "Parce que l’argent de ta première entrée est parti. Une re-entry, c’est un nouveau tournoi. Elle vaut ce qu’elle vaut maintenant, pas ce que tu as perdu."
-   ],
-   [
-    "J",
-    "Et elle vaut combien ?"
-   ],
-   [
-    "Y",
-    "Regarde ton tapis en grosses blindes. Au premier niveau, vingt mille jetons à cinquante cent, ça fait deux cents grosses blindes. Une excellente affaire."
-   ],
-   [
-    "J",
-    "Et au dernier niveau de re-entry ?"
-   ],
-   [
-    "Y",
-    "Si les blindes sont à quatre cents huit cents, tes vingt mille jetons ne font plus que vingt-cinq grosses blindes. Tu entres directement en tapis court. Ça vaut beaucoup moins."
-   ],
-   [
-    "J",
-    "Donc plus c’est tard, moins c’est intéressant."
-   ],
-   [
-    "Y",
-    "Voilà. Et surtout, fixe ta règle avant le tournoi. Par exemple : une re-entry au maximum, seulement si je repars avec quarante grosses blindes ou plus."
-   ],
-   [
-    "J",
-    "Et si je saute sur un bad beat, énervé ?"
-   ],
-   [
-    "Y",
-    "C’est le pire moment pour décider. C’est exactement le tilt de perte du chapitre quarante-sept. Ta règle, écrite à froid, décide pour toi."
-   ],
-   [
-    "J",
-    "Et le budget ?"
-   ],
-   [
-    "Y",
-    "Trois entrées, c’est trois buy-ins. Si ton budget du mois ne le permet pas, pas de re-entry, même à deux cents grosses blindes."
-   ],
-   [
-    "J",
-    "Pendant la période de re-entry, les autres jouent bizarrement, je trouve."
-   ],
-   [
-    "Y",
-    "Tu as raison. Beaucoup se disent : si je saute, je me réinscris. Alors ils paient plus large, ils font tapis avec des tirages, ils bluffent plus."
-   ],
-   [
-    "J",
-    "Et moi, je fais quoi ?"
-   ],
-   [
-    "Y",
-    "Tu mises pour la valeur, et gros. Ta top paire avec un bon kicker vaut plus que d’habitude, parce qu’ils paient avec moins. Tu bluffes moins, parce qu’ils se couchent moins. Et tu paies un peu plus large leurs tapis."
-   ],
-   [
-    "J",
-    "Mais je ne joue pas comme si j’avais une deuxième vie."
-   ],
-   [
-    "Y",
-    "Surtout pas. Chaque re-entry te coûte un buy-in. Et quand la période se termine, tout change : plus personne ne peut se réinscrire, les joueurs se resserrent. C’est un très bon moment pour voler les blindes."
-   ],
-   [
-    "J",
-    "Et l’add-on, je le prends toujours ?"
-   ],
-   [
-    "Y",
-    "Presque toujours. Le plus souvent, il te donne autant de jetons qu’une inscription, pour le même prix ou moins. Avec un petit tapis, il est indispensable : avec huit mille jetons, un add-on de dix mille fait plus que doubler ta valeur."
-   ],
-   [
-    "J",
-    "Et avec un gros tapis ?"
-   ],
-   [
-    "Y",
-    "Il pèse moins, mais si tout le monde le prend et pas toi, tu perds du terrain. La seule vraie raison de le refuser, c’est ton budget."
-   ],
-   [
-    "J",
-    "Le quiz ?"
-   ],
-   [
-    "Y",
-    "Première question. La bonne question avant une re-entry ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Est-ce que je paierais ce prix pour m’inscrire maintenant ?"
-   ],
-   [
-    "Y",
-    "Oui. Deuxième question. Pendant la période de re-entry, ton ajustement ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Miser pour la valeur, gros, et bluffer moins."
-   ],
-   [
-    "Y",
-    "Parfait. Troisième question. Seule vraie raison de refuser l’add-on ?"
-   ],
-   [
-    "P",
-    5
-   ],
-   [
-    "J",
-    "Le budget."
-   ],
-   [
-    "Y",
-    "Exact. On résume. La re-entry est un nouveau tournoi : on la décide à l’avance, avec une règle et un budget, jamais dans la colère. Pendant la période de re-entry, on mise pour la valeur. L’add-on est presque toujours rentable. Et après, on vole les joueurs qui se resserrent. À bientôt !"
-   ]
+    ['J', 'Salut Yo ! Aujourd’hui, re-entry, recave et add-on. Je mélange un peu les trois.'],
+    ['Y', 'Salut ! Trois mots, trois règles. La re-entry : tu as sauté, tu te réinscris, nouveau tapis, souvent à une autre place, seulement pendant les premiers niveaux. La recave : tu rachètes sans avoir sauté, en général quand tu es sous le tapis de départ, plus rare au club. Et l’add-on : un paquet de jetons, une seule fois, souvent à la première pause.'],
+    ['J', 'Et comment je décide d’une re-entry ?'],
+    ['Y', 'Une seule question : est-ce que je paierais ce prix pour m’inscrire maintenant ? Parce qu’une re-entry, c’est un nouveau tournoi.'],
+    ['J', 'Et ça change selon le moment ?'],
+    ['Y', 'Énormément. Vingt mille jetons, au premier niveau à cinquante-cent, ça fait deux cents blindes. Au niveau deux cents-quatre cents, cinquante. Au dernier niveau, quatre cents-huit cents, à peine vingt-cinq. Même prix, tournoi très différent.'],
+    ['J', 'Donc ma règle ?'],
+    ['Y', 'Fixée avant le tournoi, à froid. Par exemple : une re-entry au maximum, seulement si je repars avec quarante blindes ou plus. Et ton budget : trois entrées, c’est trois buy-ins.'],
+    ['J', 'Et si je reprends sous le coup de la colère ?'],
+    ['Y', 'Au dernier niveau, avec un tapis qui ne vaut plus que vingt blindes : c’est exactement le tilt de perte, chapitre quarante-sept.'],
+    ['J', 'Et comment jouer pendant la période de re-entry ?'],
+    ['Y', 'Les autres pensent « si je saute, je me réinscris » : ils prennent plus de risques. Alors toi, mise plus gros pour la valeur, ils paient avec moins. Paie un peu plus large leurs tapis, leurs ranges sont plus larges. Évite les gros bluffs, ils se couchent moins. Et ne joue pas toi-même avec une deuxième vie : chaque re-entry coûte un buy-in.'],
+    ['J', 'Et quand la période se termine ?'],
+    ['Y', 'Tout change : plus personne ne peut se réinscrire, les joueurs se resserrent. Tu reviens à ton jeu normal.'],
+    ['J', 'Et l’add-on, je le prends ?'],
+    ['Y', 'Presque toujours. Il donne souvent autant de jetons qu’une inscription, pour un prix égal ou plus faible. Petit tapis : indispensable, avec huit mille jetons, un add-on de dix mille fait plus que doubler ta valeur. Gros tapis : souvent bon quand même, si tout le monde le prend, tu perdrais du terrain. Seule raison de refuser : ton budget, décidé avant.'],
+    ['J', 'Et après l’add-on ?'],
+    ['Y', 'Le tapis moyen grimpe d’un coup, mais les blindes continuent de monter : recompte ton tapis en blindes, c’est lui qui te dit dans quel chapitre tu joues. Et beaucoup de joueurs se resserrent après, « je ne peux plus racheter » : bon moment pour voler en fin de table.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. La bonne question avant une re-entry ?'],
+    ['P', 5],
+    ['J', 'Est-ce que je paierais ce prix pour m’inscrire maintenant ?'],
+    ['Y', 'Oui. Deuxième question. Pendant la période de re-entry, ton ajustement ?'],
+    ['P', 5],
+    ['J', 'Miser plus gros pour la valeur, moins bluffer.'],
+    ['Y', 'Parfait. Troisième question. Seule vraie raison de refuser l’add-on ?'],
+    ['P', 5],
+    ['J', 'Mon budget.'],
+    ['Y', 'Exact. On résume. Une re-entry est un nouveau tournoi : paierais-tu ce prix maintenant ? Ta règle se fixe à l’avance, avec un nombre maximum et un tapis minimum en blindes. Pendant la période de re-entry, mise pour la valeur. Et l’add-on est presque toujours rentable. À bientôt !']
   ];
   L[51] = {
     v2: true, plan: true, minutes: 22, sit: 'bvb', links: [{ href: '#ranges', label: 'Ma range › Blinde contre blinde' }],
