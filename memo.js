@@ -65,13 +65,49 @@
       '<section class="wide"><h2>Après le flop : les tailles du club</h2><div class="memo-grid">' + ['flop', 'turn', 'river'].map(function (k) { return '<div><b>' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</b>' + tbl(['Coup', '% du pot'], CLUB_SZ[k]) + '</div>'; }).join('') + '</div><div class="small muted">Turn et river : repères à valider par Lionel. Détails et exemples : chapitres 20, 25 et 28.</div></section>' +
       '<section class="wide"><h2>Après le flop</h2>' + post + '</section></div>';
   }
+
+  // les chiffres à connaître : repères regroupés (calculés, ou repris des chapitres)
+  function chiffres() {
+    var duels = tbl(['Avant le flop', 'Exemple', 'Le favori gagne'], [
+      ['Paire contre deux cartes plus hautes', 'Q-Q contre A-K', 'environ 55 %'],
+      ['Paire contre une carte plus haute et une plus basse', '8-8 contre A-7', 'environ 70 %'],
+      ['Paire contre deux cartes plus basses', 'J-J contre 8-7 assortis', 'environ 80 %'],
+      ['Grosse paire contre petite paire', 'K-K contre 7-7', 'environ 80 %'],
+      ['Main dominée (même carte, kicker plus faible)', 'A-K contre A-Q', 'environ 74 %'],
+      ['Deux cartes hautes contre deux basses', 'A-K contre 8-7 assortis', 'environ 58 %'],
+      ['As contre rois', 'A-A contre K-K', 'environ 81 %']
+    ]);
+    var flop = tbl(['Au flop', 'Chances'], [
+      ['Une paire servie touche le brelan ou mieux', '12 % (une fois sur 8)'],
+      ['Deux cartes différentes touchent au moins une paire', '32 % (une fois sur 3)'],
+      ['Deux cartes assorties : tirage couleur au flop', '11 %'],
+      ['Deux cartes assorties : couleur faite au flop', 'moins de 1 %'],
+      ['Ouvrir UTG à 9 : un joueur derrière a QQ+ ou AK', '19 % (au bouton : 5 %)']
+    ]);
+    var combos = tbl(['Combinaisons', 'Nombre'], [
+      ['Une paire (A-A)', '6'], ['Une main assortie (A-K assortis)', '4'], ['Une main dépareillée (A-K dépareillé)', '12'],
+      ['A-K en tout', '16 (12 s’il y a un roi au tableau)'], ['Toutes les mains', '1 326']
+    ]);
+    var stack = tbl(['Tapis et pots', 'Repère'], [
+      ['M = tapis ÷ coût d’un tour (2,5 BB avec l’ante)', '30 BB = M de 12'],
+      ['SPR en pot simple au club (ouverture 2 BB payée)', '100 BB : 18 · 40 BB : 7 · 30 BB : 5'],
+      ['SPR en pot 3-bet à 100 BB', 'environ 5'],
+      ['Payer un tapis : équité requise', 'ce que tu paies ÷ pot final'],
+      ['À la bulle, tapis moyen (bubble factor 1,5 à 2)', '40 % en jetons → 50 à 55 %'],
+      ['Vol à 2 BB (ante de grosse blinde)', 'rentable si tout le monde se couche 44 %'],
+      ['3-bet light du bouton à 6,5 BB / squeeze de la grosse blinde à 11 BB', '59 % / 61 % d’abandons']
+    ]);
+    return '<div class="memo-grid"><section class="wide"><h2>Les duels avant le flop</h2>' + duels + '</section>' +
+      '<section><h2>Au flop</h2>' + flop + '</section><section><h2>Les combinaisons</h2>' + combos + '</section>' +
+      '<section class="wide"><h2>Tapis, pots et seuils</h2>' + stack + '<div class="small muted">Les duels sont calculés sur des millions de tirages ; les autres repères viennent des chapitres 16, 19, 31, 35, 38 et 6.</div></section></div>';
+  }
   function view() {
     var ui = window.PA_UI;
     var out = '<div class="stack memo"><button class="back" data-act="nav" data-v="apprendre">‹ Apprendre</button><h1>Fiche mémo</h1>' +
       '<div class="small muted no-print">Toutes les tailles et tous les seuils sur une page, à garder dans le portefeuille pour le club.</div>' +
-      '<button class="btn gold block no-print" data-act="print">Imprimer ou enregistrer en PDF</button>' + body() +
+      '<button class="btn gold block no-print" data-act="print">Imprimer ou enregistrer en PDF</button>' + body() + '<h2 style="page-break-before:always">Les chiffres à connaître</h2>' + chiffres() +
       '<div class="small muted">Poker Academy · range du club · chiffres tirés des ranges de l’appli, du solveur et des repères du club.</div><a class="btn block no-print" href="#lexique">Le lexique : tous les termes du cours</a></div>';
     return ui.shell('apprendre', out);
   }
-  window.PA_MEMO = { view: view, body: body, clubSizes: clubSizes };
+  window.PA_MEMO = { view: view, body: body, chiffres: chiffres, clubSizes: clubSizes };
 })();
