@@ -285,15 +285,45 @@
     return out;
   }
   var BUBBLE_NAME = { gros: 'gros tapis', moyen: 'tapis moyen', court: 'petit tapis' };
-  function sitKey(s) { return (s.bubble ? 'bulle-' + s.bubble + '|' : '') + [s.type, s.pos || '', s.opener || '', s.type === 'push' || s.type === 'callshove' ? nearestPush(s.bb) : (s.type === 'iso' ? (s.bb <= 20 ? 'court' : 'deep') : s.type === 'squeeze' ? (s.bb <= 30 ? 'court' : 'deep') : depthKey(s.bb)), s.scen || ''].join('|') + (s.caller ? '|' + s.caller : '') + (vsOn(s) ? (s.vp && s.vp !== 'std' ? '|vs-' + s.vp : '') + (s.sz && s.sz !== 2.5 ? '|x' + s.sz : '') : ''); }
+  function sitKey(s) { if (s.bvb) return 'bvb|' + s.type + '|' + bvbBand(s.bb); return (s.bubble ? 'bulle-' + s.bubble + '|' : '') + [s.type, s.pos || '', s.opener || '', s.type === 'push' || s.type === 'callshove' ? nearestPush(s.bb) : (s.type === 'iso' ? (s.bb <= 20 ? 'court' : 'deep') : s.type === 'squeeze' ? (s.bb <= 30 ? 'court' : 'deep') : depthKey(s.bb)), s.scen || ''].join('|') + (s.caller ? '|' + s.caller : '') + (vsOn(s) ? (s.vp && s.vp !== 'std' ? '|vs-' + s.vp : '') + (s.sz && s.sz !== 2.5 ? '|x' + s.sz : '') : ''); }
   function shoveKey(pos, opener) { return pos + ' vs shove ' + opener; }
+  /* ---------- Bataille des blindes (chapitre 51) : SB contre BB, BB ante, limp autorisé ----------
+     Les mêmes grilles pour tous les profils (données www/bvb.js, calculées au solveur). */
+  function bvbBand(bb) { return bb >= 30 ? 'deep' : (bb >= 15 ? 'mid' : 'push'); }
+  function bvbNode(s) { return s.type === 'open' ? 'sb' : (s.type === 'iso' ? 'limp' : (s.type === 'def' ? 'raise' : 'shove')); }
+  var BVB_ACT = { sb: { F: 'fold', L: 'limp', R: 'raise', A: 'allin' }, limp: { C: 'call', R: 'raise', A: 'allin' }, raise: { F: 'fold', C: 'call', R: 'raise', A: 'allin' }, shove: { F: 'fold', C: 'call' } };
+  var BVB_ORD = { sb: ['fold', 'limp', 'raise', 'allin'], limp: ['call', 'raise', 'allin'], raise: ['fold', 'call', 'raise', 'allin'], shove: ['fold', 'call'] };
+  function bvbMap(s) {
+    var B = window.PA_BVB, band = bvbBand(s.bb), node = bvbNode(s), str = node === 'sb' ? B.sb[band] : B.bb[band][node], out = {};
+    B.hands.forEach(function (h, i) { out[h] = BVB_ACT[node][str.charAt(i)]; });
+    return out;
+  }
+  // fréquence (en %) avec laquelle le solveur joue cette action avec cette main
+  function bvbFreq(s, hand, act) {
+    var B = window.PA_BVB, band = bvbBand(s.bb), node = bvbNode(s), i = B.hands.indexOf(hand), k = BVB_ORD[node].indexOf(act);
+    if (i < 0 || k < 0) return 0;
+    var f = B.mix[band][node][i], v = f[k];
+    if (node === 'raise' && band === 'deep' && act === 'raise') v += f[3]; // à 30 BB et plus, 3-bet et tapis sont regroupés
+    return v || 0;
+  }
+  /* Tapis ou rien au bouton, range de Lionel (photo du 02/12/2026, 10 BB) : dans le profil du club, elle remplace la table théorique
+     de 9 à 11 BB (« dès 11 BB ») ; plus court, on garde la table théorique, plus large, en y ajoutant toujours ces mains. */
+  var CLUB_PUSH_BTN = expand('22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o');
+  function pushList(profileId, s) {
+    var t = D.pushfold[String(nearestPush(s.bb))].push[s.pos] || [];
+    var club = (profileId === 'perso' ? persoBase() : profileId) === 'club';
+    if (!club || s.pos !== 'BTN' || s.bb > 11 || s.bubble) return t;
+    if (s.bb >= 9) return CLUB_PUSH_BTN;
+    return t.concat(CLUB_PUSH_BTN.filter(function (h) { return t.indexOf(h) < 0; }));
+  }
   function chart(profileId, s) {
     // renvoie {hand: action} avec action ∈ raise, call, fold, allin, fourbet
+    if (s.bvb && window.PA_BVB) return bvbMap(s);
     var P = prof(profileId), out = {}, i;
     HANDS.forEach(function (h) { out[h] = 'fold'; });
     var dk = depthKey(s.bb);
     if (s.type === 'open') {
-      if (dk === 'push') { var t = D.pushfold[String(nearestPush(s.bb))].push[s.pos] || []; t.forEach(function (h) { out[h] = 'allin'; }); }
+      if (dk === 'push') { pushList(profileId, s).forEach(function (h) { out[h] = 'allin'; }); }
       else { (P.open[dk][s.pos] || []).forEach(function (h) { out[h] = 'raise'; }); }
     } else if (s.type === 'def') {
       var src;
@@ -327,7 +357,7 @@
     } else if (s.type === 'iso') { isoChart(profileId, s, out);
     } else if (s.type === 'squeeze') { sqzChart(profileId, s, out);
     } else if (s.type === 'push') {
-      (D.pushfold[String(nearestPush(s.bb))].push[s.pos] || []).forEach(function (h) { out[h] = 'allin'; });
+      pushList(profileId, s).forEach(function (h) { out[h] = 'allin'; });
     }
     var vs = vsOn(s);
     if (profileId === 'perso') {
@@ -359,9 +389,10 @@
   var NOTIONS = {
     open_early: 'Ouvrir en début de table', open_mid: 'Ouvrir en milieu de table', open_late: 'Ouvrir en fin de table',
     open_sb: 'Ouvrir de la petite blinde', bb_def: 'Défendre la grosse blinde', cold: 'Face à une relance (hors BB)',
-    vs3bet: 'Face à un 3-bet', push: 'Tapis ou fold (moins de 20 BB)', callshove: 'Payer un tapis', mid: 'Tapis de 20 à 40 BB', bulle: 'Jouer la bulle', iso: 'Isoler un limper', squeeze: 'Squeezer', postflop: 'Jouer après le flop'
+    vs3bet: 'Face à un 3-bet', push: 'Tapis ou fold (moins de 20 BB)', callshove: 'Payer un tapis', mid: 'Tapis de 20 à 40 BB', bulle: 'Jouer la bulle', iso: 'Isoler un limper', squeeze: 'Squeezer', bvb: 'Bataille des blindes', postflop: 'Jouer après le flop'
   };
   function notionOf(s) {
+    if (s.bvb) return 'bvb';
     if (s.bubble) return 'bulle';
     if (s.type === 'iso' || s.type === 'squeeze') return s.type;
     if (s.type === 'push') return 'push';
@@ -427,6 +458,15 @@
       var before = POS.slice(0, POS.indexOf(pos)).filter(function (x) { return x !== 'SB'; }), oi = Math.floor(Math.random() * (before.length - 1));
       var cl = before.slice(oi + 1);
       return { type: 'squeeze', pos: pos, opener: before[oi], caller: rnd(cl), bb: Math.random() < 0.25 ? 25 : 100 };
+    }
+    if (kind === 'bvb') {
+      // bataille des blindes : la SB ouvre, ou la BB répond au limp, à la relance ou au tapis de la SB
+      var band = rnd(['deep', 'deep', 'mid', 'mid', 'push']), bbv = rnd({ deep: [40, 35, 30], mid: [25, 20, 15], push: [12, 10, 8] }[band]);
+      var nd = rnd(band === 'deep' ? ['sb', 'sb', 'sb', 'limp', 'limp', 'raise', 'raise'] : (band === 'mid' ? ['sb', 'sb', 'sb', 'limp', 'limp', 'shove'] : ['sb', 'sb', 'sb', 'limp', 'shove', 'shove']));
+      if (nd === 'sb') return { type: 'open', pos: 'SB', bb: bbv, bvb: true };
+      if (nd === 'limp') return { type: 'iso', pos: 'BB', opener: 'SB', bb: bbv, bvb: true };
+      if (nd === 'raise') return { type: 'def', pos: 'BB', opener: 'SB', bb: bbv, bvb: true };
+      return { type: 'callshove', pos: 'BB', opener: 'SB', bb: bbv, bvb: true };
     }
     var kinds = kind ? [kind] : ['open', 'open', 'open', 'def', 'def', 'push', 'callshove', 'vs3bet'];
     var k = rnd(kinds);
@@ -511,9 +551,24 @@
     }
     return null;
   }
+  // bataille des blindes : une main que le solveur joue aussi autrement (au moins 25 % du temps) est un écart de style
+  function bvbJudge(q, given) {
+    var s = q.sit, f = bvbFreq(s, q.hand, given), band = bvbBand(s.bb);
+    if (f >= 25) return { ok: false, kind: 'style', note: 'Main mixte : le solveur joue aussi ce coup ' + f + ' % du temps. La grille garde l’option la plus fréquente.' };
+    var n = null;
+    if (s.type === 'open' && given === 'raise' && band !== 'deep') n = 'Sous 30 BB, la petite relance de la SB se fait attaquer : la BB paie ou fait tapis. On complète ou on fait tapis (chapitre 51).';
+    else if (s.type === 'open' && given === 'fold' && q.answer === 'limp') n = 'Compléter ne coûte qu’une demi-blinde pour un pot de 3 BB (avec l’ante) : il te faut environ 17 % d’équité, presque toutes les mains l’ont.';
+    else if (s.type === 'open' && given === 'allin' && band === 'deep') n = 'À 30 BB et plus, pousser risque tout ton tapis pour un pot de 2,5 BB : la BB ne paie qu’avec mieux.';
+    else if (s.type === 'iso' && given === 'call' && q.answer === 'raise') n = 'Le limp de la SB est souvent une main moyenne : relance pour prendre le pot tout de suite ou jouer en position avec l’initiative.';
+    else if (s.type === 'def' && given === 'fold') n = 'Avec l’ante, tu paies 2 BB pour un pot de 7 BB : il te faut moins de 30 % d’équité, et tu as la position. Défends presque tout.';
+    else if (s.type === 'callshove' && given === 'call') n = 'Ta main ne gagne pas assez souvent contre la range de tapis de la SB, malgré la cote.';
+    else if (s.type === 'callshove' && given === 'fold') n = 'Avec la cote du tapis (les blindes et l’ante sont déjà au pot), cette main est assez forte pour payer.';
+    return { ok: false, kind: 'error', note: n };
+  }
   // classement d'une erreur : écart de style ou erreur que tous les profils évitent
   function judge(profileId, q, given) {
     if (given === q.answer) return { ok: true };
+    if (q.sit.bvb) return bvbJudge(q, given);
     // 16 à 19 BB : ouvrir petit puis tapis ou fold est aussi le plan du cours (chapitre 36)
     if (q.sit.type === 'open' && q.sit.bb >= 16 && q.sit.bb < 20 && q.answer === 'allin' && given === 'raise') return { ok: true, note: 'Entre 16 et 20 BB, ouvrir petit puis tapis ou fold est aussi une bonne ligne (chapitre 36).' };
     var others = BASE_PROFILES.map(function (id) { return { id: id, a: actionFor(id, q.sit, q.hand) }; });
@@ -543,7 +598,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 2: 3, 3: 3, 4: 2, 5: 4, 6: 3, 7: 3, 8: 4, 9: 2, 10: 2, 11: 3, 12: 3, 14: 2, 15: 2, 16: 2, 18: 2, 20: 4, 21: 3, 22: 2, 23: 3, 24: 3, 25: 2, 26: 3, 27: 3, 29: 2, 30: 3, 31: 2, 32: 2, 34: 2, 35: 4, 36: 2, 37: 3, 39: 4, 40: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2 };
+  var AREV = { 1: 2, 2: 3, 3: 4, 4: 2, 5: 5, 6: 3, 7: 3, 8: 4, 9: 2, 10: 2, 11: 3, 12: 3, 14: 2, 15: 2, 16: 2, 18: 2, 20: 4, 21: 3, 22: 2, 23: 3, 24: 3, 25: 2, 26: 3, 27: 3, 29: 2, 30: 3, 31: 2, 32: 2, 34: 2, 35: 4, 36: 2, 37: 3, 39: 4, 40: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,
@@ -552,6 +607,6 @@
     depthKey: depthKey, nearestPush: nearestPush, sitKey: sitKey, NOTIONS: NOTIONS, notionOf: notionOf, notionState: notionState,
     bubbleChart: bubbleChart, isoGroup: isoGroup, sqzGroup: sqzGroup, BUBBLE_NAME: BUBBLE_NAME, expand: expand, level: level, updateNotion: updateNotion, srsMiss: srsMiss, srsHit: srsHit, srsDue: srsDue, makeQuestion: makeQuestion,
     randomSituation: randomSituation, choicesFor: choicesFor, judge: judge, difficulty: difficulty, blindsFor: blindsFor, fmt: fmt, openBB: openBB, clubOpen: clubOpen, CLUB_STEP: CLUB_STEP, CLUB_MID_STEP: CLUB_MID_STEP, persoBase: persoBase, VS_PROF: VS_PROF, vsOn: vsOn, noVs: noVs,
-    ORDER_IDX: ORDER_IDX
+    ORDER_IDX: ORDER_IDX, bvbBand: bvbBand, bvbFreq: bvbFreq
   };
 })();

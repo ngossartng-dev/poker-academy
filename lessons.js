@@ -65,784 +65,231 @@
   var L = {};
 
   L[1] = {
-    "minutes": 11,
-    "key": [
-      "Un style serré-agressif est la meilleure base en tournoi : peu de mains, mais jouées en relançant.",
-      "Le profit vient des erreurs des adversaires : chaque fois qu’ils jouent autrement qu’ils le feraient en voyant tes cartes, tu gagnes."
+    v2: true, plan: true, minutes: 13,
+    key: ['Au poker, tu gagnes grâce aux <b>erreurs des autres</b>, pas grâce à tes cartes : sur une soirée, tout le monde reçoit à peu près les mêmes.', 'Ta base : le jeu <b>serré-agressif</b>. Peu de mains, mais jouées en relançant. Et tu juges chaque décision sur sa <b>moyenne</b>, jamais sur le résultat du coup.'],
+    sections: [
+      { ask: 'Quel style adopter pour commencer ?', h: 'Serré, large, passif, agressif : quel joueur es-tu ?',
+        lead: 'Deux questions suffisent pour décrire un joueur : combien de mains il joue, et comment il les joue.',
+        p: ['<b>Serré</b> ou <b>large</b>, c’est le nombre de mains que tu joues. <b>Passif</b> ou <b>agressif</b>, c’est ta façon de les jouer : payer et checker, ou miser et relancer. En croisant les deux, on obtient quatre grands profils.'],
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Serré + agressif', t: 'Le TAG', tag: 'notre base', p: 'Peu de mains, toujours en relançant. Difficile à jouer contre lui : quand il entre dans un coup, il a souvent une bonne main et il met la pression.' },
+          { c: 'bleu', k: 'Serré + passif', t: 'Le roc', tag: 'trop prévisible', p: 'Peu de mains, et il se contente de payer. Il ne gagne que quand il touche, et les blindes le grignotent.' },
+          { c: 'orange', k: 'Large + agressif', t: 'Le LAG', tag: 'pour plus tard', p: 'Beaucoup de mains, beaucoup de relances. Redoutable s’il joue très bien après le flop, ruineux sinon.' },
+          { c: 'rouge', k: 'Large + passif', t: 'La station', tag: 'la cible', p: 'Beaucoup de mains, et il paie tout. C’est le joueur qui perd le plus : on le fait payer avec nos bonnes mains.' }] }],
+        retain: 'On démarre serré-agressif. On élargira plus tard, place par place, quand le jeu après le flop sera solide.' },
+      { ask: 'Pourquoi relancer plutôt que payer ?', h: 'Pourquoi relancer plutôt que payer ?',
+        lead: 'Quand tu mises, tu as deux façons de gagner. Quand tu paies, une seule.',
+        fig: [{ t: 'cards', items: [
+          { c: 'gris', k: 'Payer', t: '1 façon de gagner', p: 'Avoir la meilleure main à l’abattage. Si tu n’as rien, tu perds le pot.' },
+          { c: 'vert', k: 'Miser ou relancer', t: '2 façons de gagner', p: 'Avoir la meilleure main, <b>ou</b> faire coucher l’adversaire. Même avec la moins bonne main, tu gagnes s’il lâche.' }] }],
+        p: ['Exemple : au flop, tu as raté et ton adversaire aussi. S’il checke et que tu checkes, vous allez à l’abattage avec deux mains faibles : pile ou face. Si tu mises, il se couche souvent, et tu ramasses le pot sans montrer tes cartes.'],
+        retain: 'La relance est l’action de base de ce cours. On paie quand on a une bonne raison, pas par défaut.' },
+      { ask: 'D’où vient le profit au poker ?', h: 'D’où vient l’argent ? Le théorème fondamental',
+        lead: 'Chaque fois qu’un adversaire joue autrement qu’il ne le ferait en voyant tes cartes, tu gagnes.',
+        p: ['C’est David Sklansky, un auteur américain, qui l’a formulé. Imagine que tes cartes soient retournées sur la table : ton adversaire jouerait parfaitement. Tout ce qu’il fait de différent sans les voir, c’est de l’argent pour toi. Et l’inverse est vrai : chaque fois que tu joues autrement qu’en voyant ses cartes, tu perds.'],
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Il paie', t: 'avec une main moins bonne', p: 'Tu as K-K, il paie trois mises avec Q-J. Cartes visibles, il se serait couché dès le flop.' },
+          { c: 'vert', k: 'Il se couche', t: 'alors qu’il était devant', p: 'Tu mises avec un tirage, il lâche une petite paire qui gagnait. Cartes visibles, il aurait payé.' },
+          { c: 'vert', k: 'Il bluffe', t: 'dans ta grosse main', p: 'Il mise à la river avec rien alors que tu as un brelan. Cartes visibles, il aurait checké.' }] }],
+        retain: 'Tu ne gagnes pas avec tes cartes : tu gagnes avec les erreurs des autres. Ton travail, c’est d’en faire moins qu’eux.' },
+      { ask: 'Où est la limite du jeu serré ?', h: 'Jusqu’où rester serré ?',
+        lead: 'Un joueur trop serré gagne lentement au début, puis les blindes le mangent quand elles montent.',
+        p: ['En tournoi, les blindes augmentent toutes les 20 minutes au club. Ton tapis, lui, ne bouge pas si tu ne gagnes pas de coups. Regarde ce que vaut un tapis de 20 000 jetons au fil de la soirée, compté en grosses blindes (BB) :'],
+        fig: [{ t: 'bars', title: 'Un tapis de 20 000 jetons, compté en grosses blindes', unit: ' BB', max: 200, rows: [{ l: '50/100', s: 'début de soirée', v: 200, c: 'vert' }, { l: '100/200', v: 100, c: 'vert' }, { l: '200/400', v: 50, c: 'or' }, { l: '500/1 000', v: 20, c: 'orange' }, { l: '1 000/2 000', s: 'fin de soirée', v: 10, c: 'rouge' }], cap: 'Exemple de structure. Sans rien gagner, tu passes de 200 BB à 10 BB : il faut prendre des pots, pas seulement attendre les As.' }],
+        after: ['Autre problème : les adversaires remarquent vite qu’un joueur trop serré ne relance qu’avec des monstres. Ils se couchent dès qu’il relance. Ses grosses mains ne rapportent plus rien.', 'Les trois leviers pour dépasser ce plafond, qu’on travaille dans tout le cours :'] },
+      { ask: 'Quels sont les leviers pour progresser ?', h: 'Les trois leviers pour progresser',
+        lead: 'Position, agression, adaptation : c’est l’ordre dans lequel on élargit son jeu.',
+        fig: [{ t: 'steps', items: ['<b>La position</b> : ouvrir plus large au cut-off et au bouton', '<b>L’agression</b> : voler les blindes et les défendre', '<b>L’adaptation</b> : jouer selon chaque adversaire'] }],
+        p: ['Chaque levier a sa partie du cours : la position dans les chapitres 2 et 5, l’agression dans les chapitres 6 et 7, l’adaptation dans la partie V.'] },
+      { ask: 'Comment on mesure si on joue bien, si ce n’est pas le résultat ?', h: 'Juger une décision : l’espérance',
+        lead: 'Une décision vaut ce qu’elle rapporte en moyenne, si tu la répétais des milliers de fois.',
+        p: ['C’est ce qu’on appelle l’<b>espérance</b>. Une bonne décision a une espérance positive, même quand elle perd ce coup-ci. Exemple : tu paies un tapis avec A-A contre K-K.'],
+        fig: [{ t: 'bars', title: 'A-A contre K-K, tapis avant le flop', rows: [{ l: 'A-A gagne', v: 82, c: 'vert' }, { l: 'K-K gagne', v: 18, c: 'rouge' }], cap: 'Si K-K gagne ce soir, ta décision reste excellente : sur 100 fois, tu gagnes 82 fois.' }],
+        after: ['<b>Le calcul, pas à pas.</b> Il y a 3 000 dans le pot, et tu dois payer 1 000 pour voir la river. Tu penses gagner 30 % du temps.', 'Sur 10 coups identiques : tu gagnes 3 fois le pot (3 × 3 000 = 9 000) et tu perds 7 fois ta mise (7 × 1 000 = 7 000). Bilan : + 2 000 sur 10 coups, soit <b>+ 200 par coup</b>. Payer est rentable, même si tu perds 7 fois sur 10.', 'À l’inverse, payer un tapis avec 7-2 et gagner reste une mauvaise décision : sur 100 fois, elle perd la plupart du temps.'],
+        warn: 'Juger son jeu sur le résultat de la soirée. Le résultat dépend beaucoup de la chance ; la qualité de tes décisions, de toi seul.',
+        retain: 'On juge la décision, pas le résultat. C’est pour cela que tout le cours parle de ranges et de calculs, presque jamais de résultats.' },
+      { ask: 'Comment l’appli m’aide à progresser ?', h: 'Comment utiliser ce cours',
+        lead: 'Lis, écoute, vérifie, entraîne-toi : quatre étapes pour chaque chapitre.',
+        fig: [{ t: 'steps', items: ['Lis le chapitre', 'Écoute le podcast', 'Valide le quiz (80 %)', 'Entraîne-toi dans S’entraîner'] }],
+        p: ['Le cours suit un ordre de lecture en six parties : les bases, l’avant-flop, l’après-flop, le tournoi, l’adversaire, progresser. Les chapitres marqués « Pour aller plus loin » approfondissent celui juste au-dessus : garde-les pour après.', 'Ta range de référence est celle du club, travaillée avec Lionel : c’est elle que le cours, les exercices et Yo utilisent. Le plan de la semaine te propose chaque jour les leçons et les exercices qui correspondent à tes points faibles, et la séance du jour te ressert les mains ratées jusqu’à ce qu’elles deviennent automatiques.'] }
     ],
-    "sections": [
-      {
-        "ask": "Pourquoi le jeu serré-agressif ?",
-        "h": "Serré et agressif",
-        "p": [
-          "Serré : tu joues peu de mains, donc tes mains sont en moyenne plus fortes que celles de tes adversaires. Agressif : tu relances et tu mises plutôt que de payer, ce qui te donne deux façons de gagner, soit avoir la meilleure main, soit faire coucher l’adversaire.",
-          "Payer ne gagne qu’une façon : au showdown. C’est pourquoi la relance est l’action de base de ce cours."
-        ]
-      },
-      {
-        "ask": "D’où vient le profit au poker ?",
-        "h": "Le théorème fondamental",
-        "p": [
-          "David Sklansky l’a résumé ainsi : chaque fois que tu joues une main comme tu l’aurais jouée en voyant les cartes de ton adversaire, tu gagnes ; chaque fois que tu joues autrement, tu perds. Et c’est l’inverse pour lui.",
-          "Concrètement : tu gagnes quand il paie avec une main moins bonne, quand il se couche alors qu’il était devant, quand il bluffe dans ta grosse main."
-        ]
-      },
-      {
-        "ask": "Où est la limite du jeu serré ?",
-        "h": "Le plafond du joueur serré",
-        "p": [
-          "Un joueur trop serré gagne lentement au début, puis se fait manger par les blindes quand elles montent. Ses adversaires apprennent vite qu’il ne relance qu’avec des monstres, et se couchent.",
-          "Les trois leviers pour progresser : la position (ouvrir plus large en fin de table), l’agression (voler et défendre les blindes), l’adaptation (jouer selon le profil de chaque adversaire)."
-        ]
-      },
-      {
-        "ask": "Comment on mesure si on joue bien, si ce n’est pas le résultat ?",
-        "h": "Juger une décision : l’espérance",
-        "p": [
-          "Chaque décision a une valeur moyenne, qu’on appelle l’espérance : ce qu’elle te rapporterait en moyenne si tu la répétais des milliers de fois. Une bonne décision a une espérance positive, même quand elle perd ce coup-ci.",
-          "Exemple : tu paies un tapis avec A-A contre K-K. Tu gagnes environ 82 % du temps. Si tu perds, tu as quand même pris une excellente décision : sur cent fois, tu gagnes 82 fois.",
-          "À l’inverse, payer un tapis avec 7-2 et gagner reste une mauvaise décision : sur cent fois, elle perd la plupart du temps.",
-          "C’est pour cela que tout le cours parle de décisions, de ranges et de calculs, et presque jamais de résultats. Le résultat d’une soirée dépend beaucoup de la chance ; la qualité de tes décisions, de toi seul."
-        ]
-      },
-      {
-        "ask": "Comment l’appli m’aide à progresser ?",
-        "h": "Comment ce cours est organisé",
-        "p": [
-          "Le cours suit un ordre de lecture en 50 étapes, en six parties : les bases, l’avant-flop, l’après-flop, le tournoi, l’adversaire, progresser. Certaines leçons sont marquées « Pour aller plus loin » : elles approfondissent la leçon juste au-dessus, à garder pour après.",
-          "Chaque leçon a son quiz (80 % pour la valider), sa version à écouter, et souvent un exercice dans S’entraîner. Ta range de référence est celle du club, préparée avec Lionel : c’est elle que le cours, les exercices et Yo utilisent.",
-          "Le plan de la semaine te propose chaque jour les leçons et exercices qui correspondent à tes points faibles. La séance du jour te ressert les mains ratées, jusqu’à ce qu’elles deviennent automatiques."
-        ]
-      }
-    ],
-    "mistake": "Confondre serré et passif : jouer peu de mains, mais en payant au lieu de relancer.",
-    "retain": [
-      "Serré-agressif : peu de mains, jouées en relançant.",
-      "Tu gagnes quand l’adversaire joue autrement qu’il le ferait en voyant tes cartes.",
-      "Trois leviers : position, agression, adaptation."
-    ],
-    "quiz": [
-      {
-        "q": "Combien de façons de gagner offre une mise ?",
-        "o": [
-          "Une",
-          "Deux",
-          "Trois",
-          "Aucune"
-        ],
-        "a": 1,
-        "why": "Avoir la meilleure main ou faire coucher l’adversaire."
-      },
-      {
-        "q": "Selon le théorème fondamental, tu gagnes quand l’adversaire…",
-        "o": [
-          "gagne un pot",
-          "joue autrement qu’il le ferait en voyant tes cartes",
-          "fait tapis",
-          "se couche toujours"
-        ],
-        "a": 1,
-        "why": "C’est l’écart à la décision parfaite qui crée le profit."
-      },
-      {
-        "q": "Le principal défaut d’un joueur trop serré en tournoi ?",
-        "o": [
-          "Il perd de gros pots",
-          "Les blindes le grignotent quand elles montent",
-          "Il bluffe trop",
-          "Il paie trop"
-        ],
-        "a": 1,
-        "why": "Il attend trop longtemps et devient court."
-      },
-      {
-        "q": "Lequel n’est pas un des trois leviers de progression ?",
-        "o": [
-          "La position",
-          "L’agression",
-          "L’adaptation",
-          "La chance"
-        ],
-        "a": 3,
-        "why": "La chance ne se travaille pas."
-      },
-      {
-        "q": "Pourquoi la relance est-elle l’action de base de ce cours ?",
-        "o": [
-          "Elle coûte moins cher",
-          "Elle donne deux façons de gagner : la meilleure main ou faire coucher l’adversaire",
-          "Elle évite de jouer après le flop",
-          "Elle impressionne la table"
-        ],
-        "a": 1,
-        "why": "Payer ne gagne qu’au showdown ; relancer gagne aussi quand il se couche."
-      },
-      {
-        "q": "Serré, cela veut dire…",
-        "o": [
-          "jouer peu de mains, en moyenne plus fortes",
-          "payer souvent",
-          "ne jamais bluffer",
-          "jouer vite"
-        ],
-        "a": 0,
-        "why": "Tes mains sont en moyenne plus fortes que celles des adversaires."
-      },
-      {
-        "q": "Il paie ta mise avec une main moins bonne que la tienne. Selon le théorème fondamental…",
-        "o": [
-          "tu perds",
-          "tu gagnes",
-          "c’est neutre",
-          "ça dépend du board"
-        ],
-        "a": 1,
-        "why": "Il joue autrement qu’il le ferait en voyant tes cartes : c’est ton profit."
-      },
-      {
-        "q": "Que finissent par faire les adversaires d’un joueur trop serré ?",
-        "o": [
-          "Ils le paient tout le temps",
-          "Ils se couchent dès qu’il relance",
-          "Ils le bluffent jamais",
-          "Ils limpent"
-        ],
-        "a": 1,
-        "why": "Ils savent qu’il ne relance qu’avec des monstres."
-      },
-      {
-        "q": "Tu paies un tapis avec A-A contre K-K et tu perds. Ta décision était…",
-        "o": [
-          "mauvaise",
-          "bonne : elle gagne environ 82 % du temps",
-          "neutre",
-          "chanceuse"
-        ],
-        "a": 1,
-        "why": "On juge l’espérance de la décision, pas le résultat du coup."
-      }
+    mistake: 'Confondre serré et passif : jouer peu de mains, mais en payant au lieu de relancer. Ou juger son jeu sur le résultat d’une soirée.',
+    retain: ['Tu gagnes grâce aux erreurs des autres : quand ils jouent autrement qu’en voyant tes cartes.', 'Serré-agressif : peu de mains, jouées en relançant. Miser donne deux façons de gagner, payer une seule.', 'Les blindes montent : un joueur trop serré se fait grignoter.', 'Trois leviers : position, agression, adaptation.', 'On juge une décision sur son espérance (sa moyenne), jamais sur le résultat du coup.'],
+    quiz: [
+      { q: 'Combien de façons de gagner offre une mise ?', o: ['Une', 'Deux', 'Trois', 'Aucune'], a: 1, why: 'La meilleure main à l’abattage, ou faire coucher l’adversaire.' },
+      { q: 'Selon le théorème fondamental, tu gagnes quand l’adversaire…', o: ['a de mauvaises cartes', 'joue autrement qu’il le ferait en voyant tes cartes', 'bluffe souvent', 'joue beaucoup de mains'], a: 1, why: 'Chaque écart par rapport au jeu « cartes visibles » est un gain pour toi.' },
+      { q: 'Le principal défaut d’un joueur trop serré en tournoi ?', o: ['Il perd trop de gros pots', 'Les blindes le grignotent quand elles montent', 'Il bluffe trop', 'Il joue trop vite'], a: 1, why: 'Sans gagner de pots, 100 BB deviennent 10 BB en une soirée.' },
+      { q: 'Lequel n’est pas un des trois leviers de progression ?', o: ['La position', 'L’agression', 'L’adaptation', 'La chance'], a: 3, why: 'La chance ne se travaille pas.' },
+      { q: 'Un joueur qui joue beaucoup de mains et paie tout, c’est…', o: ['un TAG', 'un roc', 'une station', 'un LAG'], a: 2, why: 'Large et passif : la station. C’est le joueur qu’on fait payer avec nos bonnes mains.' },
+      { q: 'Serré, cela veut dire…', o: ['relancer souvent', 'jouer peu de mains, en moyenne plus fortes', 'payer souvent', 'bluffer peu'], a: 1, why: 'Serré décrit le nombre de mains jouées ; agressif, la façon de les jouer.' },
+      { q: 'Pot de 3 000, tu paies 1 000, tu gagnes 30 % du temps. En moyenne, ce call…', o: ['perd 200 par coup', 'ne gagne ni ne perd', 'gagne 200 par coup', 'gagne 900 par coup'], a: 2, why: 'Sur 10 coups : 3 × 3 000 gagnés moins 7 × 1 000 perdus = + 2 000, soit + 200 par coup.' },
+      { q: 'Tapis de 20 000 jetons : combien de grosses blindes au niveau 200/400 ?', o: ['10 BB', '25 BB', '50 BB', '100 BB'], a: 2, why: '20 000 ÷ 400 = 50 BB.' },
+      { q: 'Tu paies un tapis avec A-A contre K-K et tu perds. Ta décision était…', o: ['mauvaise : tu as perdu', 'bonne : elle gagne environ 82 % du temps', 'neutre', 'impossible à juger'], a: 1, why: 'On juge la décision sur sa moyenne, pas sur le résultat.' },
+      { q: 'Que finissent par faire les adversaires d’un joueur trop serré ?', o: ['Ils le paient toujours', 'Ils se couchent dès qu’il relance', 'Ils le relancent sans arrêt', 'Rien de spécial'], a: 1, why: 'Ses grosses mains ne rapportent plus rien.' }
     ]
   };
 
   L[2] = {
-    "minutes": 14,
-    "key": [
-      "À neuf joueurs, la position décide de la largeur de ta range : UTG parle en premier avant le flop, le bouton en dernier après.",
-      "Moins la table compte de joueurs, plus chaque position s’élargit."
+    v2: true, plan: true, minutes: 16,
+    key: ['Ta place décide de la largeur de ta range : plus il reste de joueurs à parler derrière toi, plus tu dois être serré.', 'Avant le flop, UTG parle en premier et la grosse blinde en dernier. <b>Après le flop, la petite blinde parle en premier et le bouton en dernier</b> : c’est la meilleure place de la table.'],
+    sections: [
+      { ask: 'Comment s’appellent les places ?', h: 'Les places autour de la table',
+        lead: 'Chaque place a un nom. Le bouton (le jeton D) tourne d’une place à chaque main, et tous les noms tournent avec lui.',
+        p: ['Avant le flop, on parle dans cet ordre, à partir de la gauche de la grosse blinde :'],
+        fig: [{ t: 'steps', items: ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'Bouton', 'SB', 'BB'] },
+          { t: 'cards', items: [
+            { c: 'rouge', k: 'Début de table', t: 'UTG, UTG+1, MP', p: 'Les premiers à parler. Beaucoup de joueurs derrière : on ouvre serré.' },
+            { c: 'or', k: 'Milieu', t: 'LJ, HJ', p: 'Lojack et hijack. On commence à élargir.' },
+            { c: 'vert', k: 'Fin de table', t: 'CO, bouton', p: 'Cut-off et bouton. Peu de joueurs derrière, et la position après le flop : on ouvre large.' },
+            { c: 'bleu', k: 'Les blindes', t: 'SB, BB', p: 'Elles ont déjà misé. Dernières à parler avant le flop, premières après.' }] }],
+        after: ['UTG veut dire <i>under the gun</i>, « sous le canon » : c’est le premier à parler, sans rien savoir des autres.'] },
+      { ask: 'Pourquoi la position compte autant ?', h: 'Pourquoi parler en dernier vaut des jetons',
+        lead: 'Parler après ton adversaire, c’est voir ce qu’il fait avant de décider.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Avantage 1', t: 'L’information', p: 'Quand vient ton tour, tu sais déjà s’il a checké ou misé, et combien. Tu décides avec une information de plus.' },
+          { c: 'vert', k: 'Avantage 2', t: 'Le contrôle du pot', p: 'S’il checke, c’est toi qui choisis : faire grossir le pot avec une bonne main, ou checker pour voir la carte suivante gratuitement.' },
+          { c: 'vert', k: 'Avantage 3', t: 'Le bluff', p: 'S’il montre de la faiblesse en checkant, tu peux miser pour prendre le pot, même sans rien.' }] }],
+        retain: 'Plus tu parles tard après le flop, plus tu peux jouer de mains. C’est pour cela qu’on ouvre large au cut-off et au bouton.' },
+      { ask: 'Tu as un exemple qui montre la force de la position ?', h: 'Une même main, deux places',
+        lead: 'Mêmes cartes, même flop : en position, le coup est facile ; hors de position, il devient un casse-tête.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'En position', t: 'K♥ J♥ au cut-off', p: 'Tu ouvres à 2 BB, la grosse blinde paie. Flop Q♠ 7♦ 3♣, elle checke : elle n’a probablement pas de dame. Tu peux miser petit pour prendre le pot, ou checker et voir la turn gratuitement. Tu choisis.' },
+          { c: 'rouge', k: 'Hors de position', t: 'K♥ J♥ en grosse blinde', p: 'Le cut-off ouvre, tu paies. Même flop. Tu dois parler en premier, sans rien savoir. Tu checkes, il mise : bluff ou dame ? Tu dois deviner, et tu paieras souvent avec la moins bonne main.' }] }],
+        p: ['C’est toute la raison pour laquelle on ouvre beaucoup plus large au bouton qu’en début de table : la position vaut des jetons à chaque coup, au flop, à la turn et à la river.'] },
+      { ask: 'Et quand la table est plus petite ?', h: 'À 6, à 8, à 9 joueurs',
+        lead: 'Ce n’est pas le nom de la place qui compte, c’est le nombre de joueurs qui parlent après toi.',
+        fig: [{ t: 'bars', title: 'Joueurs qui parlent après toi avant le flop (blindes comprises)', unit: '', max: 8, rows: [{ l: 'UTG à 9', v: 8, c: 'rouge' }, { l: 'MP à 9', v: 6, c: 'orange' }, { l: '1er à 6 (MP)', v: 5, c: 'or' }, { l: 'HJ', v: 4, c: 'or' }, { l: 'CO', v: 3, c: 'vert' }, { l: 'Bouton', v: 2, c: 'vert' }] }],
+        p: ['À 6 joueurs, il ne reste que six places : la première à parler (on l’appelle MP, ou « UTG » à 6), puis HJ, CO, bouton, SB et BB. À 8, on retire l’UTG+1.', 'La range du club est une range de table à 6 : sur une table à 9 ou 10, UTG, UTG+1 et MP jouent tous la range du premier à parler à 6. On ne la resserre pas davantage.'],
+        retain: 'Compte les joueurs derrière toi : c’est ce nombre qui fixe ta range.' },
+      { ask: 'Et les blindes, c’est une bonne place ?', h: 'Les blindes : perdre le moins possible',
+        lead: 'Presque tous les joueurs perdent de l’argent en blinde. Le but n’est pas d’y gagner, mais d’y perdre le moins possible.',
+        p: ['Avant le flop, les blindes parlent en dernier et ont déjà mis des jetons : elles ont une bonne cote pour payer. Mais après le flop, elles parlent en premier pendant tout le coup.', 'La <b>petite blinde</b> est la pire place de la table : elle a mis une demi-blinde, elle parle en premier après le flop, et la grosse blinde parle encore après elle avant le flop. C’est pour cela qu’on y joue presque toujours « relancer ou se coucher ». La <b>grosse blinde</b>, elle, défend large grâce à sa cote (chapitre 7).'],
+        warn: 'Payer en petite blinde « parce que c’est pas cher ». Tu joueras le coup hors de position contre deux joueurs : c’est la façon la plus sûre de perdre des jetons.' },
+      { ask: 'Après le flop, comment savoir qui parle en premier ?', h: 'Qui parle en premier après le flop : la méthode',
+        lead: 'Après le flop, on part de la gauche du bouton et on tourne dans le sens des aiguilles d’une montre.',
+        fig: [{ t: 'steps', items: ['Pars de la gauche du bouton : SB, BB, UTG…', 'Saute ceux qui se sont couchés', 'Le premier de la liste parle en premier', 'Le dernier a la position'] }],
+        p: ['Cet ordre ne change plus jusqu’à la fin du coup : le même au flop, à la turn et à la river. Si un joueur se couche en route, on le saute.', 'Avant le flop, c’est différent : UTG parle en premier et la grosse blinde en dernier, parce que les blindes ont déjà misé. Dès le flop, les blindes passent devant tout le monde.', 'En tête-à-tête (heads-up), le bouton est aussi la petite blinde : il parle en premier avant le flop, puis en dernier à chaque tour après le flop.'] },
+      { ask: 'Tu peux me montrer avec des exemples ?', h: 'Six exemples à la table',
+        lead: 'Le chiffre sur chaque place, c’est l’ordre de parole au flop. Le dernier a la position.',
+        p: ['UTG ouvre, le CO paie, tous les autres se couchent. Au flop, UTG parle en premier, le CO en dernier : le CO a la position pendant tout le coup.', 'Le MP ouvre, le bouton et la BB paient. Au flop : la BB d’abord, puis le MP, puis le bouton. L’ouvreur est coincé au milieu : il parle après la BB, mais avant le bouton.', 'Le HJ ouvre, le CO paie, le bouton se couche. Le bouton n’est plus dans le coup : c’est le CO qui parle en dernier, il a la position sur le HJ.', 'UTG ouvre, la SB et la BB paient. Au flop : SB, BB, puis UTG. L’ouvreur parle en dernier : les deux blindes jouent hors de position.', 'Tout le monde se couche jusqu’à la SB, qui relance ; la BB paie. Après le flop, la SB parle toujours en premier : en blinde contre blinde, c’est la BB qui a la position.', 'Le CO ouvre, le bouton et la BB paient. Au flop, la BB checke, le CO mise, le bouton se couche. À la turn, il ne reste que la BB, qui parle en premier, et le CO, qui parle en dernier.'],
+        figs: [{ seats: ['UTG', 'CO'] }, { seats: ['MP', 'BTN', 'BB'] }, { seats: ['HJ', 'CO'] }, { seats: ['UTG', 'SB', 'BB'] }, { seats: ['SB', 'BB'] }, { seats: ['CO', 'BTN', 'BB'], out: ['BTN'], when: 'À la turn' }] }
     ],
-    "sections": [
-      {
-        "ask": "Comment s’appellent les places ?",
-        "h": "Les neuf places",
-        "p": [
-          "Dans l’ordre de parole avant le flop : UTG, UTG+1, UTG+2 (MP), LJ (lojack), HJ (hijack), CO (cut-off), BTN (bouton), SB (petite blinde), BB (grosse blinde).",
-          "Après le flop, la SB parle en premier et le bouton en dernier : c’est la meilleure place de la table."
-        ]
-      },
-      {
-        "ask": "Pourquoi la position compte autant ?",
-        "h": "L’avantage de parler en dernier",
-        "p": [
-          "Parler après ton adversaire, c’est voir ce qu’il fait avant de décider. Tu contrôles la taille du pot, tu bluffes quand il montre de la faiblesse, tu prends des cartes gratuites.",
-          "C’est pourquoi on ouvre plus large au CO et au bouton : on jouera en position presque tout le temps."
-        ]
-      },
-      {
-        "ask": "Et quand la table est plus petite ?",
-        "h": "À six ou huit joueurs",
-        "p": [
-          "À six joueurs, il n’y a plus que UTG, HJ, CO, bouton, SB et BB : l’UTG à six joue à peu près comme le LJ à neuf. À huit, on retire l’UTG+1.",
-          "Règle simple : compte les joueurs qui parlent après toi. C’est ce nombre, pas le nom de la place, qui fixe ta range."
-        ]
-      },
-      {
-        "ask": "Et les blindes, c’est une bonne place ?",
-        "h": "Les blindes : la place où l’on perd le moins possible",
-        "p": [
-          "Avant le flop, les blindes parlent en dernier et ont déjà mis des jetons : elles ont une bonne cote pour payer. Mais après le flop, elles parlent en premier pendant tout le coup.",
-          "Résultat : sur le long terme, presque tous les joueurs perdent de l’argent en petite et en grosse blinde. Ce n’est pas grave, c’est la règle du jeu. Le but n’est pas d’y gagner, mais d’y perdre le moins possible, grâce à une bonne défense (chapitre 7).",
-          "La petite blinde est la pire place de la table : elle a mis une demi-blinde, elle parle en premier après le flop, et la grosse blinde parle encore après elle avant le flop. C’est pour cela qu’on y joue presque toujours « relance ou couche »."
-        ]
-      },
-      {
-        "ask": "Tu as un exemple qui montre la force de la position ?",
-        "h": "Une même main, deux places",
-        "p": [
-          "Tu as K♥ J♥ (roi-valet de cœur). Au cut-off, tout le monde s’est couché : tu ouvres à 2 BB, la grosse blinde paie. Flop Q♠ 7♦ 3♣, elle checke. Tu sais qu’elle n’a probablement pas une grosse main : tu peux miser petit pour prendre le pot, ou checker et voir la turn gratuitement.",
-          "Maintenant, la même main en grosse blinde : le cut-off ouvre, tu paies. Même flop. Tu dois parler en premier, sans rien savoir. Si tu checkes et qu’il mise, tu dois deviner s’il bluffe. Même cartes, même flop : un coup beaucoup plus difficile.",
-          "C’est toute la raison pour laquelle on ouvre beaucoup plus large au bouton qu’en début de table : la position vaut des jetons à chaque coup."
-        ]
-      },
-      {
-        "ask": "Après le flop, comment savoir qui parle en premier ?",
-        "h": "Qui parle en premier après le flop : la méthode",
-        "p": [
-          "Après le flop, on parle dans le sens des aiguilles d’une montre, en partant de la gauche du bouton : SB, BB, UTG, UTG+1, MP, LJ, HJ, CO, et le bouton en dernier.",
-          "Ne garde que les joueurs encore dans le coup : ceux qui se sont couchés ne comptent plus. Le premier de la liste parle en premier ; le dernier parle en dernier : c’est lui qui a la position.",
-          "Cet ordre ne change plus jusqu’à la fin du coup : le même au flop, à la turn et à la river. Si un joueur se couche en route, on le saute, c’est tout.",
-          "Avant le flop, c’est différent : UTG parle en premier et la BB en dernier, parce que les blindes ont déjà misé. Dès le flop, les blindes passent devant tout le monde.",
-          "En heads-up (deux joueurs), le bouton est aussi la petite blinde : il parle en premier avant le flop, puis en dernier à chaque tour après le flop."
-        ]
-      },
-      {
-        "ask": "Tu peux me montrer avec des exemples ?",
-        "h": "Exemples : qui parle en premier, qui parle en dernier ?",
-        "p": [
-          "UTG ouvre, le CO paie, tous les autres se couchent. Au flop, UTG parle en premier, le CO en dernier : le CO a la position pendant tout le coup.",
-          "Le MP ouvre, le bouton et la BB paient. Au flop : la BB d’abord, puis le MP, puis le bouton. L’ouvreur est coincé au milieu : il parle après la BB, mais avant le bouton.",
-          "Le HJ ouvre, le CO paie, le bouton se couche. Le bouton n’est plus dans le coup : c’est le CO qui parle en dernier, il a la position sur le HJ.",
-          "UTG ouvre, la SB et la BB paient. Au flop : SB, BB, puis UTG. L’ouvreur parle en dernier : les deux blindes jouent hors de position.",
-          "Tout le monde se couche jusqu’à la SB, qui relance ; la BB paie. Après le flop, la SB parle toujours en premier : en blinde contre blinde, c’est la BB qui a la position.",
-          "Le CO ouvre, le bouton et la BB paient. Au flop, la BB checke, le CO mise, le bouton se couche. À la turn, il ne reste que la BB, qui parle en premier, et le CO, qui parle en dernier."
-        ],
-        "figs": [
-          {
-            "seats": [
-              "UTG",
-              "CO"
-            ]
-          },
-          {
-            "seats": [
-              "MP",
-              "BTN",
-              "BB"
-            ]
-          },
-          {
-            "seats": [
-              "HJ",
-              "CO"
-            ]
-          },
-          {
-            "seats": [
-              "UTG",
-              "SB",
-              "BB"
-            ]
-          },
-          {
-            "seats": [
-              "SB",
-              "BB"
-            ]
-          },
-          {
-            "seats": [
-              "CO",
-              "BTN",
-              "BB"
-            ],
-            "out": [
-              "BTN"
-            ],
-            "when": "À la turn"
-          }
-        ]
-      }
-    ],
-    "mistake": "Jouer la même range en UTG à neuf joueurs et en UTG à six joueurs : à six, il reste trois joueurs de moins derrière toi.",
-    "retain": [
-      "Avant le flop : UTG en premier, BB en dernier ; après : SB en premier, bouton en dernier.",
-      "La position permet de voir avant de décider.",
-      "Compte les joueurs derrière toi pour choisir ta range.",
-      "Après le flop : parmi les joueurs encore en jeu, le premier à gauche du bouton parle en premier ; le plus proche du bouton parle en dernier."
-    ],
-    "quiz": [
-      {
-        "q": "Le HJ ouvre, seule la BB paie. Qui parle en premier au flop ?",
-        "o": [
-          "Le HJ",
-          "La BB",
-          "Celui qui a ouvert",
-          "Le bouton"
-        ],
-        "a": 1,
-        "why": "Après le flop, les blindes parlent avant tout le monde : la BB parle en premier, le HJ a la position."
-      },
-      {
-        "q": "UTG ouvre, le CO et la BB paient. Dans quel ordre parle-t-on au flop ?",
-        "o": [
-          "UTG, CO, BB",
-          "BB, UTG, CO",
-          "CO, BB, UTG",
-          "BB, CO, UTG"
-        ],
-        "a": 1,
-        "why": "On part de la gauche du bouton : la BB, puis UTG, puis le CO, le plus proche du bouton."
-      },
-      {
-        "q": "Le CO ouvre, le bouton se couche, la SB paie, la BB se couche. Qui a la position ?",
-        "o": [
-          "La SB",
-          "Le CO",
-          "Personne",
-          "Le bouton"
-        ],
-        "a": 1,
-        "why": "Le bouton n’est plus dans le coup : le CO parle en dernier, la SB en premier."
-      },
-      {
-        "q": "Le bouton ouvre, la SB et la BB paient. Au flop, la SB se couche. À la turn, qui parle en premier ?",
-        "o": [
-          "Le bouton",
-          "La BB",
-          "La SB",
-          "Celui qui a misé au flop"
-        ],
-        "a": 1,
-        "why": "La SB s’est couchée : on la saute. La BB parle en premier, le bouton reste le dernier."
-      },
-      {
-        "q": "La SB relance, la BB paie. Qui parle en dernier après le flop ?",
-        "o": [
-          "La SB",
-          "La BB",
-          "Celle qui a relancé",
-          "Ça change à chaque tour"
-        ],
-        "a": 1,
-        "why": "La SB parle toujours en premier après le flop : en blinde contre blinde, la BB a la position."
-      },
-      {
-        "q": "En heads-up, qui parle en premier après le flop ?",
-        "o": [
-          "Le bouton, qui est aussi la petite blinde",
-          "La grosse blinde",
-          "Celui qui a relancé avant le flop",
-          "Celui qui a le plus de jetons"
-        ],
-        "a": 1,
-        "why": "En heads-up, le bouton est la SB : premier avant le flop, dernier après. La grosse blinde parle donc en premier après le flop."
-      },
-      {
-        "q": "Qui parle en dernier après le flop ?",
-        "o": [
-          "La BB",
-          "Le bouton",
-          "UTG",
-          "La SB"
-        ],
-        "a": 1,
-        "why": "Le bouton parle en dernier à chaque tour après le flop."
-      },
-      {
-        "q": "Qui parle en premier après le flop ?",
-        "o": [
-          "UTG",
-          "La SB",
-          "Le bouton",
-          "Le CO"
-        ],
-        "a": 1,
-        "why": "La petite blinde, si elle est encore dans le coup."
-      },
-      {
-        "q": "À six joueurs, l’UTG ressemble à quelle place à neuf ?",
-        "o": [
-          "UTG",
-          "LJ",
-          "Bouton",
-          "BB"
-        ],
-        "a": 1,
-        "why": "Il reste à peu près le même nombre de joueurs derrière."
-      },
-      {
-        "q": "Combien de places entre UTG et le bouton à neuf joueurs (exclus) ?",
-        "o": [
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
-        "a": 2,
-        "why": "UTG+1, MP, LJ, HJ, CO."
-      },
-      {
-        "q": "Dans l’ordre de parole avant le flop, quelle place vient juste après le LJ ?",
-        "o": [
-          "MP",
-          "HJ",
-          "CO",
-          "BTN"
-        ],
-        "a": 1,
-        "why": "UTG, UTG+1, MP, LJ, HJ, CO, bouton, SB, BB."
-      },
-      {
-        "q": "Pourquoi ouvre-t-on plus large au cut-off et au bouton ?",
-        "o": [
-          "Les blindes sont plus petites",
-          "On jouera en position presque tout le temps",
-          "Les cartes sont meilleures",
-          "C’est la règle du club"
-        ],
-        "a": 1,
-        "why": "Parler en dernier permet de voir ce qu’il fait avant de décider."
-      },
-      {
-        "q": "À huit joueurs, quelle place retire-t-on par rapport à neuf ?",
-        "o": [
-          "UTG",
-          "UTG+1",
-          "HJ",
-          "CO"
-        ],
-        "a": 1,
-        "why": "À huit, on retire l’UTG+1."
-      },
-      {
-        "q": "Ce qui fixe vraiment ta range d’ouverture, c’est…",
-        "o": [
-          "le nom de ta place",
-          "le nombre de joueurs qui parlent après toi",
-          "ton tapis seulement",
-          "la couleur de tes cartes"
-        ],
-        "a": 1,
-        "why": "Compte les joueurs qui parlent après toi."
-      },
-      {
-        "q": "Sur le long terme, en petite et grosse blinde, la plupart des joueurs…",
-        "o": [
-          "gagnent beaucoup",
-          "perdent : le but est de perdre le moins possible",
-          "ne jouent jamais",
-          "sont neutres"
-        ],
-        "a": 1,
-        "why": "Elles parlent en premier après le flop pendant tout le coup."
-      },
-      {
-        "q": "Quelle est la pire place de la table ?",
-        "o": [
-          "Le bouton",
-          "Le cut-off",
-          "La petite blinde",
-          "UTG"
-        ],
-        "a": 2,
-        "why": "Demi-blinde déjà mise, premier à parler après le flop, et la grosse blinde parle après elle avant le flop."
-      }
+    mistake: 'Jouer la même range à toutes les places, ou payer en petite blinde parce que « ce n’est pas cher » : tu joueras tout le coup hors de position.',
+    retain: ['Avant le flop : UTG en premier, BB en dernier. Après : SB en premier, bouton en dernier.', 'La position, c’est voir avant de décider : information, contrôle du pot, bluff.', 'Compte les joueurs derrière toi pour choisir ta range.', 'En blinde, le but est de perdre le moins possible ; la petite blinde est la pire place.', 'Après le flop : parmi les joueurs encore en jeu, le premier à gauche du bouton parle en premier ; le plus proche du bouton parle en dernier.'],
+    quiz: [
+      { q: 'Le HJ ouvre, seule la BB paie. Qui parle en premier au flop ?', o: ['Le HJ', 'La BB', 'Ça dépend du flop', 'Le bouton'], a: 1, why: 'Après le flop, les blindes parlent en premier.' },
+      { q: 'UTG ouvre, le CO et la BB paient. Dans quel ordre parle-t-on au flop ?', o: ['UTG, CO, BB', 'BB, UTG, CO', 'CO, BB, UTG', 'BB, CO, UTG'], a: 1, why: 'On part de la gauche du bouton : BB, puis UTG, puis CO.' },
+      { q: 'Le CO ouvre, le bouton se couche, la SB paie, la BB se couche. Qui a la position ?', o: ['La SB', 'Le CO', 'Personne', 'La BB'], a: 1, why: 'Le CO parle après la SB à chaque tour.' },
+      { q: 'Le bouton ouvre, la SB et la BB paient. Au flop, la SB se couche. À la turn, qui parle en premier ?', o: ['Le bouton', 'La BB', 'La SB', 'Au choix'], a: 1, why: 'La SB n’est plus là : la BB est la première à gauche du bouton.' },
+      { q: 'La SB relance, la BB paie. Qui parle en dernier après le flop ?', o: ['La SB', 'La BB', 'Ça dépend', 'Le bouton'], a: 1, why: 'En blinde contre blinde, la BB a la position après le flop.' },
+      { q: 'En heads-up, qui parle en premier après le flop ?', o: ['Le bouton', 'La grosse blinde', 'Celui qui a relancé', 'Au hasard'], a: 1, why: 'En tête-à-tête, le bouton est la SB : il parle en premier avant le flop et en dernier après.' },
+      { q: 'Au flop, tu es en position et ton adversaire checke. Lequel de ces avantages as-tu ?', o: ['Voir la turn gratuitement si tu checkes', 'Recevoir de meilleures cartes', 'Payer moins cher les blindes', 'Aucun'], a: 0, why: 'En position, c’est toi qui choisis : miser, ou checker et voir la carte suivante gratuitement.' },
+      { q: 'Ce qui fixe vraiment ta range d’ouverture, c’est…', o: ['le nom de la place', 'le nombre de joueurs qui parlent après toi', 'ton tapis', 'l’heure'], a: 1, why: 'Plus il en reste, plus tu resserres.' },
+      { q: 'Sur une table à 10, quelle range joue UTG avec la range du club ?', o: ['Plus serrée que le premier à parler à 6', 'La même que le premier à parler à 6', 'Celle du bouton', 'Aucune main'], a: 1, why: 'C’est une range de table à 6 : UTG, UTG+1 et MP jouent tous la ligne du premier à parler.' },
+      { q: 'Sur le long terme, en petite et grosse blinde, la plupart des joueurs…', o: ['gagnent beaucoup', 'perdent : le but est de perdre le moins possible', 'sont à l’équilibre', 'gagnent un peu'], a: 1, why: 'On défend bien la grosse blinde, et on joue relancer-ou-se-coucher en petite blinde.' },
+      { q: 'Quelle est la pire place de la table ?', o: ['UTG', 'La petite blinde', 'Le bouton', 'Le CO'], a: 1, why: 'Elle a déjà misé, et elle parle en premier après le flop.' },
+      { q: 'À huit joueurs, quelle place retire-t-on par rapport à neuf ?', o: ['UTG', 'UTG+1', 'HJ', 'CO'], a: 1, why: 'On retire l’UTG+1.' }
     ]
   };
 
   L[3] = {
-    "minutes": 12,
-    "key": [
-      "Au club, on joue environ 25 à 30 mains par heure : avec des niveaux de 20 minutes, les blindes montent toutes les 8 à 10 mains.",
-      "Pas de limp au club (sauf en tête-à-tête), et des tables qui paient plus qu’en ligne : on mise pour la valeur, on bluffe moins, on respecte les grosses mises."
+    v2: true, plan: true, minutes: 14,
+    key: ['Au club, on voit <b>8 à 10 mains par niveau</b> de 20 minutes : les blindes montent vite, il faut voler et défendre plus tôt qu’en ligne.', 'Des tables qui paient beaucoup, peu de bluffs, pas de limp : on mise gros pour la valeur, on bluffe moins, et on respecte les grosses mises.'],
+    sections: [
+      { ask: 'Qu’est-ce qui change au club ?', h: 'Pourquoi le rythme du club change tout',
+        lead: 'Moins de mains par heure, mais des blindes qui montent aussi vite qu’en ligne.',
+        fig: [{ t: 'bars', title: 'Mains jouées par heure', unit: '', max: 80, rows: [{ l: 'En ligne', v: 70, c: 'bleu' }, { l: 'Au club', v: 28, c: 'or' }] },
+          { t: 'cards', items: [{ c: 'or', k: 'Niveau de 20 minutes', t: '8 à 10 mains', p: 'Au club, c’est tout ce que tu verras avant que les blindes montent. En ligne, le même niveau dure 20 à 25 mains.' }, { c: 'rouge', k: 'Conséquence', t: 'Attendre coûte cher', p: 'Si tu attends une grosse main, ton tapis fond avant qu’elle arrive. Il faut voler et défendre dès le début.' }] }],
+        retain: 'Au club, chaque main compte plus qu’en ligne : vole et défends plus tôt.' },
+      { ask: 'Comment jouent les tables de club ?', h: 'Comment jouent les tables du club',
+        lead: 'Plus de joueurs qui paient, des relances petites, peu de bluffs : une grosse mise, c’est souvent une vraie main.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Ce que tu observes', t: 'Beaucoup de payes', p: 'On paie volontiers pour « voir ». Les relances sont souvent petites (2 BB), les sur-relances en bluff rares.' },
+          { c: 'vert', k: 'Ajustement 1', t: 'Mise gros pour la valeur', p: 'Avec une bonne main, mise plus gros que d’habitude : on te paiera quand même.' },
+          { c: 'orange', k: 'Ajustement 2', t: 'Bluffe moins', p: 'Un bluff ne marche que si l’adversaire se couche. À une table qui paie, il marche rarement.' },
+          { c: 'rouge', k: 'Ajustement 3', t: 'Respecte les grosses mises', p: 'Quand un joueur du club qui paie d’habitude se met à relancer gros, il a presque toujours une vraie main.' }] }] },
+      { ask: 'On peut limper au club ?', h: 'La règle du club : pas de limp',
+        lead: 'Au club, on ouvre en relançant ou on se couche. Une seule exception : la bataille des blindes.',
+        p: ['« Limper », c’est entrer dans le coup en payant juste la grosse blinde, sans relancer. Au club, c’est interdit à table pleine.', 'L’exception : quand tout le monde s’est couché jusqu’à la petite blinde, elle peut <b>compléter</b> (payer la demi-blinde qui manque) face à la grosse blinde. Même chose en tête-à-tête. Le chapitre consacré à la bataille des blindes explique quand le faire.', 'Le chapitre 8, sur les limpers, te servira en ligne et dans les autres clubs.'],
+        retain: 'À table pleine : relancer ou se coucher. En petite blinde contre la grosse blinde seule : compléter est permis.' },
+      { ask: 'Et les règles à respecter ?', h: 'L’étiquette et la procédure',
+        lead: 'Annonce « relance » avant de bouger tes jetons, ou pose tout le montant d’un seul geste.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'À faire', t: 'Annoncer clairement', p: 'Dis « relance » ou « tapis » avant de toucher tes jetons. Ou pose le montant en une seule fois.' },
+          { c: 'rouge', k: 'Le piège', t: 'La mise en plusieurs fois', p: 'Si tu poses une partie de tes jetons, puis retournes en chercher sans avoir annoncé, la mise peut être comptée comme un simple call.' },
+          { c: 'or', k: 'Toujours', t: 'Parler à ton tour', p: 'Ne commente pas un coup en cours, ne montre pas tes cartes à un voisin, garde tes cartes visibles sur la table.' }] }] },
+      { ask: 'Peut-on lire les joueurs ?', h: 'Lire les joueurs du club',
+        lead: 'Les indices les plus fiables sont le temps de réflexion et les habitudes de mise, bien plus que les gestes.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Il paie très vite', t: 'Main moyenne', p: 'Il n’a pas eu à réfléchir : il n’envisage ni de relancer ni de se coucher. Souvent une paire moyenne ou un tirage.' },
+          { c: 'rouge', k: 'Longue réflexion, puis grosse mise', t: 'Souvent une vraie main', p: 'Chez un joueur récréatif, ce n’est presque jamais un bluff.' },
+          { c: 'or', k: 'Toi', t: 'Toujours le même rythme', p: 'Prends le même temps pour toutes tes décisions : ne donne rien.' }] }],
+        p: ['Après chaque soirée, note trois choses sur les habitués : s’il joue beaucoup de mains ou peu, s’il relance ou s’il paie, et une habitude marquante (« relance toujours au bouton », « ne bluffe jamais la river »). Le chapitre 46 va plus loin.'] },
+      { ask: 'Concrètement, une soirée au club, ça se passe comment pour mes jetons ?', h: 'Ton tapis au fil d’une soirée',
+        lead: 'Tu commences profond, tu finis presque toujours en « tapis ou rien » : chaque partie du cours a son moment de la soirée.',
+        fig: [{ t: 'bars', title: '20 000 jetons au départ, sans gagner ni perdre', unit: ' BB', max: 200, rows: [{ l: 'Début', s: '50/100', v: 200, c: 'vert' }, { l: 'Après 1 heure', s: 'environ ×2', v: 100, c: 'vert' }, { l: 'Milieu de soirée', v: 35, c: 'or' }, { l: 'Fin de soirée', v: 15, c: 'rouge' }] },
+          { t: 'cards', items: [{ c: 'vert', k: '40 BB et plus', t: 'Début de tournoi', p: 'Le jeu « profond » : ouvrir, voler, jouer après le flop (chapitres 5 à 32).' }, { c: 'or', k: '20 à 40 BB', t: 'Milieu de soirée', p: 'Beaucoup de joueurs sont là : le 3-bet devient un tapis (chapitre 35).' }, { c: 'rouge', k: 'Sous 25 BB', t: 'Fin de soirée', p: 'On joue surtout tapis ou rien (chapitres 36 et 37). Ces chapitres sont décisifs au club.' }] }],
+        p: ['Les blindes montent d’environ un tiers à chaque niveau. Si ton tapis ne bouge pas, il vaut deux fois moins de grosses blindes au bout de trois niveaux, soit une heure.'],
+        after: ['À chaque pause, regarde le tapis moyen sur l’écran de l’horloge et compare-le au tien. Plus petit : il faut accélérer (voler plus). Plus gros : tu peux rester patient et mettre la pression.'],
+        warn: 'Jouer au club comme en ligne, en attendant les grosses mains : au rythme du club, les blindes te rattrapent avant.' }
     ],
-    "sections": [
-      {
-        "ask": "Qu’est-ce qui change au club ?",
-        "h": "Le rythme",
-        "p": [
-          "En ligne, une table joue 60 à 80 mains par heure. Au club, plutôt 25 à 30. Avec des niveaux de 20 minutes, tu ne vois que 8 à 10 mains par niveau : les blindes montent très vite par rapport au nombre de mains.",
-          "Conséquence : il faut voler et défendre plus tôt qu’en ligne. Attendre une grosse main, c’est laisser ton tapis fondre."
-        ]
-      },
-      {
-        "ask": "Comment jouent les tables de club ?",
-        "h": "Les tendances d’une table de club",
-        "p": [
-          "Plus de payes, des relances souvent petites (2 BB), peu de sur-relances en bluff. Une relance ou une grosse mise d’un récréatif, c’est souvent une vraie main.",
-          "Au club, le limp est interdit, sauf en tête-à-tête (la petite blinde peut compléter) : on ouvre en relançant ou on se couche. Le chapitre 8, sur les limpers, sert en ligne et dans d’autres clubs.",
-          "Ajustements : mise gros pour la valeur, réduis tes bluffs, respecte les grosses mises."
-        ]
-      },
-      {
-        "ask": "Et les règles à respecter ?",
-        "h": "L’étiquette et la procédure",
-        "p": [
-          "Parle à ton tour. Annonce clairement « relance » avant de bouger tes jetons, ou pose le montant en une seule fois : sinon, la mise peut être comptée comme un simple call.",
-          "Ne commente pas un coup en cours, ne montre pas tes cartes à un voisin, garde tes cartes visibles sur la table."
-        ]
-      },
-      {
-        "ask": "Peut-on lire les joueurs ?",
-        "h": "La lecture physique",
-        "p": [
-          "Les indices les plus fiables sont le temps de réflexion et les habitudes de mise, plus que les gestes. Un joueur qui paie très vite a souvent une main moyenne ; une longue réflexion puis une grosse mise, souvent une vraie main chez un récréatif.",
-          "Note après chaque soirée trois choses sur les habitués : largeur de jeu, agressivité, une habitude marquante."
-        ]
-      },
-      {
-        "ask": "Concrètement, une soirée au club, ça se passe comment pour mes jetons ?",
-        "h": "Ton tapis au fil d’une soirée",
-        "p": [
-          "Au club, avec 20 000 jetons au départ et des blindes à 50/100 au premier niveau, tu commences avec 200 BB : c’est le début de tournoi « profond », celui des chapitres 5 à 28.",
-          "Les blindes montent d’environ un tiers à chaque niveau. Si ton tapis ne bouge pas, il vaut la moitié moins en grosses blindes au bout de trois niveaux, soit une heure. Vers le milieu de soirée, beaucoup de joueurs sont entre 20 et 40 BB : c’est la zone des chapitres 35 et 36.",
-          "En fin de soirée, la plupart des tapis sont sous 25 BB : on joue surtout tapis ou fold (chapitres 36 et 37). C’est pour cela que ces chapitres sont si importants pour les tournois du club.",
-          "Regarde le tapis moyen sur l’écran de l’horloge à chaque pause, et compare-le au tien : il te dit si tu dois accélérer (voler plus) ou si tu peux rester patient."
-        ]
-      }
-    ],
-    "mistake": "Jouer au club comme en ligne en attendant les grosses mains : au rythme du club, les blindes te rattrapent avant.",
-    "retain": [
-      "Au club, environ 8 à 10 mains par niveau de 20 minutes : vole et défends plus tôt.",
-      "Au club : pas de limp, mise pour la valeur, bluffe moins.",
-      "Annonce « relance » ou pose le montant en une fois."
-    ],
-    "quiz": [
-      {
-        "q": "Combien de mains par heure environ à une table de club ?",
-        "o": [
-          "10",
-          "25 à 30",
-          "60 à 80",
-          "150"
-        ],
-        "a": 1,
-        "why": "Le jeu live est bien plus lent qu’en ligne."
-      },
-      {
-        "q": "Niveaux de 20 minutes au club : combien de mains par niveau environ ?",
-        "o": [
-          "3",
-          "8 à 10",
-          "25",
-          "50"
-        ],
-        "a": 1,
-        "why": "Environ un tiers de 25 à 30 mains par heure."
-      },
-      {
-        "q": "Contre une table de club qui paie beaucoup, ton arme principale ?",
-        "o": [
-          "Le bluff",
-          "La valeur",
-          "Le limp",
-          "Le check"
-        ],
-        "a": 1,
-        "why": "Ils paient : on mise pour la valeur."
-      },
-      {
-        "q": "Tu veux relancer : comment éviter qu’on compte un call ?",
-        "o": [
-          "Poser les jetons en plusieurs fois",
-          "Annoncer « relance » ou poser le montant en une fois",
-          "Ne rien dire",
-          "Montrer ses cartes"
-        ],
-        "a": 1,
-        "why": "C’est la règle de la mise en une seule fois."
-      },
-      {
-        "q": "Au club, tu veux jouer 9-9 en début de table. Tu peux limper ?",
-        "o": [
-          "Oui",
-          "Non : on ouvre en relançant ou on se couche",
-          "Seulement en petite blinde",
-          "Seulement au deep"
-        ],
-        "a": 1,
-        "why": "Le limp est interdit, sauf en tête-à-tête (la petite blinde peut compléter)."
-      },
-      {
-        "q": "Un récréatif fait une grosse relance. Le plus souvent, c’est…",
-        "o": [
-          "un bluff",
-          "une vraie main",
-          "une erreur",
-          "un tirage"
-        ],
-        "a": 1,
-        "why": "Peu de sur-relances en bluff au club."
-      },
-      {
-        "q": "Indice physique le plus fiable ?",
-        "o": [
-          "Les mains qui tremblent",
-          "Le temps de réflexion et les habitudes de mise",
-          "Le regard",
-          "La façon de ranger ses jetons"
-        ],
-        "a": 1,
-        "why": "Les gestes sont souvent du cinéma."
-      },
-      {
-        "q": "Un joueur paie très vite. Il a le plus souvent…",
-        "o": [
-          "un monstre",
-          "une main moyenne",
-          "rien",
-          "un tirage max"
-        ],
-        "a": 1,
-        "why": "Avec un monstre il aurait réfléchi à relancer, avec rien il se serait couché."
-      },
-      {
-        "q": "20 000 jetons à 50/100 : combien de grosses blindes au départ ?",
-        "o": [
-          "20",
-          "100",
-          "200",
-          "400"
-        ],
-        "a": 2,
-        "why": "20 000 ÷ 100 = 200 BB."
-      }
+    mistake: 'Attendre les grosses mains comme en ligne : au club, les blindes te rattrapent avant. Ou bluffer une table qui paie tout.',
+    retain: ['8 à 10 mains par niveau de 20 minutes : vole et défends plus tôt.', 'Table du club : mise gros pour la valeur, bluffe moins, respecte les grosses mises.', 'Pas de limp à table pleine ; la petite blinde peut compléter quand il ne reste que la grosse blinde.', 'Annonce « relance » ou pose le montant en une fois.', 'Compare ton tapis au tapis moyen à chaque pause.'],
+    quiz: [
+      { q: 'Combien de mains par heure environ à une table de club ?', o: ['10 à 15', '25 à 30', '60 à 80', '100'], a: 1, why: 'En ligne, c’est plutôt 60 à 80.' },
+      { q: 'Niveaux de 20 minutes au club : combien de mains par niveau environ ?', o: ['3 à 4', '8 à 10', '20 à 25', '40'], a: 1, why: 'Les blindes montent très vite par rapport au nombre de mains.' },
+      { q: 'Contre une table de club qui paie beaucoup, ton arme principale ?', o: ['Le bluff', 'La valeur', 'Le slowplay', 'Le limp'], a: 1, why: 'Mise gros avec tes bonnes mains : on te paiera.' },
+      { q: 'Tu veux relancer : comment éviter qu’on compte un call ?', o: ['Poser les jetons en plusieurs fois', 'Annoncer « relance » ou poser le montant en une fois', 'Attendre que le croupier parle', 'Lever la main'], a: 1, why: 'Une mise posée en plusieurs fois sans annonce peut être comptée comme un call.' },
+      { q: 'Au club, tu veux jouer 9-9 en début de table. Tu peux limper ?', o: ['Oui', 'Non : on ouvre en relançant ou on se couche', 'Seulement au bouton', 'Seulement avec une paire'], a: 1, why: 'Pas de limp à table pleine.' },
+      { q: 'Tout le monde s’est couché jusqu’à toi, en petite blinde. Peux-tu compléter ?', o: ['Non, jamais', 'Oui, c’est la seule exception', 'Seulement avec une paire', 'Seulement en fin de soirée'], a: 1, why: 'En petite blinde contre la grosse blinde seule, compléter est permis.' },
+      { q: 'Un récréatif qui paie d’habitude fait une grosse relance. Le plus souvent, c’est…', o: ['un bluff', 'une vraie main', 'une erreur', 'un tirage'], a: 1, why: 'Respecte les grosses mises au club.' },
+      { q: 'Indice physique le plus fiable ?', o: ['Les mains qui tremblent', 'Le temps de réflexion et les habitudes de mise', 'Le regard', 'La posture'], a: 1, why: 'Les gestes trompent souvent ; le rythme et les mises beaucoup moins.' },
+      { q: 'Un joueur paie très vite. Il a le plus souvent…', o: ['un monstre', 'une main moyenne', 'rien', 'les nuts'], a: 1, why: 'Sans hésitation entre relancer et se coucher : une main moyenne.' },
+      { q: '20 000 jetons à 50/100 : combien de grosses blindes au départ ?', o: ['100', '200', '400', '50'], a: 1, why: '20 000 ÷ 100 = 200 BB.' },
+      { q: 'À la pause, ton tapis est la moitié du tapis moyen. Tu…', o: ['restes patient', 'voles plus souvent', 'ne joues que les As', 'paies plus'], a: 1, why: 'Plus petit que la moyenne : il faut accélérer.' }
     ]
   };
 
   L[4] = {
-    "minutes": 10,
-    "key": [
-      "La bankroll est l’argent réservé au poker ; elle doit encaisser les longues séries sans gain, qui sont normales.",
-      "En tournoi, on vise 100 à 200 buy-ins, et on change de niveau selon des règles fixées à l’avance."
+    v2: true, plan: true, minutes: 11,
+    key: ['La bankroll, c’est l’argent réservé au poker. Elle doit encaisser les <b>longues séries sans gain</b>, qui sont normales en tournoi.', 'En tournoi multi-tables, on vise <b>100 à 200 buy-ins</b>, et on change de niveau selon des règles fixées à froid.'],
+    sections: [
+      { ask: 'Combien faut-il ?', h: 'Combien de buy-ins pour jouer serein ?',
+        lead: 'Un buy-in, c’est le prix d’inscription. La bankroll se compte en nombre de buy-ins, pas en euros.',
+        fig: [{ t: 'bars', title: 'Bankroll conseillée, en buy-ins', unit: '', max: 200, rows: [{ l: 'Tournoi multi-tables', s: 'MTT', v: 200, c: 'or' }, { l: 'Tournoi multi-tables', s: 'minimum', v: 100, c: 'orange' }, { l: 'Sit & Go', s: 'confort', v: 100, c: 'bleu' }, { l: 'Sit & Go', s: 'minimum', v: 50, c: 'bleu' }] },
+          { t: 'cards', items: [{ c: 'or', k: 'Exemple', t: 'Tournois à 10 €', p: 'Bankroll de 1 000 à 2 000 €. À 5 €, de 500 à 1 000 €.' }, { c: 'gris', k: 'Pourquoi autant ?', t: 'Le risque de ruine', p: 'Ces repères rendent très faible la probabilité de tout perdre, même en étant un joueur gagnant.' }] }] },
+      { ask: 'Les mauvaises séries sont-elles normales ?', h: 'La variance : pourquoi on peut perdre longtemps en jouant bien',
+        lead: 'En tournoi, la majorité des gains vient de quelques gros résultats rares. Entre deux, il peut se passer très longtemps.',
+        p: ['Dans un tournoi de 100 joueurs, environ 15 sont payés, et l’essentiel des gains va aux trois premiers. Même un bon joueur peut enchaîner 30, 50 tournois, voire plus, sans grosse place.'],
+        fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'La plupart des soirées', t: 'Pas de place payée', p: 'C’est normal : tu paies ton inscription et tu repars sans rien, même en jouant bien.' }, { c: 'vert', k: 'De temps en temps', t: 'Un gros résultat', p: 'Une place dans les trois premiers rembourse des dizaines d’inscriptions. C’est lui qui fait ton bilan.' }] }],
+        retain: 'Une série sans gain ne prouve pas que tu joues mal. C’est la revue de tes décisions (chapitre 48) qui le dit, pas le résultat.' },
+      { ask: 'Quand monter ou descendre de niveau ?', h: 'Monter ou descendre de niveau',
+        lead: 'Fixe tes règles à froid, avant de jouer, et ne les change jamais pendant une série.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Monter', t: '150 buy-ins du niveau supérieur', p: 'Exemple : pour passer aux tournois à 20 €, attends d’avoir 3 000 €.' }, { c: 'rouge', k: 'Redescendre', t: 'Sous 80 buy-ins', p: 'Exemple : tu joues à 20 € et ta bankroll tombe sous 1 600 € : tu reviens aux tournois à 10 €, sans honte.' }] }],
+        p: ['Les réinscriptions (re-entries) comptent comme de nouveaux buy-ins : une soirée à trois entrées coûte trois buy-ins.'] },
+      { ask: 'Quels signaux d’alerte ?', h: 'Les signes d’alerte',
+        lead: 'Quand l’un de ces signes apparaît, on arrête la session. Tout de suite.',
+        fig: [{ t: 'cards', items: [{ c: 'rouge', t: 'Jouer pour « se refaire »' }, { c: 'rouge', t: 'Monter de niveau après une perte' }, { c: 'rouge', t: 'Piocher hors de la bankroll' }, { c: 'rouge', t: 'Jouer fatigué ou énervé' }] }],
+        p: ['Ce sont les premiers signes du tilt, la perte de contrôle émotionnelle (chapitre 47).'],
+        warn: 'Monter de niveau pour se refaire après une mauvaise série : c’est le chemin le plus court vers la ruine.' },
+      { ask: 'Et au club, avec des petits buy-ins ?', h: 'La bankroll au club',
+        lead: 'Au club, le plaisir compte autant que le gain. Mais le principe reste le même : un budget décidé à l’avance.',
+        fig: [{ t: 'bars', title: 'Ce que coûte une soirée à 10 €', unit: ' €', max: 30, rows: [{ l: '1 entrée', v: 10, c: 'vert' }, { l: '+ 1 re-entry', v: 20, c: 'or' }, { l: '+ 2 re-entries', v: 30, c: 'rouge' }] }],
+        p: ['Décide le budget du mois (inscriptions, re-entries, add-ons) et ne le dépasse pas. Les re-entries sont le premier piège : fixe ta règle avant de t’asseoir, par exemple « une entrée, plus une re-entry au maximum » (chapitre 34).', 'Si tu joues aussi en ligne, sépare les deux budgets : une mauvaise série en ligne ne doit pas t’empêcher de venir au club, et inversement.'],
+        retain: 'Le budget du mois et la règle de re-entry se décident chez toi, pas à la table.' }
     ],
-    "sections": [
-      {
-        "ask": "Combien faut-il ?",
-        "h": "Les repères par format",
-        "p": [
-          "Tournois multi-tables : 100 à 200 buy-ins, car on peut rester longtemps sans place payée. Sit & Go : 50 à 100 buy-ins. Exemple : pour des tournois à 10 €, une bankroll de 1 000 à 2 000 €.",
-          "Ces repères visent un risque de ruine faible : la probabilité de tout perdre en étant pourtant un joueur gagnant."
-        ]
-      },
-      {
-        "ask": "Les mauvaises séries sont-elles normales ?",
-        "h": "La variance",
-        "p": [
-          "Oui. En MTT, même un bon joueur peut enchaîner 30, 50 tournois, voire plus, sans grosse place payée : la majorité des gains vient de quelques résultats rares.",
-          "Une série sans gain ne prouve pas que tu joues mal ; c’est la revue de tes décisions (chapitre 48) qui le dit, pas le résultat."
-        ]
-      },
-      {
-        "ask": "Quand monter ou descendre de niveau ?",
-        "h": "Les règles de paliers",
-        "p": [
-          "Fixe-les à froid. Par exemple : monter au niveau supérieur quand la bankroll atteint 150 buy-ins de ce niveau, redescendre si elle tombe sous 80 buy-ins.",
-          "Les réinscriptions (re-entry) comptent comme de nouveaux buy-ins : une soirée à trois entrées coûte trois buy-ins."
-        ]
-      },
-      {
-        "ask": "Quels signaux d’alerte ?",
-        "h": "Les signes d’alerte",
-        "p": [
-          "Jouer pour « se refaire », monter de niveau après une perte, piocher hors de la bankroll, jouer fatigué ou énervé : ce sont les premiers signes de tilt (chapitre 47). Dans ces cas, on arrête la session."
-        ]
-      },
-      {
-        "ask": "Et au club, avec des petits buy-ins ?",
-        "h": "La bankroll au club",
-        "p": [
-          "Au club, les buy-ins sont petits et le plaisir compte autant que le gain. Le principe reste le même : décide à l’avance le budget du mois (inscriptions, re-entries, add-ons), et ne le dépasse pas.",
-          "Les re-entries sont le premier piège : une soirée à trois entrées coûte trois fois le prix. Fixe ta règle avant de t’asseoir, par exemple « une entrée, plus une re-entry au maximum » (chapitre 34).",
-          "Si tu joues aussi en ligne, sépare les deux budgets : une mauvaise série en ligne ne doit pas t’empêcher de venir au club, et inversement."
-        ]
-      }
-    ],
-    "mistake": "Monter de niveau pour se refaire après une mauvaise série : c’est le chemin le plus court vers la ruine.",
-    "retain": [
-      "MTT : 100 à 200 buy-ins ; Sit & Go : 50 à 100.",
-      "Les longues séries sans gain sont normales en tournoi.",
-      "Règles de montée et de descente fixées à froid ; les re-entries comptent."
-    ],
-    "quiz": [
-      {
-        "q": "Tournois à 10 € : bankroll conseillée ?",
-        "o": [
-          "100 €",
-          "300 €",
-          "1 000 à 2 000 €",
-          "10 000 €"
-        ],
-        "a": 2,
-        "why": "100 à 200 buy-ins en MTT."
-      },
-      {
-        "q": "40 tournois sans place payée prouvent que…",
-        "o": [
-          "tu joues mal",
-          "rien à eux seuls : la variance est forte",
-          "il faut monter de niveau",
-          "il faut arrêter le poker"
-        ],
-        "a": 1,
-        "why": "Il faut juger les décisions, pas les résultats."
-      },
-      {
-        "q": "Une soirée avec deux re-entries à 10 € coûte…",
-        "o": [
-          "10 €",
-          "20 €",
-          "30 €",
-          "0 €"
-        ],
-        "a": 2,
-        "why": "Chaque entrée est un buy-in."
-      },
-      {
-        "q": "Après une grosse perte, tu…",
-        "o": [
-          "montes de niveau pour te refaire",
-          "appliques tes règles fixées à froid",
-          "pioches hors bankroll",
-          "joues toute la nuit"
-        ],
-        "a": 1,
-        "why": "Les règles servent justement dans ces moments."
-      },
-      {
-        "q": "Sit & Go : combien de buy-ins conseillés ?",
-        "o": [
-          "10 à 20",
-          "50 à 100",
-          "100 à 200",
-          "500"
-        ],
-        "a": 1,
-        "why": "Moins de variance qu’en tournoi multi-tables."
-      },
-      {
-        "q": "Règle de palier possible : quand redescendre de niveau ?",
-        "o": [
-          "Après une mauvaise soirée",
-          "Si la bankroll tombe sous 80 buy-ins du niveau",
-          "Jamais",
-          "Quand on s’ennuie"
-        ],
-        "a": 1,
-        "why": "Une règle fixée à froid, appliquée sans discuter."
-      },
-      {
-        "q": "Lequel est un signe d’alerte de tilt ?",
-        "o": [
-          "Jouer reposé",
-          "Jouer pour se refaire",
-          "Revoir ses mains",
-          "Suivre son plan"
-        ],
-        "a": 1,
-        "why": "Se refaire, monter de niveau après une perte, piocher hors bankroll : on arrête."
-      },
-      {
-        "q": "D’où vient la majorité des gains en tournoi multi-tables ?",
-        "o": [
-          "De petites places régulières",
-          "De quelques gros résultats rares",
-          "Des bluffs",
-          "Des primes"
-        ],
-        "a": 1,
-        "why": "C’est pourquoi les séries sans gain sont normales."
-      },
-      {
-        "q": "Au club, le premier piège pour la bankroll ?",
-        "o": [
-          "Les pourboires",
-          "Les re-entries non prévues",
-          "Les jetons de 25",
-          "Le deep"
-        ],
-        "a": 1,
-        "why": "Trois entrées = trois buy-ins : fixe ta règle à l’avance."
-      }
+    mistake: 'Monter de niveau pour se refaire après une mauvaise série, ou enchaîner les re-entries sans les avoir prévues.',
+    retain: ['MTT : 100 à 200 buy-ins ; Sit & Go : 50 à 100.', 'Les longues séries sans gain sont normales en tournoi : on juge ses décisions, pas ses résultats.', 'Règles de montée (150 buy-ins) et de descente (80 buy-ins) fixées à froid.', 'Les re-entries comptent comme des buy-ins : décide ta règle avant de t’asseoir.', 'Jouer pour se refaire, c’est le signal d’arrêter.'],
+    quiz: [
+      { q: 'Tournois à 10 € : bankroll conseillée ?', o: ['100 €', '300 €', '1 000 à 2 000 €', '10 000 €'], a: 2, why: '100 à 200 buy-ins de 10 €.' },
+      { q: '40 tournois sans place payée prouvent que…', o: ['tu joues mal', 'rien à eux seuls : la variance est forte', 'il faut monter de niveau', 'il faut arrêter'], a: 1, why: 'C’est la revue des décisions qui juge ton jeu.' },
+      { q: 'Une soirée avec deux re-entries à 10 € coûte…', o: ['10 €', '20 €', '30 €', '40 €'], a: 2, why: 'Trois entrées, trois buy-ins.' },
+      { q: 'Après une grosse perte, tu…', o: ['montes de niveau pour te refaire', 'appliques tes règles fixées à froid', 'joues plus de tournois', 'empruntes'], a: 1, why: 'Les règles se décident à froid.' },
+      { q: 'Sit & Go : combien de buy-ins conseillés ?', o: ['10 à 20', '50 à 100', '200 à 300', '500'], a: 1, why: 'Moins de variance qu’en tournoi multi-tables.' },
+      { q: 'Tu joues des tournois à 20 €. Quand redescendre à 10 € avec la règle des 80 buy-ins ?', o: ['Sous 800 €', 'Sous 1 600 €', 'Sous 2 000 €', 'Jamais'], a: 1, why: '80 × 20 € = 1 600 €.' },
+      { q: 'Lequel est un signe d’alerte de tilt ?', o: ['Jouer pour se refaire', 'Faire une pause', 'Noter ses mains', 'Respecter son budget'], a: 0, why: 'On arrête la session.' },
+      { q: 'D’où vient la majorité des gains en tournoi multi-tables ?', o: ['Des petites places payées', 'De quelques gros résultats rares', 'Des primes', 'Des re-entries'], a: 1, why: 'D’où les longues séries sans gain.' },
+      { q: 'Au club, le premier piège pour la bankroll ?', o: ['L’add-on', 'Les re-entries non prévues', 'Le prix du café', 'Les primes'], a: 1, why: 'Fixe ta règle avant de t’asseoir.' }
     ]
   };
 
@@ -3159,27 +2606,71 @@
   };
 
   L[5] = {
-    minutes: 9, range: { type: 'open', pos: 'UTG', bb: 100 },
-    key: ['Plus il reste de joueurs derrière toi, plus ta range d’ouverture est serrée ; au bouton, elle est presque quatre fois plus large qu’en UTG.', 'Ta range dépend aussi de ton profil et de ta profondeur de tapis.'],
+    v2: true, plan: true, minutes: 14, range: { type: 'open', pos: 'BTN', bb: 100 },
+    key: ['Avant d’ouvrir, deux choses décident : <b>ta place</b> à la table et <b>la taille de ton tapis</b>.', 'Une seule grille suffit : la couleur de la case dit quoi faire si on te relance, la ligne de ta place dit jusqu’où ouvrir.'],
     sections: [
-      { ask: 'Pourquoi ouvrir plus serré en début de table ?', h: 'Le principe : les joueurs derrière toi', p: ['En UTG, huit joueurs parlent après toi : la probabilité que l’un d’eux ait une grosse main est forte, et tu joueras souvent hors position. Au bouton, il ne reste que les deux blindes, et tu auras la position à chaque tour.', 'Range du club (ta range personnalisée), 40 BB et plus : première place à parler 22,5 % des mains, HJ 28,2 %, CO 35,1 %, bouton et petite blinde 43 %.'] },
-      { ask: 'C’est quoi, la range du club ?', h: 'La range du club', p: ['C’est la range travaillée avec Lionel : la range standard de l’appli, celle de ton profil. C’est une range de table à 6 joueurs : la première place à parler (MP en 6-max, LJ dans l’appli) ouvre 50 mains, soit 22,5 %. On ne la resserre pas pour les tables à 9 ou 10 : UTG, UTG+1 et MP jouent la même range.', 'Puis à chaque place, chaque ligne de la grille descend d’un cran : en HJ, K8s devient K7s, A9o devient A8o, 76s s’ajoute ; en CO encore un cran ; au bouton encore un. La petite blinde ouvre comme le bouton.', 'Les couleurs disent la suite si on te relance (3-bet) : orange, tu sur-relances (4-bet) ou tu fais tapis (AA à TT, AK, AQs) ; vert, tu paies (99, AJs, ATs, KQs, KJs, KTs, QJs, QTs, JTs, AQo) ; rose, tu te couches (les autres mains ouvertes).', 'Chaque joueur peut ensuite élargir sa range au cas par cas : dans Ma range, « Modifier cette range », choisis une couleur et touche les cases. Le test de profil (30, 60 ou 90 mains) ne la change jamais : il propose des changements, entourés de bleu, que tu acceptes ou non.'] },
-      { ask: 'Et selon les profils ?', h: 'Les quatre profils', p: ['Ta range de travail est celle du club. Les autres profils servent de comparaison : très serré, UTG 8,7 % et bouton 29,7 % ; TAG, UTG 12,7 % et bouton 46,6 % ; équilibré, UTG 15 % et bouton 55 % ; large-agressif, UTG 17 % et bouton 56 %.', 'Pour défendre ta grosse blinde, sur-relancer ou squeezer, le profil du club reprend pour l’instant les repères TAG : c’est pour cela que plusieurs chapitres les citent.', 'Les écarts sont faibles en début de table et grands en fin de table : c’est là que se joue le style.'] },
-      { ask: 'Faut-il vraiment ouvrir As-Dame en UTG ?', h: 'Les mains qu’on n’a pas le droit de jeter', p: ['Oui. AQo s’ouvre en UTG dans tous les profils, même le plus serré. Se coucher par peur d’une relance, c’est jeter une main qui bat largement la range des joueurs qui paient derrière.', 'Dans la range du club, toutes les paires, tous les as assortis, KQo, KJo, QJo et AJo à A9o s’ouvrent dès la première place.'] },
-      { ask: 'Quelle taille d’ouverture ?', h: 'Les tailles', p: ['Au club, l’habitude est la relance à 2 BB (deux fois la grosse blinde) : elle coûte peu, et c’est aussi le standard de nombreux tournois en ligne avec antes. Les manuels citent souvent 2,5 BB sans ante et 2,2 BB avec ante : tu peux choisir ta taille dans les réglages.', 'Depuis la SB : 3 BB, car tu seras hors position. Avec un tapis court (moins de 20 BB) : 2 BB, ou directement tapis selon les tables du chapitre 37.', 'Exemple : blindes 100/200, tu ouvres à 400 au club ; à 500/1 000 avec ante, à 2 000 ou 2 200.', 'Conséquence : face à des relances à 2 BB, les blindes défendent plus large (chapitre 7), car le prix est plus bas.'] },
-      { ask: 'Et quand mon tapis baisse ?', h: 'Selon la profondeur', p: ['De 20 à 40 BB, chaque place ouvre un cran plus serré : 17,6 % aux premières places, 22,5 % au hijack, 28,2 % au cut-off, 35,1 % au bouton et en petite blinde. Et on ouvre plus petit. Sous 20 BB, on passe en tapis ou fold (chapitres 36 et 37).', 'Dans « Ma range », choisis la profondeur : 40 BB et plus, 20 à 40 BB, ou moins de 20 BB.'] }
+      { ask: 'Pourquoi ouvrir moins de mains au MP qu’au bouton ?', h: 'Pourquoi ouvrir moins de mains au MP qu’au bouton ?',
+        lead: 'Plus il reste de joueurs à parler derrière toi, plus l’un d’eux risque d’avoir une grosse main.',
+        p: ['À une table de 6, le MP (le premier à parler) a cinq joueurs derrière lui. Au bouton, il n’en reste que deux : les blindes. Et après le flop, le bouton parle en dernier à chaque tour : il voit ce que font les autres avant de décider.'],
+        fig: [{ t: 'bars', title: 'Au moins un joueur derrière toi a QQ, KK, AA ou AK', max: 15, rows: [{ l: 'MP', s: '5 joueurs derrière', v: 12 }, { l: 'HJ', s: '4 joueurs derrière', v: 10 }, { l: 'CO', s: '3 joueurs derrière', v: 7.5 }, { l: 'Bouton', s: '2 joueurs derrière', v: 5 }], cap: 'Une main très forte sort environ une fois sur 40 par joueur : plus il y a de joueurs derrière toi, plus le risque grimpe.' }],
+        retain: 'Une range d’ouverture, c’est l’ensemble des mains que tu ouvres à une place donnée. Plus tu es loin du bouton, plus elle se resserre.' },
+      { ask: 'À quoi ressemble la range du club ?', h: 'La range du club en un coup d’œil',
+        lead: 'C’est la range de Lionel, celle de ton profil. Une seule grille pour toutes les places, à 40 BB et plus.',
+        p: [],
+        fig: [{ t: 'img', src: 'img/fig-ouvertures-club.svg', alt: 'Grille de la range du club avec une ligne par place : MP, HJ, CO, bouton' },
+          { t: 'chips', light: 1, items: [{ c: '#111111', line: 1, t: 'MP, le 1er à parler (« UTG » à 6)', v: '22,5 %' }, { c: '#ff6d00', line: 1, t: 'Hijack (HJ)', v: '28,2 %' }, { c: '#d500f9', line: 1, t: 'Cut-off (CO)', v: '35,1 %' }, { c: '#00897b', line: 1, t: 'Bouton et petite blinde', v: '43,3 %' }] }],
+        after: ['<b>Comment lire la grille.</b> Repère la ligne de ta place : tu ouvres toutes les mains situées du côté des paires. À chaque place qui se rapproche du bouton, la ligne s’écarte d’un cran : un kicker plus petit sur chaque ligne, quelques connecteurs en plus.', 'Toutes les paires, de AA à 22, s’ouvrent dès le MP. Les <b>assorties</b> (s) sont au-dessus de la diagonale des paires, les <b>dépareillées</b> (o) en dessous.', 'C’est une range de table à 6. Sur une table à 9 ou 10, UTG, UTG+1 et MP jouent tous la ligne noire.'],
+        retain: 'Ta place te donne ta ligne. Tout ce qui est du côté des paires, tu l’ouvres.' },
+      { ask: 'Et si on me relance après mon ouverture ?', h: 'On te relance : rouge, vert ou bleu ?',
+        lead: 'Tu décides avant d’ouvrir ce que tu feras si quelqu’un te sur-relance (3-bet). La couleur de la case te le dit.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: '4-bet ou tapis', t: 'Rouge', tag: '3,8 % des mains', p: 'AA, KK, QQ, JJ, 1010, AKs, AQs, AKo. Tu sur-relances encore, ou tu fais tapis si ton tapis est court.' },
+          { c: 'vert', k: 'Payer', t: 'Vert', tag: '3,8 % des mains', p: '99, AJs, A10s, KQs, KJs, K10s, QJs, Q10s, J10s, AQo. Tu paies et tu joues le flop.' },
+          { c: 'bleu', k: 'Se coucher', t: 'Bleu', tag: 'tout le reste', p: 'Toutes les autres mains ouvertes. Tu les as ouvertes pour prendre les blindes, pas pour jouer un gros pot.' }] }],
+        warn: 'Payer une sur-relance avec une main bleue « parce qu’on a déjà mis 2 BB ». Ces 2 BB sont perdus : la seule question est de savoir si ta main gagne assez souvent contre sa range de 3-bet. Avec une main bleue, non.' },
+      { ask: 'Quelles mains s’ouvrent partout ?', h: 'Les mains qu’on ne jette jamais',
+        lead: 'Certaines mains s’ouvrent à toutes les places, même au MP.',
+        fig: [{ t: 'cards', items: [{ c: 'or', k: 'Paires', t: 'De AA à 22', p: 'Toutes les paires, dès le MP.' }, { c: 'or', k: 'As assortis', t: 'De AKs à A2s', p: 'Tous les As assortis, dès le MP.' }, { c: 'or', k: 'Dépareillées', t: 'AK à A9, KQ à K10, QJ', p: 'Le haut des dépareillées.' }] }],
+        p: ['As-Dame dépareillé en UTG ? Tu l’ouvres, dans tous les profils. Se coucher par peur d’une relance, c’est jeter une main qui bat largement les joueurs qui paient derrière.'] },
+      { ask: 'Combien je relance ?', h: 'Combien ouvrir ?',
+        lead: 'Au club, on ouvre à 2 BB : deux fois la grosse blinde.',
+        fig: [{ t: 'cards', items: [{ c: 'or', k: 'Au club', t: '2 BB', p: 'Blindes 100/200 : tu ouvres à 400. Ça coûte peu, et c’est aussi le standard en ligne avec antes.' }, { c: 'orange', k: 'Petite blinde', t: '3 BB', p: 'Tu joueras hors de position contre la grosse blinde : un peu plus gros.' }, { c: 'gris', k: 'Dans les livres', t: '2,2 à 2,5 BB', p: 'Tu peux choisir ta taille dans les réglages de l’appli.' }] }],
+        after: ['Conséquence : face à des ouvertures à 2 BB, la grosse blinde paie moins cher et défend plus large (chapitre 7).'] },
+      { ask: 'Et quand mon tapis baisse ?', h: 'Ton tapis change tout',
+        lead: 'Compte tes blindes avant chaque main : la profondeur change ce que tu fais.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: '40 BB et plus', t: 'Tapis profond', tag: 'Ouvrir 2 BB', p: 'La grille du club, telle quelle.' },
+          { c: 'or', k: '20 à 40 BB', t: 'Tapis moyen', tag: 'Ouvrir 2 BB', p: 'Chaque place joue la ligne de la place d’avant : le CO joue la ligne du HJ, le bouton celle du CO. Le MP descend à 17,6 %.' },
+          { c: 'orange', k: '12 à 20 BB', t: 'Tapis court', tag: 'Ouvrir ou tapis', p: 'Ouvrir petit avec les mains qui supportent une relance, tapis directement avec les autres (chapitre 36).' },
+          { c: 'cyan', k: '11 BB et moins', t: 'Tapis ou rien', tag: 'Tapis', p: 'On ne relance plus à 2 BB : on fait tapis, ou on se couche.' }] },
+          { t: 'grid', title: 'Tapis au bouton à 10 BB · range de Lionel', hands: '22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o', c: 'cyan', cap: 'Personne n’a ouvert avant toi. En théorie, on passe en tapis ou rien dès 11 BB : cette range s’applique donc à 11 BB et moins. Toutes les paires, tous les As, tous les Rois assortis.' }],
+        warn: 'À 10 BB, ouvrir à 2 BB puis se coucher sur une relance : tu perds 20 % de ton tapis sans voir le flop. À cette profondeur, le tapis fait coucher les adversaires et te donne toute ton équité si tu es payé.' },
+      { ask: 'Comment je décide à la table ?', h: 'Avant d’ouvrir : les quatre réflexes',
+        lead: 'Quatre questions, toujours dans le même ordre.',
+        fig: [{ t: 'steps', items: ['Où suis-je ?', 'Combien de blindes ?', 'Ma main est-elle dans ma ligne ?', 'Ouvrir, tapis ou se coucher ?'] },
+          { t: 'ex', rows: [
+            { sit: 'MP · 40 BB · personne n’a ouvert', hand: 'A5s', steps: ['MP : 5 joueurs derrière, ligne noire', '40 BB : tapis profond', 'Tous les As assortis sont dans la ligne noire', 'Case bleue : si on te relance, tu te couches'], ans: 'Ouvrir 2 BB', c: 'vert' },
+            { sit: 'MP · 40 BB · personne n’a ouvert', hand: 'K7s', steps: ['MP : ligne noire', '40 BB : tapis profond', 'La ligne noire s’arrête à K8s'], ans: 'Se coucher', c: 'gris' },
+            { sit: 'CO · 30 BB · personne n’a ouvert', hand: '76s', steps: ['CO : 3 joueurs derrière', '30 BB : tapis moyen, tu joues la ligne d’avant (HJ, orange)', '76s est dans la ligne orange'], ans: 'Ouvrir 2 BB', c: 'vert' },
+            { sit: 'Bouton · 10 BB · personne n’a ouvert', hand: 'K8o', steps: ['Bouton : 2 joueurs derrière', '10 BB : tapis ou rien', 'K8o est dans la range de tapis de Lionel'], ans: 'Tapis', c: 'cyan' }] }] },
+      { ask: 'Et les autres profils de l’appli ?', h: 'Pour aller plus loin : les autres profils',
+        lead: 'Ta range de travail est celle du club. Les autres profils servent de comparaison.',
+        fig: [{ t: 'bars', title: 'Mains ouvertes au bouton, selon le profil', max: 60, rows: [{ l: 'Très serré', s: 'MP 8,7 %', v: 29.7, c: 'gris' }, { l: 'Club (Lionel)', s: 'MP 22,5 %', v: 43.3, c: 'or' }, { l: 'TAG', s: 'MP 12,7 %', v: 46.6, c: 'bleu' }, { l: 'Équilibré', s: 'MP 15 %', v: 55, c: 'bleu' }, { l: 'Large-agressif', s: 'MP 17 %', v: 56, c: 'orange' }] }],
+        after: ['Les écarts sont faibles en début de table et grands au bouton : c’est là que se joue le style. Pour défendre ta grosse blinde, sur-relancer ou squeezer, le profil du club reprend pour l’instant les repères TAG : c’est pour cela que plusieurs chapitres les citent.'] }
     ],
-    mistake: 'Ouvrir la même range en UTG et au bouton, ou jeter des mains obligatoires comme AQo en UTG par peur.',
-    retain: ['Moins il reste de joueurs derrière toi, plus tu ouvres large.', 'Range du club : 22,5 % à la première place, un cran de plus par place jusqu’au bouton (43 %) ; la petite blinde comme le bouton.', 'Si on te relance : orange 4-bet ou tapis, vert payer, rose se coucher.', 'Taille : 2 BB au club (2,2 à 2,5 BB selon les manuels), 3 BB depuis la SB.'],
+    mistake: 'Ouvrir la même range au MP et au bouton, payer une sur-relance avec une main bleue, ou ouvrir à 2 BB avec 10 BB au lieu de faire tapis.',
+    retain: ['Ta place te donne ta ligne : MP 22,5 %, HJ 28,2 %, CO 35,1 %, bouton et petite blinde 43,3 %.', 'Toutes les paires et tous les As assortis s’ouvrent dès le MP.', 'Si on te relance : rouge 4-bet ou tapis, vert payer, bleu se coucher.', 'Taille : 2 BB au club, 3 BB depuis la petite blinde.', 'De 20 à 40 BB, la ligne de la place d’avant ; à 11 BB et moins, tapis ou rien.'],
     quiz: [
-      { q: 'Range du club, 100 BB : part de mains ouvertes au bouton ?', o: ['15 %', '30 %', '43 %', '70 %'], a: 2, why: 'Environ 43 % : MP 22,5 %, hijack 28,2 %, cut-off 35,1 %, bouton et petite blinde 43 %.' },
+      { q: 'Range du club, 40 BB et plus : part de mains ouvertes au bouton ?', o: ['15 %', '30 %', '43 %', '70 %'], a: 2, why: 'Environ 43 % : MP 22,5 %, hijack 28,2 %, cut-off 35,1 %, bouton et petite blinde 43,3 %.' },
+      { q: 'Au MP, à 40 BB, tu as 33. Que fais-tu ?', o: ['Je me couche', 'J’ouvre à 2 BB', 'Je limpe', 'Je fais tapis'], a: 1, why: 'Toutes les paires s’ouvrent dès le MP : elles sont toutes du bon côté des quatre lignes.' },
       { q: 'Tu as AQo en UTG : tu parles en premier. Que fait le profil le plus serré ?', o: ['Il se couche', 'Il limpe', 'Il ouvre (première relance)', 'Il fait tapis'], a: 2, why: 'AQo s’ouvre en UTG dans tous les profils, même le plus serré.' },
-      { q: 'Blindes 200/400, relance habituelle au club ?', o: ['400', '800', '1 000', '1 200'], a: 1, why: 'Au club, on ouvre à 2 BB : 800.' },
-      { q: 'Taille d’ouverture depuis la SB ?', o: ['2 BB', '2,2 BB', '2,5 BB', '3 BB'], a: 3, why: 'Hors position, on relance un peu plus gros.' },
-      { q: 'Pourquoi ouvrir plus large au bouton ?', o: ['Les cartes sont meilleures', 'Il ne reste que deux joueurs et tu as la position', 'Les blindes sont plus grosses', 'C’est la règle'], a: 1, why: 'Moins de joueurs à passer, et la position à chaque tour.' },
-      { q: 'Range du club : sur une table à 10, UTG ouvre…', o: ['plus serré que le LJ', 'la même range que le LJ (la range de la photo)', 'plus large que le bouton', 'aucune main'], a: 1, why: 'C’est une range de table à 6 : on ne la resserre pas pour 9 ou 10 joueurs.' },
-      { q: 'Range du club, tu ouvres 99 et on te 3-bet. Couleur de la case ?', o: ['Orange : 4-bet ou tapis', 'Vert : tu paies', 'Rose : tu te couches', 'Gris : tu n’ouvres pas'], a: 1, why: 'Vert : 99, AJs, ATs, KQs, KJs, KTs, QJs, QTs, JTs, AQo.' },
-      { q: 'Tapis de 30 BB : la range du club au cut-off ouvre environ…', o: ['17,6 %', '28,2 %', '35,1 %', '43 %'], a: 1, why: 'Entre 20 et 40 BB, chaque place joue un cran plus serré : le cut-off passe de 35,1 % à 28,2 %.' }
+      { q: 'Blindes 200/400, ouverture habituelle au club ?', o: ['400', '800', '1 000', '1 200'], a: 1, why: 'Au club, on ouvre à 2 BB : 800.' },
+      { q: 'Taille d’ouverture depuis la petite blinde ?', o: ['2 BB', '2,2 BB', '2,5 BB', '3 BB'], a: 3, why: 'Hors de position, on relance un peu plus gros.' },
+      { q: 'Tu ouvres 99 et on te relance (3-bet). Couleur de la case ?', o: ['Rouge : 4-bet ou tapis', 'Vert : tu paies', 'Bleu : tu te couches', 'Gris : tu ne l’ouvres pas'], a: 1, why: '99 est en vert : tu paies la sur-relance.' },
+      { q: 'Tu ouvres A5s au MP et on te relance. Que fais-tu ?', o: ['4-bet', 'Je paie', 'Je me couche', 'Tapis'], a: 2, why: 'A5s est bleu : tu l’as ouvert pour prendre les blindes. Face à une relance, tu te couches.' },
+      { q: 'Tapis de 30 BB : quelle ligne joue le cut-off ?', o: ['Celle du MP', 'Celle du HJ', 'La sienne', 'Celle du bouton'], a: 1, why: 'Entre 20 et 40 BB, chaque place joue la ligne de la place d’avant : le CO joue la ligne du HJ (28,2 %).' },
+      { q: 'Bouton, 10 BB, personne n’a ouvert, tu as K8o. La range de Lionel dit…', o: ['Ouvrir à 2 BB', 'Tapis', 'Se coucher', 'Limper'], a: 1, why: 'À 11 BB et moins, c’est tapis ou rien. K8o est dans la range de tapis au bouton (39,7 % des mains).' },
+      { q: 'À partir de combien de blindes passe-t-on en tapis ou rien au bouton ?', o: ['20 BB', '15 BB', '11 BB', '5 BB'], a: 2, why: 'En théorie dès 11 BB : la range de Lionel à 10 BB s’applique à 11 BB et moins.' }
     ]
   };
 
@@ -4646,64 +4137,48 @@
   /* Podcasts réécrits pour l’oral (v2.0.0-p) */
   L[1].podcast = [
     ['J', 'Salut Yo !'],
-    ['Y', 'Salut ! Bienvenue dans le premier épisode. Aujourd’hui, on pose les bases.'],
-    ['J', 'Les bases, c’est quoi ? Les règles ?'],
-    ['Y', 'Non, les règles, tu les connais. Je veux parler d’une question plus simple. D’où vient l’argent, au poker ?'],
-    ['J', 'Euh… des bonnes cartes ?'],
+    ['Y', 'Salut ! Premier épisode : on pose les bases. Et je commence par une question toute simple. D’où vient l’argent, au poker ?'],
+    ['J', 'Des bonnes cartes ?'],
     ['Y', 'C’est ce que tout le monde pense. Mais sur une soirée, tout le monde reçoit à peu près les mêmes cartes. Les as, tu les auras autant que ton voisin.'],
     ['J', 'Alors ça vient d’où ?'],
-    ['Y', 'Des erreurs des autres. C’est tout. Ce que tu gagnes, c’est ce que les autres font de travers.'],
+    ['Y', 'Des erreurs des autres. Un auteur américain, David Sklansky, l’a dit comme ça. Imagine que tes cartes soient retournées sur la table. Ton adversaire jouerait parfaitement. Tout ce qu’il fait de différent sans les voir, c’est de l’argent pour toi.'],
     ['J', 'Donne-moi un exemple.'],
-    ['Y', 'Tu as une paire de rois. Ton voisin a dame-valet. Il paie ta mise au flop, à la turn, à la river.'],
-    ['J', 'Et il perd.'],
-    ['Y', 'Voilà. Et s’il avait vu tes rois ?'],
-    ['J', 'Il se serait couché tout de suite.'],
-    ['Y', 'Exactement. Il a joué autrement qu’il l’aurait fait en voyant tes cartes. C’est une erreur. Et cette erreur, ce sont tes jetons.'],
-    ['J', 'Ça marche dans l’autre sens ?'],
-    ['Y', 'Oui. Tu mises avec rien. Il se couche avec une paire de huit, qui était devant. S’il avait vu ta main, il aurait payé. Encore une erreur pour lui. Un joueur américain, David Sklansky, en a fait une règle. On l’appelle le théorème fondamental du poker.'],
-    ['J', 'D’accord. Et moi, comment je pousse les autres à faire plus d’erreurs ?'],
-    ['Y', 'Avec un style. Serré, et agressif.'],
-    ['J', 'Serré, ça veut dire jouer peu de mains.'],
-    ['Y', 'Oui. Du coup, quand tu entres dans un coup, ta main est en moyenne plus forte que celle des autres.'],
-    ['J', 'Et agressif ?'],
-    ['Y', 'Ça veut dire relancer et miser, plutôt que payer.'],
-    ['J', 'Mais payer, c’est moins risqué, non ?'],
-    ['Y', 'C’est moins cher sur le moment. Mais regarde. Quand tu paies, combien de façons as-tu de gagner le coup ?'],
-    ['J', 'Une seule. Avoir la meilleure main à la fin.'],
-    ['Y', 'Et quand tu mises ?'],
-    ['J', 'Ah… deux. Soit j’ai la meilleure main, soit il se couche.'],
-    ['Y', 'Voilà. Deux portes de sortie au lieu d’une. C’est pour ça que dans ce cours, l’action de base, c’est la relance.'],
-    ['J', 'J’avoue que je paie beaucoup, moi. Et je joue peu de mains.'],
-    ['Y', 'Alors tu es plutôt serré-passif. C’est le profil qui perd le plus lentement. Mais il perd.'],
-    ['J', 'Pourquoi ?'],
-    ['Y', 'Parce que tout le monde finit par le lire. Quand il relance, on sait qu’il a les as : tout le monde se couche. Quand il paie, on sait qu’il a une main moyenne : on mise contre lui pour la valeur.'],
-    ['J', 'Et en tournoi ?'],
-    ['Y', 'En tournoi, il y a un autre problème. Les blindes montent. Le joueur trop serré attend, attend… Son tapis fond. Et un jour, il doit faire tapis avec une main moyenne, au pire moment.'],
-    ['J', 'Ça me parle, ça.'],
-    ['Y', 'C’est pour ça qu’on a fait le test de profil. Commencer serré, c’est très bien. Mais il faut dépasser ce plafond.'],
-    ['J', 'Et comment ?'],
-    ['Y', 'Avec trois leviers. Un : la position. Plus tu parles tard, plus tu peux ouvrir de mains. Deux : l’agression. Voler les blindes quand personne n’est entré, et défendre ta grosse blinde. Trois : l’adaptation. On ne joue pas pareil contre le joueur qui se couche tout le temps et contre celui qui paie tout.'],
-    ['J', 'Dans quel ordre ?'],
-    ['Y', 'D’abord une base solide : les ranges de ton profil. Ensuite la position. Puis l’agression. L’adaptation vient en dernier, quand le reste est automatique.'],
-    ['J', 'Et la chance, dans tout ça ?'],
-    ['Y', 'Sur une soirée, elle compte énormément. Sur une année, presque plus. Sur un coup, celui qui fait l’erreur peut gagner. Sur des milliers de coups, c’est celui qui fait le moins d’erreurs qui gagne.'],
-    ['J', 'Donc on juge la décision, pas le résultat.'],
-    ['Y', 'Tu as tout compris. On fait le petit quiz ?'],
-    ['J', 'Vas-y.'],
-    ['Y', 'Première question. Une mise te donne combien de façons de gagner ?'],
+    ['Y', 'Tu as une paire de rois. Ton voisin a dame-valet. Il paie ta mise au flop, à la turn, à la river. S’il voyait tes rois, il se serait couché tout de suite. Chaque mise qu’il paie, c’est son erreur, et ton gain.'],
+    ['J', 'Et l’inverse ?'],
+    ['Y', 'Même chose. Il se couche alors qu’il était devant : gain pour toi. Il bluffe alors que tu as un brelan : gain pour toi. Et quand c’est toi qui fais ces erreurs, c’est lui qui gagne. Ton travail, c’est d’en faire moins que les autres.'],
+    ['J', 'D’accord. Et quel style il faut avoir pour ça ?'],
+    ['Y', 'Deux questions décrivent un joueur. Combien de mains il joue : serré ou large. Et comment il les joue : passif s’il paie, agressif s’il mise et relance.'],
+    ['J', 'Ça fait quatre joueurs.'],
+    ['Y', 'Quatre profils, oui. Serré et passif : le roc. Il attend, il paie, il ne gagne que quand il touche. Large et passif : la station. Il paie tout, c’est lui qui perd le plus. Large et agressif : le LAG, redoutable s’il joue très bien après le flop. Et serré-agressif : le TAG. C’est notre base.'],
+    ['J', 'Pourquoi agressif ? Payer, c’est moins risqué, non ?'],
+    ['Y', 'C’est l’inverse. Quand tu paies, tu n’as qu’une façon de gagner : avoir la meilleure main à la fin. Quand tu mises, tu en as deux. La meilleure main, ou faire coucher l’adversaire.'],
+    ['J', 'Même avec rien ?'],
+    ['Y', 'Même avec rien. Tu as raté le flop, lui aussi. Si vous checkez tous les deux, c’est pile ou face à l’abattage. Si tu mises, il se couche souvent. Tu ramasses le pot sans montrer tes cartes.'],
+    ['J', 'Et je joue serré pour toujours ?'],
+    ['Y', 'Non. Un joueur trop serré gagne au début, puis les blindes le mangent. Au club, tu pars avec vingt mille jetons, blindes cinquante, cent. Ça fait deux cents grosses blindes.'],
+    ['J', 'C’est énorme.'],
+    ['Y', 'Au début, oui. Mais sans gagner de coup, à deux cents, quatre cents, il ne t’en reste que cinquante. Et à mille, deux mille, en fin de soirée, plus que dix. Attendre les as, ça ne suffit pas.'],
+    ['J', 'Alors on fait quoi ?'],
+    ['Y', 'Trois leviers, qu’on travaille dans tout le cours. La position : ouvrir plus large au cut-off et au bouton. L’agression : voler les blindes et défendre la sienne. Et l’adaptation : jouer différemment contre chaque adversaire.'],
+    ['J', 'Dernière question. Comment je sais si j’ai bien joué, si je perds quand même ?'],
+    ['Y', 'Très bonne question. On ne juge jamais une décision sur le résultat. On la juge sur sa moyenne, ce qu’on appelle l’espérance. Tu paies un tapis avec as-as contre roi-roi : tu gagnes quatre-vingt-deux fois sur cent. Si tu perds ce soir, ta décision reste excellente.'],
+    ['J', 'Et pour un call ordinaire ?'],
+    ['Y', 'On compte. Il y a trois mille dans le pot, tu dois payer mille, et tu penses gagner trente pour cent du temps. Sur dix coups pareils, tu gagnes trois fois trois mille : neuf mille. Tu perds sept fois mille : sept mille.'],
+    ['J', 'Donc je gagne deux mille sur dix coups.'],
+    ['Y', 'Deux cents par coup en moyenne. Ce call est bon, même si tu perds sept fois sur dix. C’est ça, penser en espérance.'],
+    ['J', 'Et l’erreur la plus fréquente ?'],
+    ['Y', 'Confondre serré et passif. Jouer peu de mains, mais en payant au lieu de relancer. Tu cumules les défauts : peu de coups, et une seule façon de gagner.'],
+    ['J', 'On fait le quiz ?'],
+    ['Y', 'Première question. Quand tu mises, combien as-tu de façons de gagner ?'],
     ['P', 5],
-    ['J', 'Deux.'],
-    ['Y', 'Oui. La meilleure main, ou l’adversaire qui se couche.'],
-    ['Y', 'Deuxième question. Selon Sklansky, quand est-ce que tu gagnes ?'],
+    ['J', 'Deux. La meilleure main, ou il se couche.'],
+    ['Y', 'Parfait. Deuxième question. Un joueur qui joue beaucoup de mains et paie tout, c’est quel profil ?'],
     ['P', 5],
-    ['J', 'Quand l’autre joue autrement qu’il le ferait en voyant mes cartes.'],
-    ['Y', 'Parfait.'],
-    ['Y', 'Troisième question. Le gros défaut du joueur trop serré, en tournoi ?'],
+    ['J', 'La station.'],
+    ['Y', 'Bravo. Troisième question. Tu paies un tapis avec as-as, tu perds contre roi-roi. Ta décision était bonne ou mauvaise ?'],
     ['P', 5],
-    ['J', 'Les blindes le mangent.'],
-    ['Y', 'Exactement. Allez, on résume. On gagne grâce aux erreurs des autres. Serré-agressif : peu de mains, mais jouées en relançant. Serré-passif, c’est le piège. Et pour progresser : la position, l’agression, puis l’adaptation.'],
-    ['J', 'Et la prochaine fois ?'],
-    ['Y', 'Les positions à la table. À bientôt !']
+    ['J', 'Bonne. Elle gagne quatre-vingt-deux fois sur cent.'],
+    ['Y', 'Exactement. On résume. Tu gagnes grâce aux erreurs des autres. Ta base, c’est serré-agressif : peu de mains, en relançant. Les blindes montent, alors on travaille la position, l’agression et l’adaptation. Et on juge la décision, jamais le résultat. À bientôt !']
   ];
 
   L[2].podcast = [
@@ -4802,7 +4277,7 @@
     ['J', 'Et les joueurs, ils sont différents d’en ligne ?'],
     ['Y', 'Oui. En moyenne, une table de club paie plus. Et elle sur-relance rarement en bluff.'],
     ['J', 'Et chez nous, on n’a pas le droit de limper.'],
-    ['Y', 'Exact. Au club, le limp est interdit, sauf en tête-à-tête, et la petite blinde peut compléter. Donc on ouvre en relançant, ou on se couche. Le chapitre huit, sur les limpers, te servira en ligne ou dans d’autres clubs.'],
+    ['Y', 'Exact. Au club, le limp est interdit à table pleine. Une seule exception : quand tout le monde s’est couché jusqu’à la petite blinde, elle peut compléter face à la grosse blinde. Pareil en tête-à-tête. Sinon, on ouvre en relançant, ou on se couche. Le chapitre huit, sur les limpers, te servira en ligne ou dans d’autres clubs.'],
     ['Y', 'Et autre chose : quand un joueur récréatif fait une grosse relance, ou une grosse mise à la river, c’est presque toujours une vraie main.'],
     ['J', 'Alors je m’adapte comment ?'],
     ['Y', 'Trois réglages. Un : tu mises gros pour la valeur, parce qu’ils paient. Deux : tu bluffes moins, pour la même raison. Trois : tu respectes les grosses mises des joueurs prudents.'],
@@ -4891,57 +4366,57 @@
     ['Y', 'Parfait. On résume. Cent à deux cents buy-ins en tournoi, cinquante à cent en Sit and Go. Les longues séries sans gain sont normales. Les règles se fixent à froid. Et on ne monte jamais pour se refaire. À bientôt !']
   ];
   L[5].podcast = [
-    ['J', 'Salut Yo ! Les ouvertures. Mon gros sujet. Hier soir, au club, Lionel nous a montré sa range.'],
-    ['Y', 'Salut ! Parfait, c’est elle qui devient ta range de travail. Dans l’appli, c’est ta range de départ, celle que tout le monde a. On la regarde ensemble.'],
-    ['J', 'C’était une range de table à six joueurs, c’est ça ?'],
-    ['Y', 'Oui. La première place à parler d’une table à six. Elle ouvre cinquante mains. Vingt-deux et demi pour cent.'],
-    ['J', 'Et quand on est neuf ou dix à table ?'],
-    ['Y', 'On ne la resserre pas. On ne l’adapte pas aux tables à dix. Les premières places jouent toutes cette même range. Simple à retenir.'],
-    ['J', 'Et ensuite ?'],
-    ['Y', 'À chaque place, chaque ligne de la grille descend d’un cran. Au hijack, roi-huit assorti devient roi-sept assorti. As-neuf dépareillé devient as-huit. Et sept-six assorti arrive.'],
-    ['J', 'Et au cut-off ?'],
-    ['Y', 'Encore un cran. Trente-cinq pour cent. Au bouton, encore un cran : quarante-trois pour cent. Et la petite blinde ouvre comme le bouton.'],
-    ['J', 'Qu’est-ce qu’on ouvre dès la première place ?'],
-    ['Y', 'Toutes les paires, de deux-deux à as-as. Tous les as assortis. Roi-huit et dame-huit assortis, et mieux. Valet-huit, dix-huit, neuf-huit, huit-sept assortis. Et en dépareillé : as-neuf et mieux, roi-dix et mieux, dame-valet.'],
-    ['J', 'C’est plus large que ce que je jouais.'],
-    ['Y', 'C’est le choix du club. Et c’est pour ça que la suite compte autant : que faire si on te sur-relance.'],
-    ['J', 'Les couleurs de la grille ?'],
-    ['Y', 'Voilà. Orange : tu ouvres, et si on te relance, tu relances encore ou tu fais tapis. As-as à dix-dix, as-roi, as-dame assorti.'],
-    ['J', 'Et le vert ?'],
-    ['Y', 'Vert : tu ouvres, et tu paies la relance. Neuf-neuf, as-valet et as-dix assortis, roi-dame, roi-valet, roi-dix assortis, dame-valet, dame-dix, valet-dix assortis, et as-dame dépareillé.'],
-    ['J', 'Et le rose ?'],
-    ['Y', 'Rose : tu ouvres, et tu te couches si on te relance. Toutes les autres. Les petites paires, les petits as, roi-dame dépareillé.'],
-    ['J', 'Même une paire de huit ?'],
-    ['Y', 'Même une paire de huit. Tu l’as ouverte pour prendre les blindes ou jouer un petit pot. Face à une relance, tu la lâches. Certains joueurs du club jouent dix-dix en vert, ou neuf-neuf en orange : tu peux changer ces cases dans ton profil Perso.'],
-    ['J', 'Je peux élargir ma range aussi ?'],
-    ['Y', 'Oui, au cas par cas. Dans Ma range, « Modifier cette range ». Tu choisis une couleur, et tu touches les cases. Le test de profil, lui, ne touche jamais à ta range : il te propose des changements, et c’est toi qui acceptes ou pas.'],
-    ['J', 'Et la taille ? Au club, on ouvre à deux grosses blindes.'],
-    ['Y', 'Et c’est très bien. Deux grosses blindes coûtent peu, et font le même travail. Blindes cent, deux cents : tu ouvres à quatre cents. Depuis la petite blinde, ouvre à trois : tu joueras tout le coup hors de position.'],
-    ['J', 'Et quand je suis plus court ?'],
-    ['Y', 'La range du club est faite pour quarante grosses blindes et plus. Entre vingt et quarante, on resserre un peu et on ouvre toujours petit. Sous vingt, on passe en tapis ou fold. C’est le chapitre trente-sept.'],
-    ['J', 'Tu me racontes une main ?'],
-    ['Y', 'Tu es au cut-off, quarante-cinq grosses blindes. Tout le monde se couche jusqu’à toi. Tu as neuf-huit de carreau.'],
-    ['J', 'Je l’ouvre : c’est rose.'],
-    ['Y', 'Tu relances à deux. Le bouton et la petite blinde se couchent. Et si la grosse blinde te sur-relance ?'],
-    ['J', 'Rose : je me couche.'],
-    ['Y', 'Exactement. Tu as perdu deux blindes, pas plus. Et quand elle paie seulement, tu joues en position avec une main qui fait des quintes et des couleurs.'],
-    ['J', 'Quelle est l’erreur la plus fréquente, au club ?'],
-    ['Y', 'Il y en a deux. La première : limper au lieu d’ouvrir. Un limp n’a que la meilleure main pour gagner. La deuxième : payer une sur-relance avec une main rose. C’est là que partent les jetons.'],
-    ['J', 'Et comment je m’entraîne ?'],
-    ['Y', 'Dans l’appli, S’entraîner, puis Préflop. Et regarde ta range, onglet Ouvrir, avant chaque séance. Les couleurs disent tout.'],
+    ['J', 'Salut Yo ! Aujourd’hui, les ouvertures. Mon gros sujet.'],
+    ['Y', 'Salut ! On part de la range de Lionel. C’est ta range de travail, celle de l’appli. Et elle tient sur une seule grille.'],
+    ['J', 'Une seule grille pour toutes les places ?'],
+    ['Y', 'Oui. Deux choses sur la grille. La couleur de chaque case, qui dit quoi faire si on te relance. Et quatre lignes, une par place, qui disent jusqu’où ouvrir.'],
+    ['J', 'On commence par les places. Pourquoi j’ouvre moins au début de la table ?'],
+    ['Y', 'Parce qu’il reste plus de joueurs derrière toi. À six, le premier à parler, qu’on appelle MP, a cinq joueurs derrière lui. Une fois sur huit environ, l’un d’eux a dame-dame ou mieux, ou as-roi. Au bouton, il ne reste que les deux blindes : une fois sur vingt.'],
+    ['J', 'Et après le flop, au bouton, je parle en dernier.'],
+    ['Y', 'Exactement. Double avantage. Alors la range grandit à chaque place. Ligne noire au MP : vingt-deux et demi pour cent des mains. Ligne orange au hijack : vingt-huit. Ligne magenta au cut-off : trente-cinq. Et ligne verte au bouton : quarante-trois. La petite blinde ouvre comme le bouton.'],
+    ['J', 'Comment je lis une ligne ?'],
+    ['Y', 'Tu prends la ligne de ta place. Tout ce qui est du côté des paires, tu l’ouvres. À chaque place, la ligne s’écarte d’un cran : un kicker plus petit sur chaque ligne de la grille, et quelques connecteurs en plus.'],
+    ['J', 'Et les paires ?'],
+    ['Y', 'Toutes les paires s’ouvrent dès le MP, de deux-deux à as-as. Tous les as assortis aussi. Et en dépareillé : as-neuf et mieux, roi-dix et mieux, dame-valet.'],
+    ['J', 'Sur une table à dix, on resserre au début ?'],
+    ['Y', 'Non. C’est une range de table à six. UTG, UTG plus un et MP jouent tous la ligne noire.'],
+    ['J', 'Maintenant les couleurs.'],
+    ['Y', 'Rouge : tu ouvres, et si on te sur-relance, tu relances encore ou tu fais tapis. As-as à dix-dix, as-roi, as-dame assorti.'],
+    ['J', 'Vert ?'],
+    ['Y', 'Vert : tu ouvres et tu paies la sur-relance. Neuf-neuf, as-valet et as-dix assortis, roi-dame, roi-valet, roi-dix assortis, dame-valet, dame-dix, valet-dix assortis, et as-dame dépareillé.'],
+    ['J', 'Et le bleu, c’est tout le reste.'],
+    ['Y', 'Tout le reste. Tu ouvres, et tu te couches si on te relance. Les petites paires, les petits as, les connecteurs. Tu les as ouvertes pour prendre les blindes, pas pour jouer un gros pot.'],
+    ['J', 'Même si j’ai déjà mis deux blindes ?'],
+    ['Y', 'Surtout. Ces deux blindes sont perdues, quoi que tu fasses. La seule question, c’est : ta main gagne-t-elle assez souvent contre sa range de sur-relance ? Avec une main bleue, non. C’est l’erreur classique du club.'],
+    ['J', 'Et la taille ?'],
+    ['Y', 'Deux grosses blindes au club. Blindes cent, deux cents : tu ouvres à quatre cents. Depuis la petite blinde, trois grosses blindes, parce que tu joueras hors de position.'],
+    ['J', 'Et quand mon tapis baisse ?'],
+    ['Y', 'Quatre zones. Quarante grosses blindes et plus : la grille telle quelle. Entre vingt et quarante, chaque place joue la ligne de la place d’avant : le cut-off joue la ligne du hijack, le bouton celle du cut-off.'],
+    ['J', 'Et plus court ?'],
+    ['Y', 'Entre douze et vingt : on ouvre petit avec les mains qui supportent une relance, et tapis directement avec les autres. C’est le chapitre trente-six. Et à onze grosses blindes et moins, c’est tapis ou rien.'],
+    ['J', 'Tapis avec quoi, au bouton ?'],
+    ['Y', 'Lionel nous a donné sa range à dix grosses blindes. Quarante pour cent des mains. Toutes les paires, tous les as, tous les rois assortis. Dame-quatre assorti et mieux, valet-sept, dix-sept, neuf-sept assortis et mieux, huit-sept, sept-six, six-cinq assortis. Et en dépareillé : roi-huit et mieux, dame-neuf, valet-neuf, dix-neuf.'],
+    ['J', 'Et on la joue dès onze ?'],
+    ['Y', 'Dès onze. En théorie, c’est là qu’on passe en tapis ou rien. Ouvrir à deux avec dix grosses blindes, puis se coucher sur une relance, c’est jeter vingt pour cent de ton tapis sans voir le flop.'],
+    ['J', 'Tu me donnes la méthode à la table ?'],
+    ['Y', 'Quatre questions, toujours dans le même ordre. Où suis-je ? Combien de blindes ? Ma main est-elle dans ma ligne ? Et enfin : ouvrir, tapis, ou me coucher ?'],
+    ['J', 'Exemple.'],
+    ['Y', 'Cut-off, trente grosses blindes, personne n’a ouvert. Tu as sept-six assorti. Tapis moyen : tu joues la ligne d’avant, celle du hijack. Sept-six assorti y est. Tu ouvres à deux.'],
+    ['J', 'Et au MP avec roi-sept assorti ?'],
+    ['Y', 'La ligne noire s’arrête à roi-huit. Tu te couches.'],
     ['J', 'On fait le quiz ?'],
-    ['Y', 'Première question. Range du club, première place à parler. Tu as une paire de quatre. Tu fais quoi ?'],
+    ['Y', 'Première question. MP, quarante grosses blindes. Tu as trois-trois.'],
     ['P', 5],
-    ['J', 'J’ouvre. Toutes les paires s’ouvrent.'],
-    ['Y', 'Oui. Et si on te relance ?'],
-    ['J', 'Je me couche : c’est rose.'],
-    ['Y', 'Bravo. Deuxième question. Tu as ouvert avec roi-valet assorti. On te sur-relance.'],
+    ['J', 'J’ouvre. Toutes les paires s’ouvrent dès le MP.'],
+    ['Y', 'Oui. Et si on te sur-relance ?'],
+    ['J', 'Case bleue : je me couche.'],
+    ['Y', 'Bravo. Deuxième question. Tu as ouvert neuf-neuf, on te sur-relance.'],
     ['P', 5],
     ['J', 'Vert : je paie.'],
-    ['Y', 'Exactement. Troisième question. Blindes deux cents, quatre cents. Ouverture au club ?'],
+    ['Y', 'Exactement. Troisième question. Bouton, dix grosses blindes, personne n’a ouvert. Roi-huit dépareillé.'],
     ['P', 5],
-    ['J', 'Huit cents.'],
-    ['Y', 'Parfait. On résume. La range du club, vingt-deux et demi pour cent à la première place, un cran de plus à chaque place, quarante-trois au bouton et en petite blinde. Orange, tu relances encore. Vert, tu paies. Rose, tu te couches. Deux grosses blindes au club. À bientôt !']
+    ['J', 'Tapis. Il est dans la range de Lionel.'],
+    ['Y', 'Parfait. On résume. Ta place te donne ta ligne : vingt-deux et demi pour cent au MP, quarante-trois au bouton. Rouge, tu relances encore. Vert, tu paies. Bleu, tu te couches. Deux grosses blindes au club. Entre vingt et quarante, la ligne d’avant. Et à onze et moins, tapis ou rien. À bientôt !']
   ];
 
   L[7].podcast = [

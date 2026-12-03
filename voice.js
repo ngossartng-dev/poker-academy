@@ -53,7 +53,7 @@
     LS.forEach(function (c) {
       if (!c.ready) return;
       var s = score(c.n + ' ' + c.title, 25); if (s) out.push({ s: s, href: '#lecon-' + c.n, t: c.n + '. ' + c.title, d: 'Leçon' });
-      (c.sections || []).forEach(function (sec) { var s2 = Math.max(score(sec.h, 18), score(sec.p.join(' '), 5)); if (s2) out.push({ s: s2, href: '#lecon-' + c.n, t: sec.h, d: 'Chapitre ' + c.n + ' · ' + c.title }); });
+      (c.sections || []).forEach(function (sec) { var s2 = Math.max(score(sec.h, 18), score([].concat(sec.lead || [], sec.p || [], sec.after || []).join(' '), 5)); if (s2) out.push({ s: s2, href: '#lecon-' + c.n, t: sec.h, d: 'Chapitre ' + c.n + ' · ' + c.title }); });
     });
     out.sort(function (a, b) { return b.s - a.s; });
     var seen = {}; return out.filter(function (r) { var k = r.href + r.t; if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 30);

@@ -39,8 +39,9 @@
       (c.deep ? '<div class="card small" style="border-color:#4da3ff">↳ Pour aller plus loin : ce chapitre approfondit le <a href="#lecon-' + c.deep + '" style="color:#ffd23f">chapitre ' + c.deep + ' (' + LS.get(c.deep).title + ')</a>. Lis-le d’abord.</div>' : '') +
       '<div class="row"><button class="btn gold" data-lact="listen" data-v="' + n + '">' + (POD.n === n && POD.playing ? 'Pause' : 'Écouter la leçon') + '</button>' + (c.range ? '<button class="btn" data-lact="range" data-v="' + n + '">Voir dans ma range</button>' : '') + (c.sit ? '<button class="btn" data-act="startSit" data-v="' + c.sit + '">S’entraîner sur ce point</button>' : '') + (c.link ? '<a class="btn" href="' + c.link.href + '">' + c.link.label + '</a>' : '') + (c.links ? c.links.map(function (k) { return '<a class="btn" href="' + k.href + '">' + k.label + '</a>'; }).join('') : '') + '</div>' +
       (POD.n === n ? podControls() : '') +
-      '<div class="card stack" style="border-color:#ffd23f"><b style="color:#ffd23f">L’idée clé</b>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>' +
-      c.sections.map(function (s) { return '<div class="stack" style="gap:8px"><h3>' + s.h + '</h3>' + paras(s, lx) + '</div>'; }).join('') +
+      (c.v2 ? '<div class="lx-key"><span>L’essentiel</span>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>' + (c.plan ? '<div class="lx-plan">' + c.sections.map(function (s, i) { return '<a href="#lx-' + c.n + '-' + i + '" data-lact="lxgo" data-v="lx-' + c.n + '-' + i + '"><b>' + (i + 1) + '</b>' + s.h + '</a>'; }).join('') + '</div>' : '')
+        : '<div class="card stack" style="border-color:#ffd23f"><b style="color:#ffd23f">L’idée clé</b>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>') +
+      c.sections.map(function (s, i) { return c.v2 ? secV2(s, lx, 'lx-' + c.n + '-' + i, i + 1) : '<div class="stack" style="gap:8px"><h3>' + s.h + '</h3>' + paras(s, lx) + '</div>'; }).join('') +
       '<div class="card fb-err stack"><b>L’erreur fréquente</b><p>' + lx(c.mistake) + '</p></div>' +
       '<div class="card stack"><b>À retenir</b>' + c.retain.map(function (r) { return '<div>• ' + lx(r) + '</div>'; }).join('') + '</div>' +
       '<div class="small muted">Les mots soulignés en pointillés s’ouvrent d’un appui. Tous les termes sont dans le <a href="#lexique" style="color:#ffd23f">lexique</a>.</div>' +
@@ -86,7 +87,7 @@
   function script(c) {
     if (c.podcast) return c.podcast;
     var L = [['J', 'Salut Yo ! Aujourd’hui, on parle de quoi ?'], ['Y', 'Salut ! Chapitre ' + c.n + ' : ' + c.title + '. L’idée clé : ' + c.key.join(' ')]];
-    c.sections.forEach(function (s) { L.push(['J', s.ask]); s.p.forEach(function (x) { L.push(['Y', x]); }); });
+    c.sections.forEach(function (s) { L.push(['J', s.ask]); [].concat(s.lead ? [s.lead] : [], s.p || [], s.after || [], s.retain ? [s.retain] : []).forEach(function (x) { L.push(['Y', String(x).replace(/<[^>]+>/g, '')]); }); });
     L.push(['J', 'Et l’erreur à éviter ?']); L.push(['Y', c.mistake]);
     L.push(['J', 'On résume ?']); L.push(['Y', c.retain.join(' ') + ' À toi de jouer : fais le quiz de la leçon, et on se retrouve à la table.']);
     return L;
@@ -250,34 +251,14 @@
   }
 
 
-  /* ---------- mini-table : qui parle en premier / en dernier après le flop ---------- */
-  var SEATS = ['SB', 'BB', 'UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN'];   // ordre de parole après le flop
-  function seatFig(f) {
-    if (!f || !f.seats) return '';
-    var inH = f.seats, out = f.out || [], W = 360, H = 230, cx = 180, cy = 108, rx = 140, ry = 78, svg = '';
-    // places autour de la table, le bouton en bas à droite, dans le sens des aiguilles d’une montre
-    var ang = { BTN: 60, SB: 100, BB: 140, UTG: 180, 'UTG+1': 215, MP: 250, LJ: 285, HJ: 320, CO: 15 };
-    var order = SEATS.filter(function (x) { return inH.indexOf(x) >= 0 && out.indexOf(x) < 0; });
-    svg += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rx - 34) + '" ry="' + (ry - 24) + '" fill="#0f5132" stroke="#c9a227" stroke-width="3"/>';
-    SEATS.forEach(function (n) {
-      var a = ang[n] * Math.PI / 180, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry, i = order.indexOf(n), gone = out.indexOf(n) >= 0, on = inH.indexOf(n) >= 0;
-      svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="21" fill="' + (on && !gone ? '#ffd23f' : '#2a2a2e') + '" stroke="' + (on ? '#ffd23f' : '#55555c') + '" stroke-width="2"' + (gone ? ' stroke-dasharray="4 3"' : '') + '/>';
-      svg += '<text x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="middle" font-size="' + (n.length > 3 ? 11 : 13) + '" font-weight="800" fill="' + (on && !gone ? '#111' : '#9a9aa2') + '">' + n + '</text>';
-      if (gone) svg += '<line x1="' + (x - 14).toFixed(1) + '" y1="' + (y - 14).toFixed(1) + '" x2="' + (x + 14).toFixed(1) + '" y2="' + (y + 14).toFixed(1) + '" stroke="#e53935" stroke-width="3"/>';
-      if (i >= 0) svg += '<circle cx="' + (x + 17).toFixed(1) + '" cy="' + (y - 17).toFixed(1) + '" r="11" fill="#111" stroke="#ffd23f" stroke-width="2"/><text x="' + (x + 17).toFixed(1) + '" y="' + (y - 12.5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd23f">' + (i + 1) + '</text>';
-      if (n === 'BTN') svg += '<circle cx="' + (x - 26).toFixed(1) + '" cy="' + (y - 20).toFixed(1) + '" r="9" fill="#fff" stroke="#111"/><text x="' + (x - 26).toFixed(1) + '" y="' + (y - 16).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="900" fill="#111">D</text>';
-    });
-    var txt = order.join(' → ');
-    return '<figure class="seatfig" style="margin:4px 0 6px;text-align:center"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ordre de parole : ' + txt + '" style="width:100%;max-width:420px;height:auto">' + svg + '</svg>' +
-      '<figcaption class="small" style="color:#ffd23f;font-weight:700">' + (f.when || 'Après le flop') + ' : ' + txt + (order.length ? ' · ' + order[order.length - 1] + ' a la position' : '') + '</figcaption></figure>';
-  }
+  var seatFig = function (f) { return window.PA_LXFIG.seat(f); }, secV2 = function (s, lx, id, n) { return window.PA_LXFIG.sec(s, lx, id, n); };
   function paras(s, link) { return s.p.map(function (x, i) { return '<p>' + link(x) + '</p>' + (s.figs && s.figs[i] ? seatFig(s.figs[i]) : ''); }).join(''); }
   /* ---------- Version imprimable du nouveau cours ---------- */
   function printView() {
     var ui = U();
     var body = '<div class="stack"><button class="back" data-act="nav" data-v="cours">‹ Le cours</button><h1>Le cours (texte seul)</h1>' + (embed() ? '' : '<button class="btn gold" data-lact="print">Imprimer ou enregistrer en PDF</button>') +
       LS.CHAPTERS.filter(function (c) { return c.ready; }).map(function (c) {
-        return '<div class="stack" style="page-break-before:always"><h2>' + c.n + '. ' + c.title + '</h2><p><b>L’idée clé.</b> ' + c.key.join(' ') + '</p>' + c.sections.map(function (s) { return '<h3>' + s.h + '</h3>' + paras(s, function (x) { return x; }); }).join('') + '<p><b>L’erreur fréquente.</b> ' + c.mistake + '</p><p><b>À retenir.</b> ' + c.retain.join(' · ') + '</p></div>';
+        return '<div class="stack" style="page-break-before:always"><h2>' + c.n + '. ' + c.title + '</h2><p><b>L’idée clé.</b> ' + c.key.join(' ') + '</p>' + c.sections.map(function (s, i) { return c.v2 ? secV2(s, function (x) { return x; }, 'pr-' + c.n + '-' + i, i + 1) : '<h3>' + s.h + '</h3>' + paras(s, function (x) { return x; }); }).join('') + '<p><b>L’erreur fréquente.</b> ' + c.mistake + '</p><p><b>À retenir.</b> ' + c.retain.join(' · ') + '</p></div>';
       }).join('') +
       (window.PA_MEMO && window.PA_MEMO.body ? '<div class="stack memo" style="page-break-before:always"><h2>Annexe 1 · La fiche mémo</h2>' + window.PA_MEMO.body() + '</div>' : '') +
       (window.PA_LEX ? '<div class="stack" style="page-break-before:always"><h2>Annexe 2 · Le lexique</h2>' + window.PA_LEX.printHtml() + '</div>' : '') + '</div>';
@@ -315,6 +296,7 @@
     else if (a === 'exnext') { EX.i++; EX.answered = null; U().render(); }
     else if (a === 'exitExam') { EX = null; location.hash = '#examens'; U().render(); }
     else if (a === 'print') window.print();
+    else if (a === 'lxgo') { e.preventDefault(); var el2 = document.getElementById(v); if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
   window.addEventListener('hashchange', function () { if (POD.playing && !/^#lecon-/.test(location.hash)) { /* la lecture continue en arrière-plan */ } if (location.hash.indexOf('#lecon-') !== 0) QZ = null; });
 

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.67.0';
+  var VERSION = '2.68.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -44,11 +44,14 @@
     if (a === 'allin') return (type === 'def' || type === 'squeeze') ? 'a-three' : 'a-allin';
     return 'a-fold';
   }
-  function isoSize(s) { var ip = s.pos !== 'SB' && s.pos !== 'BB'; return (ip ? 3 : 4) + 1; } // chapitre 8 : 3 BB en position, 4 BB des blindes, +1 BB par limper
+  function isoSize(s) { if (s.bvb) return s.bb >= 30 ? 4 : 3; var ip = s.pos !== 'SB' && s.pos !== 'BB'; return (ip ? 3 : 4) + 1; } // chapitre 8 : 3 BB en position, 4 BB des blindes, +1 BB par limper
   function sqzSize(s) { var o = PA.openBB(s.opener, s.bb), v = 4 * o + 1 + (s.pos === 'SB' || s.pos === 'BB' ? 1.5 : 0); return Math.round(v * 2) / 2; } // chapitre 14 : 4 fois l'ouverture + 1 BB par payeur, plus hors position
   function actName(a, s) {
     if (a === 'fold') return 'Se coucher';
     if (a === 'call' && s && s.type === 'iso') return s.pos === 'BB' ? 'Checker' : s.pos === 'SB' ? 'Compléter (limp)' : 'Sur-limper (1 BB)';
+    if (s && s.bvb && s.type === 'iso' && a === 'raise') return 'Relancer ' + isoSize(s) + ' BB';
+    if (s && s.bvb && s.type === 'def' && a === 'raise') return '3-bet 9 BB';
+    if (s && s.bvb && s.type === 'def' && a === 'allin') return 'Tapis';
     if (s && s.type === 'iso' && a === 'raise') return 'Isoler ' + isoSize(s) + ' BB';
     if (s && s.type === 'squeeze' && a === 'raise') return 'Squeeze ' + String(sqzSize(s)).replace('.', ',') + ' BB';
     if (s && (s.type === 'iso' || s.type === 'squeeze') && a === 'allin') return s.type === 'iso' ? 'Iso-tapis' : 'Squeeze tapis';
@@ -196,6 +199,7 @@
       var s = ctx.sit; RS.tab = 'sit'; RS.type = s.type === 'push' ? 'open' : s.type; RS.pos = s.pos; RS.opener = s.opener || RS.opener; RS.scen = s.scen || 'ip'; if (s.caller) RS.caller = s.caller;
       if (s.type === 'vs3bet') RS.v3pos = !s.pos || PA.POS.slice(0, 8).indexOf(s.pos) < 0 || ({ early: ['UTG', 'UTG+1', 'MP'], ip: ['BTN'], bvb: ['SB'], oop: ['LJ', 'HJ', 'CO'] }[s.scen] || []).indexOf(s.pos) < 0;
       if (s.type === 'def' && s.pos === 'BB') { RS.type = 'bbdef'; RS.vp = s.vp || 'std'; RS.sz = s.sz || 2.5; }
+      if (s.bvb) { RS.type = 'bvb'; RS.bnode = s.type === 'open' ? 'sb' : (s.type === 'iso' ? 'limp' : (s.type === 'def' ? 'raise' : 'shove')); RS.bband = PA.bvbBand(s.bb); RS.hero = ctx.hand; return; }
       var dk = PA.depthKey(s.bb); RS.depth = dk; if (s.type === 'iso') RS.depth = s.bb <= 20 ? 'push' : 'deep'; if (s.type === 'squeeze') RS.depth = s.bb <= 30 ? 'mid' : 'deep'; if (dk === 'push') RS.bb = PA.nearestPush(s.bb); RS.hero = ctx.hand;
     } else RS.hero = null;
   }
@@ -205,6 +209,7 @@
   function rsSit0() {
     var bb = RS.depth === 'deep' ? 100 : (RS.depth === 'mid' ? 30 : RS.bb);
     var t = RS.type;
+    if (t === 'bvb') { var bn = RS.bnode || 'sb', bv = { deep: 40, mid: 20, push: 10 }[RS.bband || 'deep']; return { type: { sb: 'open', limp: 'iso', raise: 'def', shove: 'callshove' }[bn], pos: bn === 'sb' ? 'SB' : 'BB', opener: bn === 'sb' ? undefined : 'SB', bb: bv, bvb: true }; }
     if (t === 'open') return { type: 'open', pos: RS.pos, bb: bb };
     if (t === 'def') return { type: 'def', pos: RS.pos, opener: RS.opener, bb: bb };
     if (t === 'bbdef') { var bs = { type: 'def', pos: 'BB', opener: RS.opener, bb: RS.depth === 'push' ? 15 : bb }; if (RS.vp && RS.vp !== 'std') bs.vp = RS.vp; if (RS.sz && RS.sz !== 2.5) bs.sz = RS.sz; return bs; }
@@ -280,8 +285,15 @@
     // « Face à un 3-bet » est maintenant dans « Ouvrir » : les couleurs disent la suite si on te relance
     if (RS.type === 'vs3bet') { RS.type = 'open'; RS.depth = 'deep'; if (PA.POS.slice(0, 8).indexOf(RS.pos) < 0 || RS.v3pos) RS.pos = { ip: 'BTN', oop: 'CO', early: 'UTG', bvb: 'SB' }[RS.scen] || 'BTN'; RS.v3pos = false; }
     var s = rsSit(), cm = PA.chart(prof, s);
-    out += '<div class="seg">' + [['open', 'Ouvrir'], ['bbdef', 'Défendre ma BB'], ['def', 'Face à une relance'], ['iso', 'Face à un limper'], ['squeeze', 'Squeeze'], ['callshove', 'Payer un tapis']].map(function (t) { return '<button class="' + (RS.type === t[0] ? 'on' : '') + '" data-act="rsType" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (RS.type === 'iso' || RS.type === 'squeeze') {
+    out += '<div class="seg">' + [['open', 'Ouvrir'], ['bbdef', 'Défendre ma BB'], ['def', 'Face à une relance'], ['iso', 'Face à un limper'], ['squeeze', 'Squeeze'], ['callshove', 'Payer un tapis']].concat(window.PA_LESSONS && window.PA_LESSONS.get(51) ? [['bvb', 'Blinde contre blinde']] : []).map(function (t) { return '<button class="' + (RS.type === t[0] ? 'on' : '') + '" data-act="rsType" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (RS.type === 'bvb') {
+      // bataille des blindes (chapitre 51) : tout le monde s'est couché jusqu'à la petite blinde
+      var bnd = RS.bband || 'deep', bnn = RS.bnode || 'sb';
+      out += '<div class="seg">' + [['sb', 'Je suis en SB'], ['limp', 'BB : la SB complète'], ['raise', 'BB : la SB relance'], ['shove', 'BB : la SB fait tapis']].map(function (t) { return '<button class="' + (bnn === t[0] ? 'on' : '') + '" data-act="rsBvb" data-k="bnode" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      out += '<div class="seg">' + [['deep', '30 BB et +'], ['mid', '15 à 30 BB'], ['push', 'Moins de 15 BB']].map(function (t) { return '<button class="' + (bnd === t[0] ? 'on' : '') + '" data-act="rsBvb" data-k="bband" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      out += '<div class="small muted">' + bvbWhy(bnn, bnd) + '</div>';
+      s = rsSit(); cm = PA.chart(prof, s);
+    } else if (RS.type === 'iso' || RS.type === 'squeeze') {
       if (RS.depth === 'mid' && RS.type === 'iso') RS.depth = 'push'; if (RS.depth === 'push' && RS.type === 'squeeze') RS.depth = 'mid';
       out += '<div class="seg">' + (RS.type === 'iso' ? [['deep', 'Plus de 20 BB'], ['push', '12 à 20 BB (iso-tapis)']] : [['deep', 'Plus de 30 BB'], ['mid', '20 à 30 BB (squeeze à tapis)']]).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     } else if (RS.type === 'bbdef' || (RS.type === 'def' && RS.pos === 'SB')) {
@@ -341,7 +353,7 @@
       s = rsSit(); cm = PA.chart(prof, s);
     }
     // la bulle : même situation, range resserrée (ou élargie) selon ton tapis
-    if (RS.type === 'iso' || RS.type === 'squeeze') RS.bubble = null; else
+    if (RS.type === 'iso' || RS.type === 'squeeze' || RS.type === 'bvb') RS.bubble = null; else
     out += '<div class="seg bubble-seg"><span class="small muted" style="align-self:center;margin-right:4px">🫧 Bulle :</span>' + [['', 'Non'], ['gros', 'Gros tapis'], ['moyen', 'Tapis moyen'], ['court', 'Petit tapis']].map(function (t) { return '<button class="' + ((RS.bubble || '') === t[0] ? 'on' : '') + '" data-act="rsBubble" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     var bdiff = null;
     if (RS.bubble) {
@@ -358,27 +370,32 @@
     } else out += '<div class="banner">' + ctxTxt.charAt(0).toUpperCase() + ctxTxt.slice(1) + ' : ' + Object.keys(acts).filter(function (k) { return k !== 'fold'; }).map(function (k) { return actName(k, s) + ' ' + String(PA.pct(acts[k])).replace('.', ',') + ' %'; }).join(' · ') + '</div>';
     // ouverture à 40 BB et plus : les couleurs du club disent aussi quoi faire si on te relance (3-bet)
     var plan3 = null;
-    if (s.type === 'open' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble) {
+    if (s.type === 'open' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb) {
       var sc3 = ['UTG', 'UTG+1', 'MP'].indexOf(s.pos) >= 0 ? 'early' : (s.pos === 'BTN' ? 'ip' : (s.pos === 'SB' ? 'bvb' : 'oop')), v3 = PA.chart(prof, { type: 'vs3bet', scen: sc3, bb: 100 });
-      var PC = { four: { bg: '#f4a15d', fg: '#1a1400', lbl: 'ouvrir, puis 4-bet ou tapis si on te relance' }, call: { bg: '#63e083', fg: '#06280f', lbl: 'ouvrir, puis payer si on te relance' }, fold: { bg: '#f59aa2', fg: '#3a0a10', lbl: 'ouvrir, puis te coucher si on te relance' } };
+      var PC = { four: { bg: '#c62828', fg: '#ffffff', lbl: 'ouvrir, puis 4-bet ou tapis si on te relance' }, call: { bg: '#63e083', fg: '#06280f', lbl: 'ouvrir, puis payer si on te relance' }, fold: { bg: '#a9d2f7', fg: '#0a2340', lbl: 'ouvrir, puis te coucher si on te relance' } };
       var cnt3 = { four: [], call: [], fold: [] }; plan3 = {};
       PA.HANDS.forEach(function (h) { if (cm[h] !== 'raise') { plan3[h] = cm[h]; return; } var k = v3[h] === 'fourbet' || v3[h] === 'allin' ? 'four' : (v3[h] === 'call' ? 'call' : 'fold'); plan3[h] = PC[k]; cnt3[k].push(h); });
       var pc3 = function (l) { return String(PA.pct(l)).replace('.', ',') + ' %'; };
-      out += '<div class="legend3"><div><i style="background:' + PC.four.bg + '"></i><span><b>Orange</b> : tu ouvres, et si on te relance tu sur-relances (4-bet) ou tu fais tapis. <small>' + pc3(cnt3.four) + '</small></span></div>' +
+      out += '<div class="legend3"><div><i style="background:' + PC.four.bg + '"></i><span><b>Rouge</b> : tu ouvres, et si on te relance tu sur-relances (4-bet) ou tu fais tapis. <small>' + pc3(cnt3.four) + '</small></span></div>' +
         '<div><i style="background:' + PC.call.bg + '"></i><span><b>Vert</b> : tu ouvres, et si on te relance tu paies. <small>' + pc3(cnt3.call) + '</small></span></div>' +
-        '<div><i style="background:' + PC.fold.bg + '"></i><span><b>Rose</b> : tu ouvres, et si on te relance tu te couches. <small>' + pc3(cnt3.fold) + '</small></span></div>' +
+        '<div><i style="background:' + PC.fold.bg + '"></i><span><b>Bleu</b> : tu ouvres, et si on te relance tu te couches. <small>' + pc3(cnt3.fold) + '</small></span></div>' +
         '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches sans ouvrir.</span></div></div>';
       if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
     } else
     out += '<div class="legend">' + Object.keys(acts).sort().map(function (k) { return '<span><i style="background:' + CSSVAR[actColor(k, s.type)] + '"></i>' + actName(k, s) + '</span>'; }).join('') + '</div>';
     var pmap = propMap(s);
+    if (s.bvb) {
+      var bvL = PA.HANDS.filter(function (h) { return cm[h] !== 'fold'; });
+      out += rangeGrid(cm, s.type, RS.hero, false) + '<p class="muted small">Grilles calculées au solveur pour le club : petite blinde contre grosse blinde, ante de grosse blinde (1 BB), limp autorisé. Les mêmes pour tous les profils ; tu ne peux pas les modifier. Les mains mixtes (jouées de deux façons par le solveur) prennent la couleur de l’action la plus fréquente. La range de Lionel (onglet Ouvrir, SB) reste ta base si tu préfères relancer ou te coucher. Cours : <a href="#lecon-51">chapitre 51</a> · exercice S’entraîner › Situations › « Bataille des blindes ».</p>';
+      return out;
+    }
     out += '@@EDIT@@' + rangeGrid(plan3 || cm, s.type, RS.hero, RS.edit && !RS.bubble, bdiff, pmap);
     if (prof === 'perso') out += PA.persoBase() === 'club' ? '<div class="small muted">Ta range : celle du club (Lionel), une range 6-max. La 1re place à parler (LJ, et aussi UTG à MP sur une table à 9 ou 10) joue la range vue au club ; HJ, CO et le bouton s’élargissent d’un cran à chaque place ; la petite blinde ouvre comme le bouton. Les couleurs disent quoi faire si on te relance.</div>' : '<div class="banner">Ton profil Perso a été créé avant la range du club : il part encore du profil TAG. <button class="btn gold" data-act="persoClub" style="margin-top:6px">Repartir de la range du club</button></div>';
     var plr = PA.player();
     var ed = '';
     if (plr && !plr.testDone && !CLUB) ed += '<div class="banner">Ta range sera personnalisable après le test de profil : il faut d’abord savoir comment tu joues. Ensuite, tu pourras changer la couleur de chaque case (ouvrir, payer, relancer, se coucher).</div><a class="btn block" href="#testmenu">Faire le test de profil</a>';
     else if (prof !== 'perso' && !CLUB) ed += '<div class="row"><button class="btn gold" data-act="persoStart">Personnaliser ma range</button><span class="muted small">Tu repasses sur la range du club, et tu changes la couleur des cases une par une.</span></div>';
-    if (prof === 'perso' && plr && plr.testDone) ed += '<div class="row"><button class="btn" data-act="toggleEdit">' + (RS.edit ? 'Terminer la modification' : 'Modifier cette range') + '</button>' + (RS.edit && plan3 ? '<div class="brush">' + [['gris', 'Gris', CSSVAR['a-fold']], ['rose', 'Rose', '#f59aa2'], ['vert', 'Vert', '#63e083'], ['orange', 'Orange', '#f4a15d']].map(function (b) { return '<button class="' + (RS.brush === b[0] ? 'on' : '') + '" data-act="rsBrush" data-v="' + b[0] + '"><i style="background:' + b[2] + '"></i>' + b[1] + '</button>'; }).join('') + '</div>' : '') + (RS.edit ? '<span class="muted small">' + (plan3 ? (RS.brush ? 'Pinceau ' + RS.brush + ' : touche les cases à mettre en ' + RS.brush + '. Touche à nouveau la couleur pour revenir au mode « chaque toucher change la couleur ».' : 'Choisis une couleur puis touche les cases, ou touche une case pour faire tourner sa couleur : gris, rose, vert, orange.') + ' Tu peux ainsi élargir ta range au cas par cas. La suite face à une relance vaut pour tout le groupe de places (UTG à MP ; LJ à CO ; bouton ; petite blinde).' : 'Touchez une case pour changer son action.') + '</span>' : '') + '</div>';
+    if (prof === 'perso' && plr && plr.testDone) ed += '<div class="row"><button class="btn" data-act="toggleEdit">' + (RS.edit ? 'Terminer la modification' : 'Modifier cette range') + '</button>' + (RS.edit && plan3 ? '<div class="brush">' + [['gris', 'Gris', CSSVAR['a-fold']], ['bleu', 'Bleu', '#a9d2f7'], ['vert', 'Vert', '#63e083'], ['rouge', 'Rouge', '#c62828']].map(function (b) { return '<button class="' + (RS.brush === b[0] ? 'on' : '') + '" data-act="rsBrush" data-v="' + b[0] + '"><i style="background:' + b[2] + '"></i>' + b[1] + '</button>'; }).join('') + '</div>' : '') + (RS.edit ? '<span class="muted small">' + (plan3 ? (RS.brush ? 'Pinceau ' + RS.brush + ' : touche les cases à mettre en ' + RS.brush + '. Touche à nouveau la couleur pour revenir au mode « chaque toucher change la couleur ».' : 'Choisis une couleur puis touche les cases, ou touche une case pour faire tourner sa couleur : gris, rose, vert, orange.') + ' Tu peux ainsi élargir ta range au cas par cas. La suite face à une relance vaut pour tout le groupe de places (UTG à MP ; LJ à CO ; bouton ; petite blinde).' : 'Touchez une case pour changer son action.') + '</span>' : '') + '</div>';
     if (plr && RS.profile === 'perso' && plr.persoProp && propCount(plr)) ed = '<div class="prop-bar"><div><b>Le test de profil te propose ' + propCount(plr) + ' changement' + (propCount(plr) > 1 ? 's' : '') + '</b>' + (pmap ? ' (' + Object.keys(pmap).length + ' sur cette grille, entouré' + (Object.keys(pmap).length > 1 ? 's' : '') + ' de pointillés bleus)' : ' (aucun sur cette grille)') + '. Ta range ne change que si tu acceptes : touche une case entourée pour accepter son changement.</div><div class="row"><button class="btn" data-act="propAll">Tout accepter</button><button class="btn" data-act="propNone">Tout refuser</button></div></div>' + ed;
     out = out.replace('@@EDIT@@', ed);
     if (PC_FULL && !window.PA_RANGEWIN) out += '<button class="btn block" data-act="rwOpen">🪟 Ouvrir Ma range dans une fenêtre à part</button>';
@@ -394,6 +411,16 @@
     if (prof !== 'nit' && prof !== 'tag' && (s.type === 'def')) out += '<p class="muted small">Ranges construites à partir du livre ; vérification au solveur prévue.</p>';
     return out;
   }
+  // bataille des blindes : le pourquoi de chaque grille
+  function bvbWhy(node, band) {
+    var T = {
+      sb: { deep: 'Petite blinde, 30 BB et plus : tu complètes presque tout (78 %), tu relances à 3 BB environ une main sur cinq (18 % : TT et mieux, les as assortis moyens, beaucoup de rois et de dames), tu jettes seulement les 4 pires mains (6-2 à 3-2 dépareillés). Compléter coûte 0,5 BB pour un pot de 3 BB.', mid: 'Petite blinde, 15 à 30 BB : plus de petite relance. Tapis (24 %) avec les mains qui gagnent souvent à tapis mais jouent mal après le flop (as dépareillés, rois et dames moyens, connecteurs assortis) ; complète le reste (68 %), y compris tes grosses paires pour piéger ; jette les pires mains (8 %).', push: 'Petite blinde, moins de 15 BB : tapis avec plus de la moitié des mains (54 %) ; complète AA et QQ à 77 pour piéger, et les mains moyennes qui gagnent trop peu à tapis (38 %) ; jette les petites mains dépareillées (8 %).' },
+      limp: { deep: 'Grosse blinde face au limp de la SB, 30 BB et plus : relance à 4 BB avec 37 % des mains (tous les as, toutes les paires, les bons rois et dames, quelques bluffs), checke le reste. Tu as la position : tes mains moyennes voient le flop gratuitement.', mid: 'Grosse blinde face au limp, 15 à 30 BB : relance à 3 BB (20 %) ou fais tapis (25 %), checke le reste (55 %).', push: 'Grosse blinde face au limp, moins de 15 BB : fais tapis avec 4 mains sur 5 ; checke seulement les petites mains dépareillées (valet, dix, neuf ou huit avec une petite carte).' },
+      raise: { deep: 'Grosse blinde face à la relance de la SB (3 BB) : avec l’ante, tu paies 2 BB pour un pot de 7 BB, il te faut moins de 30 % d’équité. Défends presque tout (96 %) ; 3-bet à 9 BB environ avec 13 % des mains.', mid: 'Grosse blinde face à une petite relance de la SB, 15 à 30 BB : paie très large, fais tapis avec 22 % des mains (paires, as, gros rois). Avec la grille du club, la SB ne relance plus petit à ce tapis : cette grille sert contre un adversaire qui le fait.', push: 'Moins de 15 BB : la SB du club ne relance pas petit, elle fait tapis ou complète. Grille indicative contre un adversaire qui relance petit.' },
+      shove: { deep: 'À 30 BB et plus, la SB ne fait presque jamais tapis : paie seulement avec 77 et mieux, AT assorti, AJ et mieux, et KQ assorti. Grille indicative.', mid: 'Grosse blinde face au tapis de la SB, 15 à 30 BB : paie un quart des mains (25 % : paires, as, gros rois et dames).', push: 'Grosse blinde face au tapis de la SB, moins de 15 BB : paie presque une main sur deux (45 %).' }
+    };
+    return (T[node] || T.sb)[band] || '';
+  }
   // pourquoi la défense de grosse blinde change selon l'ouvreur
   function bbDefWhy(s) {
     var t = [];
@@ -408,6 +435,7 @@
   }
   function vsTxt(s) { return PA.vsOn(s) ? ' (' + [s.vp && s.vp !== 'std' ? 'ouvreur ' + PA.VS_PROF[s.vp].name.toLowerCase() : '', s.sz && s.sz !== 2.5 ? 'relance à ' + (s.sz === 3 ? '3 BB ou plus' : '2 BB') : ''].filter(Boolean).join(', ') + ')' : ''; }
   function describeSit(s) {
+    if (s.bvb) return { open: 'en petite blinde, tout le monde s’est couché, à ' + s.bb + ' BB', iso: 'en grosse blinde, la petite blinde complète, à ' + s.bb + ' BB', def: 'en grosse blinde, la petite blinde relance à 3 BB, à ' + s.bb + ' BB', callshove: 'en grosse blinde face au tapis de la petite blinde, à ' + s.bb + ' BB' }[s.type];
     if (s.bubble) { var s1 = {}, k1; for (k1 in s) if (k1 !== 'bubble') s1[k1] = s[k1]; return describeSit(s1) + ' (bulle, ' + PA.BUBBLE_NAME[s.bubble] + ')'; }
     if (s.hu) return s.type === 'push' ? 'en heads-up au bouton (petite blinde) à ' + PA.nearestPush(s.bb) + ' BB' : 'en heads-up en grosse blinde, face au tapis du bouton à ' + PA.nearestPush(s.bb) + ' BB';
     if (s.type === 'open') { var first = s.pos === 'UTG' ? 'premier à parler' : 'personne n’a ouvert avant toi'; return PA.depthKey(s.bb) === 'push' ? 'en ' + s.pos + ' à ' + PA.nearestPush(s.bb) + ' BB, ' + first : 'en ' + s.pos + ', ' + first; }
@@ -518,7 +546,8 @@
       lnkT('planquiz', 'Plan de jeu', 'Ouvrir, 3-bet ou payer… puis la suite si on te sur-relance.'),
       sitT('push', 'Tapis ou fold', 'Moins de 20 BB, tout le monde s’est couché jusqu’à toi.'),
       sitT('callshove', 'Payer un tapis', 'Un adversaire pousse : payer ou se coucher ?'),
-      sitT('hu', 'Tapis ou fold en heads-up', 'Un contre un, moins de 15 BB.')]);
+      sitT('hu', 'Tapis ou fold en heads-up', 'Un contre un, moins de 15 BB.'),
+      sitT('bvb', 'Bataille des blindes', 'Petite blinde contre grosse blinde, limp autorisé.')]);
   }
   function apresFlopHubView() {
     return hubView('Après le flop', [
@@ -574,6 +603,7 @@
       '<button class="tile" data-act="startSit" data-v="callshove"><b>Payer un tapis</b><span>Un adversaire pousse : payer ou se coucher ?</span></button>' +
       '<button class="tile" data-act="startSit" data-v="hu"><b>Tapis ou fold en heads-up</b><span>Un contre un, moins de 15 BB : pousser au bouton, payer en grosse blinde.</span></button>' +
       '<button class="tile" data-act="startSit" data-v="iso"><b>Isoler un limper</b><span>Un joueur limpe devant toi : isoler, sur-limper ou se coucher, selon ta position.</span></button>' +
+      '<button class="tile" data-act="startSit" data-v="bvb"><b>Bataille des blindes</b><span>Petite blinde contre grosse blinde, limp autorisé : compléter, relancer, tapis, et les réponses de la grosse blinde.</span></button>' +
       '<button class="tile" data-act="startSit" data-v="squeeze"><b>Squeezer</b><span>Une relance et un payeur devant toi : squeeze, payer ou se coucher, selon ta position.</span></button>' +
       '<button class="tile" data-act="startSit" data-v="vs3bet"><b>Face au 3-bet</b><span>Tu as ouvert, on te relance.</span></button>' +
       '<a class="tile" href="#taille"><b>Quelle taille au flop ?</b><span>Check, petit, la moitié ou gros : les tailles du club selon le board, ta main et le nombre d’adversaires.</span></a>' +
@@ -624,7 +654,7 @@
     if (mode === 'seance') {
       var due = PA.srsDue(p).slice(0, 8);
       due.forEach(function (d) { var q = PA.makeQuestion(prof, { sit: d.q.sit, hand: d.q.hand }); q.review = true; qs.push(q); });
-      var notionKinds = { iso: 'iso', squeeze: 'squeeze', bulle: 'bulle', open_early: 'open', open_mid: 'open', open_late: 'open', open_sb: 'open', bb_def: 'def', cold: 'def', vs3bet: 'vs3bet', push: 'push', callshove: 'callshove', mid: 'open' };
+      var notionKinds = { bvb: 'bvb', iso: 'iso', squeeze: 'squeeze', bulle: 'bulle', open_early: 'open', open_mid: 'open', open_late: 'open', open_sb: 'open', bb_def: 'def', cold: 'def', vs3bet: 'vs3bet', push: 'push', callshove: 'callshove', mid: 'open' };
       if (window.PA_SIT) window.PA_SIT.kinds.forEach(function (k) { notionKinds[k] = k; });
       var ns = Object.keys(notionKinds).map(function (n) { var st = PA.notionState(p, n); return [n, st.r + (st.n < 3 ? -150 : 0) + Math.random() * 120]; }).sort(function (a, b) { return a[1] - b[1]; });
       var k = 0;
@@ -688,11 +718,11 @@
     var acted = POS.slice(0, POS.indexOf(heroPos) < 0 ? 0 : POS.indexOf(heroPos));
     if (s.type === 'open' || s.type === 'push') { acted.forEach(function (p) { if (p !== 'SB' && p !== 'BB') folded[p] = 1; }); }
     if (s.type === 'def') { var os = PA.openBB(s.opener, s.bb, s); bets[s.opener] = os; acted.forEach(function (p) { if (p !== s.opener && p !== 'SB' && p !== 'BB') folded[p] = 1; }); if (heroPos === 'BB' && s.opener !== 'SB') folded.SB = 1; }
-    if (s.type === 'iso') { bets[s.opener] = 1; acted.forEach(function (p) { if (p !== s.opener && p !== 'SB' && p !== 'BB') folded[p] = 1; }); if (heroPos === 'BB') folded.SB = 1; }
+    if (s.type === 'iso') { bets[s.opener] = 1; acted.forEach(function (p) { if (p !== s.opener && p !== 'SB' && p !== 'BB') folded[p] = 1; }); if (heroPos === 'BB' && s.opener !== 'SB') folded.SB = 1; }
     if (s.type === 'squeeze') { var o2 = PA.openBB(s.opener, s.bb); bets[s.opener] = o2; bets[s.caller] = o2; acted.forEach(function (p) { if (p !== s.opener && p !== s.caller && p !== 'SB' && p !== 'BB') folded[p] = 1; }); if (heroPos === 'BB') folded.SB = 1; }
-    if (s.type === 'callshove') { bets[s.opener] = PA.nearestPush(s.bb); allin[s.opener] = 1; POS.forEach(function (p) { if (p !== s.opener && p !== heroPos && !(p === 'BB' && heroPos !== 'BB') && !(p === 'SB' && heroPos === 'SB')) { if (POS.indexOf(p) < POS.indexOf(s.opener) || (POS.indexOf(p) > POS.indexOf(s.opener) && POS.indexOf(p) < POS.indexOf(heroPos))) folded[p] = 1; } }); }
+    if (s.type === 'callshove') { bets[s.opener] = s.bvb ? s.bb : PA.nearestPush(s.bb); allin[s.opener] = 1; POS.forEach(function (p) { if (p !== s.opener && p !== heroPos && !(p === 'BB' && heroPos !== 'BB') && !(p === 'SB' && heroPos === 'SB')) { if (POS.indexOf(p) < POS.indexOf(s.opener) || (POS.indexOf(p) > POS.indexOf(s.opener) && POS.indexOf(p) < POS.indexOf(heroPos))) folded[p] = 1; } }); }
     if (s.type === 'vs3bet') { var sz3 = s.scen === 'ip' ? 11 : 8; var o3 = PA.openBB(heroPos, 100); sz3 = Math.round(o3 * (s.scen === 'ip' ? 4.4 : s.scen === 'bvb' ? 3 : 3.2) * 2) / 2; bets[heroPos] = o3; bets[s.opener] = sz3; POS.forEach(function (p) { if (p !== heroPos && p !== s.opener && p !== 'BB' && p !== 'SB') folded[p] = 1; }); if (s.opener !== 'SB' && heroPos !== 'SB') folded.SB = 1; }
-    var ante = PA.depthKey(bb) !== 'deep' || s.type === 'iso' || s.type === 'squeeze' ? 1 : 0;
+    var ante = PA.depthKey(bb) !== 'deep' || s.type === 'iso' || s.type === 'squeeze' || s.bvb ? 1 : 0;
     var pot = 0; Object.keys(bets).forEach(function (k) { pot += bets[k]; });
     var h = '<div class="felt">';
     for (var k = 0; k < 9; k++) {
@@ -711,7 +741,8 @@
   }
   function questionText(q, t) {
     var s = q.sit, txt;
-    if (s.hu) txt = s.type === 'push' ? 'Heads-up : tu es au <b>bouton</b> (petite blinde), tu parles en premier.' : 'Heads-up : tu es en <b>grosse blinde</b>. Le bouton fait tapis pour ' + PA.fmt(PA.nearestPush(s.bb) * t.BB) + ' (' + PA.nearestPush(s.bb) + ' BB).';
+    if (s.bvb) txt = 'Bataille des blindes. ' + { open: 'Tu es en <b>petite blinde</b> : tout le monde s’est couché jusqu’à toi, il ne reste que la grosse blinde. Le limp (compléter) est autorisé.', iso: 'Tu es en <b>grosse blinde</b>. Tout le monde s’est couché, la <b>petite blinde complète</b> (limp). Tu peux checker gratuitement.', def: 'Tu es en <b>grosse blinde</b>. Tout le monde s’est couché, la <b>petite blinde relance à 3 BB</b>.', callshove: 'Tu es en <b>grosse blinde</b>. Tout le monde s’est couché, la <b>petite blinde fait tapis</b> (' + s.bb + ' BB).' }[s.type];
+    else if (s.hu) txt = s.type === 'push' ? 'Heads-up : tu es au <b>bouton</b> (petite blinde), tu parles en premier.' : 'Heads-up : tu es en <b>grosse blinde</b>. Le bouton fait tapis pour ' + PA.fmt(PA.nearestPush(s.bb) * t.BB) + ' (' + PA.nearestPush(s.bb) + ' BB).';
     else if (s.type === 'open' || s.type === 'push') txt = 'Tu es en <b>' + PA.POS_LABEL[s.pos] + '</b>. ' + (s.pos === 'UTG' ? 'Tu parles en premier.' : 'Les joueurs avant toi se sont couchés.');
     else if (s.type === 'def') txt = 'Tu es en <b>' + PA.POS_LABEL[s.pos] + '</b>. <b>' + s.opener + '</b> relance à ' + PA.fmt(t.bets[s.opener] * t.BB) + ' (' + String(t.bets[s.opener]).replace('.', ',') + ' BB), les autres se couchent.' + (s.vp && PA.vsOn(s) ? ' C’est un joueur <b>' + PA.VS_PROF[s.vp].name.toLowerCase() + '</b>' + { serre: ' : il ouvre peu de mains.', large: ' : il ouvre beaucoup de mains.', mani: ' : il relance presque tout.' }[s.vp] : '');
     else if (s.type === 'iso') txt = 'Tu es en <b>' + PA.POS_LABEL[s.pos] + '</b>. <b>' + s.opener + '</b> limpe (il paie juste la grosse blinde), les autres se couchent.' + (s.pos === 'BB' ? ' Tu peux checker gratuitement.' : '');
@@ -724,6 +755,7 @@
   function oddsHelp(q) {
     var s = q.sit;
     if (s.type !== 'callshove') return '';
+    if (s.bvb) { var cB = s.bb - 1, pB = 2 * s.bb + 1; return '<div class="small muted">Rappel : tu paies ' + cB + ' BB pour un pot final de ' + pB + ' BB (avec l’ante) → il te faut <b>' + Math.round(cB / pB * 100) + ' %</b> d’équité.</div>'; }
     var S = PA.nearestPush(s.bb), b = s.pos === 'BB' ? 1 : (s.pos === 'SB' ? 0.5 : 0);
     var dead = 1.125 + (s.pos !== 'SB' && s.opener !== 'SB' ? 0.5 : 0) + (s.pos !== 'BB' && s.opener !== 'BB' ? 1 : 0);
     var call = S - b, pot = S + b + dead + call;
@@ -758,6 +790,10 @@
     return shell('entrainer', '<div class="stack">' + body + '</div>', true);
   }
   function explain(q, prof) {
+    if (q.sit.bvb) {
+      var sb = q.sit, nd = sb.type === 'open' ? 'sb' : (sb.type === 'iso' ? 'limp' : (sb.type === 'def' ? 'raise' : 'shove')), fr = PA.bvbFreq(sb, q.hand, q.answer);
+      return bvbWhy(nd, PA.bvbBand(sb.bb)) + (fr && fr < 100 ? ' Pour ' + q.hand + ', le solveur joue « ' + actName(q.answer, sb) + ' » ' + fr + ' % du temps.' : '') + ' Chapitre 51.';
+    }
     if (q.sit.bubble) {
       var s0 = {}, k0; for (k0 in q.sit) if (k0 !== 'bubble') s0[k0] = q.sit[k0];
       var nb = PA.chart(prof, s0)[q.hand], bu = PA.chart(prof, q.sit)[q.hand];
@@ -1074,6 +1110,7 @@
         dz.innerHTML = '<div style="max-width:420px;margin:0 16px"><span class="disp" style="display:block;font-size:64px;line-height:1">' + (v === 'TT' ? '10-10' : v.replace(/T/g, '10')) + '</span><span class="pill" style="display:inline-block;margin:14px 0;font-size:17px;background:' + L.color[0] + ';color:' + L.color[1] + '">' + L.text + '</span><p style="font-size:18px;line-height:1.5;text-align:left;margin:0">' + window.PA_PLAN.detail(v) + '</p><button class="btn" style="margin-top:16px">Fermer</button></div>';
         dz.addEventListener('click', function () { dz.remove(); }); document.body.appendChild(dz); break;
       }
+      case 'rsBvb': RS[t.getAttribute('data-k')] = v; RS.hero = null; rerenderRange(); break;
       case 'rsType': if (v === 'bbdef' && RS.type !== 'bbdef') RS.opener = 'BTN'; RS.type = v; if (v === 'callshove' && PA.PUSH_DEPTHS.indexOf(RS.bb) < 0) RS.bb = 10; rerenderRange(); break;
       case 'rsDepth': RS.depth = v; rerenderRange(); break;
       case 'rsBB': RS.bb = parseInt(v, 10); rerenderRange(); break;
@@ -1101,8 +1138,8 @@
       case 'print': window.print(); break;
       case 'seance': startDrill('seance', {}, 'Séance du jour'); render(); break;
       case 'wkGo': {
-        var SITK = { iso: 'iso', squeeze: 'squeeze', bulle: 'bulle', vs3bet: 'vs3bet', push: 'push', callshove: 'callshove', icm: 'icm', pko: 'pko', hu: 'hu', outs: 'outs' };
-        var LBL = { iso: 'Isoler un limper', squeeze: 'Squeezer', bulle: 'Jouer la bulle', vs3bet: 'Face au 3-bet', push: 'Tapis ou fold', callshove: 'Payer un tapis', icm: 'Bulle et ICM', pko: 'PKO et Space KO', hu: 'Tapis ou fold en heads-up', outs: 'Outs et cote' };
+        var SITK = { bvb: 'bvb', iso: 'iso', squeeze: 'squeeze', bulle: 'bulle', vs3bet: 'vs3bet', push: 'push', callshove: 'callshove', icm: 'icm', pko: 'pko', hu: 'hu', outs: 'outs' };
+        var LBL = { bvb: 'Bataille des blindes', iso: 'Isoler un limper', squeeze: 'Squeezer', bulle: 'Jouer la bulle', vs3bet: 'Face au 3-bet', push: 'Tapis ou fold', callshove: 'Payer un tapis', icm: 'Bulle et ICM', pko: 'PKO et Space KO', hu: 'Tapis ou fold en heads-up', outs: 'Outs et cote' };
         if (v === 'postflop') { location.hash = '#apresflop' + (window.PA_SOLVER && window.PA_SOLVER.missCount() ? '?revoir' : ''); break; }
         if (SITK[v]) { startDrill('sit', { kind: SITK[v], n: 15, chrono: p.settings.chrono }, LBL[v] + ' · plan de la semaine'); render(); break; }
         var PO = { open_early: ['open', 'MP', 'deep'], open_mid: ['open', 'HJ', 'deep'], open_late: ['open', 'BTN', 'deep'], open_sb: ['open', 'SB', 'deep'], bb_def: ['def', 'all', 'deep'], cold: ['def', 'all', 'deep'], mid: ['mix', 'all', 'mid'] }[v] || ['mix', 'all', 'deep'];
@@ -1110,7 +1147,7 @@
       }
       case 'pf': { var k = t.getAttribute('data-k'); PF[k] = k === 'n' ? parseInt(v, 10) : (k === 'chrono' ? v === 'true' : v); render(); break; }
       case 'startPreflop': startDrill('preflop', { kind: PF.kind, pos: PF.pos, depth: PF.depth, n: PF.n, chrono: PF.chrono }, 'Préflop'); render(); break;
-      case 'startSit': startDrill('sit', { kind: v, n: 20, chrono: p.settings.chrono }, { iso: 'Isoler un limper', squeeze: 'Squeezer', bulle: 'Jouer la bulle', push: 'Tapis ou fold', hu: 'Tapis ou fold en heads-up', callshove: 'Payer un tapis', vs3bet: 'Face au 3-bet', icm: 'Bulle et ICM', pko: 'PKO et Space KO', outs: 'Outs et cote' }[v]); render(); break;
+      case 'startSit': startDrill('sit', { kind: v, n: 20, chrono: p.settings.chrono }, { iso: 'Isoler un limper', squeeze: 'Squeezer', bulle: 'Jouer la bulle', push: 'Tapis ou fold', hu: 'Tapis ou fold en heads-up', bvb: 'Bataille des blindes', callshove: 'Payer un tapis', vs3bet: 'Face au 3-bet', icm: 'Bulle et ICM', pko: 'PKO et Space KO', outs: 'Outs et cote' }[v]); render(); break;
       case 'answer': answer(v); break;
       case 'next': ui.drill.i++; ui.drill.fb = null; render(); break;
       case 'quitDrill': clearInterval(timerH); ui.drill = null; go('entrainer'); break;
@@ -1138,7 +1175,7 @@
   function plan3Txt(s, a, h) {
     if (!s || s.type !== 'open' || a !== 'raise' || PA.depthKey(s.bb) !== 'deep' || s.bubble) return '';
     var sc = ['UTG', 'UTG+1', 'MP'].indexOf(s.pos) >= 0 ? 'early' : (s.pos === 'BTN' ? 'ip' : (s.pos === 'SB' ? 'bvb' : 'oop')), v = PA.chart(RS.profile, { type: 'vs3bet', scen: sc, bb: 100 })[h];
-    var k = v === 'fourbet' || v === 'allin' ? ['#f4a15d', '#1a1400', 'Si on te relance : 4-bet ou tapis'] : (v === 'call' ? ['#63e083', '#06280f', 'Si on te relance : payer'] : ['#f59aa2', '#3a0a10', 'Si on te relance : se coucher']);
+    var k = v === 'fourbet' || v === 'allin' ? ['#c62828', '#ffffff', 'Si on te relance : 4-bet ou tapis'] : (v === 'call' ? ['#63e083', '#06280f', 'Si on te relance : payer'] : ['#a9d2f7', '#0a2340', 'Si on te relance : se coucher']);
     return '<div style="margin:0 0 12px"><span class="pill" style="font-size:17px;background:' + k[0] + ';color:' + k[1] + '">' + k[2] + '</span></div>';
   }
   function zoomCell(h) {
@@ -1159,9 +1196,9 @@
     var cycle = s.type === 'open' ? (PA.depthKey(s.bb) === 'push' ? ['fold', 'allin'] : ['fold', 'raise']) : (s.type === 'vs3bet' ? ['fold', 'call', 'fourbet'] : (s.type === 'callshove' ? ['fold', 'call'] : ['fold', 'call', 'raise']));
     var cur = PA.chart('perso', s)[h], nx = cycle[(cycle.indexOf(cur) + 1) % cycle.length];
     if (s.type === 'open' && PA.depthKey(s.bb) === 'deep' && !s.bubble) {
-      // ouverture à 40 BB et plus : gris → rose (ouvrir, se coucher si relance) → vert (payer) → orange (4-bet ou tapis) → gris
+      // ouverture à 40 BB et plus : gris → bleu (ouvrir, se coucher si relance) → vert (payer) → rouge (4-bet ou tapis) → gris
       var sc = ['UTG', 'UTG+1', 'MP'].indexOf(s.pos) >= 0 ? 'early' : (s.pos === 'BTN' ? 'ip' : (s.pos === 'SB' ? 'bvb' : 'oop')), s3 = { type: 'vs3bet', scen: sc, bb: 100 }, k3 = PA.sitKey(s3);
-      var v = PA.chart('perso', s3)[h], st = cur !== 'raise' ? 0 : (v === 'call' ? 2 : (v === 'fourbet' || v === 'allin' ? 3 : 1)), n2 = RS.brush ? ['gris', 'rose', 'vert', 'orange'].indexOf(RS.brush) : (st + 1) % 4;
+      var v = PA.chart('perso', s3)[h], st = cur !== 'raise' ? 0 : (v === 'call' ? 2 : (v === 'fourbet' || v === 'allin' ? 3 : 1)), n2 = RS.brush ? ['gris', 'bleu', 'vert', 'rouge'].indexOf(RS.brush) : (st + 1) % 4;
       p.perso[key] = p.perso[key] || {}; p.perso[key][h] = n2 === 0 ? 'fold' : 'raise';
       if (n2 > 0) { p.perso[k3] = p.perso[k3] || {}; p.perso[k3][h] = ['', 'fold', 'call', 'fourbet'][n2]; }
       PA.save(); rerenderRange(); return;
