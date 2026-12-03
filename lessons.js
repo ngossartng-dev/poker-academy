@@ -924,6 +924,16 @@
           { c: 'rouge', k: 'Valeur', t: 'Grosses paires, AK, AQ', p: 'Et AJs contre le bouton. Tu veux être payé par moins bien.' },
           { c: 'orange', k: 'Bluff', t: 'A5s à A2s', p: 'L’as bloque ses AA, AK, AQ. Payé, tu as encore des couleurs et des quintes.' },
           { c: 'or', k: 'Taille', t: '4 fois l’ouverture', p: 'Hors de position, on relance plus gros : contre 2,5 BB, 10 à 11 BB ; contre 2 BB, 8 à 9 BB.' }] }] },
+      { ask: 'Et s’il me répond par un 4-bet ?', h: 'Préparer sa réponse au 4-bet',
+        lead: 'Avant de sur-relancer, tu sais déjà ce que tu feras s’il te fait tapis : chaque main de 3-bet est rouge ou bleue.',
+        fig: [{ t: 'steps', items: ['Grosse blinde : 1re mise', 'Ouverture : 2e', 'Ta sur-relance : 3-bet', 'Sa réponse : 4-bet'] },
+          { t: 'cards', items: [
+            { c: 'rouge', k: 'Rouge', t: '3-bet, puis tapis ou payer son tapis', p: 'QQ et mieux, JJ, AK. Contre son 4-bet à tapis à 40 BB, il te faut 39 % : elles l’ont (JJ 44 %, AKo 43 % contre la range de 4-bet du club).' },
+            { c: 'bleu', k: 'Bleu', t: '3-bet, puis se coucher face au 4-bet', p: 'Tes bluffs (A5s à A2s, K9s) et les mains moyennes (AJ, KQ, 99 à 77). Ton 3-bet a déjà gagné chaque fois qu’il s’est couché, environ 7 fois sur 10.' },
+            { c: 'vert', k: 'Vert', t: 'Payer l’ouverture', p: 'Tout le reste de ta défense : tu vois le flop avec une bonne cote.' }] },
+          { t: 'img', src: 'img/fig-def-bbdeep-btn.svg', alt: 'Défense de la grosse blinde face à une ouverture du bouton, 40 BB et plus' }],
+        after: ['La grille ci-dessus : le bouton ouvre, tu as 40 BB et plus. Rouge, bleu et vert, plus le point jaune : 1010, 99 à 77 et AQ paient aussi son tapis contre un joueur qui 4-bet large (là, 1010 a 48 % et AQs 45 %). Les cinq grilles, une par ouvreur, sont dans Ma range › « Défendre ma BB » et sur la fiche « Défense et réponse au 3-bet ».', 'À 60 BB, il te faut 43 % : contre la range du club, seuls QQ et mieux, JJ et AKs paient, AKo est à la limite.'],
+        warn: 'Sur-relancer AJo depuis la grosse blinde, puis payer son tapis « parce que j’ai déjà mis 8 BB » : contre la range de 4-bet du club, AJo n’a que 28 %.' },
       { ask: 'Est-ce que je défends pareil contre tout le monde ?', h: 'Adapter la défense à l’ouvreur',
         lead: 'La position de l’ouvreur donne une première idée de sa range ; son profil la corrige.',
         fig: [{ t: 'cards', items: [
@@ -950,8 +960,10 @@
           { sit: 'Le CO ouvre · tu as 30 BB', hand: 'QJs', steps: ['Sous 40 BB : pas de défense au club', 'QJs n’est pas assez forte pour un tapis'], ans: 'Se coucher', c: 'gris' }] }] }
     ],
     mistake: 'Se coucher en grosse blinde face à une ouverture minimum du bouton avec des mains comme K9o ou J8s : la cote est trop bonne.',
-    retain: ['Équité requise en grosse blinde : (X – 1) ÷ (2X + 0,5) ; avec l’ante face à 2 BB, 18 % seulement.', 'Défends plus contre les places tardives : environ la moitié des mains contre le bouton.', '3-bet à environ 4 fois l’ouverture, avec la valeur et A5s-A2s en bluff.', 'Adapte-toi : moins contre un serré, plus contre un large, que de la valeur contre un maniaque.', 'Au club, les blindes ne se défendent qu’à 40 BB et plus, pour l’instant.'],
+    retain: ['Équité requise en grosse blinde : (X – 1) ÷ (2X + 0,5) ; avec l’ante face à 2 BB, 18 % seulement.', 'Défends plus contre les places tardives : environ la moitié des mains contre le bouton.', '3-bet à environ 4 fois l’ouverture, avec la valeur et A5s-A2s en bluff.', 'Adapte-toi : moins contre un serré, plus contre un large, que de la valeur contre un maniaque.', 'Au club, les blindes ne se défendent qu’à 40 BB et plus, pour l’instant.', 'Avant de 3-bet, ta réponse au 4-bet est décidée : rouge (QQ+, JJ, AK) paie le tapis, bleu (bluffs et mains moyennes) se couche.'],
     quiz: [
+      { q: 'Tu as 3-bet A4s depuis la grosse blinde, le bouton fait tapis (40 BB). Tu…', o: ['paies, j’ai déjà mis 8 BB', 'te couches : c’est une main bleue', 'relances', 'paies seulement si c’est assorti'], a: 1, why: 'A4s est un bluff : il a fait son travail toutes les fois où l’ouvreur s’est couché.' },
+      { q: 'En grosse blinde, ta relance sur une ouverture s’appelle…', o: ['un 2-bet', 'un 3-bet', 'un 4-bet', 'un squeeze'], a: 1, why: 'Grosse blinde = 1re mise, ouverture = 2e, ta relance = 3e : un 3-bet. Le 4-bet, c’est sa réponse.' },
       { q: 'Ouverture à 2,5 BB, tu es en grosse blinde sans ante. Équité requise ?', o: ['18 %', '22 %', '27 %', '35 %'], a: 2, why: '(2,5 – 1) ÷ (5 + 0,5) = 27 %.' },
       { q: 'Ouverture à 2 BB, avec l’ante de grosse blinde. Équité requise ?', o: ['18 %', '22 %', '27 %', '31 %'], a: 0, why: 'Tu paies 1 pour un pot de 5,5 : 18 %.' },
       { q: 'Face à une ouverture minimum (2 BB), tu défends…', o: ['plus serré', 'plus large', 'pareil', 'jamais'], a: 1, why: 'Le prix est plus bas.' },
@@ -1000,6 +1012,14 @@
             { sit: 'Tu ouvres au MP, le CO te 3-bet', hand: 'QQ', steps: ['Case rouge', 'Domine sa range de valeur et ses bluffs'], ans: '4-bet ou tapis', c: 'rouge' }] }],
         after: ['Variantes du club : certains jouent 1010 en vert ou 99 en rouge. Tu peux changer ces cases dans ton profil Perso. En petite blinde contre la grosse blinde, voir le chapitre 6.'],
         warn: 'Payer un 3-bet hors de position avec AJo ou KQo : dominées par sa range de valeur, elles perdent de gros pots.' },
+      { ask: 'Et au bouton, quand la grosse blinde me 3-bet ?', h: 'Au bouton, face au 3-bet de la grosse blinde',
+        lead: 'À 40 BB et plus, ton 4-bet est un tapis ; sous 40 BB, c’est elle qui fait tapis, et tu paies ou tu te couches.',
+        fig: [{ t: 'img', src: 'img/fig-def-btndeep.svg', alt: 'Au bouton face au 3-bet de la grosse blinde, 40 BB et plus' },
+          { t: 'cards', items: [
+            { c: 'rouge', k: '40 BB et plus', t: '4-bet = tapis', p: '1010 et mieux, AK, AQs. Et contre une grosse blinde qui 3-bet large (point jaune) : 99 à 77, AJs, KQs, AQo, A5s et A4s.' },
+            { c: 'vert', k: '40 BB et plus', t: 'Payer son 3-bet', p: '99, AJs, A10s, KQs, KJs, K10s, QJs, Q10s, J10s, AQo : tu joueras en position.' },
+            { c: 'bleu', k: 'Moins de 40 BB', t: 'Elle fait tapis : paie 77+, AJs+, AQo+', p: 'À 25 BB, il te faut environ 45 % : 77 et AJo sont pile à la limite. À 30 BB, 77 se couche aussi.' }] }],
+        p: ['Ton ouverture au bouton reste celle de la range du club (43 % des mains, 35 % entre 20 et 40 BB). Face au 3-bet, tu en jettes environ huit sur dix : la théorie en jette sept sur dix, le club un peu plus, parce que la plupart des 3-bets de grosse blinde y sont de la valeur.'] },
       { ask: 'Pourquoi payer plus en position ?', h: 'La position te rend de l’équité',
         lead: 'En position, ta main gagne plus souvent qu’hors de position, à cartes égales.',
         p: ['En position, tu vois ce que fait l’adversaire avant de décider à chaque tour : tu réalises une plus grande part de ton équité (tes chances théoriques). Hors de position, tu dois deviner, tu te couches plus souvent sur ses mises, et la même main gagne moins. C’est pour cela qu’on paie plus de 3-bets en position qu’hors de position.'] },

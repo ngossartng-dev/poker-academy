@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.75.0';
+  var VERSION = '2.76.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -380,6 +380,19 @@
         '<div><i style="background:' + PC.call.bg + '"></i><span><b>Vert</b> : tu ouvres, et si on te relance tu paies. <small>' + pc3(cnt3.call) + '</small></span></div>' +
         '<div><i style="background:' + PC.fold.bg + '"></i><span><b>Bleu</b> : tu ouvres, et si on te relance tu te couches. <small>' + pc3(cnt3.fold) + '</small></span></div>' +
         '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches sans ouvrir.</span></div></div>';
+      if (s.pos === 'BTN' || s.pos === 'CO') out += '<div class="small muted">Contre une grosse blinde qui 3-bet large, 9-9 à 7-7, AJs, KQs, AQo, A5s et A4s passent à tapis (4-bet). Fiche « Défense et réponse au 3-bet », chapitre 10.</div>';
+      if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
+    } else if (s.type === 'def' && s.pos === 'BB' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb && !RS.edit) {
+      var REDB = ['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AKo'], DOTB = ['TT', '99', '88', '77', 'AQs', 'AQo'];
+      var PB = { red: { bg: '#c62828', fg: '#ffffff', lbl: '3-bet à 4 fois l’ouverture, puis tapis ou payer son tapis' }, blue: { bg: '#a9d2f7', fg: '#0a2340', lbl: '3-bet à 4 fois l’ouverture, puis se coucher face au 4-bet' }, green: { bg: '#63e083', fg: '#06280f', lbl: 'payer l’ouverture' } };
+      var cntB = { red: [], blue: [], green: [] }; plan3 = {};
+      PA.HANDS.forEach(function (h) { var a = cm[h]; if (a === 'raise' || a === 'allin' || a === 'fourbet') { var k = REDB.indexOf(h) >= 0 ? 'red' : 'blue'; plan3[h] = PB[k]; cntB[k].push(h); } else if (a === 'call') { plan3[h] = PB.green; cntB.green.push(h); } else plan3[h] = a; });
+      var pcB = function (l) { return String(PA.pct(l)).replace('.', ',') + ' %'; };
+      out += '<div class="legend3"><div><i style="background:' + PB.red.bg + '"></i><span><b>Rouge</b> : 3-bet, et s’il te fait tapis (4-bet), tu paies. <small>' + pcB(cntB.red) + '</small></span></div>' +
+        '<div><i style="background:' + PB.blue.bg + '"></i><span><b>Bleu</b> : 3-bet, et face à son 4-bet, tu te couches. <small>' + pcB(cntB.blue) + '</small></span></div>' +
+        '<div><i style="background:' + PB.green.bg + '"></i><span><b>Vert</b> : tu paies l’ouverture. <small>' + pcB(cntB.green) + '</small></span></div>' +
+        '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches.</span></div></div>' +
+        '<div class="small muted">Contre un joueur qui 4-bet large, ' + DOTB.filter(function (h) { return cntB.blue.indexOf(h) >= 0; }).join(', ').replace(/T/g, '10') + ' paient aussi son tapis. Rappel : ta relance depuis la grosse blinde est un 3-bet ; le 4-bet, c’est sa réponse (<a href="#lecon-7">chapitre 7</a>).</div>';
       if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
     } else
     out += '<div class="legend">' + Object.keys(acts).sort().map(function (k) { return '<span><i style="background:' + CSSVAR[actColor(k, s.type)] + '"></i>' + actName(k, s) + '</span>'; }).join('') + '</div>';
