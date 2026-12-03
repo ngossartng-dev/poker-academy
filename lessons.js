@@ -295,698 +295,174 @@
   };
 
   L[16] = {
-    "minutes": 18,
-    "key": [
-      "Toute décision de paye se résume à comparer ton équité à l’équité requise par la cote.",
-      "Compter ses outs donne l’équité : environ 2 % par out pour une carte, 4 % pour deux cartes."
+    v2: true, plan: true, minutes: 18,
+    key: ['Toute décision de payer se résume à une comparaison : <b>ton équité</b> (tes chances de gagner) contre <b>l’équité requise</b> par la cote du pot.', 'Pour l’équité, compte tes outs : environ <b>2 % par out</b> pour une carte à venir, <b>4 %</b> pour deux cartes.'],
+    sections: [
+      { ask: 'C’est quoi un out ?', h: 'Compter ses outs',
+        lead: 'Un out, c’est une carte qui te donne probablement la meilleure main.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Tirage couleur', t: '9 outs', p: 'Il reste 9 cartes de ta couleur dans le paquet.' },
+          { c: 'vert', k: 'Quinte par les deux bouts', t: '8 outs', p: '8-7 sur 6-5-x : un 9 ou un 4, quatre de chaque.' },
+          { c: 'or', k: 'Deux cartes hautes', t: 'environ 6 outs', p: 'A-K sur 8-6-2 : un as ou un roi te donne la meilleure paire, en général.' },
+          { c: 'orange', k: 'Quinte ventrale', t: '4 outs', p: '9-8 sur J-7-2 : il te faut précisément un 10.' }] }],
+        warn: 'Compter les outs « sales » : une carte qui complète ton tirage mais donne une meilleure main à l’adversaire (la couleur qui complète aussi sa couleur plus haute) ne compte pas.' },
+      { ask: 'Comment passer des outs aux pourcentages ?', h: 'La règle du 2 et du 4',
+        lead: 'Une carte à venir : outs × 2. Deux cartes à venir, tapis engagé : outs × 4.',
+        fig: [{ t: 'bars', title: 'Toucher son tirage : chiffres exacts', max: 60, rows: [{ l: '4 outs', s: 'ventrale', v: 16.5, c: 'orange' }, { l: '8 outs', s: 'deux bouts', v: 31.5, c: 'or' }, { l: '9 outs', s: 'couleur', v: 35, c: 'or' }, { l: '12 outs', s: 'couleur + 2 hautes', v: 45, c: 'vert' }, { l: '15 outs', s: 'couleur + quinte', v: 54, c: 'vert' }], cap: 'Du flop à la river, si tu vois les deux cartes. Pour une seule carte, à peu près la moitié : 8,5 %, 17 %, 19 %, 25,5 %, 32 %.' }],
+        p: ['Avec 15 outs au flop, tu es <b>favori</b> contre une simple paire : c’est la main idéale pour faire tapis.'],
+        warn: '« D’ici la river » ne vaut que si tu vois les deux cartes. Si l’adversaire peut encore miser à la turn, compte seulement la prochaine carte : outs × 2.' },
+      { ask: 'Et la cote du pot ?', h: 'L’équité requise',
+        lead: 'Équité requise = ce que tu paies ÷ le pot final (pot + sa mise + ta paye).',
+        fig: [{ t: 'bars', title: 'Équité requise selon la mise adverse', max: 50, rows: [{ l: '1/3 du pot', v: 20, c: 'vert' }, { l: '1/2 pot', v: 25, c: 'or' }, { l: '2/3 du pot', v: 28.6, c: 'orange' }, { l: 'Pot', v: 33.3, c: 'rouge' }] },
+          { t: 'ex', rows: [{ sit: 'Turn · pot de 1 000 · il mise 500', hand: 'Tirage couleur', steps: ['Tu paies 500 pour un pot final de 2 000 : il te faut 25 %', 'Ton tirage : 9 outs sur 46 cartes = 19,6 %', '19,6 % < 25 % : la paye directe perd'], ans: 'Se coucher (sauf cotes implicites)', c: 'gris' }] }] },
+      { ask: 'Et les gains futurs ?', h: 'Cotes implicites et équité réalisée',
+        lead: 'Ce que tu gagneras plus tard quand tu touches peut rendre rentable une paye un peu chère.',
+        p: ['<b>Le calcul.</b> Dans l’exemple ci-dessus, il manque 5 % d’équité. Combien l’adversaire doit-il payer de plus à la river quand tu touches ? Il faut que 19,6 % × (2 000 + X) atteigne 500 : X ≈ 550. S’il paiera au moins 550 à la river quand ta couleur tombe, ta paye devient juste.'],
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Condition 1', t: 'Des jetons derrière', p: 'Rarement le cas sous 30 BB.' }, { c: 'vert', k: 'Condition 2', t: 'Un tirage caché', p: 'Une couleur sur un tableau de trois cœurs se voit ; une quinte ventrale beaucoup moins.' }, { c: 'vert', k: 'Condition 3', t: 'Un adversaire qui paie', p: 'Une calling station, pas un nit.' }] }],
+        after: ['<b>Les cotes implicites inversées.</b> Avec un petit tirage couleur (7 et 4 de cœur), tu peux toucher et perdre contre une couleur plus haute : tu gagnes peu quand tu as raison, tu perds beaucoup quand tu as tort.', '<b>L’équité réalisée</b>, c’est la part de ton équité que tu encaisses vraiment. En position, tu la réalises mieux ; hors de position, une partie se perd, parce que tu dois parfois te coucher avant l’abattage.'] },
+      { ask: 'Quand l’adversaire mise, combien de mains dois-je garder ?', h: 'La fréquence de défense minimale',
+        lead: 'Garde au moins pot ÷ (pot + mise) de tes mains, sinon ses bluffs gagnent avec n’importe quoi.',
+        fig: [{ t: 'bars', title: 'Part de tes mains à garder face à une mise', max: 100, rows: [{ l: '1/3 du pot', v: 75, c: 'vert' }, { l: '1/2 pot', v: 67, c: 'vert' }, { l: '2/3 du pot', v: 60, c: 'or' }, { l: 'Pot', v: 50, c: 'orange' }] }],
+        p: ['<b>Pourquoi ?</b> S’il mise la moitié du pot, son bluff risque 1 pour gagner 2 : il lui suffit que tu te couches plus d’une fois sur trois. Si tu te couches plus souvent, il peut bluffer avec toutes ses mains.', 'Exemple : au flop, le bouton mise un tiers du pot contre ta grosse blinde. Si tu ne gardes que tes paires et tes tirages (la moitié de tes mains), tu te couches trop. Garde aussi les cartes hautes avec des tirages arrière, les petites paires.'],
+        warn: 'Appliquer ce chiffre contre un récréatif du club qui ne bluffe presque jamais : contre lui, tu peux te coucher bien plus souvent sans perdre d’argent. L’exercice « Face à une mise » travaille exactement ça.' },
+      { ask: 'Et pour mes bluffs à moi ?', h: 'Combien de fois ton bluff doit marcher',
+        lead: 'La même formule à l’envers : mise ÷ (pot + mise).',
+        fig: [{ t: 'bars', title: 'Ton bluff doit faire coucher au moins', max: 60, rows: [{ l: '1/3 du pot', v: 25, c: 'vert' }, { l: '1/2 pot', v: 33, c: 'or' }, { l: '2/3 du pot', v: 40, c: 'orange' }, { l: 'Pot', v: 50, c: 'rouge' }] }],
+        p: ['Contre un joueur qui paie beaucoup, les petits bluffs ne marchent pas assez, et les gros encore moins. Contre un joueur prudent, un bluff d’un tiers du pot est très rentable : il suffit qu’il se couche une fois sur quatre.'] },
+      { ask: 'Le semi-bluff, ça se calcule ?', h: 'La fold equity : pourquoi miser son tirage',
+        lead: 'Un tirage qui mise gagne de deux façons : l’adversaire se couche tout de suite, ou il paie et tu touches.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Turn · pot de 10 BB · tu fais tapis 20 BB', hand: 'Couleur + 2 hautes', steps: ['15 outs : 32 % pour la river', 'Il se couche 40 % du temps : + 10 BB × 0,4 = + 4 BB', 'Il paie 60 % du temps : pot de 50 BB, tu en gagnes 32 % = 16 BB pour 20 misés, soit − 4 × 0,6 = − 2,4 BB', 'Total : + 1,6 BB par coup'], ans: 'Tapis rentable', c: 'cyan', why: 'Sans les 40 % d’abandons, le même tapis perdrait 4 BB.' }] }],
+        retain: 'Un semi-bluff marche mal contre quelqu’un qui ne se couche jamais : contre lui, paie ton tirage seulement si la cote le permet.' }
     ],
-    "sections": [
-      {
-        "ask": "C’est quoi un out ?",
-        "h": "Compter ses outs",
-        "p": [
-          "Un out est une carte qui te donne probablement la meilleure main. Tirage couleur : 9 outs. Tirage quinte par les deux bouts : 8. Tirage ventral : 4. Deux overcards : environ 6.",
-          "Attention aux outs « sales » : une carte qui complète ton tirage mais donne une meilleure main à l’adversaire ne compte pas."
-        ]
-      },
-      {
-        "ask": "Comment passer des outs aux pourcentages ?",
-        "h": "La règle du 2 et du 4",
-        "p": [
-          "Avec une carte à venir : outs × 2 % environ (exactement outs ÷ 46 à la turn). Avec deux cartes à venir et un tapis engagé : outs × 4 % environ.",
-          "Exemple : tirage couleur au flop, 9 outs : environ 36 % pour la toucher d’ici la river, 18 % à la turn seulement."
-        ]
-      },
-      {
-        "ask": "Et la cote du pot ?",
-        "h": "L’équité requise",
-        "p": [
-          "Équité requise = mise à payer ÷ pot final (pot + mise adverse + ta paye). Face à une mise de la moitié du pot : 25 %. Face au pot : 33 %.",
-          "Exemple : pot 1 000, il mise 500. Tu paies 500 pour un pot final de 2 000 : il te faut 25 %. Avec un tirage couleur à la turn (environ 19,6 %), la paye directe n’est pas rentable."
-        ]
-      },
-      {
-        "ask": "Et les gains futurs ?",
-        "h": "Cotes implicites et équité réalisée",
-        "p": [
-          "Les cotes implicites, ce sont les jetons que tu gagneras plus tard quand tu toucheras : si l’adversaire paiera une grosse mise à la river, une paye un peu chère devient rentable.",
-          "L’équité réalisée, c’est la part de ton équité que tu encaisses vraiment : en position, tu la réalises mieux ; hors position, une partie se perd parce que tu dois parfois te coucher."
-        ]
-      },
-      {
-        "ask": "Tu as un tableau des outs ?",
-        "h": "Le tableau des outs à connaître",
-        "p": [
-          "La règle du 2 et du 4 suffit à la table, mais voici les vrais chiffres pour les tirages les plus courants (calculés sur les 47 cartes inconnues au flop, 46 à la turn).",
-          "4 outs (tirage ventral) : 8,5 % à la turn, 16,5 % d’ici la river.",
-          "8 outs (quinte par les deux bouts) : 17 % à la turn, 31,5 % d’ici la river.",
-          "9 outs (tirage couleur) : 19 % à la turn, 35 % d’ici la river.",
-          "12 outs (couleur + deux cartes hautes, ou couleur + ventral) : 25,5 % à la turn, 45 % d’ici la river.",
-          "15 outs (couleur + quinte par les deux bouts) : 32 % à la turn, 54 % d’ici la river. Avec 15 outs, tu es favori contre une simple paire : c’est la main idéale pour faire tapis au flop.",
-          "Attention : « d’ici la river » ne vaut que si tu vois les deux cartes. Si l’adversaire peut encore miser à la turn, compte seulement la prochaine carte."
-        ]
-      },
-      {
-        "ask": "Et quand c’est moi qui mise : combien il doit défendre ?",
-        "h": "La fréquence de défense minimale",
-        "p": [
-          "L’équité requise te dit quand payer avec un tirage. La fréquence de défense minimale (MDF en anglais) répond à une autre question : quand l’adversaire mise, quelle part de tes mains dois-tu garder pour que ses bluffs ne soient pas rentables à coup sûr ?",
-          "La formule : pot ÷ (pot + mise). Face à une mise du tiers du pot, tu dois garder environ 75 % de tes mains. Face à la moitié du pot : 67 %. Face aux deux tiers : 60 %. Face au pot : 50 %.",
-          "Pourquoi ? S’il mise la moitié du pot, son bluff risque 1 pour gagner 2 : il lui suffit que tu te couches plus d’une fois sur trois pour gagner de l’argent avec n’importe quoi. Si tu te couches plus de 33 % du temps, il peut bluffer avec toutes ses mains.",
-          "Exemple : au flop, le bouton mise un tiers du pot contre ta grosse blinde. Si tu ne gardes que tes paires et tes tirages (disons 50 % de tes mains), tu te couches trop : un bon joueur te volera chaque pot. Il faut garder aussi les cartes hautes avec des tirages arrière, les petites paires, etc.",
-          "Les limites : ce chiffre est un repère contre un adversaire qui bluffe « juste ». Contre un joueur du club qui ne bluffe presque jamais (beaucoup de récréatifs), tu peux te coucher bien plus souvent sans perdre d’argent. L’exercice « Face à une mise » travaille exactement cela."
-        ]
-      },
-      {
-        "ask": "Et pour mes bluffs à moi ?",
-        "h": "Combien de fois ton bluff doit marcher",
-        "p": [
-          "C’est la même formule à l’envers : un bluff doit faire coucher l’adversaire au moins mise ÷ (pot + mise) du temps.",
-          "Bluff d’un tiers du pot : il doit marcher 25 % du temps. Moitié du pot : 33 %. Deux tiers : 40 %. Pot : 50 %.",
-          "Conséquence pratique : contre un joueur qui paie beaucoup, les petits bluffs ne marchent pas assez souvent, et les gros encore moins. Contre un joueur prudent qui se couche facilement, un petit bluff (un tiers du pot) est très rentable : il suffit qu’il se couche une fois sur quatre."
-        ]
-      },
-      {
-        "ask": "Les cotes implicites, concrètement ?",
-        "h": "Les cotes implicites en chiffres",
-        "p": [
-          "Exemple : à la turn, tu as un tirage couleur (9 outs, environ 19,6 % pour la river). Le pot fait 100 jetons, l’adversaire mise 50. Tu dois payer 50 pour un pot de 200 : il te faut 25 %. Tu n’as que 19,6 % : la paye directe perd.",
-          "Mais si tu touches, l’adversaire paiera peut-être une mise à la river. Combien doit-il payer en plus pour que ta paye devienne juste ? Il faut que 19,6 % × (200 + X) atteigne 50, soit X ≈ 55 jetons. S’il paiera au moins une mise de 55 à la river quand tu touches, ta paye est rentable.",
-          "Trois conditions pour compter sur les cotes implicites : il reste assez de jetons derrière (rarement le cas sous 30 BB), ton tirage est caché (une couleur sur un board de trois cœurs se voit, une quinte ventrale beaucoup moins), et l’adversaire est du genre à payer.",
-          "L’inverse existe : les cotes implicites inversées. Avec un petit tirage couleur (7 et 4 de cœur), tu peux toucher et perdre contre une couleur plus haute : tu gagnes peu quand tu as raison, tu perds beaucoup quand tu as tort."
-        ]
-      },
-      {
-        "ask": "Le semi-bluff, ça se calcule ?",
-        "h": "La fold equity : pourquoi miser son tirage",
-        "p": [
-          "Un tirage qui mise a deux façons de gagner : l’adversaire se couche tout de suite (c’est la « fold equity »), ou il paie et tu touches.",
-          "Exemple : à la turn, pot de 10 BB. Tu as un tirage couleur avec deux cartes plus hautes que le board : environ 15 outs, soit 32 % pour la river. Tu fais tapis pour 20 BB. L’adversaire, avec une paire moyenne, se couche 40 % du temps.",
-          "Quand il se couche (40 %) : tu gagnes 10 BB, soit +4 BB en moyenne. Quand il paie (60 %) : le pot fait 50 BB, tu en gagnes 32 %, soit 16 BB pour 20 misés : −4 BB, multiplié par 0,6 = −2,4 BB. Total : +1,6 BB.",
-          "Sans la fold equity, le même tapis perdrait 4 BB. C’est toute la différence entre payer un tirage et le jouer en attaquant. C’est aussi pourquoi un semi-bluff marche mal contre quelqu’un qui ne se couche jamais."
-        ]
-      }
-    ],
-    "mistake": "Compter des outs qui donnent la main à l’adversaire, comme la couleur qui complète aussi une couleur plus haute.",
-    "retain": [
-      "Outs × 2 % pour une carte, × 4 % pour deux cartes (si le tapis est engagé).",
-      "Équité requise = paye ÷ pot final.",
-      "Cotes implicites et position améliorent une paye limite.",
-      "Défense minimale : pot ÷ (pot + mise). Un tiers : 75 % ; moitié : 67 % ; pot : 50 %.",
-      "Un bluff doit marcher mise ÷ (pot + mise) du temps.",
-      "Semi-bluff = fold equity + équité du tirage."
-    ],
-    "quiz": [
-      {
-        "q": "Combien d’outs pour un tirage couleur ?",
-        "o": [
-          "4",
-          "8",
-          "9",
-          "15"
-        ],
-        "a": 2,
-        "why": "13 cartes de la couleur moins les 4 visibles."
-      },
-      {
-        "q": "Tirage quinte par les deux bouts, une carte à venir. Équité environ ?",
-        "o": [
-          "8 %",
-          "16 %",
-          "32 %",
-          "50 %"
-        ],
-        "a": 1,
-        "why": "8 outs × 2 %."
-      },
-      {
-        "q": "Pot 1 000, il mise 500. Équité requise ?",
-        "o": [
-          "20 %",
-          "25 %",
-          "33 %",
-          "50 %"
-        ],
-        "a": 1,
-        "why": "500 ÷ 2 000."
-      },
-      {
-        "q": "Les cotes implicites, ce sont…",
-        "o": [
-          "les jetons déjà dans le pot",
-          "les gains futurs si tu touches",
-          "les blindes",
-          "la prime PKO"
-        ],
-        "a": 1,
-        "why": "Ce que tu gagneras ensuite."
-      },
-      {
-        "q": "Où réalises-tu le mieux ton équité ?",
-        "o": [
-          "Hors position",
-          "En position",
-          "Pareil",
-          "Jamais"
-        ],
-        "a": 1,
-        "why": "Tu vois avant de décider."
-      },
-      {
-        "q": "Tirage ventral : combien d’outs ?",
-        "o": [
-          "2",
-          "4",
-          "8",
-          "9"
-        ],
-        "a": 1,
-        "why": "Une seule hauteur de carte complète la quinte : 4 outs."
-      },
-      {
-        "q": "Tirage couleur au flop : chance de la toucher d’ici la river, environ ?",
-        "o": [
-          "18 %",
-          "36 %",
-          "50 %",
-          "9 %"
-        ],
-        "a": 1,
-        "why": "9 outs × 4 % ≈ 36 %."
-      },
-      {
-        "q": "Un out « sale », c’est…",
-        "o": [
-          "une carte qui complète ton tirage mais donne une meilleure main à l’adversaire",
-          "une carte de la mauvaise couleur",
-          "un as",
-          "une carte déjà vue"
-        ],
-        "a": 0,
-        "why": "Il ne compte pas dans tes outs."
-      },
-      {
-        "q": "Face à une mise de la moitié du pot, quelle part de tes mains dois-tu garder (fréquence de défense minimale) ?",
-        "o": [
-          "33 %",
-          "50 %",
-          "Environ 67 %",
-          "90 %"
-        ],
-        "a": 2,
-        "why": "Pot ÷ (pot + mise) = 1 ÷ 1,5 ≈ 67 %."
-      },
-      {
-        "q": "Ton bluff fait un tiers du pot. Il doit marcher au moins…",
-        "o": [
-          "10 %",
-          "25 %",
-          "50 %",
-          "75 %"
-        ],
-        "a": 1,
-        "why": "Mise ÷ (pot + mise) = 1/3 ÷ 4/3 = 25 %."
-      },
-      {
-        "q": "Couleur + quinte par les deux bouts au flop (15 outs) : chances d’ici la river ?",
-        "o": [
-          "Environ 30 %",
-          "Environ 54 %",
-          "Environ 75 %",
-          "15 %"
-        ],
-        "a": 1,
-        "why": "15 outs : environ 54 %, tu es favori contre une simple paire."
-      },
-      {
-        "q": "Cotes implicites : quelle condition n’en fait pas partie ?",
-        "o": [
-          "Assez de jetons derrière",
-          "Un tirage caché",
-          "Un adversaire qui paie",
-          "Être en petite blinde"
-        ],
-        "a": 3,
-        "why": "La place n’est pas une condition ; les trois autres le sont."
-      },
-      {
-        "q": "Contre un joueur qui ne se couche jamais, le semi-bluff…",
-        "o": [
-          "marche mieux",
-          "perd sa fold equity",
-          "est obligatoire",
-          "ne change rien"
-        ],
-        "a": 1,
-        "why": "Sans fold equity, il ne reste que l’équité du tirage."
-      }
-    ]
+    retain: ['Outs × 2 % pour une carte, × 4 % pour deux cartes (si le tapis est engagé).', 'Équité requise = paye ÷ pot final : 25 % face à la moitié du pot, 33 % face au pot.', 'Cotes implicites : jetons derrière, tirage caché, adversaire qui paie.', 'Défense minimale : pot ÷ (pot + mise) ; un tiers : 75 % ; moitié : 67 % ; pot : 50 %.', 'Un bluff doit marcher mise ÷ (pot + mise) du temps.', 'Semi-bluff = fold equity + équité du tirage.'],
+    mistake: "Compter des outs qui donnent la main à l’adversaire, comme la couleur qui complète aussi une couleur plus haute.",
+    quiz: [{"q":"Combien d’outs pour un tirage couleur ?","o":["4","8","9","15"],"a":2,"why":"13 cartes de la couleur moins les 4 visibles."},{"q":"Tirage quinte par les deux bouts, une carte à venir. Équité environ ?","o":["8 %","16 %","32 %","50 %"],"a":1,"why":"8 outs × 2 %."},{"q":"Pot 1 000, il mise 500. Équité requise ?","o":["20 %","25 %","33 %","50 %"],"a":1,"why":"500 ÷ 2 000."},{"q":"Les cotes implicites, ce sont…","o":["les jetons déjà dans le pot","les gains futurs si tu touches","les blindes","la prime PKO"],"a":1,"why":"Ce que tu gagneras ensuite."},{"q":"Où réalises-tu le mieux ton équité ?","o":["Hors position","En position","Pareil","Jamais"],"a":1,"why":"Tu vois avant de décider."},{"q":"Tirage ventral : combien d’outs ?","o":["2","4","8","9"],"a":1,"why":"Une seule hauteur de carte complète la quinte : 4 outs."},{"q":"Tirage couleur au flop : chance de la toucher d’ici la river, environ ?","o":["18 %","36 %","50 %","9 %"],"a":1,"why":"9 outs × 4 % ≈ 36 %."},{"q":"Un out « sale », c’est…","o":["une carte qui complète ton tirage mais donne une meilleure main à l’adversaire","une carte de la mauvaise couleur","un as","une carte déjà vue"],"a":0,"why":"Il ne compte pas dans tes outs."},{"q":"Face à une mise de la moitié du pot, quelle part de tes mains dois-tu garder (fréquence de défense minimale) ?","o":["33 %","50 %","Environ 67 %","90 %"],"a":2,"why":"Pot ÷ (pot + mise) = 1 ÷ 1,5 ≈ 67 %."},{"q":"Ton bluff fait un tiers du pot. Il doit marcher au moins…","o":["10 %","25 %","50 %","75 %"],"a":1,"why":"Mise ÷ (pot + mise) = 1/3 ÷ 4/3 = 25 %."},{"q":"Couleur + quinte par les deux bouts au flop (15 outs) : chances d’ici la river ?","o":["Environ 30 %","Environ 54 %","Environ 75 %","15 %"],"a":1,"why":"15 outs : environ 54 %, tu es favori contre une simple paire."},{"q":"Cotes implicites : quelle condition n’en fait pas partie ?","o":["Assez de jetons derrière","Un tirage caché","Un adversaire qui paie","Être en petite blinde"],"a":3,"why":"La place n’est pas une condition ; les trois autres le sont."},{"q":"Contre un joueur qui ne se couche jamais, le semi-bluff…","o":["marche mieux","perd sa fold equity","est obligatoire","ne change rien"],"a":1,"why":"Sans fold equity, il ne reste que l’équité du tirage."}]
   };
 
   L[17] = {
-    "minutes": 14,
-    "key": [
-      "Lire un board, c’est se demander qui a le plus de mains fortes sur ces trois cartes : toi ou ton adversaire.",
-      "La texture (sèche, connectée, monotone, pairée) décide de la fréquence et de la taille des mises."
+    v2: true, plan: true, minutes: 14,
+    key: ['Lire un board, c’est se demander : <b>qui a le plus de mains fortes</b> sur ces trois cartes, toi ou ton adversaire ?', 'La texture (sèche, connectée, monotone, pairée) décide <b>combien de fois</b> tu mises et <b>combien</b>.'],
+    sections: [
+      { ask: 'Quelles sont les textures ?', h: 'Les quatre textures',
+        lead: 'Sèche ou mouillée : est-ce que les mains vont beaucoup changer d’ici la river ?',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Sèche', t: 'K♠ 7♦ 2♣', p: 'Cartes éloignées, couleurs différentes. Peu de tirages : qui mène au flop mène souvent à la river.' },
+          { c: 'orange', k: 'Connectée', t: '9♥ 8♣ 7♦', p: 'Cartes proches : beaucoup de quintes et de tirages.' },
+          { c: 'rouge', k: 'Monotone', t: 'Q♥ 8♥ 4♥', p: 'Trois cartes de la même couleur : la couleur est peut-être déjà faite.' },
+          { c: 'gris', k: 'Pairée', t: '8♠ 8♦ 3♣', p: 'Une paire au tableau : peu de mains ont touché.' }] }] },
+      { ask: 'Qui est avantagé ?', h: 'L’avantage de range',
+        lead: 'Les boards hauts favorisent celui qui a relancé avant le flop ; les boards bas et connectés, celui qui a payé.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Le relanceur', t: 'Paires hautes, A-K, A-Q', p: 'Les flops avec un as ou un roi sont pour lui. Il a aussi presque toujours l’avantage des nuts : plus de mains très fortes.' },
+          { c: 'bleu', k: 'La grosse blinde', t: 'Petites cartes connectées', p: 'Les flops bas (7-6-5, 9-8-6) touchent ses 7-x, 10-7, petites paires et assorties.' }] }],
+        p: ['L’<b>avantage des nuts</b>, c’est avoir plus de mains très fortes (brelans, deux paires, quintes) que l’autre. Celui qui l’a peut miser gros ; l’autre doit rester prudent.'] },
+      { ask: 'Tu as une méthode pour lire un flop ?', h: 'La méthode en quatre questions',
+        lead: 'Toujours les mêmes quatre questions, dans cet ordre. Avec l’habitude, trois secondes.',
+        fig: [{ t: 'steps', items: ['La carte la plus haute ?', 'Les cartes se suivent ?', 'Combien de couleurs ?', 'Une paire au tableau ?'] },
+          { t: 'cards', cols: 1, items: [
+            { c: 'or', k: '1. La carte la plus haute', t: 'As ou roi : pour le relanceur', p: 'Pas de carte au-dessus du 9 : plutôt pour celui qui a payé.' },
+            { c: 'or', k: '2. Les cartes se suivent ?', t: 'Moins de 5 rangs d’écart : des quintes', p: '9-8-6, 7-6-5 : les mains vont changer à la turn.' },
+            { c: 'or', k: '3. Combien de couleurs ?', t: '3 couleurs, 2 de la même, ou 3 de la même', p: 'Rainbow : pas de tirage couleur. Deux pareilles : tirages couleur. Trois : la couleur est peut-être faite.' },
+            { c: 'or', k: '4. Une paire au tableau ?', t: 'Peu de mains ont touché', p: 'Brelans et fulls sont rares : la plupart des joueurs n’ont rien.' }] }],
+        after: ['Avec ces réponses, tu sais qui est favorisé et si le board est sec ou mouillé : c’est ce qui fixe ta taille de mise (chapitre 20).'] },
+      { ask: 'Et concrètement ?', h: 'Ce que ça change pour tes mises',
+        lead: 'Board favorable et sec : souvent et petit. Board défavorable et mouillé : moins souvent, plus gros.',
+        fig: [{ t: 'bars', title: 'Taille de mise au flop, en relanceur', unit: ' %', max: 80, rows: [{ l: 'Sec, carte haute', s: 'A♠ 8♦ 3♣', v: 30, c: 'vert' }, { l: 'Pairé', s: 'K♦ K♣ 4♠', v: 30, c: 'vert' }, { l: 'Connecté, bas', s: '9♥ 8♥ 6♣', v: 70, c: 'orange' }], cap: 'En % du pot. Monotone sans la couleur : on ralentit, souvent check.' }] },
+      { ask: 'Des exemples ?', h: 'Trois flops lus ensemble',
+        lead: 'Tu as ouvert, la grosse blinde a payé. On applique les quatre questions.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Flop A♠ 8♦ 3♣', steps: ['Un as : il te favorise (elle aurait souvent 3-bet A-K, A-Q)', 'Cartes éloignées, trois couleurs : sec'], ans: 'Mise 25 à 33 % avec presque toute ta range', c: 'vert' },
+          { sit: 'Flop 9♥ 8♥ 6♣', steps: ['Pas de carte haute : il la favorise', 'Connecté, deux cœurs : très mouillé', 'Elle a beaucoup de 7-x, 10-7, petites paires'], ans: 'Mise moins souvent, 66 à 75 % avec tes mains fortes', c: 'orange' },
+          { sit: 'Flop K♦ K♣ 4♠', steps: ['Pairé et haut : personne n’a rien la plupart du temps', 'Tu as plus de rois qu’elle'], ans: 'Petite mise fréquente', c: 'vert', why: 'Mais ne paie pas une grosse relance avec une petite paire.' }] }] },
+      { ask: 'Et à la turn, quelles cartes changent tout ?', h: 'Les cartes qui changent tout à la turn',
+        lead: 'Trois cas : la carte complète un tirage, la carte est haute, ou la carte ne change rien.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Elle complète un tirage', t: 'Troisième cœur, carte de quinte', p: 'Elle favorise souvent celui qui a payé au flop : ses tirages viennent de toucher. Ralentis avec une main moyenne.' },
+          { c: 'vert', k: 'Une carte haute', t: 'Un as, un roi', p: 'Bonne carte pour le relanceur : il continue à miser, même sans l’avoir touchée, car l’adversaire la craint.' },
+          { c: 'gris', k: 'Une carte blanche', t: 'Un 2 sur K-9-5', p: 'Rien ne change : celui qui menait continue.' }] }] }
     ],
-    "sections": [
-      {
-        "ask": "Quelles sont les textures ?",
-        "h": "Les quatre textures",
-        "p": [
-          "Sèche : cartes éloignées, couleurs différentes (K♠ 7♦ 2♣). Peu de tirages, les mains changent peu.",
-          "Connectée : cartes proches (9♥ 8♣ 7♦), beaucoup de quintes possibles. Monotone : trois cartes de la même couleur. Pairée : une paire au tableau (8♠ 8♦ 3♣)."
-        ]
-      },
-      {
-        "ask": "Qui est avantagé ?",
-        "h": "L’avantage de range",
-        "p": [
-          "Le relanceur a plus de paires hautes et d’as-figures : les boards avec as ou roi l’avantagent. Le défenseur en grosse blinde a plus de petites cartes connectées : les boards bas et connectés l’avantagent.",
-          "L’avantage des nuts, c’est avoir plus de mains très fortes. Sur un board haut, le relanceur l’a presque toujours, ce qui l’autorise à miser souvent."
-        ]
-      },
-      {
-        "ask": "Et concrètement ?",
-        "h": "Ce que ça change",
-        "p": [
-          "Board sec avec carte haute : mise souvent et petit. Board connecté bas : checke plus, mise plus gros quand tu mises. Board monotone : ralentis sans la couleur. Board pairé : peu de mains ont touché, petites mises fréquentes."
-        ]
-      },
-      {
-        "ask": "Tu as une méthode pour lire un flop ?",
-        "h": "La méthode en quatre questions",
-        "p": [
-          "À chaque flop, pose-toi les mêmes quatre questions, dans cet ordre. Avec l’habitude, ça prend trois secondes.",
-          "1. Quelle est la carte la plus haute ? Un as ou un roi favorise celui qui a relancé avant le flop : il a toutes les paires hautes et les A-R, A-D. Un flop sans carte au-dessus du 9 favorise plutôt celui qui a payé.",
-          "2. Les cartes se suivent-elles ? Trois cartes à moins de cinq rangs d’écart (9-8-6, 7-6-5) permettent des quintes et des tirages : les mains vont changer à la turn.",
-          "3. Combien de couleurs ? Trois couleurs différentes (« rainbow ») : pas de tirage couleur. Deux cartes de la même couleur : tirages couleur possibles. Trois de la même couleur : la couleur est peut-être déjà faite.",
-          "4. Y a-t-il une paire au tableau ? Un board pairé (8-8-3) touche peu de mains : brelans et fulls sont rares, et la plupart des joueurs n’ont rien.",
-          "Avec ces réponses, tu sais qui est favorisé et si le board est sec (les mains changent peu) ou mouillé (beaucoup de tirages). C’est ce qui décide ta taille de mise (chapitre 20)."
-        ]
-      },
-      {
-        "ask": "Des exemples ?",
-        "h": "Trois flops lus ensemble",
-        "p": [
-          "A♠ 8♦ 3♣ (sec, carte haute) : tu as ouvert, la grosse blinde a payé. L’as te favorise nettement : elle aurait souvent sur-relancé avec A-R ou A-D. Peu de tirages : une petite mise (25 à 33 % du pot) avec presque toute ta range suffit.",
-          "9♥ 8♥ 6♣ (connecté, deux cœurs) : la grosse blinde a beaucoup de 7-x, de 10-7, de petites paires assorties. Ce flop la favorise. Tu mises moins souvent, mais plus gros quand tu as une main forte (66 à 75 %), pour faire payer les tirages.",
-          "K♦ K♣ 4♠ (pairé, haut) : personne n’a rien la plupart du temps. Le relanceur a plus de rois. Petite mise fréquente ; ne paie pas une grosse relance avec une petite paire."
-        ]
-      },
-      {
-        "ask": "Et à la turn, quelles cartes changent tout ?",
-        "h": "Les cartes qui changent tout à la turn",
-        "p": [
-          "Une carte de turn change la situation de trois façons : elle complète un tirage (troisième cœur, carte qui ferme la quinte), elle apporte une carte haute (un as qui tombe quand tu as ouvert), ou elle paire le board.",
-          "Une carte qui complète les tirages favorise souvent celui qui a payé au flop : ses mains « à tirage » viennent de toucher. Ralentis avec une main moyenne.",
-          "Une carte haute (as, roi) favorise celui qui a relancé avant le flop : c’est une bonne carte pour continuer à miser, même sans l’avoir touchée, car l’adversaire la craint.",
-          "Une carte « blanche » (un 2 sur K-9-5 de couleurs différentes) ne change rien : celui qui menait continue."
-        ]
-      }
-    ],
-    "mistake": "Miser de la même façon sur tous les boards, sans se demander qui a le plus de mains fortes.",
-    "retain": [
-      "Quatre textures : sèche, connectée, monotone, pairée.",
-      "Boards hauts pour le relanceur, boards bas et connectés pour la grosse blinde.",
-      "Avantage des nuts : celui qui a le plus de mains très fortes peut miser gros.",
-      "Quatre questions : carte la plus haute, cartes qui se suivent, couleurs, paire au tableau.",
-      "Turn : tirage complété → ralentis ; carte haute → bonne carte pour le relanceur ; carte blanche → on continue."
-    ],
-    "quiz": [
-      {
-        "q": "Quel board est sec ?",
-        "o": [
-          "9♥ 8♣ 7♦",
-          "K♠ 7♦ 2♣",
-          "6♥ 5♥ 4♥",
-          "J♠ T♠ 9♦"
-        ],
-        "a": 1,
-        "why": "Cartes éloignées, couleurs différentes."
-      },
-      {
-        "q": "Quel board favorise la grosse blinde ?",
-        "o": [
-          "A♠ K♦ 3♣",
-          "7♥ 6♣ 5♦",
-          "K♠ Q♦ 2♣",
-          "A♥ A♣ 8♦"
-        ],
-        "a": 1,
-        "why": "Bas et connecté : plus de mains de la BB."
-      },
-      {
-        "q": "Sur un board monotone sans la couleur, tu…",
-        "o": [
-          "mises gros",
-          "ralentis",
-          "fais tapis",
-          "surmises"
-        ],
-        "a": 1,
-        "why": "Beaucoup de mains te battent ou ont un gros tirage."
-      },
-      {
-        "q": "L’avantage des nuts, c’est…",
-        "o": [
-          "avoir la meilleure main",
-          "avoir plus de mains très fortes dans sa range",
-          "avoir la position",
-          "avoir le plus de jetons"
-        ],
-        "a": 1,
-        "why": "C’est une notion de range."
-      },
-      {
-        "q": "8♠ 8♦ 3♣ est un board…",
-        "o": [
-          "monotone",
-          "pairé",
-          "connecté",
-          "sec et haut"
-        ],
-        "a": 1,
-        "why": "Une paire au tableau."
-      },
-      {
-        "q": "Board sec avec une carte haute : en relanceur, tu mises…",
-        "o": [
-          "rarement et gros",
-          "souvent et petit",
-          "jamais",
-          "toujours tapis"
-        ],
-        "a": 1,
-        "why": "Tu as l’avantage de range ; l’adversaire a peu touché."
-      },
-      {
-        "q": "Qui a l’avantage sur A♥ K♣ 4♦ ?",
-        "o": [
-          "La grosse blinde qui a payé",
-          "Le relanceur",
-          "Personne",
-          "Celui qui a le plus de jetons"
-        ],
-        "a": 1,
-        "why": "Le relanceur a plus d’as-figures et de paires hautes."
-      },
-      {
-        "q": "Board pairé : en général…",
-        "o": [
-          "peu de mains ont touché, petites mises fréquentes",
-          "il faut toujours checker",
-          "on mise toujours gros",
-          "on fait tapis"
-        ],
-        "a": 0,
-        "why": "Peu de combinaisons ont amélioré."
-      },
-      {
-        "q": "Première question de la méthode de lecture d’un flop ?",
-        "o": [
-          "Combien de couleurs ?",
-          "Quelle est la carte la plus haute ?",
-          "Combien de joueurs ?",
-          "Quel est mon tapis ?"
-        ],
-        "a": 1,
-        "why": "La carte haute dit d’abord qui est favorisé."
-      },
-      {
-        "q": "Flop 9♥ 8♥ 6♣ : qui est favorisé, en général ?",
-        "o": [
-          "Le relanceur",
-          "Celui qui a payé, souvent la grosse blinde",
-          "Personne",
-          "Celui qui a le plus de jetons"
-        ],
-        "a": 1,
-        "why": "Il a plus de petites cartes connectées."
-      },
-      {
-        "q": "Turn : le troisième cœur tombe. Avec une main moyenne, tu…",
-        "o": [
-          "accélères",
-          "ralentis",
-          "fais tapis",
-          "ne changes rien"
-        ],
-        "a": 1,
-        "why": "La couleur vient peut-être de rentrer chez celui qui a payé."
-      },
-      {
-        "q": "Un as tombe à la turn, tu as relancé avant le flop. Cette carte…",
-        "o": [
-          "te favorise",
-          "favorise celui qui a payé",
-          "ne change rien",
-          "interdit de miser"
-        ],
-        "a": 0,
-        "why": "Tu as plus d’as forts dans ta range, et l’adversaire la craint."
-      }
-    ]
+    mistake: 'Miser de la même façon sur tous les boards, sans se demander qui a le plus de mains fortes.',
+    retain: ["Quatre textures : sèche, connectée, monotone, pairée.","Boards hauts pour le relanceur, boards bas et connectés pour la grosse blinde.","Avantage des nuts : celui qui a le plus de mains très fortes peut miser gros.","Quatre questions : carte la plus haute, cartes qui se suivent, couleurs, paire au tableau.","Turn : tirage complété → ralentis ; carte haute → bonne carte pour le relanceur ; carte blanche → on continue."],
+    quiz: [{"q":"Quel board est sec ?","o":["9♥ 8♣ 7♦","K♠ 7♦ 2♣","6♥ 5♥ 4♥","J♠ T♠ 9♦"],"a":1,"why":"Cartes éloignées, couleurs différentes."},{"q":"Quel board favorise la grosse blinde ?","o":["A♠ K♦ 3♣","7♥ 6♣ 5♦","K♠ Q♦ 2♣","A♥ A♣ 8♦"],"a":1,"why":"Bas et connecté : plus de mains de la BB."},{"q":"Sur un board monotone sans la couleur, tu…","o":["mises gros","ralentis","fais tapis","surmises"],"a":1,"why":"Beaucoup de mains te battent ou ont un gros tirage."},{"q":"L’avantage des nuts, c’est…","o":["avoir la meilleure main","avoir plus de mains très fortes dans sa range","avoir la position","avoir le plus de jetons"],"a":1,"why":"C’est une notion de range."},{"q":"8♠ 8♦ 3♣ est un board…","o":["monotone","pairé","connecté","sec et haut"],"a":1,"why":"Une paire au tableau."},{"q":"Board sec avec une carte haute : en relanceur, tu mises…","o":["rarement et gros","souvent et petit","jamais","toujours tapis"],"a":1,"why":"Tu as l’avantage de range ; l’adversaire a peu touché."},{"q":"Qui a l’avantage sur A♥ K♣ 4♦ ?","o":["La grosse blinde qui a payé","Le relanceur","Personne","Celui qui a le plus de jetons"],"a":1,"why":"Le relanceur a plus d’as-figures et de paires hautes."},{"q":"Board pairé : en général…","o":["peu de mains ont touché, petites mises fréquentes","il faut toujours checker","on mise toujours gros","on fait tapis"],"a":0,"why":"Peu de combinaisons ont amélioré."},{"q":"Première question de la méthode de lecture d’un flop ?","o":["Combien de couleurs ?","Quelle est la carte la plus haute ?","Combien de joueurs ?","Quel est mon tapis ?"],"a":1,"why":"La carte haute dit d’abord qui est favorisé."},{"q":"Flop 9♥ 8♥ 6♣ : qui est favorisé, en général ?","o":["Le relanceur","Celui qui a payé, souvent la grosse blinde","Personne","Celui qui a le plus de jetons"],"a":1,"why":"Il a plus de petites cartes connectées."},{"q":"Turn : le troisième cœur tombe. Avec une main moyenne, tu…","o":["accélères","ralentis","fais tapis","ne changes rien"],"a":1,"why":"La couleur vient peut-être de rentrer chez celui qui a payé."},{"q":"Un as tombe à la turn, tu as relancé avant le flop. Cette carte…","o":["te favorise","favorise celui qui a payé","ne change rien","interdit de miser"],"a":0,"why":"Tu as plus d’as forts dans ta range, et l’adversaire la craint."}]
   };
 
   L[20] = {
-    minutes: 10,
-    key: ['La taille d’une mise fixe le prix que paie l’adversaire et la part de bluffs que tu peux te permettre.', 'Elle dépend du board, de la position, de la profondeur et de l’adversaire ; au club, on l’adapte aussi au type de main, avec des repères simples.'],
+    v2: true, plan: true, minutes: 13,
+    key: ['La taille d’une mise fixe <b>le prix</b> que paie l’adversaire et <b>la part de bluffs</b> que tu peux te permettre.', 'Elle dépend du board, de ta position, de la profondeur et de l’adversaire. Au club, on l’adapte aussi au type de main, avec des repères simples.'],
     sections: [
-      { ask: 'Quels sont les chiffres à connaître ?', h: 'Les maths du sizing', p: ['Pour une mise B (en fraction du pot) : équité requise pour payer = B ÷ (1 + 2B) ; défense minimale = 1 ÷ (1 + B) ; part de bluffs équilibrée = B ÷ (1 + 2B).', 'Repères : un tiers du pot, 20 % et 75 % ; la moitié, 25 % et 67 % ; le pot, 33 % et 50 % ; deux fois le pot, 40 % et 33 %.'] },
-      { ask: 'Quelle taille au flop ?', h: 'Selon la texture', p: ['Board sec et haut : un quart à un tiers du pot. Board connecté ou à tirages : deux tiers du pot. Board pairé : un quart à un tiers.', 'À plusieurs adversaires : plutôt la moitié à deux tiers.'] },
-      { ask: 'Quelles tailles au flop, concrètement ?', h: 'Les tailles du club au flop', p: ['Dans les exemples, le pot fait 6 BB au flop (une ouverture à 2 BB payée par la grosse blinde, avec les antes).', '• Donk bet ou reprise de lead (repère du club) : <b>50 % du pot</b>. Tu as payé avant le flop et tu mises en premier vers le relanceur, ou tu reprends l’initiative quand il a checké. À réserver aux boards bas et connectés qui t’aident plus que lui (6-5-4, 9-8-4) ; jamais sur un board qui l’aide, comme K-7-2. Exemple : tu as payé en grosse blinde, flop 9♠ 8♦ 4♣, tu as 9-8 : tu mises 3 BB.', '• Tirage, bluff ou semi-bluff (repère du club) : <b>25 à 35 % du pot</b>. Exemple : tu as relancé au bouton avec Q♥ J♥, flop T♥ 7♥ 2♣ (tirage couleur) : tu mises 1,5 à 2 BB. Ça coûte peu, et si on te paie tu gardes tes outs. La théorie mise les tirages aussi gros que les mains fortes sur un board à tirages (66 à 80 %) pour ne pas être lisible : c’est un choix du club, efficace contre les joueurs qui ne lisent pas les tailles.', '• C-bet sur un board sec avec une carte haute (K♠ 7♦ 2♣, A♥ 8♣ 3♦), sur un board pairé (8♠ 8♦ 3♣) ou de trois cartes de la même couleur : <b>25 à 33 %</b>, avec presque toute ta range. Exemple : 2 BB.', '• Main forte sur un board connecté ou à tirages (top paire bon kicker, overpaire, deux paires sur J♥ T♥ 8♣ ou 9♠ 8♠ 6♦) : <b>66 à 75 %</b>, pour faire payer cher les tirages. Exemple : 4 à 4,5 BB.', '• Très grosse main sur un board sec (brelan, quinte faite) : <b>25 à 33 %</b> au flop pour le garder dans le coup, puis tu grossis à la turn et à la river. Exemple : 7♣ 7♦ sur K♠ 7♥ 2♣, 2 BB.', '• À trois adversaires ou plus (repère du club) : <b>50 à 66 %</b>, plus gros qu’à deux pour faire payer les tirages, surtout pour la valeur ; presque pas de bluffs, sauf les gros tirages. Exemple : 3 à 4 BB.', '• Check-raise : <b>2,2 à 2,5 fois la mise</b> sur un board sec, pour garder les mains plus faibles dans le coup ; <b>3 à 4 fois</b> sur un board à tirages, pour les faire payer cher. Exemple : il mise 2 BB ; sur K-7-2, tu relances à 5 BB ; sur 9-8-6 avec deux cœurs, à 6 à 8 BB.', '• Surmise (plus que le pot) : <b>100 à 125 %</b>, rare au flop (quelques coups sur cent), quand tu as les meilleures mains possibles et l’adversaire peu de mains fortes. Le solveur de l’appli le fait avec une overpaire sur 8♥ 7♥ 4♦. Exemple : 6 à 7,5 BB. Les sources ne s’accordent pas sur cette taille : garde-la pour plus tard.', 'Pour t’entraîner : S’entraîner › Après le flop › « Quelle taille au flop ? ». Une position, un flop, ta main : tu choisis la taille, et le bilan te dit si tu es trop passif ou trop agressif selon le board.'] },
-      { ask: 'Mais une taille selon ma main, ça ne se lit pas ?', h: 'Quand adapter la taille à ta main', p: ['Au club, la plupart des joueurs ne lisent pas les tailles : les repères ci-dessus rapportent plus qu’une taille unique. Contre un joueur attentif qui remarque que tes tirages misent petit, garde une même taille sur un board donné pour tes mains fortes et tes tirages.'] },
-      { ask: 'Comment arriver au tapis ?', h: 'Le sizing géométrique', p: ['Avec une main très forte, choisis une taille constante qui t’amène au tapis en trois mises. Exemple : pot de 10 BB, 90 BB derrière : environ 83 % du pot à chaque rue donne 8,3 BB au flop, 22 BB à la turn, puis les 59 BB restants à la river.', 'Plus le SPR est bas, plus les tailles peuvent être grandes : à SPR 2, une surmise met simplement tapis.'] },
-      { ask: 'Pourquoi ne pas adapter la taille à ma main ?', h: 'Une taille qui ne trahit pas ta main', p: ['Si tu mises petit avec tes bluffs et gros avec ta valeur, un adversaire attentif te lit. Choisis la taille selon le board, et mets dans cette taille à la fois des mains fortes et des bluffs.', 'Exception : contre les récréatifs qui ne lisent pas les tailles, grossis tes mises de valeur (chapitre 45).'] }
+      { ask: 'Quels sont les chiffres à connaître ?', h: 'Les maths de la taille de mise',
+        lead: 'Plus tu mises gros, plus il lui faut d’équité pour payer, et plus tu peux bluffer.',
+        fig: [{ t: 'bars', title: 'Équité qu’il lui faut pour payer ta mise', max: 50, rows: [{ l: '1/3 du pot', v: 20, c: 'vert' }, { l: '1/2 pot', v: 25, c: 'or' }, { l: 'Pot', v: 33, c: 'orange' }, { l: '2 fois le pot', v: 40, c: 'rouge' }] },
+          { t: 'bars', title: 'Part de sa range qu’il doit garder (défense minimale)', max: 100, rows: [{ l: '1/3 du pot', v: 75, c: 'vert' }, { l: '1/2 pot', v: 67, c: 'or' }, { l: 'Pot', v: 50, c: 'orange' }, { l: '2 fois le pot', v: 33, c: 'rouge' }] }],
+        p: ['Pour une mise B (en fraction du pot) : équité requise pour payer = B ÷ (1 + 2B) ; défense minimale = 1 ÷ (1 + B). La part de bluffs « équilibrée » dans tes mises à la river est la même que l’équité requise : 25 % de bluffs pour une mise de la moitié du pot.'] },
+      { ask: 'Quelles tailles au flop, concrètement ?', h: 'Les tailles du club au flop',
+        lead: 'Un repère par type de main et de board. Dans les exemples, le pot fait 6 BB au flop.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'vert', k: 'Board sec avec une carte haute, pairé, ou monotone', t: '25 à 33 % · 2 BB', p: 'C-bet avec presque toute ta range : K♠ 7♦ 2♣, A♥ 8♣ 3♦, 8♠ 8♦ 3♣.' },
+          { c: 'orange', k: 'Main forte sur board à tirages', t: '66 à 75 % · 4 à 4,5 BB', p: 'Top paire bon kicker, overpaire, deux paires sur J♥ 10♥ 8♣ ou 9♠ 8♠ 6♦ : fais payer cher les tirages.' },
+          { c: 'bleu', k: 'Tirage, bluff ou semi-bluff (repère du club)', t: '25 à 35 % · 1,5 à 2 BB', p: 'Q♥ J♥ sur 10♥ 7♥ 2♣ : ça coûte peu, et si on te paie tu gardes tes outs.' },
+          { c: 'or', k: 'Donk bet ou reprise de lead (repère du club)', t: '50 % · 3 BB', p: 'Tu as payé avant le flop et tu mises en premier, sur un board bas et connecté qui t’aide plus que lui (9♠ 8♦ 4♣ avec 9-8). Jamais sur K-7-2.' },
+          { c: 'vert', k: 'Très grosse main sur board sec', t: '25 à 33 % · 2 BB', p: '7♣ 7♦ sur K♠ 7♥ 2♣ : garde-le dans le coup, puis grossis à la turn et à la river.' },
+          { c: 'orange', k: 'Trois adversaires ou plus (repère du club)', t: '50 à 66 % · 3 à 4 BB', p: 'Surtout pour la valeur ; presque pas de bluffs, sauf les gros tirages.' },
+          { c: 'rouge', k: 'Check-raise', t: '2,2 à 2,5 × sur sec · 3 à 4 × sur tirages', p: 'Il mise 2 BB : sur K-7-2, relance à 5 BB ; sur 9-8-6 avec deux cœurs, à 6 à 8 BB.' },
+          { c: 'rouge', k: 'Surmise (rare)', t: '100 à 125 % · 6 à 7,5 BB', p: 'Quand tu as les meilleures mains possibles et l’adversaire peu de mains fortes : le solveur le fait avec une overpaire sur 8♥ 7♥ 4♦. Garde-la pour plus tard.' }] }],
+        after: ['La théorie mise les tirages aussi gros que les mains fortes sur un board à tirages (66 à 80 %) pour ne pas être lisible. Miser petit ses tirages est un choix du club, efficace contre les joueurs qui ne lisent pas les tailles.', 'Pour t’entraîner : S’entraîner › Après le flop › « Quelle taille au flop ? ». Le bilan te dit si tu es trop passif ou trop agressif selon le board.'] },
+      { ask: 'Une taille selon ma main, ça ne se lit pas ?', h: 'Quand adapter la taille à ta main',
+        lead: 'Contre les joueurs qui ne lisent pas les tailles, oui. Contre un joueur attentif, une seule taille par board.',
+        p: ['Au club, la plupart des joueurs ne lisent pas les tailles : les repères ci-dessus rapportent plus qu’une taille unique.', 'Mais si un joueur attentif remarque que tes tirages misent petit, il te lit : garde alors une même taille, sur un board donné, pour tes mains fortes et tes tirages. Et contre les récréatifs, grossis tes mises de valeur (chapitre 45).'],
+        warn: 'Miser petit avec les bluffs et gros avec les mains fortes face à un joueur attentif : tes tailles deviennent un panneau indicateur.' },
+      { ask: 'Comment arriver au tapis ?', h: 'Le sizing géométrique',
+        lead: 'Avec une très grosse main, une même taille à chaque rue t’amène au tapis à la river.',
+        fig: [{ t: 'bars', title: 'Pot de 10 BB, 90 BB derrière : 83 % du pot à chaque rue', unit: ' BB', max: 60, rows: [{ l: 'Flop', v: 8.3, c: 'vert' }, { l: 'Turn', v: 22, c: 'or' }, { l: 'River', v: 59, c: 'rouge', s: 'le reste du tapis' }] }],
+        p: ['Plus le SPR (rapport tapis sur pot, chapitre 31) est bas, plus les tailles peuvent être grandes : à SPR 2, une surmise met simplement tapis.'] }
     ],
-    mistake: 'Miser petit avec les bluffs et gros avec les mains fortes : les tailles deviennent un panneau indicateur.',
-    retain: ['Équité requise = B ÷ (1 + 2B) ; défense minimale = 1 ÷ (1 + B).', 'Repères du club : donk bet ou reprise de lead 50 % du pot ; tirage, bluff ou semi-bluff 25 à 35 % ; board sec 25 à 33 % ; main forte sur board à tirages 66 à 75 %.', 'À plusieurs : 50 à 66 % pour la valeur ; check-raise 2,2 à 2,5 fois la mise sur board sec, 3 à 4 fois sur board à tirages.'],
-    quiz: [
-      { q: 'Mise de la moitié du pot : équité requise pour payer ?', o: ['20 %', '25 %', '33 %', '50 %'], a: 1, why: '0,5 ÷ 2 = 25 %.' },
-      { q: 'Mise d’un tiers du pot : défense minimale ?', o: ['50 %', '67 %', '75 %', '90 %'], a: 2, why: '1 ÷ (1 + 1/3) = 75 %.' },
-      { q: 'Taille de c-bet sur J♥ T♥ 8♣ ?', o: ['Un quart', 'Deux tiers du pot', 'Rien', 'Deux fois le pot'], a: 1, why: 'Board à tirages : on fait payer cher.' },
-      { q: 'Pourquoi garder une même taille pour valeur et bluffs contre un joueur attentif ?', o: ['Pour aller plus vite', 'Pour ne pas être lisible', 'C’est la règle', 'Pour gagner moins'], a: 1, why: 'Sinon la taille révèle ta main.' },
-      { q: 'Au club, une donk bet ou une reprise de lead se fait à…', o: ['un quart du pot', '50 % du pot', 'le pot', 'deux fois le pot'], a: 1, why: 'Repère du club : la moitié du pot.' },
-      { q: 'Pot de 6 BB, tu as Q♥J♥ sur T♥7♥2♣ (tirage couleur). Taille du club ?', o: ['1,5 à 2 BB', '4,5 BB', '6 BB', 'Tapis'], a: 0, why: 'Tirage, bluff ou semi-bluff : 25 à 35 % du pot.' },
-      { q: 'Pot de 6 BB, top paire bon kicker sur J♥T♥8♣. Taille ?', o: ['1,5 BB', '2 BB', '4 à 4,5 BB', '12 BB'], a: 2, why: 'Main forte sur un board à tirages : 66 à 75 %, pour faire payer les tirages.' },
-      { q: 'Au club, tu as payé en grosse blinde, flop K♠ 7♦ 2♣. Donk bet ?', o: ['Oui, 50 % du pot', 'Non : ce board aide le relanceur', 'Oui, tapis', 'Oui, 25 %'], a: 1, why: 'La donk bet se réserve aux boards bas et connectés qui t’aident plus que lui.' }
-    ]
+    retain: ['Équité requise = B ÷ (1 + 2B) ; défense minimale = 1 ÷ (1 + B).', 'Board sec, pairé ou monotone : 25 à 33 %, presque toute ta range.', 'Main forte sur board à tirages : 66 à 75 % ; tirage ou bluff (club) : 25 à 35 % ; donk bet : 50 %.', 'À plusieurs : 50 à 66 % pour la valeur ; check-raise 2,2 à 2,5 fois sur sec, 3 à 4 fois sur tirages.', 'Contre un joueur attentif : une même taille par board pour la valeur et les bluffs.'],
+    mistake: "Miser petit avec les bluffs et gros avec les mains fortes : les tailles deviennent un panneau indicateur.",
+    quiz: [{"q":"Mise de la moitié du pot : équité requise pour payer ?","o":["20 %","25 %","33 %","50 %"],"a":1,"why":"0,5 ÷ 2 = 25 %."},{"q":"Mise d’un tiers du pot : défense minimale ?","o":["50 %","67 %","75 %","90 %"],"a":2,"why":"1 ÷ (1 + 1/3) = 75 %."},{"q":"Taille de c-bet sur J♥ T♥ 8♣ ?","o":["Un quart","Deux tiers du pot","Rien","Deux fois le pot"],"a":1,"why":"Board à tirages : on fait payer cher."},{"q":"Pourquoi garder une même taille pour valeur et bluffs contre un joueur attentif ?","o":["Pour aller plus vite","Pour ne pas être lisible","C’est la règle","Pour gagner moins"],"a":1,"why":"Sinon la taille révèle ta main."},{"q":"Au club, une donk bet ou une reprise de lead se fait à…","o":["un quart du pot","50 % du pot","le pot","deux fois le pot"],"a":1,"why":"Repère du club : la moitié du pot."},{"q":"Pot de 6 BB, tu as Q♥J♥ sur T♥7♥2♣ (tirage couleur). Taille du club ?","o":["1,5 à 2 BB","4,5 BB","6 BB","Tapis"],"a":0,"why":"Tirage, bluff ou semi-bluff : 25 à 35 % du pot."},{"q":"Pot de 6 BB, top paire bon kicker sur J♥T♥8♣. Taille ?","o":["1,5 BB","2 BB","4 à 4,5 BB","12 BB"],"a":2,"why":"Main forte sur un board à tirages : 66 à 75 %, pour faire payer les tirages."},{"q":"Au club, tu as payé en grosse blinde, flop K♠ 7♦ 2♣. Donk bet ?","o":["Oui, 50 % du pot","Non : ce board aide le relanceur","Oui, tapis","Oui, 25 %"],"a":1,"why":"La donk bet se réserve aux boards bas et connectés qui t’aident plus que lui."}]
   };
 
   L[28] = {
-    "minutes": 15,
-    "key": [
-      "À la river, chaque main est de valeur, bluff-catcher ou bluff : la décision dépend de ce classement.",
-      "On mise pour la valeur si l’on bat la moitié des mains qui paient ; on bluffe avec les mains sans valeur qui bloquent ses payes."
+    v2: true, plan: true, minutes: 16,
+    key: ['À la river, chaque main est soit de la <b>valeur</b>, soit un <b>bluff-catcher</b>, soit un <b>bluff</b> : la décision dépend de ce classement.', 'On mise pour la valeur si l’on bat <b>plus de la moitié des mains qui paient</b> ; on bluffe avec les mains sans valeur qui bloquent ses payes.'],
+    sections: [
+      { ask: 'Comment classer sa main à la river ?', h: 'Valeur, bluff-catcher, bluff',
+        lead: 'Plus de carte à venir : ta main ne s’améliorera plus. Trois familles, trois réponses.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Valeur', t: 'Mise', p: 'Ta main bat la plupart des mains qui paieront.' },
+          { c: 'or', k: 'Bluff-catcher', t: 'Check, puis décide', p: 'Elle bat ses bluffs mais perd contre sa valeur. Tu checkes et tu décides si tu paies.' },
+          { c: 'orange', k: 'Bluff', t: 'Mise, ou abandonne', p: 'Elle ne gagne presque jamais à l’abattage : soit tu bluffes, soit tu lâches le pot.' }] }] },
+      { ask: 'Tu as une méthode pour la river ?', h: 'Décider à la river en trois questions',
+        lead: 'Que bat ma main ? Avec quoi paie-t-il ? Que fait-il si je checke ?',
+        fig: [{ t: 'steps', items: ['Que bat ma main ?', 'S’il paie, avec quoi ?', 'Si je checke, que fait-il ?'] }],
+        p: ['<b>1.</b> Liste les mains qu’il peut avoir (chapitre 19), et sépare celles que tu bats et celles qui te battent. <b>2.</b> Si la plupart des mains qui paieraient sont moins bonnes que la tienne, mise pour la valeur ; si seules les meilleures paieraient, ne mise pas. <b>3.</b> S’il bluffe souvent quand tu checkes, checker puis payer peut rapporter plus que miser toi-même.'] },
+      { ask: 'Quelles tailles à la river ?', h: 'Les tailles du club à la river',
+        lead: 'Une taille par famille de mains. Et tes bluffs prennent la taille de ta valeur forte.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'rouge', k: 'Valeur forte', t: '66 à 75 % du pot', p: 'Ta main bat presque tout ce qui paie. Avec une très grosse main sur un board effrayant : jusqu’à la surmise.' },
+          { c: 'vert', k: 'Valeur fine', t: '25 à 40 %', p: 'Top paire moyenne contre un joueur qui paie large.' },
+          { c: 'bleu', k: 'Mise de blocage (block bet)', t: '20 à 33 %', p: 'Hors de position avec une main moyenne : tu fixes le prix au lieu de subir une grosse mise.' },
+          { c: 'orange', k: 'Bluff', t: 'La même taille que ta valeur forte', p: 'Sinon ta taille trahit ta main. Avec un tirage manqué qui bloque ses payes.' },
+          { c: 'gris', k: 'Bluff-catcher, ou rien sans bloqueur', t: 'Check', p: 'Puis tu décides si tu paies ; sans rien, tu abandonnes.' }] }],
+        after: ['Repères du club, à faire valider par Lionel. Pour t’entraîner : S’entraîner › Après le flop › « Turn et river ».'] },
+      { ask: 'Un exemple de valeur fine ?', h: 'Exemple : la valeur fine contre un joueur qui paie',
+        lead: 'Une petite mise se fait payer par toutes ses paires ; une grosse, seulement par ce qui te bat.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Board 10♠ 7♣ 4♥ 2♦ 9♠ · tu as misé flop et turn, un récréatif a payé deux fois', hand: 'A♦ 10♦', steps: ['Il paie avec : paires de 10 plus faibles, paires de 7, les 9 qui viennent de toucher, 8-8', 'Te battent : deux paires, brelan, quinte (8-6, J-8) : rare, il aurait souvent relancé', 'Une grosse mise ne serait payée que par ce qui te bat'], ans: 'Mise 25 à 40 % du pot', c: 'vert' }] }],
+        warn: 'Checker « pour ne pas perdre plus » : contre un joueur qui paie, chaque river checkée avec une main de valeur est un gain laissé sur la table.' },
+      { ask: 'Avec quoi bluffer ?', h: 'Choisir ses bluffs',
+        lead: 'Les meilleurs bluffs : des tirages manqués qui bloquent ses payes.',
+        p: ['L’as de pique sur un board à trois piques retire à l’adversaire ses couleurs à l’as : il a moins de mains pour payer.', 'Part de bluffs pour une mise B : B ÷ (1 + 2B). Au pot : un tiers de bluffs, soit 2 mains de valeur pour 1 bluff.'],
+        warn: 'Bluffer à la river avec une paire moyenne qui gagnait souvent au check : tu transformes une main qui gagne en main qui perd.' },
+      { ask: 'Et pour décider si je paie ?', h: 'Exemple : payer ou se coucher face à une grosse mise',
+        lead: 'Il te faut une part de bluffs au moins égale à ta mise ÷ le pot final.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Pot de 20 BB · il mise 15 BB', steps: ['Tu paies 15 pour un pot final de 50 : il te faut 30 % de bluffs', 'Il a 10 combinaisons de valeur et 5 de bluff : 5 sur 15 = 33 %'], ans: 'Payer, de justesse', c: 'vert' },
+          { sit: 'Même mise', steps: ['Il n’a que 2 bluffs pour 10 valeurs : 17 %'], ans: 'Se coucher', c: 'gris' }] }],
+        p: ['Calcule l’équité requise, puis demande-toi combien de bluffs sa ligne contient. Un nit qui mise gros à la river après avoir payé deux rues en contient très peu : couche-toi. Un large-agressif en contient beaucoup : paie plus large.'],
+        retain: 'Au club, la plupart des grosses mises à la river sont de la valeur. Pour payer, il te faut une raison précise : un tirage manqué qui colle à sa ligne, un joueur connu pour bluffer, une taille qui ne ressemble pas à ses mises de valeur.' }
     ],
-    "sections": [
-      {
-        "ask": "Comment classer sa main à la river ?",
-        "h": "Valeur, bluff-catcher, bluff",
-        "p": [
-          "Valeur : ta main bat la plupart des mains qui paieront. Bluff-catcher : elle bat les bluffs mais perd contre la valeur, donc tu checkes et tu décides si tu paies. Bluff : elle ne gagne presque jamais au showdown."
-        ]
-      },
-      {
-        "ask": "Quand miser pour la valeur ?",
-        "h": "La valeur, fine ou forte",
-        "p": [
-          "Mise si tu bats plus de la moitié des mains qui paient. Valeur fine : contre un joueur qui paie large, une petite mise (25 à 40 % du pot) avec top paire moyenne rapporte ce que le check laisse passer.",
-          "Valeur forte : avec une très grosse main sur un board effrayant, mise deux tiers du pot à une surmise."
-        ]
-      },
-      {
-        "ask": "Quelles tailles à la river ?",
-        "h": "Les tailles du club à la river",
-        "p": [
-          "Repères du club, à faire valider par Lionel.",
-          "• Valeur forte (ta main bat presque tout ce qui paie) : <b>66 à 75 % du pot</b>.",
-          "• Valeur fine (top paire moyenne contre un joueur qui paie large) : <b>25 à 40 %</b>.",
-          "• Mise de blocage (block bet), hors de position avec une main moyenne : <b>20 à 33 %</b>. Tu fixes le prix au lieu de subir une grosse mise.",
-          "• Bluff : <b>la même taille que ta valeur forte</b> (66 à 75 %), sinon ta taille trahit ta main. Avec un tirage manqué qui bloque ses payes.",
-          "• Bluff-catcher (tu bats les bluffs, pas la valeur) : <b>check</b>, puis tu décides si tu paies.",
-          "• Rien, sans bloqueur : <b>check</b>, et tu abandonnes le pot.",
-          "Pour t’entraîner : S’entraîner › Après le flop › « Turn et river »."
-        ]
-      },
-      {
-        "ask": "Avec quoi bluffer ?",
-        "h": "Choisir ses bluffs",
-        "p": [
-          "Les meilleurs bluffs sont des tirages manqués qui bloquent ses payes : l’as de pique sur un board à trois piques retire ses couleurs à l’as.",
-          "Part de bluffs pour une mise : B ÷ (1 + 2B). Au pot : un tiers de bluffs, soit 2 mains de valeur pour 1 bluff."
-        ]
-      },
-      {
-        "ask": "Payer ou se coucher ?",
-        "h": "Le bluff-catcher",
-        "p": [
-          "Calcule l’équité requise (au pot, 33 %), puis demande-toi combien de bluffs sa ligne contient. Un nit qui mise gros à la river après avoir payé deux rues en contient très peu : couche-toi. Un large-agressif en contient beaucoup : paie plus large."
-        ]
-      },
-      {
-        "ask": "Tu as une méthode pour la river ?",
-        "h": "Décider à la river en trois questions",
-        "p": [
-          "À la river, il n’y a plus de carte à venir : ta main ne s’améliorera plus. Toute la décision tient en trois questions.",
-          "1. Que bat ma main ? Liste les mains qu’il peut avoir (chapitre 19), puis sépare celles que tu bats et celles qui te battent.",
-          "2. S’il paie, avec quoi paie-t-il ? Si la plupart des mains qui paieraient sont moins bonnes que la tienne, mise pour la valeur. Si seules des mains meilleures paieraient, ne mise pas.",
-          "3. Si je checke, que va-t-il faire ? S’il mise souvent ses bluffs quand tu checkes, checker puis payer peut rapporter plus que miser toi-même.",
-          "Ces trois questions te disent si ta main est une main de valeur, un bluff-catcher ou un bluff, et donc la taille (repères du club ci-dessus)."
-        ]
-      },
-      {
-        "ask": "Un exemple de valeur fine ?",
-        "h": "Exemple : la valeur fine contre un joueur qui paie",
-        "p": [
-          "Tu as A♦ 10♦ sur un board 10♠ 7♣ 4♥ 2♦ 9♠. Tu as misé le flop et la turn, un récréatif du club a payé deux fois.",
-          "Que paie-t-il à la river ? Des paires de 10 avec un kicker plus faible, des paires de 7, des 9 qui viennent de toucher, peut-être 8-8. Tu bats tout cela. Qu’est-ce qui te bat ? Deux paires, un brelan, une quinte (8-6 ou J-8) : c’est rare pour lui, il aurait souvent relancé.",
-          "Tu mises donc pour la valeur, mais petit (25 à 40 % du pot) : une grosse mise ne serait payée que par les mains qui te battent. La petite mise se fait payer par toutes ses paires.",
-          "Le réflexe à perdre : checker « pour ne pas perdre plus ». Contre un joueur qui paie, chaque river checkée avec une main de valeur est un gain que tu laisses sur la table."
-        ]
-      },
-      {
-        "ask": "Et pour décider si je paie ?",
-        "h": "Exemple : payer ou se coucher face à une grosse mise",
-        "p": [
-          "Le pot fait 20 BB à la river, l’adversaire mise 15 BB. Tu dois payer 15 BB pour un pot final de 50 BB : il te faut 30 % de chances que ce soit un bluff.",
-          "Compte ses mains : s’il a 10 combinaisons de valeur et 5 de bluff, il bluffe 5 fois sur 15, soit 33 % : tu paies (de justesse). S’il n’a que 2 bluffs pour 10 valeurs (17 %), tu te couches.",
-          "Au club, la plupart des grosses mises à la river sont de la valeur. Pour payer, il faut une raison précise de croire au bluff : un tirage manqué qui colle à sa ligne, un joueur connu pour bluffer, une taille de mise qui ne ressemble pas à ses mises de valeur."
-        ]
-      }
-    ],
-    "mistake": "Bluffer à la river avec une paire moyenne qui gagnait souvent au check : tu transformes une main qui gagne en main qui perd.",
-    "retain": [
-      "River : valeur, bluff-catcher ou bluff.",
-      "Valeur fine contre ceux qui paient large ; bluffs avec bloqueurs.",
-      "Bluff-catcher : compare l’équité requise aux bluffs réels du profil.",
-      "Trois questions à la river : que bat ma main, avec quoi paie-t-il, que fait-il si je checke ?",
-      "Payer : part de bluffs nécessaire = mise ÷ pot final."
-    ],
-    "quiz": [
-      {
-        "q": "Une paire moyenne à la river qui bat les bluffs mais pas la valeur est…",
-        "o": [
-          "une main de valeur",
-          "un bluff-catcher",
-          "un bluff",
-          "une main nulle"
-        ],
-        "a": 1,
-        "why": "Elle attrape les bluffs."
-      },
-      {
-        "q": "Meilleur bluff à la river sur un board à trois piques ?",
-        "o": [
-          "Une paire",
-          "Un tirage manqué avec l’as de pique",
-          "Une couleur",
-          "Une quinte"
-        ],
-        "a": 1,
-        "why": "L’as de pique bloque les meilleures couleurs."
-      },
-      {
-        "q": "Mise au pot à la river : part de bluffs équilibrée ?",
-        "o": [
-          "10 %",
-          "25 %",
-          "33 %",
-          "50 %"
-        ],
-        "a": 2,
-        "why": "1 ÷ 3."
-      },
-      {
-        "q": "Un nit mise gros à la river. Avec un bluff-catcher, tu…",
-        "o": [
-          "paies",
-          "te couches le plus souvent",
-          "relances",
-          "fais tapis"
-        ],
-        "a": 1,
-        "why": "Peu de bluffs dans sa range."
-      },
-      {
-        "q": "Repère du club : valeur forte à la river, quelle taille ?",
-        "o": [
-          "20 à 33 %",
-          "25 à 40 %",
-          "66 à 75 %",
-          "Check"
-        ],
-        "a": 2,
-        "why": "Ta main bat presque tout ce qui paie."
-      },
-      {
-        "q": "Repère du club : valeur fine (top paire moyenne contre un joueur qui paie large) ?",
-        "o": [
-          "25 à 40 %",
-          "66 à 75 %",
-          "La taille du pot",
-          "Check"
-        ],
-        "a": 0,
-        "why": "Une grosse mise ne se ferait payer que par mieux."
-      },
-      {
-        "q": "Repère du club : tu bluffes à la river. Quelle taille ?",
-        "o": [
-          "Plus petite que ta valeur",
-          "La même que ta valeur forte, 66 à 75 %",
-          "Tapis toujours",
-          "Le minimum"
-        ],
-        "a": 1,
-        "why": "Sinon ta taille trahit ta main."
-      },
-      {
-        "q": "Hors de position avec une main moyenne, le club conseille…",
-        "o": [
-          "une mise de blocage de 20 à 33 %",
-          "un tapis",
-          "un check-raise",
-          "un fold"
-        ],
-        "a": 0,
-        "why": "Tu fixes un petit prix au lieu de subir une grosse mise."
-      },
-      {
-        "q": "À la river, s’il paie seulement avec des mains meilleures que la tienne, tu…",
-        "o": [
-          "mises gros",
-          "ne mises pas",
-          "mises petit",
-          "fais tapis"
-        ],
-        "a": 1,
-        "why": "Une mise ne rapporte que si des mains moins bonnes paient."
-      },
-      {
-        "q": "Pot 20 BB, il mise 15 BB. Part de bluffs nécessaire pour payer ?",
-        "o": [
-          "15 %",
-          "30 %",
-          "50 %",
-          "75 %"
-        ],
-        "a": 1,
-        "why": "15 ÷ 50 = 30 %."
-      },
-      {
-        "q": "Top paire bon kicker contre un récréatif qui a payé deux rues, river blanche. Tu…",
-        "o": [
-          "checkes pour ne pas perdre plus",
-          "mises petit pour la valeur",
-          "fais tapis",
-          "te couches"
-        ],
-        "a": 1,
-        "why": "Il paie avec beaucoup de mains moins bonnes : valeur fine, 25 à 40 %."
-      }
-    ]
+    mistake: "Bluffer à la river avec une paire moyenne qui gagnait souvent au check : tu transformes une main qui gagne en main qui perd.",
+    retain: ["River : valeur, bluff-catcher ou bluff.","Valeur fine contre ceux qui paient large ; bluffs avec bloqueurs.","Bluff-catcher : compare l’équité requise aux bluffs réels du profil.","Trois questions à la river : que bat ma main, avec quoi paie-t-il, que fait-il si je checke ?","Payer : part de bluffs nécessaire = mise ÷ pot final."],
+    quiz: [{"q":"Une paire moyenne à la river qui bat les bluffs mais pas la valeur est…","o":["une main de valeur","un bluff-catcher","un bluff","une main nulle"],"a":1,"why":"Elle attrape les bluffs."},{"q":"Meilleur bluff à la river sur un board à trois piques ?","o":["Une paire","Un tirage manqué avec l’as de pique","Une couleur","Une quinte"],"a":1,"why":"L’as de pique bloque les meilleures couleurs."},{"q":"Mise au pot à la river : part de bluffs équilibrée ?","o":["10 %","25 %","33 %","50 %"],"a":2,"why":"1 ÷ 3."},{"q":"Un nit mise gros à la river. Avec un bluff-catcher, tu…","o":["paies","te couches le plus souvent","relances","fais tapis"],"a":1,"why":"Peu de bluffs dans sa range."},{"q":"Repère du club : valeur forte à la river, quelle taille ?","o":["20 à 33 %","25 à 40 %","66 à 75 %","Check"],"a":2,"why":"Ta main bat presque tout ce qui paie."},{"q":"Repère du club : valeur fine (top paire moyenne contre un joueur qui paie large) ?","o":["25 à 40 %","66 à 75 %","La taille du pot","Check"],"a":0,"why":"Une grosse mise ne se ferait payer que par mieux."},{"q":"Repère du club : tu bluffes à la river. Quelle taille ?","o":["Plus petite que ta valeur","La même que ta valeur forte, 66 à 75 %","Tapis toujours","Le minimum"],"a":1,"why":"Sinon ta taille trahit ta main."},{"q":"Hors de position avec une main moyenne, le club conseille…","o":["une mise de blocage de 20 à 33 %","un tapis","un check-raise","un fold"],"a":0,"why":"Tu fixes un petit prix au lieu de subir une grosse mise."},{"q":"À la river, s’il paie seulement avec des mains meilleures que la tienne, tu…","o":["mises gros","ne mises pas","mises petit","fais tapis"],"a":1,"why":"Une mise ne rapporte que si des mains moins bonnes paient."},{"q":"Pot 20 BB, il mise 15 BB. Part de bluffs nécessaire pour payer ?","o":["15 %","30 %","50 %","75 %"],"a":1,"why":"15 ÷ 50 = 30 %."},{"q":"Top paire bon kicker contre un récréatif qui a payé deux rues, river blanche. Tu…","o":["checkes pour ne pas perdre plus","mises petit pour la valeur","fais tapis","te couches"],"a":1,"why":"Il paie avec beaucoup de mains moins bonnes : valeur fine, 25 à 40 %."}]
   };
 
   L[35] = {
@@ -2897,466 +2373,210 @@
   };
 
   L[19] = {
-    "minutes": 16,
-    "key": [
-      "Lire une main, c’est réduire la range adverse action après action, du préflop à la river.",
-      "On ne cherche pas une main précise : on retire ce qu’il n’aurait pas joué ainsi."
+    v2: true, plan: true, minutes: 16,
+    key: ['Lire une main, c’est <b>réduire la range adverse</b> action après action, du préflop à la river.', 'On ne cherche pas une main précise : on retire ce qu’il n’aurait <b>pas</b> joué ainsi, puis on compte.'],
+    sections: [
+      { ask: 'Par où commence-t-on ?', h: 'La méthode en quatre étapes',
+        lead: 'Range de départ, ce que chaque mise retire, compter, ajuster au joueur.',
+        fig: [{ t: 'steps', items: ['Sa range avant le flop', 'Ce que chaque action retire', 'Compter les combinaisons', 'Ajuster à son profil'] }] },
+      { ask: 'Comment trouver sa range de départ ?', h: 'Étape 1 : la range de départ',
+        lead: 'Sa position et son action avant le flop donnent la première range.',
+        p: ['Un joueur serré qui ouvre UTG a environ 10 % des mains : paires moyennes et hautes, as forts, figures assorties. Un récréatif qui limpe au bouton peut avoir presque tout, sauf les très grosses mains, qu’il aurait relancées.', 'Note-la en une phrase : « UTG serré : 77+, AJ+, KQ ». Pour t’entraîner : S’entraîner › Après le flop › « Lire la range adverse » : tu colories les mains qu’il peut avoir, l’appli corrige.'] },
+      { ask: 'Et quand il mise au flop ?', h: 'Étape 2 : chaque action retire des mains',
+        lead: 'À chaque action, demande-toi : qu’aurait-il fait autrement avec chaque main ?',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Il mise la moitié du pot sur K♠ 7♦ 2♣', t: 'Rois, paires hautes, quelques bluffs', p: 'Il retire les mains qui auraient checké, comme 88 ou 99 chez un joueur prudent.' },
+          { c: 'bleu', k: 'Il checke puis paie', t: 'Une main moyenne', p: 'Une paire de 7, une petite paire sous le roi, ou un tirage s’il y en a un.' }] }] },
+      { ask: 'Comment compter concrètement ?', h: 'Étape 3 : compter les combinaisons',
+        lead: 'Une paire, c’est 6 combinaisons ; une main assortie, 4 ; une main dépareillée, 12.',
+        fig: [{ t: 'cards', items: [{ c: 'or', k: 'Paire', t: '6', p: 'A♠A♥, A♠A♦, A♠A♣, A♥A♦, A♥A♣, A♦A♣.' }, { c: 'or', k: 'Assortie', t: '4', p: 'Une par couleur.' }, { c: 'or', k: 'Dépareillée', t: '12', p: '16 en tout, moins les 4 assorties.' }] }],
+        p: ['Les cartes du tableau en retirent : sur un roi au flop, il reste 3 rois, donc AK ne vaut plus que 3 × 4 = 12 combinaisons au lieu de 16.', '<b>Exemple à la river.</b> Tu comptes 6 combinaisons de valeur et 8 bluffs probables (tirages manqués). Il mise le pot : il te faut 33 %. Avec 8 bluffs sur 14 combinaisons, tu gagnes 57 % du temps : tu paies.'] },
+      { ask: 'Les bloqueurs, c’est quoi exactement ?', h: 'Tes cartes changent sa range : les bloqueurs',
+        lead: 'Les cartes que tu tiens ne peuvent pas être dans sa main.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tableau K♣ 8♦ 4♠ · tu as K♥ J♥', steps: ['A-R : normalement 4 × 4 = 16 combinaisons', 'Un roi au tableau, un dans ta main : il n’en reste que 2', 'A-R ne fait plus que 4 × 2 = 8 combinaisons, K-Q aussi', 'Les brelans 8-8 et 4-4 : 3 combinaisons chacun'], ans: 'Moins de valeur chez lui', c: 'vert' }] }],
+        p: ['À la river, ces calculs décident si tu paies : moins il a de combinaisons de valeur, plus sa mise contient de bluffs en proportion.'] },
+      { ask: 'Et le profil du joueur ?', h: 'Étape 4 : ajuster au profil',
+        lead: 'La même ligne ne veut pas dire la même chose chez tout le monde.',
+        fig: [{ t: 'cards', items: [{ c: 'bleu', k: 'Le nit', t: 'Grosse mise à la river = valeur', p: 'Presque jamais un bluff.' }, { c: 'rouge', k: 'Le maniaque', t: 'Paie plus large', p: 'Il bluffe souvent.' }, { c: 'or', k: 'Le récréatif fantasque', t: 'Il mise selon sa main', p: 'Grosse mise, grosse main ; petite mise, main moyenne.' }] }] },
+      { ask: 'Tu me montres une main lue du début à la fin ?', h: 'Une main lue du début à la fin',
+        lead: 'Un habitué assez serré du club, au cut-off, 60 BB. Il ouvre à 2 BB. Tu paies au bouton avec 9♠ 9♣.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Avant le flop', steps: ['Range du club au cut-off : 35 % des mains', 'Toutes les paires, les as assortis, les figures, des connectées'], ans: 'Large, beaucoup de cartes hautes', c: 'gris' },
+          { sit: 'Flop Q♦ 7♠ 3♣ · il mise un tiers', steps: ['Petite mise sur flop sec : il la fait avec presque toute sa range', 'Elle ne t’apprend presque rien'], ans: 'Tu paies', c: 'vert' },
+          { sit: 'Turn 2♥ · il mise les deux tiers', steps: ['Sa range se resserre : dames (A-D, R-D, D-V), paires plus hautes, quelques tirages et bluffs (A-R, A-V)', 'Il a abandonné une partie des mains sans rien'], ans: 'Tu paies encore', c: 'vert' },
+          { sit: 'River 5♦ · il mise le pot', steps: ['Sa valeur : A-D 12, R-D 12, D-V et D-10 une vingtaine, R-R et A-A 12, brelans 9', 'Ses bluffs : A-R, A-V, A-10 ratés, mais un habitué serré en abandonne la plupart en checkant', 'Il te faut 33 % de bluffs : il en a bien moins'], ans: 'Tu te couches', c: 'gris', why: 'Contre un joueur qui bluffe chaque river, la même ligne se paie.' }] }] },
+      { ask: 'Comment progresser en lecture ?', h: 'S’entraîner à lire les mains',
+        lead: 'Reprends tes coups hésitants, écris la range rue par rue, compare à l’abattage.',
+        p: ['Après chaque tournoi, reprends un coup où tu as hésité. Écris sa range avant le flop, puis ce qu’il retire à chaque rue. À l’abattage, compare avec ce qu’il avait vraiment.', 'Le bilan par tournoi, dans Analyser, te montre les coups clés à reprendre. Note les habitudes des joueurs du club dans le carnet des adversaires : « mise toujours petit avec ses tirages », « ne bluffe jamais la river ».'] }
     ],
-    "sections": [
-      {
-        "ask": "Par où commence-t-on ?",
-        "h": "Étape 1 : la range de départ",
-        "p": [
-          "Tout commence avant le flop : sa position et son action. Un joueur serré qui ouvre UTG a environ 10 % des mains : paires moyennes et hautes, As forts, figures assorties. Un récréatif qui limpe au bouton peut avoir presque tout, sauf les très grosses mains, qu’il aurait relancées.",
-          "Note sa range de départ en une phrase : « UTG serré : 77+, AJ+, KQ ».",
-          "Pour t’entraîner : S’entraîner › Après le flop › « Lire la range adverse » : tu colories les mains qu’il peut avoir, l’appli corrige."
-        ]
-      },
-      {
-        "ask": "Et quand il mise au flop ?",
-        "h": "Étape 2 : chaque action retire des mains",
-        "p": [
-          "Sur K♠ 7♦ 2♣, il mise la moitié du pot : il garde ses rois, ses paires hautes, quelques bluffs (AQ, AJ). Il retire les mains qui auraient checké, comme 88 ou 99 chez un joueur prudent.",
-          "S’il checke puis paie, il a souvent une main moyenne : une paire de 7, une petite paire en dessous du roi, ou un tirage s’il y en a un."
-        ]
-      },
-      {
-        "ask": "Comment compter concrètement ?",
-        "h": "Étape 3 : compter les combinaisons",
-        "p": [
-          "Une paire servie compte 6 combinaisons, une main assortie 4, une main dépareillée 12. Les cartes du tableau en retirent : sur un roi au flop, il reste 3 rois, donc AK ne vaut plus que 12 combinaisons (3 × 4) au lieu de 16.",
-          "Exemple à la river : tu comptes 6 combinaisons de valeur et 8 bluffs probables (tirages manqués). S’il mise le pot, il te faut 33 % : avec 8 bluffs sur 14 combinaisons, tu gagnes 57 % du temps. Tu paies."
-        ]
-      },
-      {
-        "ask": "Et le profil du joueur ?",
-        "h": "Étape 4 : ajuster au profil",
-        "p": [
-          "La même ligne ne veut pas dire la même chose chez tout le monde. Une grosse mise à la river d’un nit, c’est presque toujours la valeur ; chez un maniac, il faut payer plus large.",
-          "Un récréatif fantasque mise souvent selon sa main, pas selon une stratégie : grosse mise, grosse main ; petite mise, main moyenne."
-        ]
-      },
-      {
-        "ask": "Les bloqueurs, c’est quoi exactement ?",
-        "h": "Tes cartes changent sa range : les bloqueurs",
-        "p": [
-          "Les cartes que tu tiens ne peuvent pas être dans sa main. C’est simple, mais ça change beaucoup les comptes.",
-          "Exemple : board K♣ 8♦ 4♠, tu as K♥ J♥. Combien de combinaisons de A-R l’adversaire peut-il avoir ? Normalement 16 (4 as × 4 rois). Mais un roi est au tableau et tu en as un autre : il ne reste que 2 rois. A-R ne fait plus que 4 × 2 = 8 combinaisons.",
-          "Pareil pour K-D : 4 dames × 2 rois = 8 combinaisons. Et les brelans : 88 et 44 font chacun 3 combinaisons (une carte au tableau).",
-          "À la river, ces calculs servent à décider si tu paies : moins il a de combinaisons de valeur, plus sa mise contient de bluffs en proportion."
-        ]
-      },
-      {
-        "ask": "Tu me montres une main lue du début à la fin ?",
-        "h": "Une main lue du début à la fin",
-        "p": [
-          "Le joueur : un habitué assez serré du club, au cut-off, 60 BB. Il ouvre à 2 BB. Tu paies au bouton avec 9♠9♣.",
-          "Avant le flop : avec la range du club au cut-off (28 % des mains), il a toutes les paires, les as assortis, les figures, quelques connectées. Tu notes : « large, avec beaucoup de cartes hautes ».",
-          "Flop Q♦ 7♠ 3♣ : il mise un tiers du pot. Cette petite mise, il la fait avec presque toute sa range sur un flop sec : elle ne t’apprend presque rien. Tu paies avec ta paire de 9.",
-          "Turn 2♥ (carte blanche) : il mise les deux tiers du pot. Là, sa range se resserre : il continue avec les dames (A-D, R-D, D-V), les paires plus hautes que la dame, quelques tirages arrière et quelques bluffs (A-R, A-V sans paire). Il a abandonné une partie des mains sans rien.",
-          "River 5♦ : il mise le pot. Ses mains de valeur battent toutes ta paire de 9. Compte-les : A-D, 4 as × 3 dames = 12 combinaisons ; R-D, 12 aussi ; D-V et D-10, encore une vingtaine ; R-R et A-A, 12 ; les brelans (D-D, 7-7, 3-3), 9. Ses bluffs possibles : A-R, A-V, A-10 qui ont raté. Il y en a beaucoup au départ, mais un habitué serré en abandonne la plupart en checkant à la river : seule une petite partie arrive jusqu’à une mise au pot.",
-          "Conclusion : il te faut 33 % de bluffs (mise au pot), et chez ce joueur, sa mise au pot contient bien plus de valeur que de bluffs. Tu te couches. Contre un joueur très agressif qui bluffe chaque river, la même ligne se paie."
-        ]
-      },
-      {
-        "ask": "Comment progresser en lecture ?",
-        "h": "S’entraîner à lire les mains",
-        "p": [
-          "Après chaque tournoi, reprends un coup où tu as hésité. Écris sa range avant le flop, puis ce qu’il retire à chaque rue. À l’abattage, compare avec ce qu’il avait vraiment.",
-          "L’exercice « Lire la range adverse » de l’appli entraîne la première étape (la range avant le flop). Le bilan par tournoi, dans Analyser, te montre les coups clés à reprendre.",
-          "Note les habitudes des joueurs du club dans le carnet des adversaires : « mise toujours petit avec ses tirages », « ne bluffe jamais la river ». La lecture de main devient alors très précise."
-        ]
-      }
-    ],
-    "mistake": "Mettre l’adversaire sur une seule main (« il a AK ») et jouer contre elle, au lieu de garder une range et de compter.",
-    "retain": [
-      "Pars de la range préflop selon sa position et son profil.",
-      "Chaque action retire des mains : demande-toi ce qu’il aurait fait autrement.",
-      "Compte les combinaisons (6 pour une paire, 4 assortie, 12 dépareillée) et pense aux cartes bloquées.",
-      "Tes cartes retirent des combinaisons à l’adversaire (bloqueurs).",
-      "Lire une main : range de départ, ce que chaque mise retire, compter valeur et bluffs, ajuster au joueur."
-    ],
-    "quiz": [
-      {
-        "q": "Combien de combinaisons pour une paire servie (par exemple 88) ?",
-        "o": [
-          "4",
-          "6",
-          "12",
-          "16"
-        ],
-        "a": 1,
-        "why": "C(4,2) = 6 combinaisons."
-      },
-      {
-        "q": "Combien de combinaisons pour AKo (dépareillée) ?",
-        "o": [
-          "4",
-          "6",
-          "12",
-          "16"
-        ],
-        "a": 2,
-        "why": "4 × 4 = 16 en tout, dont 4 assorties : 12 dépareillées."
-      },
-      {
-        "q": "Flop K♠ 7♦ 2♣. Combien de combinaisons d’AK restent possibles ?",
-        "o": [
-          "16",
-          "12",
-          "9",
-          "6"
-        ],
-        "a": 1,
-        "why": "Il reste 3 rois : 4 as × 3 rois = 12."
-      },
-      {
-        "q": "Un nit mise gros à la river après avoir payé deux rues. Que contient surtout sa range ?",
-        "o": [
-          "Des bluffs",
-          "De la valeur",
-          "Des tirages",
-          "N’importe quoi"
-        ],
-        "a": 1,
-        "why": "Un nit bluffe très rarement : une grosse mise tardive, c’est presque toujours la valeur."
-      },
-      {
-        "q": "Il mise le pot à la river. Quelle part de bluffs te faut-il dans sa range pour payer ?",
-        "o": [
-          "25 %",
-          "33 %",
-          "50 %",
-          "66 %"
-        ],
-        "a": 1,
-        "why": "Mise du pot : tu paies 1 pour gagner 2, il te faut 33 %."
-      },
-      {
-        "q": "Première étape de la lecture de main ?",
-        "o": [
-          "Regarder ses cartes au showdown",
-          "Estimer sa range préflop selon position et profil",
-          "Deviner sa main exacte",
-          "Regarder son tapis"
-        ],
-        "a": 1,
-        "why": "Tout part de la range de départ."
-      },
-      {
-        "q": "Il checke puis paie au flop. Le plus souvent, il a…",
-        "o": [
-          "un monstre",
-          "une main moyenne ou un tirage",
-          "rien du tout",
-          "AA"
-        ],
-        "a": 1,
-        "why": "Avec une grosse main il aurait souvent misé ou relancé."
-      },
-      {
-        "q": "Lire une main, c’est surtout…",
-        "o": [
-          "deviner sa main exacte",
-          "retirer, action après action, ce qu’il n’aurait pas joué ainsi",
-          "regarder ses gestes",
-          "compter ses jetons"
-        ],
-        "a": 1,
-        "why": "On réduit une range, on ne cherche pas une main précise."
-      },
-      {
-        "q": "Board K♣ 8♦ 4♠, tu as K♥ J♥. Combien de combinaisons de A-R restent possibles chez lui ?",
-        "o": [
-          "16",
-          "12",
-          "8",
-          "4"
-        ],
-        "a": 2,
-        "why": "Il ne reste que 2 rois : 4 as × 2 rois = 8."
-      },
-      {
-        "q": "Une petite mise du relanceur sur un flop sec t’apprend…",
-        "o": [
-          "qu’il a une grosse main",
-          "presque rien : il la fait avec presque toute sa range",
-          "qu’il bluffe",
-          "qu’il a un tirage"
-        ],
-        "a": 1,
-        "why": "C’est sa mise « par défaut » sur ce type de flop."
-      },
-      {
-        "q": "Un habitué serré mise le pot à la river après deux mises. Avec un bluff-catcher, le plus souvent…",
-        "o": [
-          "tu paies",
-          "tu te couches",
-          "tu relances",
-          "tu fais tapis"
-        ],
-        "a": 1,
-        "why": "Ses bluffs pèsent moins que les 33 % nécessaires."
-      }
-    ]
+    mistake: "Mettre l’adversaire sur une seule main (« il a AK ») et jouer contre elle, au lieu de garder une range et de compter.",
+    retain: ["Pars de la range préflop selon sa position et son profil.","Chaque action retire des mains : demande-toi ce qu’il aurait fait autrement.","Compte les combinaisons (6 pour une paire, 4 assortie, 12 dépareillée) et pense aux cartes bloquées.","Tes cartes retirent des combinaisons à l’adversaire (bloqueurs).","Lire une main : range de départ, ce que chaque mise retire, compter valeur et bluffs, ajuster au joueur."],
+    quiz: [{"q":"Combien de combinaisons pour une paire servie (par exemple 88) ?","o":["4","6","12","16"],"a":1,"why":"C(4,2) = 6 combinaisons."},{"q":"Combien de combinaisons pour AKo (dépareillée) ?","o":["4","6","12","16"],"a":2,"why":"4 × 4 = 16 en tout, dont 4 assorties : 12 dépareillées."},{"q":"Flop K♠ 7♦ 2♣. Combien de combinaisons d’AK restent possibles ?","o":["16","12","9","6"],"a":1,"why":"Il reste 3 rois : 4 as × 3 rois = 12."},{"q":"Un nit mise gros à la river après avoir payé deux rues. Que contient surtout sa range ?","o":["Des bluffs","De la valeur","Des tirages","N’importe quoi"],"a":1,"why":"Un nit bluffe très rarement : une grosse mise tardive, c’est presque toujours la valeur."},{"q":"Il mise le pot à la river. Quelle part de bluffs te faut-il dans sa range pour payer ?","o":["25 %","33 %","50 %","66 %"],"a":1,"why":"Mise du pot : tu paies 1 pour gagner 2, il te faut 33 %."},{"q":"Première étape de la lecture de main ?","o":["Regarder ses cartes au showdown","Estimer sa range préflop selon position et profil","Deviner sa main exacte","Regarder son tapis"],"a":1,"why":"Tout part de la range de départ."},{"q":"Il checke puis paie au flop. Le plus souvent, il a…","o":["un monstre","une main moyenne ou un tirage","rien du tout","AA"],"a":1,"why":"Avec une grosse main il aurait souvent misé ou relancé."},{"q":"Lire une main, c’est surtout…","o":["deviner sa main exacte","retirer, action après action, ce qu’il n’aurait pas joué ainsi","regarder ses gestes","compter ses jetons"],"a":1,"why":"On réduit une range, on ne cherche pas une main précise."},{"q":"Board K♣ 8♦ 4♠, tu as K♥ J♥. Combien de combinaisons de A-R restent possibles chez lui ?","o":["16","12","8","4"],"a":2,"why":"Il ne reste que 2 rois : 4 as × 2 rois = 8."},{"q":"Une petite mise du relanceur sur un flop sec t’apprend…","o":["qu’il a une grosse main","presque rien : il la fait avec presque toute sa range","qu’il bluffe","qu’il a un tirage"],"a":1,"why":"C’est sa mise « par défaut » sur ce type de flop."},{"q":"Un habitué serré mise le pot à la river après deux mises. Avec un bluff-catcher, le plus souvent…","o":["tu paies","tu te couches","tu relances","tu fais tapis"],"a":1,"why":"Ses bluffs pèsent moins que les 33 % nécessaires."}]
   };
 
   L[21] = {
-    minutes: 15, range: null,
-    key: ['Au flop, l’agresseur préflop mise souvent petit sur les boards qui l’avantagent et checke davantage sur ceux qui avantagent le défenseur.', 'En défense, on paie selon la cote et on relance avec les mains fortes et les gros tirages.'],
+    v2: true, plan: true, minutes: 16,
+    key: ['Au flop, celui qui a relancé avant le flop <b>mise souvent et petit</b> sur les boards qui l’avantagent, et <b>checke davantage</b> sur ceux qui avantagent le défenseur.', 'En défense, on paie selon la cote, et on relance avec les mains fortes et les gros tirages.'],
     sections: [
-      { ask: 'Quand faire un c-bet ?', h: 'Le c-bet selon le board', p: ['Sur un board sec avec une carte haute (K♠ 7♦ 2♣, A♥ 8♣ 3♦), le relanceur a plus de mains fortes : c-bet fréquent, petit, environ un tiers du pot.', 'Sur un board bas et connecté (8♥ 7♥ 5♣), la range du défenseur en BB touche davantage : check plus souvent, et mise plus gros (deux tiers du pot) avec tes vraies mains et tes gros tirages.'] },
-      { ask: 'Et quand on est plusieurs ?', h: 'Le nombre d’adversaires', p: ['Contre un adversaire, tu peux miser souvent. Contre deux, réduis nettement tes bluffs. Contre trois ou plus, mise surtout pour la valeur : la probabilité qu’un des joueurs ait touché devient grande.'] },
-      { ask: 'Comment défendre face à un c-bet ?', h: 'Défendre : la cote et la défense minimale', p: ['Face à une mise d’un tiers du pot, il te faut 20 % d’équité pour payer, et tu dois défendre environ 75 % de ta range pour ne pas te faire exploiter. Face à une mise du pot, 33 % et 50 %.', 'Exemple : pot 1 200, il mise 400. Tu paies 400 pour un pot final de 2 000 : 20 %. Un tirage ventre (4 outs, environ 17 % sur deux cartes) ne suffit pas seul ; une paire moyenne ou un tirage couleur, si.', 'Pour t’entraîner : S’entraîner › Après le flop › « Face à une mise » : se coucher, payer ou relancer selon la taille de la mise, ta main et le board.'] },
-      { ask: 'Quand relancer le c-bet ?', h: 'Le check-raise', p: ['Check-relance avec tes meilleures mains (double paire, brelan) et tes gros tirages (couleur + quinte), surtout sur les boards bas qui te sont favorables.', 'Taille : 2,2 à 2,5 fois la mise sur un board sec, 3 à 4 fois sur un board à tirages (chapitre 20). Garde des mains fortes dans ta range de call pour ne pas être lisible.'] },
-      { ask: 'Et face à une surmise ?', h: 'Face à une surmise au flop', p: ['Une mise plus grosse que le pot au flop est rare et souvent très polarisée : grosse main ou bluff. Il te faut 40 % d’équité face à deux fois le pot. Paie avec les mains fortes et les gros tirages, couche les paires moyennes, sauf contre un maniac.'] },
-      { ask: 'Que fait le solveur sur un flop sec ?', h: 'En chiffres : K♦ 8♠ 3♣', p: ['Bouton contre grosse blinde, 40 BB, la grosse blinde checke. Le bouton mise 60 % du temps, le plus souvent un tiers du pot (35 %).', 'Top paire : mise 79 %. Sans rien : il mise 73 %, ce sont ses bluffs. Avec seulement la hauteur as, il checke 64 % : la main gagne souvent au check, et un bluff ne ferait coucher que des mains plus faibles.', 'Retiens : sur un flop sec avec une carte haute, petite mise fréquente, et ce sont les mains sans aucune valeur qui bluffent, pas les as hauteur.'] },
-      { ask: 'Et sur un flop bas et connecté ?', h: 'En chiffres : 8♥ 7♥ 4♦', p: ['Même coup, flop 8♥ 7♥ 4♦. Le bouton checke 49 % du temps. Quand il mise, c’est surtout gros : 1,25 fois le pot (18 %) ou trois quarts du pot (14 %).', 'Overpaires : surmise 64 %. Tirages couleur : mise trois quarts ou plus 61 %. Paires moyennes et petites paires : check 60 à 80 %.', 'Retiens : sur ces flops, la grosse blinde touche beaucoup. Le relanceur checke la moitié de ses mains et mise gros avec ses meilleures mains et ses tirages forts.'] },
-      { ask: 'Comment la grosse blinde se défend, en chiffres ?', h: 'La défense selon la taille de mise', p: ['Sur K♦ 8♠ 3♣ face à un tiers du pot, la grosse blinde se couche 39 %, paie 41 %, relance 20 %. Petites paires : paie 97 %. Sans rien : couche 82 %, mais relance 14 % en bluff.', 'Face à trois quarts du pot, elle se couche 52 % et ne relance presque plus (4 %) : top paire et paire moyenne paient, hauteur as se couche 63 %.', 'Sur 8♥ 7♥ 4♦ face à un tiers du pot, elle ne se couche que 27 % : le flop l’aide. Avec un tirage couleur, elle relance 82 % du temps, dont 27 % directement à tapis. Plus la mise est petite et le flop bas, plus tu défends et plus tu relances.'] },
-      { ask: 'Et au club ?', h: 'Au club', p: ['Beaucoup de joueurs misent au flop presque à chaque fois après avoir relancé, quel que soit le flop. Sur les flops bas et connectés, défends plus large et relance tes tirages couleur : ils ont souvent manqué.', 'À l’inverse, un check-raise de joueur récréatif est rarement un bluff : c’est le plus souvent deux paires ou mieux. Couche tes paires moyennes.'] }
+      { ask: 'Quand faire un c-bet ?', h: 'Le c-bet selon le board',
+        lead: 'Le c-bet (mise de continuation), c’est la mise au flop de celui qui a relancé avant le flop.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Board sec et haut', t: 'K♠ 7♦ 2♣, A♥ 8♣ 3♦', p: 'Tu as plus de mains fortes : c-bet fréquent et petit, un tiers du pot environ.' },
+          { c: 'orange', k: 'Board bas et connecté', t: '8♥ 7♥ 5♣', p: 'La grosse blinde touche plus souvent : checke plus, et mise gros (deux tiers) avec tes vraies mains et tes gros tirages.' }] }] },
+      { ask: 'Que fait le solveur sur un flop sec ?', h: 'En chiffres : K♦ 8♠ 3♣',
+        lead: 'Petite mise fréquente. Ce sont les mains sans aucune valeur qui bluffent, pas les as hauteur.',
+        fig: [{ t: 'bars', title: 'Bouton contre grosse blinde, 40 BB : le bouton mise…', max: 100, rows: [{ l: 'Toute sa range', v: 60, c: 'or' }, { l: 'Top paire', v: 79, c: 'vert' }, { l: 'Sans rien', s: 'ses bluffs', v: 73, c: 'orange' }, { l: 'Hauteur as', v: 36, c: 'gris' }] }],
+        p: ['Pourquoi l’as hauteur checke-t-il (64 %) ? Il gagne souvent au check, et un bluff ne ferait coucher que des mains plus faibles que lui. Les mains sans rien, elles, ne gagnent jamais au check : elles bluffent.'] },
+      { ask: 'Et sur un flop bas et connecté ?', h: 'En chiffres : 8♥ 7♥ 4♦',
+        lead: 'Le relanceur checke la moitié de ses mains, et mise gros avec ses meilleures mains et ses tirages forts.',
+        fig: [{ t: 'bars', title: 'Même coup, flop 8♥ 7♥ 4♦', max: 100, rows: [{ l: 'Le bouton checke', v: 49, c: 'gris' }, { l: 'Overpaires', s: 'surmise', v: 64, c: 'rouge' }, { l: 'Tirages couleur', s: 'mise 3/4 ou plus', v: 61, c: 'orange' }, { l: 'Paires moyennes', s: 'check', v: 70, c: 'gris' }] }] },
+      { ask: 'Et quand on est plusieurs ?', h: 'Le nombre d’adversaires',
+        lead: 'Plus il y a d’adversaires, moins tu bluffes : l’un d’eux a souvent touché.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: '1 adversaire', t: 'Mise souvent', p: 'Ton c-bet gagne très souvent.' }, { c: 'or', k: '2 adversaires', t: 'Réduis nettement tes bluffs', p: '' }, { c: 'rouge', k: '3 ou plus', t: 'Surtout la valeur', p: 'Et une taille plus grosse (50 à 66 %).' }] }],
+        warn: 'C-better à chaque fois à plusieurs adversaires sur un board connecté : tu brûles des jetons contre des mains qui ont touché.' },
+      { ask: 'Comment défendre face à un c-bet ?', h: 'Défendre : la cote et la défense minimale',
+        lead: 'Face à un tiers du pot, il te faut 20 % d’équité, et tu dois garder environ 75 % de ta range.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Pot de 1 200 · il mise 400', steps: ['Tu paies 400 pour un pot final de 2 000 : il te faut 20 %', 'Un tirage ventral seul (environ 17 % sur deux cartes) ne suffit pas', 'Une paire moyenne ou un tirage couleur suffisent'], ans: 'Paie avec paires et tirages', c: 'vert' }] }],
+        p: ['Pour t’entraîner : S’entraîner › Après le flop › « Face à une mise ».'] },
+      { ask: 'Comment la grosse blinde se défend, en chiffres ?', h: 'La défense selon la taille de mise',
+        lead: 'Plus la mise est petite et le flop bas, plus tu défends et plus tu relances.',
+        fig: [{ t: 'bars', title: 'Grosse blinde qui se couche', max: 70, rows: [{ l: 'K♦ 8♠ 3♣', s: 'face à 1/3 du pot', v: 39, c: 'or' }, { l: 'K♦ 8♠ 3♣', s: 'face à 3/4 du pot', v: 52, c: 'orange' }, { l: '8♥ 7♥ 4♦', s: 'face à 1/3 du pot', v: 27, c: 'vert' }] }],
+        p: ['Sur K♦ 8♠ 3♣ face à un tiers du pot : elle paie 41 %, relance 20 % ; ses petites paires paient 97 %, ses mains sans rien se couchent 82 % mais relancent 14 % en bluff. Face à trois quarts du pot, elle ne relance presque plus (4 %).', 'Sur 8♥ 7♥ 4♦, avec un tirage couleur, elle relance 82 % du temps, dont 27 % directement à tapis.'] },
+      { ask: 'Quand relancer le c-bet ?', h: 'Le check-raise',
+        lead: 'Tes meilleures mains et tes gros tirages, surtout sur les boards bas qui te sont favorables.',
+        fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'Valeur', t: 'Deux paires, brelan', p: '' }, { c: 'orange', k: 'Semi-bluff', t: 'Couleur + quinte', p: '' }, { c: 'or', k: 'Taille', t: '2,2 à 2,5 × sur sec · 3 à 4 × sur tirages', p: 'Garde aussi des mains fortes dans tes calls pour ne pas être lisible.' }] }] },
+      { ask: 'Et face à une surmise ?', h: 'Face à une surmise au flop',
+        lead: 'Rare et polarisée : grosse main ou bluff. Il te faut 40 % d’équité face à deux fois le pot.',
+        p: ['Paie avec les mains fortes et les gros tirages, couche les paires moyennes, sauf contre un maniaque.'] },
+      { ask: 'Et au club ?', h: 'Au club',
+        lead: 'Beaucoup de joueurs misent à chaque flop ; leurs check-raises, eux, sont rarement des bluffs.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Le c-bet automatique', t: 'Défends plus large sur les flops bas', p: 'Et relance tes tirages couleur : ils ont souvent manqué.' }, { c: 'rouge', k: 'Le check-raise du récréatif', t: 'Deux paires ou mieux, le plus souvent', p: 'Couche tes paires moyennes.' }] }] }
     ],
-    mistake: 'C-better systématiquement à plusieurs adversaires sur un board connecté : tu brûles des jetons contre des mains qui ont touché.',
-    retain: ['Board sec et haut : c-bet petit et fréquent. Board bas et connecté : check plus, mise plus gros.', 'Plus il y a d’adversaires, moins tu bluffes.', 'Équité requise = mise ÷ (pot + 2 × mise) : 20 % face à un tiers du pot, 33 % face au pot.', 'Flop sec et haut : petite mise fréquente, les mains sans valeur bluffent, les as hauteur checkent.', 'Flop bas et connecté : le relanceur checke la moitié du temps et mise gros avec ses meilleures mains et ses tirages.', 'Face à une petite mise, défends large et relance tes tirages couleur ; face à une grosse mise, couche plus.'],
-    quiz: [
-      { q: 'Tu as relancé au CO, la BB paie. Flop K♠ 7♦ 2♣. Taille de c-bet la plus courante ?', o: ['Un tiers du pot', 'Le pot', 'Deux fois le pot', 'Pas de mise'], a: 0, why: 'Board sec avec carte haute : avantage au relanceur, petite mise fréquente.' },
-      { q: 'Flop 8♥ 7♥ 5♣ après une relance au bouton payée par la BB. Que fais-tu le plus souvent avec AK sans cœur ?', o: ['C-bet un tiers', 'Check', 'Tapis', 'C-bet le pot'], a: 1, why: 'Board bas et connecté qui favorise la BB : AK sans tirage checke souvent.' },
-      { q: 'Il mise un tiers du pot. Équité requise pour payer ?', o: ['17 %', '20 %', '25 %', '33 %'], a: 1, why: '1/3 ÷ (1 + 2/3) = 20 %.' },
-      { q: 'Face à une mise d’un tiers du pot, quelle part de ta range dois-tu défendre ?', o: ['50 %', '60 %', '75 %', '90 %'], a: 2, why: 'Défense minimale = 1 ÷ (1 + 1/3) = 75 %.' },
-      { q: 'Contre trois adversaires, ton c-bet bluff doit être…', o: ['plus fréquent', 'aussi fréquent', 'beaucoup plus rare', 'toujours au tapis'], a: 2, why: 'La probabilité qu’au moins un joueur ait touché grimpe vite.' },
-      { q: 'Face à une surmise de deux fois le pot au flop, il te faut…', o: ['25 %', '33 %', '40 %', '50 %'], a: 2, why: '2 ÷ (1 + 4) = 40 %.' },
-      { q: 'K♦ 8♠ 3♣, tu es au bouton avec A♣5♣ (hauteur as). Le solveur le plus souvent…', o: ['mise un tiers', 'checke', 'mise le pot', 'fait tapis'], a: 1, why: 'Il checke 64 % : la main gagne souvent au check, un bluff ne ferait coucher que pire.' },
-      { q: '8♥ 7♥ 4♦, tu as relancé au bouton avec Q♠Q♣. Le solveur mise le plus souvent…', o: ['un tiers du pot', 'la moitié', '1,25 fois le pot', 'il checke'], a: 2, why: 'Surmise 64 % : sur ce flop, il mise gros avec ses meilleures mains.' },
-      { q: '8♥ 7♥ 4♦, en grosse blinde avec un tirage couleur, face à une mise d’un tiers du pot :', o: ['tu te couches', 'tu paies toujours', 'tu relances le plus souvent', 'tu fais tapis à chaque fois'], a: 2, why: 'Relance 82 % du temps, dont 27 % à tapis : le tirage a beaucoup d’équité et le flop t’aide.' }
-    ]
+    mistake: "C-better systématiquement à plusieurs adversaires sur un board connecté : tu brûles des jetons contre des mains qui ont touché.",
+    retain: ["Board sec et haut : c-bet petit et fréquent. Board bas et connecté : check plus, mise plus gros.","Plus il y a d’adversaires, moins tu bluffes.","Équité requise = mise ÷ (pot + 2 × mise) : 20 % face à un tiers du pot, 33 % face au pot.","Flop sec et haut : petite mise fréquente, les mains sans valeur bluffent, les as hauteur checkent.","Flop bas et connecté : le relanceur checke la moitié du temps et mise gros avec ses meilleures mains et ses tirages.","Face à une petite mise, défends large et relance tes tirages couleur ; face à une grosse mise, couche plus."],
+    quiz: [{"q":"Tu as relancé au CO, la BB paie. Flop K♠ 7♦ 2♣. Taille de c-bet la plus courante ?","o":["Un tiers du pot","Le pot","Deux fois le pot","Pas de mise"],"a":0,"why":"Board sec avec carte haute : avantage au relanceur, petite mise fréquente."},{"q":"Flop 8♥ 7♥ 5♣ après une relance au bouton payée par la BB. Que fais-tu le plus souvent avec AK sans cœur ?","o":["C-bet un tiers","Check","Tapis","C-bet le pot"],"a":1,"why":"Board bas et connecté qui favorise la BB : AK sans tirage checke souvent."},{"q":"Il mise un tiers du pot. Équité requise pour payer ?","o":["17 %","20 %","25 %","33 %"],"a":1,"why":"1/3 ÷ (1 + 2/3) = 20 %."},{"q":"Face à une mise d’un tiers du pot, quelle part de ta range dois-tu défendre ?","o":["50 %","60 %","75 %","90 %"],"a":2,"why":"Défense minimale = 1 ÷ (1 + 1/3) = 75 %."},{"q":"Contre trois adversaires, ton c-bet bluff doit être…","o":["plus fréquent","aussi fréquent","beaucoup plus rare","toujours au tapis"],"a":2,"why":"La probabilité qu’au moins un joueur ait touché grimpe vite."},{"q":"Face à une surmise de deux fois le pot au flop, il te faut…","o":["25 %","33 %","40 %","50 %"],"a":2,"why":"2 ÷ (1 + 4) = 40 %."},{"q":"K♦ 8♠ 3♣, tu es au bouton avec A♣5♣ (hauteur as). Le solveur le plus souvent…","o":["mise un tiers","checke","mise le pot","fait tapis"],"a":1,"why":"Il checke 64 % : la main gagne souvent au check, un bluff ne ferait coucher que pire."},{"q":"8♥ 7♥ 4♦, tu as relancé au bouton avec Q♠Q♣. Le solveur mise le plus souvent…","o":["un tiers du pot","la moitié","1,25 fois le pot","il checke"],"a":2,"why":"Surmise 64 % : sur ce flop, il mise gros avec ses meilleures mains."},{"q":"8♥ 7♥ 4♦, en grosse blinde avec un tirage couleur, face à une mise d’un tiers du pot :","o":["tu te couches","tu paies toujours","tu relances le plus souvent","tu fais tapis à chaque fois"],"a":2,"why":"Relance 82 % du temps, dont 27 % à tapis : le tirage a beaucoup d’équité et le flop t’aide."}]
   };
 
   L[25] = {
-    minutes: 15,
-    key: ['La turn est la rue où le pot devient gros : chaque mise y engage une grande part du tapis.', 'On continue à miser quand la carte améliore notre range ou fait peur à l’adversaire, et on ralentit quand elle l’aide.'],
+    v2: true, plan: true, minutes: 16,
+    key: ['La turn est la rue où <b>le pot devient gros</b> : chaque mise y engage une grande part du tapis.', 'On continue à miser quand la carte <b>améliore ta range ou fait peur</b> à l’adversaire ; on ralentit quand elle l’aide.'],
     sections: [
-      { ask: 'Qu’est-ce qui change à la turn ?', h: 'Pourquoi la turn compte autant', p: ['Après une mise au flop payée, le pot a souvent doublé. Une mise de deux tiers du pot à la turn prépare un tapis à la river. C’est le moment de décider si ta main vaut trois rues de valeur.'] },
-      { ask: 'Quand continuer à bluffer ?', h: 'Le double barrel', p: ['Bon candidat : une carte haute qui tombe sur un board bas (un as ou un roi sur 8♠ 6♦ 2♣) : elle améliore ta range de relanceur plus que celle du défenseur.', 'Bons bluffs : les tirages (couleur, quinte) qui ont encore des outs, et les mains qui bloquent ses meilleures payes. Mauvais bluffs : les mains sans équité quand la carte aide le défenseur (un 7 sur 8-6-2).'] },
-      { ask: 'Quelles tailles à la turn ?', h: 'Les tailles du club à la turn', p: ['Repères du club, à faire valider par Lionel. Exemple : après un tiers du pot payé au flop, le pot fait environ 10 BB à la turn.', '• Deuxième mise (double barrel) quand la carte t’aide, par exemple un as ou un roi sur un board bas : <b>50 à 75 % du pot</b> (5 à 7,5 BB).', '• Main de valeur sur un board à tirages : <b>66 à 75 %</b>, ou la taille du pot à 40 BB pour préparer le tapis à la river.', '• Tirage qui garde beaucoup d’outs (semi-bluff) : <b>50 à 66 %</b>. Sans outs, tu ne continues pas à bluffer.', '• Mise retardée (delayed c-bet) après un flop checké des deux côtés : <b>50 %</b>.', '• Main moyenne, ou paire haute quand la turn complète une couleur ou une quinte : <b>check</b>, tu contrôles le pot.', '• Surmise à la turn : 120 à 150 %, rare, seulement sur une carte blanche quand tu as plus de très grosses mains que lui.', 'Pour t’entraîner : S’entraîner › Après le flop › « Turn et river ».'] },
-      { ask: 'Et les cartes qui changent tout ?', h: 'Les cartes qui changent l’avantage', p: ['La troisième carte d’une couleur, la carte qui complète une quinte, ou la carte qui double le board changent la hiérarchie. Avec une paire haute sans la couleur, ralentis sur la troisième carte de couleur : check et contrôle du pot.', 'À l’inverse, si la carte complète ce que tu représentes (tu as relancé préflop et un as tombe), mise : ton adversaire peut difficilement continuer.'] },
-      { ask: 'Faut-il parfois surmiser à la turn ?', h: 'La surmise à la turn', p: ['C’est le cas le plus fréquent de surmise : une carte blanche (2♥ sur K♠ 9♦ 4♣) alors que tu as l’avantage des nuts (tu as plus de rois et de brelans que lui). Mise 1,2 à 1,5 fois le pot avec tes meilleures mains et quelques tirages.', 'Face à une surmise à la turn, il te faut environ 38 % d’équité contre 1,5 fois le pot : paie avec les mains fortes, couche les paires moyennes, sauf contre un joueur qui bluffe beaucoup.'] },
-      { ask: 'Et quand on n’a pas misé au flop ?', h: 'Après un check au flop', p: ['Si tu as checké le flop en position, la turn est un bon moment pour miser (delayed c-bet) : l’adversaire a montré de la faiblesse en checkant à son tour.', 'Si le défenseur mise dans le relanceur à la turn après un check au flop, c’est souvent une main moyenne qui veut de la valeur ou une protection.'] },
-      { ask: 'Que fait le solveur à la turn ?', h: 'En chiffres : K♦ 8♠ 3♣, turn 2♦', p: ['Bouton contre grosse blinde, 40 BB. Le bouton a misé un tiers du pot au flop, la grosse blinde a payé. Pot 9 BB, il reste environ 36 BB. Turn 2♦, la grosse blinde checke.', 'Le bouton checke 60 %. Top paire : mise toujours, la taille du pot ou tapis 88 %. Paire moyenne : check 84 %. As hauteur : check 93 %. Le tirage couleur qui vient d’apparaître part à tapis 89 %.', 'À 40 BB, une mise du pot à la turn prépare le tapis à la river : c’est le moment de décider si ta main vaut trois rues.'] },
-      { ask: 'Et quand un as tombe ?', h: 'Quand ta main change de rang : turn A♥', p: ['Même coup, mais la turn est l’A♥. Le bouton mise 48 % du temps. Sa top paire, maintenant une paire d’as, mise toujours.', 'Mais sa paire de rois est devenue une paire moyenne : elle checke 92 %. Une carte haute qui arrive peut transformer ta top paire du flop en main moyenne. Regarde ta main par rapport au nouveau tableau, pas à l’ancien.'] },
-      { ask: 'Comment défendre à la turn ?', h: 'Face à une mise du pot à la turn', p: ['Sur la turn 2♦, face à une mise du pot, la grosse blinde se couche 49 %. Top paire : paie 87 %. Paire moyenne : paie 58 %, se couche 32 %. Petite paire : se couche 67 %. Sans rien : se couche 70 %, mais part à tapis 14 % en bluff.', 'Retiens : face à une grosse mise à la turn, la paire moyenne devient une décision serrée et la petite paire se couche.'] },
-      { ask: 'Et si personne n’a misé au flop ?', h: 'Après un flop checké', p: ['Flop K♦ 8♠ 3♣ checké des deux côtés, turn 2♦. La grosse blinde mise 48 % du temps : avec ses paires moyennes, 80 %. Le check du bouton au flop a montré qu’il n’avait souvent pas de roi.', 'Si la grosse blinde checke encore, le bouton mise 69 % : c’est le moment de prendre le pot.'] },
-      { ask: 'Et une carte qui complète des quintes ?', h: 'En chiffres : T♥ 9♠ 2♦, turn 8♦', p: ['Turn 8♦ après un tiers du pot payé au flop : le bouton mise 48 %. Overpaires et doubles paires misent le pot le plus souvent (83 à 93 %) ; les tirages quinte, qui ont maintenant beaucoup d’outs, misent 57 %. Les petites paires checkent 95 %.', 'Avec une turn blanche, 3♥, le bouton part plus souvent directement à tapis (28 %) : sa top paire y va 54 %.'] }
+      { ask: 'Qu’est-ce qui change à la turn ?', h: 'Pourquoi la turn compte autant',
+        lead: 'Après une mise payée au flop, le pot a doublé : décide maintenant si ta main vaut trois rues de valeur.',
+        fig: [{ t: 'bars', title: 'Pot simple à 40 BB : le pot à chaque rue (1/3 payé au flop, 2/3 payé à la turn)', unit: ' BB', max: 30, rows: [{ l: 'Flop', v: 5.5, c: 'vert' }, { l: 'Turn', v: 9.2, c: 'or' }, { l: 'River', v: 21.5, c: 'rouge' }], cap: 'À la river, il reste moins que le pot derrière : la mise de la turn a déjà préparé le tapis.' }] },
+      { ask: 'Quand continuer à bluffer ?', h: 'Le double barrel',
+        lead: 'Deuxième mise de suite : bon sur une carte qui t’aide, mauvais sur une carte qui l’aide.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Bonne carte', t: 'As ou roi sur 8♠ 6♦ 2♣', p: 'Elle améliore ta range de relanceur bien plus que celle du défenseur.' },
+          { c: 'vert', k: 'Bons bluffs', t: 'Tirages et bloqueurs', p: 'Les tirages qui ont encore des outs, et les mains qui bloquent ses meilleures payes.' },
+          { c: 'rouge', k: 'Mauvais bluff', t: 'Un 7 sur 8-6-2', p: 'Cette carte complète ses tirages : ta main sans équité ne fera coucher personne.' }] }],
+        warn: 'Continuer à bluffer à la turn sur une carte qui aide clairement l’adversaire, juste parce qu’on a misé au flop.' },
+      { ask: 'Quelles tailles à la turn ?', h: 'Les tailles du club à la turn',
+        lead: 'Après un tiers payé au flop, le pot fait environ 10 BB à la turn.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'orange', k: 'Double barrel sur une carte qui t’aide', t: '50 à 75 % · 5 à 7,5 BB', p: '' },
+          { c: 'rouge', k: 'Valeur sur un board à tirages', t: '66 à 75 %, ou le pot à 40 BB', p: 'La mise du pot prépare le tapis à la river.' },
+          { c: 'bleu', k: 'Tirage qui garde beaucoup d’outs', t: '50 à 66 %', p: 'Sans outs, tu arrêtes de bluffer.' },
+          { c: 'or', k: 'Mise retardée (flop checké des deux côtés)', t: '50 %', p: '' },
+          { c: 'gris', k: 'Main moyenne, ou paire haute quand la couleur ou la quinte rentre', t: 'Check', p: 'Tu contrôles le pot.' },
+          { c: 'rouge', k: 'Surmise (rare)', t: '120 à 150 %', p: 'Sur une carte blanche, quand tu as plus de très grosses mains que lui.' }] }],
+        after: ['Repères du club, à faire valider par Lionel. Pour t’entraîner : S’entraîner › Après le flop › « Turn et river ».'] },
+      { ask: 'Que fait le solveur à la turn ?', h: 'En chiffres : K♦ 8♠ 3♣, turn 2♦',
+        lead: 'Carte blanche : la top paire mise gros, la paire moyenne et l’as hauteur checkent.',
+        p: ['Bouton contre grosse blinde, 40 BB. Le bouton a misé un tiers au flop, la grosse blinde a payé. Pot 9 BB, il reste 36 BB. Turn 2♦, la grosse blinde checke.'],
+        fig: [{ t: 'bars', title: 'Le bouton à la turn 2♦', max: 100, rows: [{ l: 'Top paire', s: 'pot ou tapis', v: 100, c: 'rouge' }, { l: 'Tirage couleur', s: 'tapis', v: 89, c: 'orange' }, { l: 'Paire moyenne', s: 'check', v: 84, c: 'gris' }, { l: 'As hauteur', s: 'check', v: 93, c: 'gris' }] }] },
+      { ask: 'Et quand un as tombe ?', h: 'Quand ta main change de rang : turn A♥',
+        lead: 'Relis ta main sur le nouveau tableau, pas sur l’ancien.',
+        p: ['Même coup, turn A♥. Le bouton mise 48 % du temps ; sa paire d’as mise toujours. Mais sa paire de rois est devenue une paire moyenne : elle checke 92 %.'] },
+      { ask: 'Et les cartes qui changent tout ?', h: 'Les cartes qui changent l’avantage',
+        lead: 'Couleur, quinte ou paire au tableau : la hiérarchie change.',
+        fig: [{ t: 'cards', items: [{ c: 'gris', k: 'Tu as une paire haute', t: 'Troisième carte de couleur', p: 'Sans la couleur, ralentis : check et contrôle du pot.' }, { c: 'vert', k: 'Tu as relancé préflop', t: 'Un as tombe', p: 'La carte complète ce que tu représentes : mise, il peut difficilement continuer.' }] }],
+        p: ['Avec une turn qui complète des quintes (8♦ sur 10♥ 9♠ 2♦), le bouton mise 48 % : overpaires et doubles paires misent le pot (83 à 93 %), les tirages quinte qui ont beaucoup d’outs misent 57 %, les petites paires checkent 95 %. Sur une turn blanche (3♥), il part plus souvent directement à tapis (28 %).'] },
+      { ask: 'Faut-il parfois surmiser à la turn ?', h: 'La surmise à la turn',
+        lead: 'Sur une carte blanche, quand tu as l’avantage des nuts : 1,2 à 1,5 fois le pot.',
+        p: ['Exemple : 2♥ sur K♠ 9♦ 4♣, tu as plus de rois et de brelans que lui. Mise 1,2 à 1,5 fois le pot avec tes meilleures mains et quelques tirages.', 'Face à une surmise de 1,5 fois le pot, il te faut environ 38 % d’équité : paie avec les mains fortes, couche les paires moyennes, sauf contre un joueur qui bluffe beaucoup.'] },
+      { ask: 'Comment défendre à la turn ?', h: 'Face à une mise du pot à la turn',
+        lead: 'La top paire paie, la paire moyenne est serrée, la petite paire se couche.',
+        fig: [{ t: 'bars', title: 'Grosse blinde face au pot, turn 2♦ : elle paie', max: 100, rows: [{ l: 'Top paire', v: 87, c: 'vert' }, { l: 'Paire moyenne', s: 'se couche 32 %', v: 58, c: 'or' }, { l: 'Petite paire', s: 'se couche 67 %', v: 33, c: 'orange' }, { l: 'Sans rien', s: 'se couche 70 %, tapis-bluff 14 %', v: 16, c: 'gris' }] }] },
+      { ask: 'Et quand on n’a pas misé au flop ?', h: 'Après un flop checké',
+        lead: 'Le check du flop montre souvent de la faiblesse : la turn est le moment de prendre le pot.',
+        p: ['Flop K♦ 8♠ 3♣ checké des deux côtés, turn 2♦. La grosse blinde mise 48 % du temps, et 80 % avec ses paires moyennes : le check du bouton a montré qu’il n’avait souvent pas de roi. Si elle checke encore, le bouton mise 69 %.', 'Si le défenseur mise dans le relanceur à la turn après un check au flop, c’est souvent une main moyenne qui veut de la valeur ou se protéger.'] }
     ],
-    mistake: 'Continuer à bluffer à la turn sur une carte qui aide clairement l’adversaire, juste parce qu’on a misé au flop.',
-    retain: ['À la turn, le pot est gros : décide si ta main vaut trois rues.', 'Double barrel sur les cartes qui t’aident, avec des tirages ou des bloqueurs.', 'Surmise à la turn sur carte blanche quand tu as l’avantage des nuts ; face à elle, il faut environ 38 %.', 'Turn blanche : top paire mise gros, paire moyenne et as hauteur checkent.', 'Une carte haute peut faire de ta top paire une paire moyenne : relis ta main sur le nouveau tableau.', 'Face à une mise du pot à la turn : la top paire paie, la paire moyenne est serrée, la petite paire se couche.', 'Après un flop checké : la grosse blinde peut miser la turn avec ses paires moyennes.'],
-    quiz: [
-      { q: 'Tu as relancé préflop et misé au flop 8♠ 6♦ 2♣. Turn : A♥. Bon moment pour un deuxième barrel ?', o: ['Oui', 'Non'], a: 0, why: 'L’as améliore surtout la range du relanceur.' },
-      { q: 'Flop K♠ 9♦ 4♣, turn 2♥, tu as un brelan de 9. Quelle taille est intéressante ?', o: ['Un quart du pot', 'Une surmise (1,2 à 1,5 pot)', 'Check', 'Tapis préflop'], a: 1, why: 'Carte blanche et avantage des nuts : la surmise maximise la valeur.' },
-      { q: 'Face à une surmise de 1,5 fois le pot, il te faut environ…', o: ['25 %', '33 %', '38 %', '50 %'], a: 2, why: '1,5 ÷ (1 + 3) = 37,5 %.' },
-      { q: 'Tu as AA sur Q♥ 8♥ 3♣, turn 5♥ (troisième cœur), sans cœur. Que fais-tu le plus souvent ?', o: ['Tapis', 'Grosse mise', 'Check et contrôle du pot', 'Surmise'], a: 2, why: 'La troisième carte de couleur change la hiérarchie : on ralentit.' },
-      { q: 'Tu as checké le flop au bouton. Il checke la turn. Que fais-tu souvent ?', o: ['Check encore', 'Mise (delayed c-bet)', 'Tapis', 'Te coucher'], a: 1, why: 'Il a montré de la faiblesse deux fois : la mise retardée gagne souvent.' },
-      { q: 'K♦ 8♠ 3♣, turn 2♦, tu as misé au flop avec K♣Q♣ (top paire). Le solveur à la turn…', o: ['checke', 'mise la taille du pot le plus souvent', 'mise un quart', 'se couche'], a: 1, why: 'Il mise toujours, la taille du pot ou tapis 88 % : il prépare le tapis à la river.' },
-      { q: 'Même coup, mais la turn est l’A♥. Ta paire de rois…', o: ['mise encore plus gros', 'checke : elle est devenue une paire moyenne', 'fait tapis', 'se couche'], a: 1, why: 'Le solveur checke 92 % : face à l’as, la paire de rois est une main moyenne.' },
-      { q: 'Turn 2♦, mise du pot en face, tu as une petite paire en grosse blinde :', o: ['tu paies toujours', 'tu te couches le plus souvent', 'tu relances', 'tu fais tapis'], a: 1, why: 'Elle se couche 67 % face à une mise du pot à la turn.' }
-    ]
+    mistake: "Continuer à bluffer à la turn sur une carte qui aide clairement l’adversaire, juste parce qu’on a misé au flop.",
+    retain: ["À la turn, le pot est gros : décide si ta main vaut trois rues.","Double barrel sur les cartes qui t’aident, avec des tirages ou des bloqueurs.","Surmise à la turn sur carte blanche quand tu as l’avantage des nuts ; face à elle, il faut environ 38 %.","Turn blanche : top paire mise gros, paire moyenne et as hauteur checkent.","Une carte haute peut faire de ta top paire une paire moyenne : relis ta main sur le nouveau tableau.","Face à une mise du pot à la turn : la top paire paie, la paire moyenne est serrée, la petite paire se couche.","Après un flop checké : la grosse blinde peut miser la turn avec ses paires moyennes."],
+    quiz: [{"q":"Tu as relancé préflop et misé au flop 8♠ 6♦ 2♣. Turn : A♥. Bon moment pour un deuxième barrel ?","o":["Oui","Non"],"a":0,"why":"L’as améliore surtout la range du relanceur."},{"q":"Flop K♠ 9♦ 4♣, turn 2♥, tu as un brelan de 9. Quelle taille est intéressante ?","o":["Un quart du pot","Une surmise (1,2 à 1,5 pot)","Check","Tapis préflop"],"a":1,"why":"Carte blanche et avantage des nuts : la surmise maximise la valeur."},{"q":"Face à une surmise de 1,5 fois le pot, il te faut environ…","o":["25 %","33 %","38 %","50 %"],"a":2,"why":"1,5 ÷ (1 + 3) = 37,5 %."},{"q":"Tu as AA sur Q♥ 8♥ 3♣, turn 5♥ (troisième cœur), sans cœur. Que fais-tu le plus souvent ?","o":["Tapis","Grosse mise","Check et contrôle du pot","Surmise"],"a":2,"why":"La troisième carte de couleur change la hiérarchie : on ralentit."},{"q":"Tu as checké le flop au bouton. Il checke la turn. Que fais-tu souvent ?","o":["Check encore","Mise (delayed c-bet)","Tapis","Te coucher"],"a":1,"why":"Il a montré de la faiblesse deux fois : la mise retardée gagne souvent."},{"q":"K♦ 8♠ 3♣, turn 2♦, tu as misé au flop avec K♣Q♣ (top paire). Le solveur à la turn…","o":["checke","mise la taille du pot le plus souvent","mise un quart","se couche"],"a":1,"why":"Il mise toujours, la taille du pot ou tapis 88 % : il prépare le tapis à la river."},{"q":"Même coup, mais la turn est l’A♥. Ta paire de rois…","o":["mise encore plus gros","checke : elle est devenue une paire moyenne","fait tapis","se couche"],"a":1,"why":"Le solveur checke 92 % : face à l’as, la paire de rois est une main moyenne."},{"q":"Turn 2♦, mise du pot en face, tu as une petite paire en grosse blinde :","o":["tu paies toujours","tu te couches le plus souvent","tu relances","tu fais tapis"],"a":1,"why":"Elle se couche 67 % face à une mise du pot à la turn."}]
   };
 
   L[31] = {
-    "minutes": 12,
-    "key": [
-      "Le SPR (tapis ÷ pot au flop) dit à l’avance quelles mains peuvent partir à tapis.",
-      "Plus il est bas, plus une simple paire forte devient une main d’engagement."
+    v2: true, plan: true, minutes: 13,
+    key: ['Le <b>SPR</b> (tapis restant ÷ pot au flop) dit à l’avance quelles mains peuvent partir à tapis.', 'Plus il est bas, plus une simple paire forte devient une main d’engagement.'],
+    sections: [
+      { ask: 'Comment calcule-t-on le SPR ?', h: 'Le calcul',
+        lead: 'SPR = tapis effectif restant ÷ pot au flop.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tu relances à 2,5 BB, le bouton sur-relance à 8 BB, tu paies · 100 BB', steps: ['Pot au flop : 8 + 8 + 1,5 de blindes = 17,5 BB', 'Il te reste 92 BB', '92 ÷ 17,5 ≈ 5'], ans: 'SPR ≈ 5', c: 'or' }] },
+          { t: 'bars', title: 'SPR typiques à 100 BB', unit: '', max: 20, rows: [{ l: 'Pot simple', v: 17, c: 'vert' }, { l: 'Pot 3-bet', v: 5, c: 'or' }, { l: 'Pot 4-bet', v: 2, c: 'rouge' }] }] },
+      { ask: 'Que faire selon le SPR ?', h: 'Les repères d’engagement',
+        lead: 'Plus le SPR est bas, moins il te faut de main pour mettre tout ton tapis.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'rouge', k: 'SPR sous 3', t: 'Top paire bon kicker et mieux : tapis', p: 'Sans hésiter.' },
+          { c: 'orange', k: 'SPR de 3 à 6', t: 'Overpaire et top paire forte s’engagent', p: 'Choisis ta taille pour arriver au tapis en deux mises.' },
+          { c: 'or', k: 'SPR de 6 à 13', t: 'Double paire ou mieux', p: 'Pour mettre tout ton tapis.' },
+          { c: 'vert', k: 'SPR au-dessus de 13', t: 'Les mains moyennes contrôlent le pot', p: 'Seuls brelans, quintes et couleurs veulent tout jouer.' }] }] },
+      { ask: 'Et avec l’ouverture du club à 2 BB ?', h: 'Le SPR avec les tailles du club',
+        lead: 'Ouverture à 2 BB payée par la grosse blinde, avec l’ante : 5,5 BB au flop.',
+        fig: [{ t: 'bars', title: 'SPR en pot simple au club, selon ton tapis', unit: '', max: 20, rows: [{ l: '100 BB', v: 18, c: 'vert' }, { l: '60 BB', v: 10, c: 'or' }, { l: '40 BB', v: 7, c: 'or' }, { l: '30 BB', v: 5, c: 'orange' }] }],
+        p: ['À 30 BB, une top paire forte suffit pour mettre tout ton tapis contre un seul adversaire ; à 100 BB, il faut beaucoup plus.', '<b>Préparer le tapis en deux mises à 30 BB.</b> Mise la moitié du pot au flop (environ 3 BB), puis le pot à la turn (environ 11 BB) : il te reste à peine 12 BB, le tapis à la river, ou dès la turn, est naturel.'] },
+      { ask: 'Et dans un pot 3-bet ?', h: 'Pots 3-bet : avec et sans initiative',
+        lead: 'Celui qui a sur-relancé a la range la plus forte ; celui qui a payé a une range plafonnée.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Tu as 3-bet', t: 'C-bet fréquent et petit', p: '25 à 33 % du pot sur les boards avec as ou roi. Avec une main de valeur, prépare le tapis dès le flop.' },
+          { c: 'bleu', k: 'Tu as payé le 3-bet', t: 'Range plafonnée', p: 'Tu aurais 4-bet AA et KK. Face à une grosse mise sur un board effrayant, ne paie pas tout.' }] }],
+        warn: 'Jouer une top paire comme une main de check-call en pot 3-bet (SPR de 4) : tu perds la valeur et tu offres des cartes gratuites.' },
+      { ask: 'Et la surmise dans tout ça ?', h: 'La surmise selon le SPR',
+        lead: 'SPR bas : la surmise au flop met simplement tapis. SPR haut : on la garde pour la turn ou la river.',
+        p: ['Avec un SPR de 2 à 3, la surmise au flop est souvent la meilleure taille avec une main forte : elle évite de laisser une carte gratuite. Avec un SPR haut, garde-la pour les rues suivantes, quand tu as l’avantage des nuts.'] }
     ],
-    "sections": [
-      {
-        "ask": "Comment calcule-t-on le SPR ?",
-        "h": "Le calcul",
-        "p": [
-          "SPR = tapis effectif restant ÷ pot au flop. Exemple : tu relances à 2,5 BB, le bouton sur-relance à 8 BB, tu paies. Pot au flop : 8 + 8 + 1,5 = 17,5 BB. Il te reste 92 BB : SPR ≈ 5.",
-          "Dans un pot simple à 100 BB (relance + call), le SPR tourne autour de 17 ; en pot 3-bet, autour de 5 ; en pot 4-bet, autour de 2."
-        ]
-      },
-      {
-        "ask": "Que faire selon le SPR ?",
-        "h": "Les repères d’engagement",
-        "p": [
-          "SPR inférieur à 3 : top paire bon kicker et mieux partent à tapis sans hésiter.",
-          "SPR de 3 à 6 : overpaire et top paire forte s’engagent ; choisis ta taille pour arriver au tapis en deux mises.",
-          "SPR de 6 à 13 : il faut double paire ou mieux pour mettre tout ton tapis.",
-          "SPR au-dessus de 13 : les mains moyennes contrôlent le pot ; seuls les brelans, quintes et couleurs veulent tout jouer."
-        ]
-      },
-      {
-        "ask": "Et dans un pot 3-bet ?",
-        "h": "Pots 3-bet : avec et sans initiative",
-        "p": [
-          "Avec l’initiative (tu as 3-bet), ta range est plus forte : c-bet fréquent et petit (25 à 33 % du pot) sur les boards avec as ou roi. Avec une valeur, prépare le tapis dès le flop.",
-          "Sans l’initiative (tu as payé le 3-bet), ta range est plafonnée : tu aurais 4-bet AA et KK. Face à une grosse mise sur un board effrayant, ne paie pas tout."
-        ]
-      },
-      {
-        "ask": "Et la surmise dans tout ça ?",
-        "h": "La surmise selon le SPR",
-        "p": [
-          "Avec un SPR bas (2 à 3), une surmise au flop met simplement tapis : c’est souvent la meilleure taille avec une main forte, car elle évite de laisser une carte gratuite.",
-          "Avec un SPR haut, la surmise se garde pour la turn ou la river, quand tu as l’avantage des nuts."
-        ]
-      },
-      {
-        "ask": "Et avec l’ouverture du club à 2 BB ?",
-        "h": "Le SPR avec les tailles du club",
-        "p": [
-          "Au club, on ouvre à 2 BB et la grosse blinde paie une ante. Pot au flop après une ouverture et un call de la grosse blinde : 2 + 2 + 0,5 + 1 = 5,5 BB.",
-          "À 100 BB, il reste 98 BB : SPR d’environ 18. À 60 BB : environ 10. À 40 BB : environ 7. À 30 BB : environ 5.",
-          "Lis ces chiffres avec les repères d’engagement ci-dessus : à 30 BB, une top paire forte suffit pour mettre tout ton tapis contre un seul adversaire ; à 100 BB, il faut beaucoup plus.",
-          "Pour préparer le tapis en deux mises à 30 BB : mise la moitié du pot au flop (environ 3 BB), puis le pot à la turn (environ 11 BB) : il te reste à peine 12 BB, le tapis à la river ou dès la turn est naturel."
-        ]
-      }
-    ],
-    "mistake": "Jouer une top paire comme une main de check-call en pot 3-bet (SPR de 4) : tu perds la valeur et tu offres des cartes gratuites.",
-    "retain": [
-      "SPR = tapis restant ÷ pot au flop.",
-      "Pot simple ≈ 17, pot 3-bet ≈ 5, pot 4-bet ≈ 2.",
-      "SPR bas : les paires fortes s’engagent ; SPR haut : il faut double paire ou mieux."
-    ],
-    "quiz": [
-      {
-        "q": "Pot au flop 20 BB, il te reste 90 BB. SPR ?",
-        "o": [
-          "2,2",
-          "4,5",
-          "9",
-          "20"
-        ],
-        "a": 1,
-        "why": "90 ÷ 20 = 4,5."
-      },
-      {
-        "q": "SPR de 2 en pot 4-bet avec top paire bon kicker. Tu…",
-        "o": [
-          "checkes et te couches",
-          "engages ton tapis",
-          "mises un quart du pot",
-          "te couches à la première mise"
-        ],
-        "a": 1,
-        "why": "SPR bas : top paire bon kicker est une main d’engagement."
-      },
-      {
-        "q": "SPR de 15 avec top paire kicker moyen. Plan ?",
-        "o": [
-          "Tapis au flop",
-          "Contrôler le pot",
-          "Surmise",
-          "Fold immédiat"
-        ],
-        "a": 1,
-        "why": "SPR haut : les mains moyennes ne supportent pas trois grosses mises."
-      },
-      {
-        "q": "SPR typique d’un pot 3-bet à 100 BB ?",
-        "o": [
-          "Environ 2",
-          "Environ 5",
-          "Environ 17",
-          "Environ 30"
-        ],
-        "a": 1,
-        "why": "Pot 3-bet : environ 17,5 BB au flop pour 92 BB restants."
-      },
-      {
-        "q": "Tu as payé un 3-bet. Ta range est…",
-        "o": [
-          "plus forte que la sienne",
-          "plafonnée",
-          "polarisée vers les nuts",
-          "identique"
-        ],
-        "a": 1,
-        "why": "Tu aurais 4-bet tes meilleures mains."
-      },
-      {
-        "q": "SPR typique d’un pot simple (relance et call) à 100 BB ?",
-        "o": [
-          "Environ 2",
-          "Environ 5",
-          "Environ 17",
-          "Environ 50"
-        ],
-        "a": 2,
-        "why": "Pot simple ≈ 17, pot 3-bet ≈ 5, pot 4-bet ≈ 2."
-      },
-      {
-        "q": "SPR entre 6 et 13 : pour mettre tout ton tapis, il faut…",
-        "o": [
-          "une paire",
-          "double paire ou mieux",
-          "n’importe quelle top paire",
-          "un tirage"
-        ],
-        "a": 1,
-        "why": "Repère d’engagement du chapitre."
-      },
-      {
-        "q": "SPR de 2 avec une main forte : la surmise au flop…",
-        "o": [
-          "est absurde",
-          "met simplement tapis, et c’est souvent la meilleure taille",
-          "est interdite",
-          "se garde pour la river"
-        ],
-        "a": 1,
-        "why": "Elle évite de laisser une carte gratuite."
-      },
-      {
-        "q": "Au club, ouverture à 2 BB payée par la grosse blinde (avec son ante) : pot au flop ?",
-        "o": [
-          "3 BB",
-          "4,5 BB",
-          "5,5 BB",
-          "8 BB"
-        ],
-        "a": 2,
-        "why": "2 + 2 + 0,5 (petite blinde) + 1 (ante) = 5,5 BB."
-      },
-      {
-        "q": "Même coup avec 30 BB de tapis : SPR environ ?",
-        "o": [
-          "2",
-          "5",
-          "10",
-          "18"
-        ],
-        "a": 1,
-        "why": "28 ÷ 5,5 ≈ 5."
-      }
-    ]
+    mistake: "Jouer une top paire comme une main de check-call en pot 3-bet (SPR de 4) : tu perds la valeur et tu offres des cartes gratuites.",
+    retain: ["SPR = tapis restant ÷ pot au flop.","Pot simple ≈ 17, pot 3-bet ≈ 5, pot 4-bet ≈ 2.","SPR bas : les paires fortes s’engagent ; SPR haut : il faut double paire ou mieux."],
+    quiz: [{"q":"Pot au flop 20 BB, il te reste 90 BB. SPR ?","o":["2,2","4,5","9","20"],"a":1,"why":"90 ÷ 20 = 4,5."},{"q":"SPR de 2 en pot 4-bet avec top paire bon kicker. Tu…","o":["checkes et te couches","engages ton tapis","mises un quart du pot","te couches à la première mise"],"a":1,"why":"SPR bas : top paire bon kicker est une main d’engagement."},{"q":"SPR de 15 avec top paire kicker moyen. Plan ?","o":["Tapis au flop","Contrôler le pot","Surmise","Fold immédiat"],"a":1,"why":"SPR haut : les mains moyennes ne supportent pas trois grosses mises."},{"q":"SPR typique d’un pot 3-bet à 100 BB ?","o":["Environ 2","Environ 5","Environ 17","Environ 30"],"a":1,"why":"Pot 3-bet : environ 17,5 BB au flop pour 92 BB restants."},{"q":"Tu as payé un 3-bet. Ta range est…","o":["plus forte que la sienne","plafonnée","polarisée vers les nuts","identique"],"a":1,"why":"Tu aurais 4-bet tes meilleures mains."},{"q":"SPR typique d’un pot simple (relance et call) à 100 BB ?","o":["Environ 2","Environ 5","Environ 17","Environ 50"],"a":2,"why":"Pot simple ≈ 17, pot 3-bet ≈ 5, pot 4-bet ≈ 2."},{"q":"SPR entre 6 et 13 : pour mettre tout ton tapis, il faut…","o":["une paire","double paire ou mieux","n’importe quelle top paire","un tirage"],"a":1,"why":"Repère d’engagement du chapitre."},{"q":"SPR de 2 avec une main forte : la surmise au flop…","o":["est absurde","met simplement tapis, et c’est souvent la meilleure taille","est interdite","se garde pour la river"],"a":1,"why":"Elle évite de laisser une carte gratuite."},{"q":"Au club, ouverture à 2 BB payée par la grosse blinde (avec son ante) : pot au flop ?","o":["3 BB","4,5 BB","5,5 BB","8 BB"],"a":2,"why":"2 + 2 + 0,5 (petite blinde) + 1 (ante) = 5,5 BB."},{"q":"Même coup avec 30 BB de tapis : SPR environ ?","o":["2","5","10","18"],"a":1,"why":"28 ÷ 5,5 ≈ 5."}]
   };
 
   L[32] = {
-    minutes: 13,
-    links: [{ href: '#apresflop', label: 'S’entraîner : après le flop' }, { href: '#solveur', label: 'Le solveur : pots avec limpers' }],
-    key: ['À plusieurs, quelqu’un a souvent touché : il faut une meilleure main pour miser et pour payer.', 'Les bluffs deviennent rares, la valeur se joue plus franchement, et les tirages max prennent de la valeur.'],
+    v2: true, plan: true, minutes: 14, links: [{ href: '#apresflop', label: 'S’entraîner : après le flop' }, { href: '#solveur', label: 'Le solveur : pots avec limpers' }],
+    key: ['À plusieurs, quelqu’un a souvent touché : il faut <b>une meilleure main pour miser et pour payer</b>.', 'Les bluffs deviennent rares, la valeur se joue plus franchement, et les <b>tirages max</b> prennent de la valeur.'],
     sections: [
-      { ask: 'Pourquoi le multiway change tout ?', h: 'Ce qui change à trois joueurs et plus', p: ['Au flop, un adversaire a au moins une paire une fois sur deux. Contre deux adversaires, sept fois sur dix. Contre trois, plus de huit fois sur dix (calcul sur des mains au hasard).', 'Conséquence : on bluffe beaucoup moins, et on mise pour la valeur avec des mains plus fortes. Une main qui gagne à deux peut perdre à quatre.'] },
-      { ask: 'Combien vaut ma main à plusieurs ?', h: 'Ta part équitable', p: ['À quatre joueurs, chacun a droit à un quart du pot. Une main est bonne si elle gagne plus que sa part.', 'Avant le flop, contre des mains au hasard : AK gagne 66 % contre un adversaire mais 39 % contre trois. Dame-dame passe de 80 % à 54 %. Deux-deux tombe de 50 % à 22 %, et 8-7 assortis de 48 % à 26 %.', 'Les grosses paires restent largement au-dessus de leur part : relance-les pour réduire le nombre de joueurs. Les petites paires et les connecteurs assortis sont autour de leur part, mais gagnent des gros pots quand ils touchent : ils aiment entrer pas cher, à plusieurs.'] },
-      { ask: 'Avec quelles mains entrer à plusieurs ?', h: 'Les mains qui aiment le multiway', p: ['Les petites paires (pour le brelan), les connecteurs assortis et les As assortis (pour la couleur max) gagnent des gros pots à plusieurs.', 'Les mains comme KJo, QTo ou A9o ont une équité correcte sur le papier (KJ : 34 % contre trois), mais elles perdent de l’argent : quand elles touchent une paire, elles sont souvent dominées, et elles font rarement une couleur ou une quinte.'] },
-      { ask: 'Comment miser au flop à plusieurs ?', h: 'Le c-bet à plusieurs', p: ['Exemple, flop K♥ 7♣ 2♦ sans tirage. Top paire K-Q : 87 % contre un adversaire, encore 68 % contre trois. Tu mises pour la valeur.', 'Paire de 9 sous le roi : 73 % contre un adversaire, mais 40 % contre trois. À deux tu mises, à quatre tu checkes.', 'Dame-dame sur 9-5-2 : 81 % contre un, 55 % contre trois. Toujours une mise, mais prépare-toi à ralentir si on te relance.', 'Taille : la moitié aux deux tiers du pot, pour faire payer cher les tirages. Un petit c-bet à plusieurs fait payer tout le monde.'] },
-      { ask: 'Et mes tirages ?', h: 'Les tirages à plusieurs', p: ['Un tirage couleur max (A♥5♥ sur K♥ 8♥ 3♣) garde 46 % contre trois adversaires : avec plusieurs joueurs dans le pot, la cote est excellente. Paie, et relance parfois pour grossir le pot quand tu as les outs max.', 'En revanche, le semi-bluff perd de sa force : avec trois joueurs, il est rare que tout le monde se couche. Mise ou relance tes tirages pour la valeur du pot, pas pour faire coucher.', 'Méfie-toi des petits tirages couleur : contre trois joueurs, une couleur à l’as ou au roi est souvent déjà là quand la tienne rentre.'] },
-      { ask: 'Plusieurs joueurs limpent (en ligne ou dans un autre club). Je fais quoi ?', h: 'Isoler ou limper derrière', p: ['Avec une main forte (paires de 9 et plus, AK, AQ, AJ assortis, KQ assortis), relance pour isoler : 3 BB plus 1 BB par limper. Tu joueras contre un seul joueur, souvent le plus faible.', 'Avec une petite paire ou un connecteur assorti, limpe derrière : tu entres pas cher dans un pot à plusieurs, exactement ce que ces mains aiment. Plus il y a de limpers, plus c’est vrai.', 'Avec KJo, QTo ou A9o face à trois limpers : couche-toi ou relance, mais ne limpe pas. Ce sont les mains qui perdent le plus dans les pots à plusieurs.'] },
-      { ask: 'Et quand quelqu’un mise devant moi ?', h: 'Face à une mise avec des joueurs derrière', p: ['Paie plus serré : un joueur derrière toi peut encore relancer. Avec un tirage, préfère les tirages max pour ne pas perdre un gros pot contre une meilleure couleur.', 'Au club, une mise dans un pot à quatre joueurs, c’est souvent une vraie main : les récréatifs bluffent rarement dans ces coups-là. Et une relance au flop à plusieurs, c’est presque toujours deux paires ou mieux.'] }
+      { ask: 'Pourquoi le multiway change tout ?', h: 'Ce qui change à trois joueurs et plus',
+        lead: 'Contre trois adversaires, l’un d’eux a au moins une paire au flop plus de huit fois sur dix.',
+        fig: [{ t: 'bars', title: 'Au moins un adversaire a une paire au flop (mains au hasard)', max: 100, rows: [{ l: '1 adversaire', v: 50, c: 'vert' }, { l: '2 adversaires', v: 70, c: 'or' }, { l: '3 adversaires', v: 83, c: 'rouge' }] }],
+        p: ['Conséquence : on bluffe beaucoup moins, et on mise pour la valeur avec des mains plus fortes. Une main qui gagne à deux peut perdre à quatre.'] },
+      { ask: 'Combien vaut ma main à plusieurs ?', h: 'Ta part équitable',
+        lead: 'À quatre joueurs, chacun a droit à un quart du pot (25 %). Une main est bonne si elle gagne plus que sa part.',
+        fig: [{ t: 'bars', title: 'Équité avant le flop contre 3 mains au hasard (contre 1, entre parenthèses)', max: 60, rows: [{ l: 'Q-Q', s: '(80 %)', v: 54, c: 'vert' }, { l: 'A-K', s: '(66 %)', v: 39, c: 'vert' }, { l: 'K-J dépareillé', s: '', v: 34, c: 'or' }, { l: '8-7 assortis', s: '(48 %)', v: 26, c: 'or' }, { l: '2-2', s: '(50 %)', v: 22, c: 'orange' }, { l: 'Part équitable', v: 25, c: 'gris' }] }],
+        p: ['Les grosses paires restent largement au-dessus de leur part : relance-les pour réduire le nombre de joueurs. Les petites paires et les connecteurs assortis sont autour de leur part, mais gagnent des gros pots quand ils touchent : ils aiment entrer pas cher, à plusieurs.'] },
+      { ask: 'Avec quelles mains entrer à plusieurs ?', h: 'Les mains qui aiment le multiway',
+        lead: 'Celles qui font des mains très fortes : brelans, couleurs max, quintes.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Aiment le multiway', t: 'Petites paires, connecteurs assortis, as assortis', p: 'Brelan, quinte, couleur max : elles gagnent les gros pots.' }, { c: 'rouge', k: 'Le piège', t: 'K-J, Q-10, A-9 dépareillés', p: 'Équité correcte sur le papier (K-J : 34 %), mais elles perdent de l’argent : leurs paires sont souvent dominées, et elles font rarement couleur ou quinte.' }] }] },
+      { ask: 'Comment miser au flop à plusieurs ?', h: 'Le c-bet à plusieurs',
+        lead: 'Ta main perd de l’équité à chaque adversaire en plus : vérifie qu’elle vaut encore une mise.',
+        fig: [{ t: 'bars', title: 'Équité au flop contre 1 adversaire puis 3', max: 100, rows: [{ l: 'K-Q sur K♥ 7♣ 2♦', s: 'contre 1', v: 87, c: 'vert' }, { l: 'K-Q sur K♥ 7♣ 2♦', s: 'contre 3', v: 68, c: 'vert' }, { l: '9-9 sur K♥ 7♣ 2♦', s: 'contre 1', v: 73, c: 'or' }, { l: '9-9 sur K♥ 7♣ 2♦', s: 'contre 3', v: 40, c: 'orange' }, { l: 'Q-Q sur 9-5-2', s: 'contre 3', v: 55, c: 'or' }] }],
+        p: ['Top paire bon kicker : mise, à deux comme à quatre. Paire sous le roi : à deux tu mises, à quatre tu checkes. Dame-dame sur 9-5-2 : mise, mais prépare-toi à ralentir si on te relance.', 'Taille : la moitié aux deux tiers du pot, pour faire payer cher les tirages. Un petit c-bet à plusieurs fait payer tout le monde.'],
+        warn: 'C-better en bluff avec A-K sans rien sur 9-8-6 à quatre joueurs : quelqu’un a presque toujours touché.' },
+      { ask: 'Et mes tirages ?', h: 'Les tirages à plusieurs',
+        lead: 'Un tirage max adore les pots à plusieurs ; un semi-bluff, beaucoup moins.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Tirage couleur max', t: 'A♥ 5♥ sur K♥ 8♥ 3♣', p: '46 % contre trois adversaires : la cote est excellente. Paie, et relance parfois pour grossir le pot.' },
+          { c: 'orange', k: 'Le semi-bluff', t: 'Moins efficace', p: 'À trois joueurs, il est rare que tout le monde se couche. Mise pour la valeur du pot, pas pour faire coucher.' },
+          { c: 'rouge', k: 'Petit tirage couleur', t: 'Méfiance', p: 'Contre trois joueurs, une couleur à l’as ou au roi est souvent là quand la tienne rentre.' }] }] },
+      { ask: 'Plusieurs joueurs limpent (en ligne ou dans un autre club). Je fais quoi ?', h: 'Isoler ou limper derrière',
+        lead: 'Main forte : isole. Petite paire ou connecteur assorti : entre pas cher. Dépareillée moyenne : jamais de limp.',
+        fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'Isoler', t: '99+, AK, AQ, AJs, KQs', p: '3 BB + 1 BB par limper : tu joues contre un seul joueur, souvent le plus faible.' }, { c: 'vert', k: 'Limper derrière', t: 'Petites paires, connecteurs assortis', p: 'Plus il y a de limpers, plus c’est vrai.' }, { c: 'gris', k: 'Couche ou relance', t: 'K-J, Q-10, A-9 dépareillés', p: 'Ce sont les mains qui perdent le plus à plusieurs.' }] }] },
+      { ask: 'Et quand quelqu’un mise devant moi ?', h: 'Face à une mise, avec des joueurs derrière',
+        lead: 'Paie plus serré : un joueur derrière toi peut encore relancer.',
+        p: ['Avec un tirage, préfère les tirages max pour ne pas perdre un gros pot contre une meilleure couleur.', 'Au club, une mise dans un pot à quatre joueurs, c’est souvent une vraie main : les récréatifs bluffent rarement dans ces coups-là. Et une relance au flop à plusieurs, c’est presque toujours deux paires ou mieux.'] }
     ],
-    mistake: 'C-better en bluff avec AK sans rien sur 9-8-6 à quatre joueurs : quelqu’un a presque toujours touché.',
-    retain: ['À plusieurs, moins de bluffs, plus de valeur : contre trois joueurs, quelqu’un a une paire plus de huit fois sur dix.', 'Petites paires, connecteurs assortis et As assortis aiment le multiway ; les offsuit moyennes non.', 'Top paire bon kicker se mise encore à quatre ; une paire moyenne checke.', 'Tirage max : paie et grossis le pot ; semi-bluff moins efficace.', 'Face aux limpers : isole avec les mains fortes (3 BB + 1 par limper), limpe derrière avec les petites paires et les connecteurs assortis.'],
-    quiz: [
-      { q: 'Flop 9♠ 8♦ 6♣ à quatre joueurs, tu as A♥K♣ et tu as relancé. Que fais-tu le plus souvent ?', o: ['C-bet', 'Check', 'Tapis', 'Surmise'], a: 1, why: 'À quatre sur un board connecté, AK sans rien checke.' },
-      { q: 'Quelle main préfère un pot à plusieurs joueurs ?', o: ['KJo', '6♥5♥', 'A9o', 'QTo'], a: 1, why: 'Les connecteurs assortis cherchent quinte et couleur, qui gagnent les gros pots.' },
-      { q: 'À plusieurs, ta taille de c-bet de valeur est plutôt…', o: ['un quart du pot', 'la moitié à deux tiers du pot', 'deux fois le pot', 'un min-bet'], a: 1, why: 'Il faut faire payer cher les tirages.' },
-      { q: 'Contre trois adversaires, à quelle fréquence au moins l’un d’eux a une paire ou mieux au flop ?', o: ['Une fois sur cinq', 'Une fois sur deux', 'Plus de huit fois sur dix', 'Toujours'], a: 2, why: 'Environ 82 % avec des mains au hasard en comptant les tableaux pairés, 75 % avec une paire faite avec ses propres cartes.' },
-      { q: 'K♥ 7♣ 2♦, quatre joueurs. Tu as 9♠9♦. Que fais-tu ?', o: ['Mise de valeur', 'Check', 'Tapis', 'Surmise'], a: 1, why: 'Contre trois adversaires, ta paire ne gagne plus que 40 % : check.' },
-      { q: 'Trois limpers devant toi au bouton, tu as 5♣5♦. Le plus souvent :', o: ['Relancer à 3 BB', 'Limper derrière', 'Tapis', 'Se coucher'], a: 1, why: 'Une petite paire aime entrer pas cher dans un pot à plusieurs.' },
-      { q: 'Tirage couleur au 10, mise devant toi, deux joueurs derrière. Prudence parce que…', o: ['le pot est petit', 'une meilleure couleur est possible et on peut te relancer', 'les tirages ne touchent jamais', 'c’est interdit'], a: 1, why: 'À plusieurs, les tirages non max et la relance derrière coûtent cher.' },
-      { q: 'À plusieurs adversaires, les bluffs…', o: ['augmentent', 'deviennent rares', 'sont obligatoires', 'ne changent pas'], a: 1, why: 'Quelqu’un a souvent touché.' }
-    ]
+    mistake: "C-better en bluff avec AK sans rien sur 9-8-6 à quatre joueurs : quelqu’un a presque toujours touché.",
+    retain: ["À plusieurs, moins de bluffs, plus de valeur : contre trois joueurs, quelqu’un a une paire plus de huit fois sur dix.","Petites paires, connecteurs assortis et As assortis aiment le multiway ; les offsuit moyennes non.","Top paire bon kicker se mise encore à quatre ; une paire moyenne checke.","Tirage max : paie et grossis le pot ; semi-bluff moins efficace.","Face aux limpers : isole avec les mains fortes (3 BB + 1 par limper), limpe derrière avec les petites paires et les connecteurs assortis."],
+    quiz: [{"q":"Flop 9♠ 8♦ 6♣ à quatre joueurs, tu as A♥K♣ et tu as relancé. Que fais-tu le plus souvent ?","o":["C-bet","Check","Tapis","Surmise"],"a":1,"why":"À quatre sur un board connecté, AK sans rien checke."},{"q":"Quelle main préfère un pot à plusieurs joueurs ?","o":["KJo","6♥5♥","A9o","QTo"],"a":1,"why":"Les connecteurs assortis cherchent quinte et couleur, qui gagnent les gros pots."},{"q":"À plusieurs, ta taille de c-bet de valeur est plutôt…","o":["un quart du pot","la moitié à deux tiers du pot","deux fois le pot","un min-bet"],"a":1,"why":"Il faut faire payer cher les tirages."},{"q":"Contre trois adversaires, à quelle fréquence au moins l’un d’eux a une paire ou mieux au flop ?","o":["Une fois sur cinq","Une fois sur deux","Plus de huit fois sur dix","Toujours"],"a":2,"why":"Environ 82 % avec des mains au hasard en comptant les tableaux pairés, 75 % avec une paire faite avec ses propres cartes."},{"q":"K♥ 7♣ 2♦, quatre joueurs. Tu as 9♠9♦. Que fais-tu ?","o":["Mise de valeur","Check","Tapis","Surmise"],"a":1,"why":"Contre trois adversaires, ta paire ne gagne plus que 40 % : check."},{"q":"Trois limpers devant toi au bouton, tu as 5♣5♦. Le plus souvent :","o":["Relancer à 3 BB","Limper derrière","Tapis","Se coucher"],"a":1,"why":"Une petite paire aime entrer pas cher dans un pot à plusieurs."},{"q":"Tirage couleur au 10, mise devant toi, deux joueurs derrière. Prudence parce que…","o":["le pot est petit","une meilleure couleur est possible et on peut te relancer","les tirages ne touchent jamais","c’est interdit"],"a":1,"why":"À plusieurs, les tirages non max et la relance derrière coûtent cher."},{"q":"À plusieurs adversaires, les bluffs…","o":["augmentent","deviennent rares","sont obligatoires","ne changent pas"],"a":1,"why":"Quelqu’un a souvent touché."}]
   };
 
   L[33] = {
@@ -6463,28 +5683,44 @@
   ];
 
   L[23] = {
-    minutes: 9, link: { href: '#apresflop?paires', label: 'S’entraîner : paires et as forts' },
-    key: ['Une paire servie ne se joue pas pareil selon ce qu’elle devient au flop : brelan, overpaire ou paire sous le tableau.', 'Avec un brelan, on construit le pot sur trois rues : petit au flop, gros à la turn, tapis à la river.'],
+    v2: true, plan: true, minutes: 12, link: { href: '#apresflop?paires', label: 'S’entraîner : paires et as forts' },
+    key: ['Une paire servie ne se joue pas pareil selon ce qu’elle devient au flop : <b>brelan</b>, <b>overpaire</b> ou <b>paire sous le tableau</b>.', 'Avec un brelan, on construit le pot sur trois rues : <b>petit au flop, gros à la turn, tapis à la river</b>.'],
     sections: [
-      { ask: 'Combien miser avec un brelan ?', h: 'Le brelan (paire servie qui touche)', p: ['Bouton contre grosse blinde, 40 BB, flop sec K♦ 8♠ 3♣, tu as 8-8. La grosse blinde checke : le solveur mise environ trois fois sur quatre, surtout petit (1/3 ou 1/2 du pot), et checke environ une fois sur cinq.', 'Pourquoi petit : sur un tableau sec, l’adversaire a peu de mains qui paient une grosse mise. La petite mise garde ses rois faibles, ses paires de huit et ses petites paires dans le coup, et ton brelan ne craint presque rien.', 'Turn : après 1/3 payé, le pot fait environ 9 BB et il reste 36 BB. Le solveur fait le plus souvent tapis avec son brelan sur une carte neutre, sinon il mise 2/3 du pot ou le pot. River : tout ce qui reste. Le but : tout le tapis au milieu à la river.'] },
-      { ask: 'Et quand c’est moi qui défends avec le brelan ?', h: 'Le brelan en grosse blinde : check-relance', p: ['Face à une mise du bouton, petite ou grosse, le solveur relance son brelan à 100 % sur K♦ 8♠ 3♣ et K♥ Q♦ 6♠. Le piège (payer pour relancer plus tard) ne lui sert presque pas : il fait perdre une rue de mise, alors que les tops paires adverses paient la relance.'] },
-      { ask: 'Et avec une overpaire ou une top paire ?', h: 'Overpaire et top paire', p: ['Overpaire (A-A sur K♦ 8♠ 3♣) : le solveur mise toujours, et plus que le pot environ 4 fois sur 10. Ses rois paient une grosse mise et ne peuvent pas te battre : on les fait payer tout de suite.', 'Top paire : petite mise au flop le plus souvent (check 15 à 25 %), mise souvent le pot à la turn sur une carte neutre. Si une carte plus haute tombe (un as sur K♦ 8♠ 3♣), elle checke 9 fois sur 10 : elle est devenue un attrape-bluff.'] },
-      { ask: 'Et avec As-Roi, As-Dame, As-Valet ?', h: 'As-Roi, As-Dame, As-Valet', p: ['Tu touches l’as (A♠ 7♦ 2♣) : top paire, bon kicker, c’est une main de valeur. Le solveur mise presque toujours au flop, surtout petit (1/3 du pot), puis mise le pot à la turn, parfois tapis avec AK. Sur A♠ K♦ 5♣ (double paire pour AK, top paire pour AQ et AJ), il surmise 125 % du pot environ 2 fois sur 3.', 'AK touche le roi (K♦ 8♠ 3♣) : petite mise, puis pot ou tapis à la turn. AQ et AJ ratent : check plus d’une fois sur deux (55 à 72 %), sinon petite mise ; si elle est payée et que la turn est neutre, abandon complet (check à 100 %). Si un as tombe à la turn : mise le pot.', 'Flop bas et sec (7♦ 6♠ 2♣) : AK, AQ et AJ misent souvent, plutôt gros (3/4 du pot), car deux cartes hautes peuvent toucher ; payés, ils abandonnent à la turn sauf si un as tombe. Flop bas et connecté (9♠ 7♦ 5♣) : check le plus souvent (AK 52 %, AQ et AJ 80 à 90 %), ce tableau touche la grosse blinde.', 'AJ est plus fragile qu’AK : il checke plus souvent quand il rate, et quand il touche, il est parfois dominé par AQ ou AK. En pot 3-bet depuis la grosse blinde : 1/3 du pot sur A-7-2, 1/2 pot sur K-8-3, check sur 7-6-2.'] },
-      { ask: 'Et ma paire de sept sur un tableau dame-valet-dix ?', h: 'La paire sous le tableau', p: ['Quand tu as ouvert : tu checkes le plus souvent (60 à 85 % sur les tableaux secs, 100 % à 20 BB). Ta paire a une valeur d’abattage mais ne supporte pas une relance.', 'En grosse blinde face à une mise : face à 1/3 du pot, tu paies (presque toujours sur un tableau sec, environ une fois sur deux sur Q♦ J♠ 10♣). Face à 3/4 du pot, tu te couches souvent (40 à 55 % sur les tableaux secs, toujours sur Q♦ J♠ 10♣). À la turn, sans amélioration, couche-toi le plus souvent face à une deuxième mise : tu n’as que deux cartes pour le brelan.'] },
-      { ask: 'Et au club ?', h: 'Contre les joueurs qui paient trop', p: ['Contre une calling station, mise plus gros dès le flop avec tes brelans et tes overpaires : elle paie de toute façon, et chaque rue de mise compte. Avec une paire sous le tableau, reste prudent : ses mises sont rarement des bluffs.', 'Ces chiffres viennent du solveur de l’appli (pot simple, tête à tête, 40 BB, ranges TAG). Pour les voir sur d’autres flops, ouvre Apprendre › Solveur.'] }
+      { ask: 'Combien miser avec un brelan ?', h: 'Le brelan : construire le pot',
+        lead: 'Sur un tableau sec, une petite mise garde ses mains faibles dans le coup ; tu grossis ensuite.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Bouton contre grosse blinde · 40 BB · flop K♦ 8♠ 3♣ · elle checke', hand: '8-8', steps: ['Flop : mise 1/3 ou 1/2 du pot (le solveur mise 3 fois sur 4, checke 1 fois sur 5)', 'Turn neutre : pot d’environ 9 BB, 36 BB derrière, le plus souvent tapis, sinon 2/3 ou le pot', 'River : tout ce qui reste'], ans: 'Tout le tapis au milieu à la river', c: 'rouge' }] }],
+        p: ['Pourquoi petit au flop ? Sur un tableau sec, l’adversaire a peu de mains qui paient une grosse mise. La petite mise garde ses rois faibles, ses paires de huit et ses petites paires dans le coup, et ton brelan ne craint presque rien.'] },
+      { ask: 'Et quand c’est moi qui défends avec le brelan ?', h: 'Le brelan en grosse blinde : check-raise',
+        lead: 'Face à une mise du bouton, le solveur relance son brelan à chaque fois.',
+        p: ['Sur K♦ 8♠ 3♣ comme sur K♥ Q♦ 6♠, petite ou grosse mise : relance à 100 %. Le piège (payer pour relancer plus tard) lui fait perdre une rue de mise, alors que les tops paires adverses paient la relance.'] },
+      { ask: 'Et avec une overpaire ou une top paire ?', h: 'Overpaire et top paire',
+        lead: 'Overpaire : mise toujours, souvent gros. Top paire : petit, puis prudence si une carte plus haute tombe.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Overpaire', t: 'A-A sur K♦ 8♠ 3♣', p: 'Le solveur mise toujours, plus que le pot 4 fois sur 10 : ses rois paient une grosse mise et ne peuvent pas te battre.' },
+          { c: 'vert', k: 'Top paire', t: 'Petite mise au flop', p: 'Check 15 à 25 % ; puis souvent le pot à la turn sur une carte neutre.' },
+          { c: 'gris', k: 'Une carte plus haute tombe', t: 'Un as sur K♦ 8♠ 3♣', p: 'Ta top paire checke 9 fois sur 10 : elle est devenue un attrape-bluff.' }] }] },
+      { ask: 'Et avec As-Roi, As-Dame, As-Valet ?', h: 'As-Roi, As-Dame, As-Valet',
+        lead: 'Touché : valeur sur trois rues. Raté : un seul tir sur flop sec, puis abandon. Flop connecté : check.',
+        fig: [{ t: 'cards', cols: 1, items: [
+          { c: 'vert', k: 'Tu touches l’as · A♠ 7♦ 2♣', t: 'Top paire bon kicker : main de valeur', p: 'Mise presque toujours au flop (1/3 du pot), puis le pot à la turn, parfois tapis avec AK. Sur A♠ K♦ 5♣, AK (double paire) surmise 125 % du pot 2 fois sur 3.' },
+          { c: 'or', k: 'AK touche le roi · K♦ 8♠ 3♣', t: 'Petite mise, puis pot ou tapis', p: 'AQ et AJ ratent : check plus d’une fois sur deux (55 à 72 %), sinon petite mise ; payés et turn neutre, abandon complet. Un as à la turn : mise le pot.' },
+          { c: 'orange', k: 'Flop bas et sec · 7♦ 6♠ 2♣', t: 'Mise souvent, plutôt gros (3/4)', p: 'Deux cartes hautes peuvent toucher. Payé, abandon à la turn sauf si un as tombe.' },
+          { c: 'gris', k: 'Flop bas et connecté · 9♠ 7♦ 5♣', t: 'Check le plus souvent', p: 'AK 52 %, AQ et AJ 80 à 90 % : ce tableau touche la grosse blinde.' }] }],
+        p: ['AJ est plus fragile qu’AK : il checke plus quand il rate, et quand il touche, il est parfois dominé par AQ ou AK. En pot 3-bet depuis la grosse blinde : 1/3 du pot sur A-7-2, 1/2 pot sur K-8-3, check sur 7-6-2.'] },
+      { ask: 'Et ma paire de sept sur un tableau dame-valet-dix ?', h: 'La paire sous le tableau',
+        lead: 'Elle vaut quelque chose à l’abattage, mais ne supporte pas une relance.',
+        fig: [{ t: 'cards', items: [
+          { c: 'gris', k: 'Tu as ouvert', t: 'Check le plus souvent', p: '60 à 85 % sur les tableaux secs, 100 % à 20 BB.' },
+          { c: 'vert', k: 'Grosse blinde, face à 1/3 du pot', t: 'Paie', p: 'Presque toujours sur un tableau sec ; une fois sur deux sur Q♦ J♠ 10♣.' },
+          { c: 'rouge', k: 'Face à 3/4 du pot', t: 'Couche-toi souvent', p: '40 à 55 % sur les tableaux secs, toujours sur Q♦ J♠ 10♣. À la turn, face à une deuxième mise sans amélioration : couche-toi, tu n’as que deux cartes pour le brelan.' }] }] },
+      { ask: 'Et au club ?', h: 'Contre les joueurs qui paient trop',
+        lead: 'Contre une calling station, mise plus gros dès le flop avec tes brelans et tes overpaires.',
+        p: ['Elle paie de toute façon, et chaque rue de mise compte. Avec une paire sous le tableau, reste prudent : ses mises sont rarement des bluffs.', 'Ces chiffres viennent du solveur de l’appli (pot simple, tête-à-tête, 40 BB, ranges TAG). Pour d’autres flops : Apprendre › Solveur.'],
+        warn: 'Checker un brelan au flop puis à la turn pour piéger sur un tableau sec : l’adversaire n’a rien et checke derrière, tu ne gagnes presque rien.' }
     ],
-    mistake: 'Checker un brelan au flop puis à la turn pour piéger sur un tableau sec : l’adversaire n’a rien et checke derrière, tu ne gagnes presque rien.',
-    retain: ['Brelan : petit au flop, gros à la turn, tapis à la river ; en grosse blinde, check-relance.', 'Overpaire : mise souvent et gros ; top paire : petit, et check si une carte plus haute tombe.', 'Paire sous le tableau : check, paie les petites mises, couche-toi face aux grosses et à la deuxième mise.', 'AK, AQ, AJ : top paire = valeur sur trois rues ; ratés = un seul tir sur flop sec, puis abandon à la turn ; flop connecté = check.'],
-    quiz: [
-      { q: 'Brelan au bouton, flop sec, la grosse blinde checke. Taille la plus fréquente ?', o: ['Check', '1/3 à 1/2 du pot', 'Le pot', 'Tapis'], a: 1, why: 'Peu de mains paient une grosse mise sur un flop sec : on garde ses mains faibles dans le coup.' },
-      { q: 'Même coup, 40 BB, ta mise d’1/3 a été payée. Turn neutre. Le solveur…', o: ['checke', 'mise 1/3', 'fait souvent tapis', 'se couche'], a: 2, why: 'Il reste environ 4 pots : tout doit être au milieu à la river.' },
-      { q: 'Brelan en grosse blinde, le bouton mise 1/3. Tu…', o: ['paies pour piéger', 'relances', 'te couches', 'checkes'], a: 1, why: 'Le solveur relance à 100 % : ses tops paires paient.' },
-      { q: 'Top paire de rois au bouton, un as tombe à la turn après check-check. Le plus souvent…', o: ['tapis', 'mise le pot', 'check', 'mise 1/2'], a: 2, why: 'Elle est devenue un attrape-bluff : le solveur checke toujours après un flop checké, et 9 fois sur 10 quand il avait misé le flop.' },
-      { q: '6-6 sur Q♦ J♠ 10♣, en grosse blinde, le bouton mise 3/4 du pot. Tu…', o: ['relances', 'paies', 'te couches', 'fais tapis'], a: 2, why: 'Le solveur se couche à 100 % : trop de mains te battent, trop de cartes te font perdre.' },
-      { q: 'Overpaire A-A sur K♦ 8♠ 3♣ : le solveur…', o: ['checke souvent', 'mise toujours, souvent gros', 'mise toujours tout petit', 'fait tapis'], a: 1, why: 'Ses rois paient une grosse mise et ne te battent pas.' },
-      { q: 'A♥ Q♣ sur K♦ 8♠ 3♣ : ta petite mise est payée, turn 7♣. Le solveur…', o: ['mise le pot', 'checke', 'fait tapis', 'mise 1/2'], a: 1, why: 'Main ratée, un seul tir : abandon complet sur une turn neutre.' },
-      { q: 'AK sur 9♠ 7♦ 5♣, la grosse blinde checke. Le plus souvent…', o: ['check', 'mise 1/3', 'mise 3/4', 'tapis'], a: 0, why: 'Ce flop bas et connecté touche la range de la grosse blinde.' }
-    ]
+    mistake: "Checker un brelan au flop puis à la turn pour piéger sur un tableau sec : l’adversaire n’a rien et checke derrière, tu ne gagnes presque rien.",
+    retain: ["Brelan : petit au flop, gros à la turn, tapis à la river ; en grosse blinde, check-relance.","Overpaire : mise souvent et gros ; top paire : petit, et check si une carte plus haute tombe.","Paire sous le tableau : check, paie les petites mises, couche-toi face aux grosses et à la deuxième mise.","AK, AQ, AJ : top paire = valeur sur trois rues ; ratés = un seul tir sur flop sec, puis abandon à la turn ; flop connecté = check."],
+    quiz: [{"q":"Brelan au bouton, flop sec, la grosse blinde checke. Taille la plus fréquente ?","o":["Check","1/3 à 1/2 du pot","Le pot","Tapis"],"a":1,"why":"Peu de mains paient une grosse mise sur un flop sec : on garde ses mains faibles dans le coup."},{"q":"Même coup, 40 BB, ta mise d’1/3 a été payée. Turn neutre. Le solveur…","o":["checke","mise 1/3","fait souvent tapis","se couche"],"a":2,"why":"Il reste environ 4 pots : tout doit être au milieu à la river."},{"q":"Brelan en grosse blinde, le bouton mise 1/3. Tu…","o":["paies pour piéger","relances","te couches","checkes"],"a":1,"why":"Le solveur relance à 100 % : ses tops paires paient."},{"q":"Top paire de rois au bouton, un as tombe à la turn après check-check. Le plus souvent…","o":["tapis","mise le pot","check","mise 1/2"],"a":2,"why":"Elle est devenue un attrape-bluff : le solveur checke toujours après un flop checké, et 9 fois sur 10 quand il avait misé le flop."},{"q":"6-6 sur Q♦ J♠ 10♣, en grosse blinde, le bouton mise 3/4 du pot. Tu…","o":["relances","paies","te couches","fais tapis"],"a":2,"why":"Le solveur se couche à 100 % : trop de mains te battent, trop de cartes te font perdre."},{"q":"Overpaire A-A sur K♦ 8♠ 3♣ : le solveur…","o":["checke souvent","mise toujours, souvent gros","mise toujours tout petit","fait tapis"],"a":1,"why":"Ses rois paient une grosse mise et ne te battent pas."},{"q":"A♥ Q♣ sur K♦ 8♠ 3♣ : ta petite mise est payée, turn 7♣. Le solveur…","o":["mise le pot","checke","fait tapis","mise 1/2"],"a":1,"why":"Main ratée, un seul tir : abandon complet sur une turn neutre."},{"q":"AK sur 9♠ 7♦ 5♣, la grosse blinde checke. Le plus souvent…","o":["check","mise 1/3","mise 3/4","tapis"],"a":0,"why":"Ce flop bas et connecté touche la range de la grosse blinde."}]
   };
 
   L[9] = {
@@ -6644,31 +5880,30 @@
   ];
 
   L[29] = {
-    minutes: 9,
-    links: [
-      { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'As7d2c', line: 'x-x', card: 'Kh', tend: 'x-x', rc: '3d', rpath: 'x' })), label: 'Exemple 1 dans le solveur' },
-      { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'As7d2c', line: 'x-b33-c', card: 'Kh', tend: 'x-b66-c', rc: '3d', rpath: 'x' })), label: 'Exemple 2 dans le solveur' },
-      { href: '#apresflop', label: 'S’entraîner : après le flop' }
-    ],
-    key: ['À la river, on mise avec deux sortes de mains : celles qui battent les mains qui paient (valeur) et celles qui ne gagnent jamais au check (bluff). Les mains moyennes checkent.', 'Plus le coup a été chargé avant, plus la river se polarise : grosses mains et bluffs font tapis, la top paire checke et attrape les bluffs.'],
+    v2: true, plan: true, minutes: 10, links: [{ href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22As7d2c%22%2C%22line%22%3A%22x-x%22%2C%22card%22%3A%22Kh%22%2C%22tend%22%3A%22x-x%22%2C%22rc%22%3A%223d%22%2C%22rpath%22%3A%22x%22%7D', label: 'Exemple 1 dans le solveur' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22As7d2c%22%2C%22line%22%3A%22x-b33-c%22%2C%22card%22%3A%22Kh%22%2C%22tend%22%3A%22x-b66-c%22%2C%22rc%22%3A%223d%22%2C%22rpath%22%3A%22x%22%7D', label: 'Exemple 2 dans le solveur' }, { href: '#apresflop', label: 'S’entraîner : après le flop' }],
+    key: ['À la river, le solveur mise avec deux sortes de mains : celles qui battent les mains qui paient (<b>valeur</b>) et celles qui ne gagnent jamais au check (<b>bluff</b>). Les mains moyennes checkent.', 'Plus le coup a été chargé avant, plus la river se <b>polarise</b> : grosses mains et bluffs font tapis, la top paire checke et attrape les bluffs.'],
     sections: [
-      { ask: 'Comment le solveur choisit-il ses mises à la river ?', h: 'Valeur, bluff, et le milieu qui checke', p: ['Il n’y a plus de carte à venir : une main ne s’améliore plus. Le solveur mise donc avec les mains qui se font payer par pire, et avec des mains qui n’ont aucune chance au check. Les mains du milieu, qui gagnent souvent au check mais se font rarement payer par pire, checkent.', 'Ces exemples viennent du solveur de l’appli : bouton contre grosse blinde, 40 BB, river calculée exactement dans l’appli. Ouvre-les avec les boutons au-dessus pour voir chaque famille de mains.'] },
-      { ask: 'Montre-moi un exemple simple.', h: 'Exemple 1 : tout a été checké', p: ['A♠ 7♦ 2♣, turn K♥, river 3♦. Personne n’a misé au flop ni à la turn, le pot fait 5,5 BB. La grosse blinde checke, le bouton mise 44 % du temps (un tiers, deux tiers ou la taille du pot).', 'Avec une paire de rois faible (paire moyenne), il mise 64 % du temps : la grosse blinde a beaucoup de mains plus faibles qui paient. Avec une petite paire, il checke toujours : elle gagne souvent au check et ne se fait payer par rien de pire. Sans rien, il bluffe deux fois sur cinq.', 'En face, la grosse blinde se couche 82 % du temps face à une mise du pot : elle garde toutes ses paires moyennes (dont 8 % en relance à tapis) et jette ses petites paires (65 %) et ses mains sans rien (98 %).'] },
-      { ask: 'Et quand il y a eu des mises avant ?', h: 'Exemple 2 : deux rues payées, la river se polarise', p: ['Même tableau, mais le bouton a misé 1/3 du pot au flop et 2/3 à la turn, payé deux fois. Pot 21,1 BB, il reste 30,2 BB. La grosse blinde checke toujours la river.', 'Le bouton fait tapis 40 % du temps, une surmise de 1,4 fois le pot : double paire 100 %, brelan 42 %, et deux mains sans rien sur cinq en bluff (42 %). Sa top paire checke 77 % du temps : elle bat les bluffs mais se fait rarement payer par pire.', 'Face à une mise du pot, la grosse blinde paie avec sa top paire (82 %, et relance 6 %) et jette toutes ses paires moyennes. Elle se couche à peu près une fois sur deux : c’est la défense minimale face à une mise du pot.'] },
-      { ask: 'Combien faut-il payer pour ne pas être exploité ?', h: 'La défense minimale', p: ['Face à une mise du pot, il faut garder environ la moitié de sa range pour que les bluffs adverses ne rapportent pas automatiquement. Face à une demi-mise, environ deux tiers. Ce sont tes meilleures mains qui paient : top paire avant paire moyenne, paire moyenne avant petite paire.', 'Au club, les joueurs récréatifs bluffent trop peu à la river : contre eux, on peut se coucher plus souvent avec les attrape-bluffs, et miser plus fin pour la valeur.'] }
+      { ask: 'Comment le solveur choisit-il ses mises à la river ?', h: 'Valeur, bluff, et le milieu qui checke',
+        lead: 'Les mains du milieu gagnent souvent au check mais se font rarement payer par pire : elles checkent.',
+        fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'Le haut', t: 'Mise pour la valeur', p: 'Payé par pire.' }, { c: 'gris', k: 'Le milieu', t: 'Check', p: 'Gagne souvent au check.' }, { c: 'orange', k: 'Le bas', t: 'Bluffe une partie', p: 'Ne gagne jamais au check.' }] }],
+        p: ['Exemples du solveur de l’appli : bouton contre grosse blinde, 40 BB, river calculée exactement. Ouvre-les avec les boutons au-dessus pour voir chaque famille de mains.'] },
+      { ask: 'Montre-moi un exemple simple.', h: 'Exemple 1 : tout a été checké',
+        lead: 'A♠ 7♦ 2♣, turn K♥, river 3♦. Personne n’a misé, le pot fait 5,5 BB. La grosse blinde checke.',
+        fig: [{ t: 'bars', title: 'Le bouton mise (44 % de sa range au total)', max: 100, rows: [{ l: 'Paire de rois faible', s: 'paire moyenne', v: 64, c: 'rouge' }, { l: 'Petite paire', v: 0, c: 'gris' }, { l: 'Sans rien', s: 'bluff', v: 40, c: 'orange' }] },
+          { t: 'bars', title: 'La grosse blinde face à une mise du pot : elle se couche', max: 100, rows: [{ l: 'Toute sa range', v: 82, c: 'gris' }, { l: 'Petites paires', v: 65, c: 'gris' }, { l: 'Sans rien', v: 98, c: 'gris' }, { l: 'Paires moyennes', s: 'elle les garde toutes', v: 0, c: 'vert' }] }],
+        p: ['Pourquoi la paire de rois faible mise-t-elle ? La grosse blinde a beaucoup de mains plus faibles qui paient. La petite paire checke toujours : elle gagne au check, et rien de pire ne la paierait.'] },
+      { ask: 'Et quand il y a eu des mises avant ?', h: 'Exemple 2 : deux rues payées, la river se polarise',
+        lead: 'Même tableau, mais 1/3 au flop et 2/3 à la turn ont été payés. Pot 21,1 BB, 30,2 BB derrière.',
+        fig: [{ t: 'bars', title: 'Le bouton fait tapis (40 % de sa range, 1,4 fois le pot)', max: 100, rows: [{ l: 'Double paire', v: 100, c: 'rouge' }, { l: 'Brelan', v: 42, c: 'rouge' }, { l: 'Sans rien', s: 'bluff', v: 42, c: 'orange' }, { l: 'Top paire', s: 'checke 77 %', v: 23, c: 'gris' }] }],
+        p: ['Sa top paire checke : elle bat les bluffs mais se fait rarement payer par pire. En face, face au pot, la grosse blinde paie avec sa top paire (82 %, relance 6 %) et jette toutes ses paires moyennes : elle se couche à peu près une fois sur deux, la défense minimale face au pot.'],
+        warn: 'Miser une top paire à la river après deux rues payées « pour protéger » : les mains pires se couchent, les meilleures paient. Check, et paie si on mise.' },
+      { ask: 'Combien faut-il payer pour ne pas être exploité ?', h: 'La défense minimale',
+        lead: 'Face au pot, garde environ la moitié de ta range ; face à une demi-mise, les deux tiers. Avec tes meilleures mains d’abord.',
+        p: ['Top paire avant paire moyenne, paire moyenne avant petite paire.', 'Au club, les joueurs récréatifs bluffent trop peu à la river : contre eux, couche-toi plus souvent avec tes attrape-bluffs, et mise plus fin pour la valeur.'] }
     ],
-    mistake: 'Miser une top paire à la river après deux rues payées « pour protéger » : les mains pires se couchent, les meilleures paient. Check, et paie si on mise.',
-    retain: ['River : mise la valeur et les bluffs, checke le milieu.', 'Après deux rues payées : tapis avec les grosses mains et les bluffs, top paire en check pour attraper les bluffs.', 'Face à une mise du pot, défends environ la moitié de ta range, avec tes meilleures mains.', 'Contre les récréatifs : moins de bluffs payés, plus de valeur fine.'],
-    quiz: [
-      { q: 'À la river, quelles mains checkent le plus ?', o: ['Les très grosses mains', 'Les mains moyennes', 'Les bluffs', 'Aucune'], a: 1, why: 'Elles gagnent souvent au check mais se font rarement payer par pire.' },
-      { q: 'Exemple 1 (tout checké), le bouton avec une petite paire…', o: ['mise le pot', 'checke presque toujours', 'fait tapis', 'mise 1/2'], a: 1, why: 'Aucune main pire ne paie, et elle gagne souvent à l’abattage.' },
-      { q: 'Exemple 2 (deux rues payées), le bouton avec une top paire…', o: ['fait tapis', 'checke le plus souvent', 'mise 1/2', 'se couche'], a: 1, why: 'Check 77 % : elle attrape les bluffs.' },
-      { q: 'Face à une mise du pot, quelle part de ta range dois-tu défendre environ ?', o: ['Un quart', 'La moitié', 'Les trois quarts', 'Tout'], a: 1, why: 'Sinon tous les bluffs adverses rapportent.' },
-      { q: 'Contre un récréatif qui bluffe peu à la river, avec un attrape-bluff…', o: ['tu paies toujours', 'tu te couches plus souvent', 'tu relances', 'tu fais tapis'], a: 1, why: 'Ses mises sont surtout de la valeur.' },
-      { q: 'À la river, avec quelles mains mise-t-on ?', o: ['Les mains moyennes', 'La valeur et les bluffs', 'Toutes', 'Aucune'], a: 1, why: 'Les mains moyennes checkent.' },
-      { q: 'Plus le coup a été chargé avant la river, plus la river…', o: ['se polarise : grosses mains et bluffs', 'se joue petit', 'se checke toujours', 'se joue en block bet'], a: 0, why: 'La top paire checke et attrape les bluffs.' },
-      { q: 'Face à une mise du pot à la river, équité requise ?', o: ['20 %', '25 %', '33 %', '50 %'], a: 2, why: 'Mise ÷ (pot + 2 mises) = 1 ÷ 3.' }
-    ]
+    mistake: "Miser une top paire à la river après deux rues payées « pour protéger » : les mains pires se couchent, les meilleures paient. Check, et paie si on mise.",
+    retain: ["River : mise la valeur et les bluffs, checke le milieu.","Après deux rues payées : tapis avec les grosses mains et les bluffs, top paire en check pour attraper les bluffs.","Face à une mise du pot, défends environ la moitié de ta range, avec tes meilleures mains.","Contre les récréatifs : moins de bluffs payés, plus de valeur fine."],
+    quiz: [{"q":"À la river, quelles mains checkent le plus ?","o":["Les très grosses mains","Les mains moyennes","Les bluffs","Aucune"],"a":1,"why":"Elles gagnent souvent au check mais se font rarement payer par pire."},{"q":"Exemple 1 (tout checké), le bouton avec une petite paire…","o":["mise le pot","checke presque toujours","fait tapis","mise 1/2"],"a":1,"why":"Aucune main pire ne paie, et elle gagne souvent à l’abattage."},{"q":"Exemple 2 (deux rues payées), le bouton avec une top paire…","o":["fait tapis","checke le plus souvent","mise 1/2","se couche"],"a":1,"why":"Check 77 % : elle attrape les bluffs."},{"q":"Face à une mise du pot, quelle part de ta range dois-tu défendre environ ?","o":["Un quart","La moitié","Les trois quarts","Tout"],"a":1,"why":"Sinon tous les bluffs adverses rapportent."},{"q":"Contre un récréatif qui bluffe peu à la river, avec un attrape-bluff…","o":["tu paies toujours","tu te couches plus souvent","tu relances","tu fais tapis"],"a":1,"why":"Ses mises sont surtout de la valeur."},{"q":"À la river, avec quelles mains mise-t-on ?","o":["Les mains moyennes","La valeur et les bluffs","Toutes","Aucune"],"a":1,"why":"Les mains moyennes checkent."},{"q":"Plus le coup a été chargé avant la river, plus la river…","o":["se polarise : grosses mains et bluffs","se joue petit","se checke toujours","se joue en block bet"],"a":0,"why":"La top paire checke et attrape les bluffs."},{"q":"Face à une mise du pot à la river, équité requise ?","o":["20 %","25 %","33 %","50 %"],"a":2,"why":"Mise ÷ (pot + 2 mises) = 1 ÷ 3."}]
   };
 
   L[29].podcast = [
@@ -6905,32 +6140,54 @@
   ];
 
   L[24] = {
-    minutes: 20,
-    links: [{ href: '#cas', label: 'S’entraîner : cas concrets' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
-    key: ['Chaque cas vient du solveur de l’appli, à 40 BB : ce qu’il fait avec une main précise, pourquoi, avec quelle mise, et la suite.', 'Une règle revient partout : on mise quand le flop favorise sa range, on checke ou on abandonne quand il favorise celle de l’adversaire.'],
+    v2: true, plan: true, minutes: 20, links: [{ href: '#cas', label: 'S’entraîner : cas concrets' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
+    key: ['Neuf cas tirés du solveur de l’appli, à 40 BB : ce qu’il fait avec une main précise, <b>pourquoi</b>, avec quelle mise, et la suite.', 'Une règle revient partout : <b>on mise quand le flop favorise sa range</b>, on checke ou on abandonne quand il favorise celle de l’adversaire.'],
     sections: [
-      { ask: 'J’ai 3-bet avec A4 assorti en grosse blinde, le bouton a payé, je rate le flop. Je fais quoi ?', h: 'Cas 1 : A4 assorti, 3-bet en grosse blinde, flop raté', p: ['Le bouton ouvre, tu 3-bet à 8 BB en grosse blinde avec A♥4♥, il paie. Pot 17,5 BB, il te reste 32 BB, tu parles en premier.', 'K♦ 8♠ 3♣ : tu mises presque toujours, surtout la moitié du pot (73 %). Ta range de 3-bet a beaucoup de AK, KK, AA ; la sienne peu de rois forts. Tu représentes la force, et ton as bloque ses as. S’il paie, tu as encore l’as. S’il fait tapis, tu te couches.', 'Q♥ T♠ 7♠ ou J♦ T♠ 3♣ : mitigé. Tu checkes un tiers du temps, et tu mises la moitié du pot environ une fois sur trois.', '9♠ 7♦ 5♣ : tu checkes 91 %, et tu te couches s’il mise (99 %). Ce flop touche sa range de paye, pas la tienne : on abandonne.'] },
-      { ask: 'Et si c’est moi qui 3-bet au bouton, en position ?', h: 'Cas 2 : A4 assorti, 3-bet au bouton, flop raté', p: ['Le cut-off ouvre, tu 3-bet au bouton avec A4 assorti, il paie et checke le flop. Pot 15,5 BB.', 'K♦ 8♠ 3♣ : tu mises 88 %, surtout la moitié du pot. Q♥ T♠ 7♠ et 9♠ 7♦ 5♣ : tu checkes environ 80 %. En position, tu prends la carte gratuite : ton as peut encore gagner, et tu verras sa réaction à la turn.', 'La règle des deux cas : on bluffe quand le flop favorise celui qui a 3-bet (cartes hautes, flop sec), on renonce quand il favorise celui qui a payé (flop bas et connecté). La taille : la moitié du pot suffit, le tapis est déjà proche.'] },
-      { ask: 'J’ai relancé avec AK au bouton et je rate. Je mise toujours ?', h: 'Cas 3 : AK raté en pot simple', p: ['Tu ouvres AK dépareillé au bouton, la grosse blinde paie. 40 BB, pot 5,5 BB.', 'J♣ 5♦ 2♥ (sec, une seule carte haute) : tu mises 94 %, surtout un tiers du pot. La grosse blinde rate très souvent ce genre de flop, et AK a six outs pour une top paire.', 'K♦ 8♠ 3♣, où tu as touché la top paire : tu mises aussi, 75 %, plutôt petit.', '9♠ 7♦ 5♣ (bas et connecté) : tu checkes 52 %. Quand tu mises, toutes les tailles servent. La grosse blinde a beaucoup de paires et de tirages ici : un petit bluff ne fait pas coucher grand monde.'] },
-      { ask: 'J’ai touché la top paire en grosse blinde, il mise. Je relance ou je paie ?', h: 'Cas 4 : top paire en grosse blinde', p: ['Tu défends ta grosse blinde avec K♠T♦ contre le bouton. Flop K♦ 8♠ 3♣, tu checkes, il mise.', 'Face à un tiers du pot : tu relances 62 %, tu paies 38 %. Une petite mise laisse trop de mains continuer : tu fais payer ses paires et ses as tout de suite. Avec K9 assorti, c’est presque pareil (relance 56 %).', 'Face à trois quarts du pot : tu paies 91 %. Sa grosse mise représente plus de mains fortes, et ta top paire au kicker moyen préfère contrôler la taille du pot.'] },
-      { ask: 'J’ai une paire moyenne et il mise deux fois. Je tiens jusqu’où ?', h: 'Cas 5 : paire moyenne face à deux mises', p: ['Flop K♦ 8♠ 3♣ : tu paies un tiers du pot en grosse blinde avec une paire de 8 ou une paire sous le roi. Turn 2♦, il mise maintenant la taille du pot.', 'Le solveur paie 58 % avec les paires moyennes, se couche 32 %. Avec les petites paires, il se couche 67 %. Face à une grosse mise à la turn, la paire moyenne devient une décision serrée, et la petite paire se couche.', 'Au club, les deuxièmes grosses mises sont rarement des bluffs : penche du côté de l’abandon avec les petites paires.'] },
-      { ask: 'J’ai un tirage couleur en pot 3-bet. Je mise ?', h: 'Cas 6 : tirage couleur en pot 3-bet', p: ['Tu as 3-bet au bouton, le cut-off a payé et checke. Flop K♥ 7♠ 2♥ avec un tirage couleur à cœur.', 'Le solveur mise 86 % de ses tirages couleur, surtout la moitié du pot. En pot 3-bet, le tapis est proche : une mise maintenant prépare le tapis à la turn, et tu as deux façons de gagner, il se couche ou ta couleur rentre.', 'En grosse blinde, après avoir 3-bet le bouton, même flop : tu mises aussi presque toujours, et part parfois directement à tapis.'] },
-      { ask: 'Quand faire un check-raise en grosse blinde ?', h: 'Cas 7 : le check-raise en grosse blinde', p: ['Tu défends ta grosse blinde contre le bouton. Flop 8♥ 7♥ 4♦, tu checkes, il mise un tiers du pot.', 'Avec un tirage couleur, le solveur relance 82 % du temps, dont 27 % directement à tapis. Avec un brelan, il relance toujours. Ses paires moyennes et petites paient presque toujours, ses mains sans rien se couchent 59 %.', 'Sur un flop bas et connecté, la grosse blinde a plus de grosses mains que le bouton : c’est le meilleur moment pour relancer, avec la valeur et les gros tirages.'] },
-      { ask: 'J’ai une overpaire sur un flop bas. Je mise combien ?', h: 'Cas 8 : overpaire sur un flop bas', p: ['Tu as ouvert Q♠Q♣ au bouton, la grosse blinde paie. Flop 8♥ 7♥ 4♦, elle checke.', 'Le solveur mise gros 82 % du temps : 1,25 fois le pot (57 %) ou trois quarts du pot (25 %). Ce flop donne beaucoup de tirages et de paires à la grosse blinde : une grosse mise les fait payer cher, et prépare le tapis en deux rues.', 'Sur un flop sec avec une carte haute, la même overpaire mise plutôt petit : il y a peu de tirages à faire payer.'] },
-      { ask: 'J’ai volé depuis la petite blinde et la grosse blinde paie. Je mise au flop ?', h: 'Cas 9 : après un vol de la petite blinde', p: ['Tu ouvres à 3 BB en petite blinde, la grosse blinde paie. Flop K♦ 8♠ 3♣, tu parles en premier.', 'Le solveur checke 54 %, même sur ce flop sec. Quand il mise, c’est surtout un tiers du pot. Sa top paire checke presque une fois sur deux : hors de position, il garde des mains fortes dans ses checks pour ne pas être lisible.', 'Si tu mises un tiers du pot, la grosse blinde se couche 28 %, paie 54 % et relance 18 %. Hors de position, n’espère pas gagner tous les pots au flop : choisis tes mises.'] }
+      { ask: 'J’ai 3-bet avec A4 assorti en grosse blinde, le bouton a payé, je rate le flop. Je fais quoi ?', h: 'Cas 1 : A4 assorti, 3-bet en grosse blinde, flop raté',
+        lead: 'Pot de 17,5 BB, 32 BB derrière, tu parles en premier. Tout dépend du flop.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Flop K♦ 8♠ 3♣', hand: 'A♥ 4♥', steps: ['Ta range de 3-bet a beaucoup de AK, KK, AA ; la sienne peu de rois forts', 'Ton as bloque ses as', 'S’il fait tapis, tu te couches'], ans: 'Mise 1/2 pot (73 %)', c: 'orange' },
+          { sit: 'Flop Q♥ 10♠ 7♠ ou J♦ 10♠ 3♣', hand: 'A♥ 4♥', steps: ['Flop mitigé'], ans: 'Check 1 fois sur 3, mise 1/2 pot 1 fois sur 3', c: 'or' },
+          { sit: 'Flop 9♠ 7♦ 5♣', hand: 'A♥ 4♥', steps: ['Ce flop touche sa range de paye, pas la tienne'], ans: 'Check (91 %), puis couche', c: 'gris' }] }] },
+      { ask: 'Et si c’est moi qui 3-bet au bouton, en position ?', h: 'Cas 2 : A4 assorti, 3-bet au bouton, flop raté',
+        lead: 'En position, tu prends souvent la carte gratuite.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Le cut-off a payé et checke · flop K♦ 8♠ 3♣', hand: 'A4s', steps: ['Flop haut et sec : il favorise celui qui a 3-bet'], ans: 'Mise 1/2 pot (88 %)', c: 'orange' },
+          { sit: 'Flop Q♥ 10♠ 7♠ ou 9♠ 7♦ 5♣', hand: 'A4s', steps: ['Flop qui favorise celui qui a payé', 'Ton as peut encore gagner ; tu verras sa réaction à la turn'], ans: 'Check (80 %)', c: 'gris' }] }],
+        retain: 'On bluffe quand le flop favorise celui qui a 3-bet (cartes hautes, flop sec), on renonce quand il favorise celui qui a payé (bas et connecté). La moitié du pot suffit : le tapis est déjà proche.' },
+      { ask: 'J’ai relancé avec AK au bouton et je rate. Je mise toujours ?', h: 'Cas 3 : AK raté en pot simple',
+        lead: 'Sur flop sec avec une seule carte haute : oui, petit. Sur flop bas et connecté : souvent non.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Bouton contre grosse blinde · flop J♣ 5♦ 2♥', hand: 'AKo', steps: ['La grosse blinde rate très souvent ce flop', 'AK a six outs pour une top paire'], ans: 'Mise 1/3 (94 %)', c: 'vert' },
+          { sit: 'Flop K♦ 8♠ 3♣', hand: 'AKo', steps: ['Top paire, meilleur kicker'], ans: 'Mise, plutôt petit (75 %)', c: 'vert' },
+          { sit: 'Flop 9♠ 7♦ 5♣', hand: 'AKo', steps: ['La grosse blinde a beaucoup de paires et de tirages', 'Un petit bluff ne fait pas coucher grand monde'], ans: 'Check (52 %)', c: 'gris' }] }] },
+      { ask: 'J’ai touché la top paire en grosse blinde, il mise. Je relance ou je paie ?', h: 'Cas 4 : top paire en grosse blinde',
+        lead: 'Face à une petite mise, relance ; face à une grosse, paie.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Flop K♦ 8♠ 3♣ · il mise 1/3 du pot', hand: 'K♠ 10♦', steps: ['Une petite mise laisse trop de mains continuer', 'Fais payer ses paires et ses as tout de suite'], ans: 'Relance (62 %)', c: 'rouge' },
+          { sit: 'Même flop · il mise 3/4 du pot', hand: 'K♠ 10♦', steps: ['Sa grosse mise représente plus de mains fortes', 'Ton kicker moyen préfère contrôler le pot'], ans: 'Paie (91 %)', c: 'vert' }] }] },
+      { ask: 'J’ai une paire moyenne et il mise deux fois. Je tiens jusqu’où ?', h: 'Cas 5 : paire moyenne face à deux mises',
+        lead: 'Face à une grosse mise à la turn, la paire moyenne devient serrée, la petite paire se couche.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Flop K♦ 8♠ 3♣ payé · turn 2♦ · il mise le pot', hand: 'Paire de 8', steps: ['Le solveur paie 58 %, se couche 32 %', 'Avec une petite paire, il se couche 67 %'], ans: 'Décision serrée', c: 'or', why: 'Au club, les deuxièmes grosses mises sont rarement des bluffs : penche vers l’abandon avec les petites paires.' }] }] },
+      { ask: 'J’ai un tirage couleur en pot 3-bet. Je mise ?', h: 'Cas 6 : tirage couleur en pot 3-bet',
+        lead: 'Oui : la mise prépare le tapis à la turn, et tu gagnes de deux façons.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tu as 3-bet au bouton, le cut-off checke · flop K♥ 7♠ 2♥', hand: 'Tirage couleur', steps: ['Il se couche, ou ta couleur rentre', 'Le tapis est proche : la mise prépare le tapis à la turn'], ans: 'Mise 1/2 pot (86 %)', c: 'orange' }] }],
+        p: ['En grosse blinde, après avoir 3-bet le bouton, même flop : tu mises aussi presque toujours, parfois directement à tapis.'] },
+      { ask: 'Quand faire un check-raise en grosse blinde ?', h: 'Cas 7 : le check-raise en grosse blinde',
+        lead: 'Sur un flop bas et connecté, la grosse blinde a plus de grosses mains : c’est le moment de relancer.',
+        fig: [{ t: 'bars', title: 'Flop 8♥ 7♥ 4♦, le bouton mise 1/3 : la grosse blinde relance', max: 100, rows: [{ l: 'Brelan', v: 100, c: 'rouge' }, { l: 'Tirage couleur', s: 'dont 27 % à tapis', v: 82, c: 'orange' }] }],
+        p: ['Ses paires moyennes et petites paient presque toujours ; ses mains sans rien se couchent 59 % du temps.'] },
+      { ask: 'J’ai une overpaire sur un flop bas. Je mise combien ?', h: 'Cas 8 : overpaire sur un flop bas',
+        lead: 'Gros : beaucoup de tirages et de paires à faire payer, et le tapis se prépare en deux rues.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Bouton · la grosse blinde paie puis checke · flop 8♥ 7♥ 4♦', hand: 'Q♠ Q♣', steps: ['Ce flop donne beaucoup de tirages à la grosse blinde', 'Une grosse mise les fait payer cher'], ans: 'Mise gros (82 %) : 1,25 × le pot ou 3/4', c: 'rouge', why: 'Sur un flop sec avec une carte haute, la même overpaire mise plutôt petit.' }] }] },
+      { ask: 'J’ai volé depuis la petite blinde et la grosse blinde paie. Je mise au flop ?', h: 'Cas 9 : après un vol de la petite blinde',
+        lead: 'Hors de position, même sur un flop roi sec, le solveur checke plus d’une fois sur deux.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tu ouvres à 3 BB en petite blinde, elle paie · flop K♦ 8♠ 3♣', steps: ['Tu parles en premier', 'Ta top paire checke presque une fois sur deux : tu caches des mains fortes dans tes checks', 'Si tu mises 1/3 : elle se couche 28 %, paie 54 %, relance 18 %'], ans: 'Check (54 %), sinon 1/3 du pot', c: 'gris' }] }],
+        p: ['Hors de position, n’espère pas gagner tous les pots au flop : choisis tes mises. Dans un pot complété (bataille des blindes), voir le chapitre 51.'] }
     ],
-    mistake: 'Jouer sa main sans regarder à qui le flop profite : bluffer un flop bas et connecté contre la grosse blinde, ou checker un flop roi sec qu’on devait prendre.',
-    retain: ['3-bet raté : mise sur les flops hauts et secs, abandonne sur les flops bas et connectés.', 'AK raté : mise petit sur flop sec, checke souvent sur flop bas.', 'Top paire en grosse blinde : relance une petite mise, paie une grosse.', 'Paire moyenne face à deux grosses mises : décision serrée ; petite paire : couche.', 'Overpaire sur flop bas : mise gros. Check-raise : tirages forts et brelans sur flops bas.'],
-    quiz: [
-      { q: 'Tu as 3-bet A4s en grosse blinde, le bouton a payé. Flop 9♠ 7♦ 5♣. Le plus souvent :', o: ['tu mises la moitié du pot', 'tu checkes et tu te couches s’il mise', 'tu fais tapis', 'tu mises le pot'], a: 1, why: 'Check 91 %, couche 99 % face à une mise : le flop favorise sa range.' },
-      { q: 'Même 3-bet, flop K♦ 8♠ 3♣ :', o: ['tu checkes', 'tu mises, surtout la moitié du pot', 'tu fais tapis', 'tu te couches'], a: 1, why: 'Tu mises presque toujours : ta range a beaucoup plus de rois forts que la sienne.' },
-      { q: 'AK au bouton, flop J♣ 5♦ 2♥ :', o: ['check', 'mise un tiers du pot', 'surmise', 'tapis'], a: 1, why: 'Mise 94 %, surtout un tiers du pot : flop sec que la grosse blinde rate souvent.' },
-      { q: 'K♠T♦ en grosse blinde sur K♦ 8♠ 3♣, le bouton mise un tiers du pot :', o: ['tu te couches', 'tu relances le plus souvent', 'tu paies toujours', 'tu fais tapis à chaque fois'], a: 1, why: 'Relance 62 % : tu fais payer ses paires et ses as.' },
-      { q: 'Même main, mais il mise trois quarts du pot :', o: ['tu relances', 'tu paies', 'tu te couches', 'tu fais tapis'], a: 1, why: 'Paye 91 % : face à une grosse mise, on contrôle la taille du pot.' },
-      { q: 'Q♠Q♣ au bouton, flop 8♥ 7♥ 4♦, la grosse blinde checke :', o: ['check', 'un tiers du pot', '1,25 fois le pot', 'tapis'], a: 2, why: 'Mise gros 82 %, dont 57 % de surmise : beaucoup de tirages à faire payer.' },
-      { q: 'Tu as volé de la petite blinde, la grosse blinde paie, flop K♦ 8♠ 3♣ :', o: ['tu mises toujours', 'tu checkes plus d’une fois sur deux', 'tu fais tapis', 'tu te couches'], a: 1, why: 'Hors de position, le solveur checke 54 % même sur ce flop.' },
-      { q: 'La règle qui revient dans tous les cas concrets ?', o: ['Toujours miser', 'Miser quand le flop favorise ta range, checker ou abandonner quand il favorise la sienne', 'Toujours checker', 'Toujours payer'], a: 1, why: 'C’est le fil rouge du chapitre.' }
-    ]
+    mistake: "Jouer sa main sans regarder à qui le flop profite : bluffer un flop bas et connecté contre la grosse blinde, ou checker un flop roi sec qu’on devait prendre.",
+    retain: ["3-bet raté : mise sur les flops hauts et secs, abandonne sur les flops bas et connectés.","AK raté : mise petit sur flop sec, checke souvent sur flop bas.","Top paire en grosse blinde : relance une petite mise, paie une grosse.","Paire moyenne face à deux grosses mises : décision serrée ; petite paire : couche.","Overpaire sur flop bas : mise gros. Check-raise : tirages forts et brelans sur flops bas."],
+    quiz: [{"q":"Tu as 3-bet A4s en grosse blinde, le bouton a payé. Flop 9♠ 7♦ 5♣. Le plus souvent :","o":["tu mises la moitié du pot","tu checkes et tu te couches s’il mise","tu fais tapis","tu mises le pot"],"a":1,"why":"Check 91 %, couche 99 % face à une mise : le flop favorise sa range."},{"q":"Même 3-bet, flop K♦ 8♠ 3♣ :","o":["tu checkes","tu mises, surtout la moitié du pot","tu fais tapis","tu te couches"],"a":1,"why":"Tu mises presque toujours : ta range a beaucoup plus de rois forts que la sienne."},{"q":"AK au bouton, flop J♣ 5♦ 2♥ :","o":["check","mise un tiers du pot","surmise","tapis"],"a":1,"why":"Mise 94 %, surtout un tiers du pot : flop sec que la grosse blinde rate souvent."},{"q":"K♠T♦ en grosse blinde sur K♦ 8♠ 3♣, le bouton mise un tiers du pot :","o":["tu te couches","tu relances le plus souvent","tu paies toujours","tu fais tapis à chaque fois"],"a":1,"why":"Relance 62 % : tu fais payer ses paires et ses as."},{"q":"Même main, mais il mise trois quarts du pot :","o":["tu relances","tu paies","tu te couches","tu fais tapis"],"a":1,"why":"Paye 91 % : face à une grosse mise, on contrôle la taille du pot."},{"q":"Q♠Q♣ au bouton, flop 8♥ 7♥ 4♦, la grosse blinde checke :","o":["check","un tiers du pot","1,25 fois le pot","tapis"],"a":2,"why":"Mise gros 82 %, dont 57 % de surmise : beaucoup de tirages à faire payer."},{"q":"Tu as volé de la petite blinde, la grosse blinde paie, flop K♦ 8♠ 3♣ :","o":["tu mises toujours","tu checkes plus d’une fois sur deux","tu fais tapis","tu te couches"],"a":1,"why":"Hors de position, le solveur checke 54 % même sur ce flop."},{"q":"La règle qui revient dans tous les cas concrets ?","o":["Toujours miser","Miser quand le flop favorise ta range, checker ou abandonner quand il favorise la sienne","Toujours checker","Toujours payer"],"a":1,"why":"C’est le fil rouge du chapitre."}]
   };
 
   L[24].podcast = [
@@ -7289,81 +6546,119 @@
   };
 
   L[18] = {
-    minutes: 14,
-    links: [{ href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'As7d2c', path: 'x' })), label: 'Le solveur sur A♠7♦2♣' }, { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: '8h7h4d', path: 'x' })), label: 'Le solveur sur 8♥7♥4♦' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
-    key: ['L’avantage de range, c’est avoir plus de bonnes mains en moyenne ; l’avantage de nuts, c’est avoir plus de mains très fortes. Le premier fait miser souvent et petit, le second fait miser gros.', 'La fréquence minimale de défense te dit combien de mains garder face à une mise : pot ÷ (pot + mise). C’est un repère, surtout à la river.'],
+    v2: true, plan: true, minutes: 14, links: [{ href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22As7d2c%22%2C%22path%22%3A%22x%22%7D', label: 'Le solveur sur A♠7♦2♣' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%228h7h4d%22%2C%22path%22%3A%22x%22%7D', label: 'Le solveur sur 8♥7♥4♦' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
+    key: ['L’<b>avantage de range</b>, c’est avoir plus de bonnes mains en moyenne : il fait miser souvent et petit. L’<b>avantage de nuts</b>, c’est avoir plus de mains très fortes : il fait miser gros.', 'La <b>fréquence de défense minimale</b> dit combien de mains garder face à une mise : pot ÷ (pot + mise). Un repère surtout à la river.'],
     sections: [
-      { ask: 'L’avantage de range, c’est quoi ?', h: 'Qui a les meilleures mains en moyenne ?', p: ['Sur un flop, chaque joueur arrive avec sa range. L’avantage de range va à celui dont les mains, en moyenne, ont le plus d’équité sur ce flop.', 'Exemple : le bouton ouvre, la grosse blinde paie, flop A♠7♦2♣. Le bouton a tous les as forts (AK, AQ, AJ) ; la grosse blinde en a moins, car elle aurait souvent 3-bet AK et AQ. Le solveur fait miser le bouton 77 % du temps, presque toujours petit (un tiers du pot dans près de la moitié des cas).'] },
-      { ask: 'Et l’avantage de nuts ?', h: 'Qui a les mains très fortes ?', p: ['L’avantage de nuts va à celui qui a le plus de brelans, de doubles paires et de quintes : les mains qui gagnent les gros pots.', 'Flop 8♥7♥4♦, bouton contre grosse blinde : la grosse blinde défend 87s, 74s, 65s, 44, 77… Elle a plus de doubles paires et de quintes. Le bouton checke 49 % du temps. Mais quand il mise, il mise gros : AA mise 1,25 fois le pot près d’une fois sur deux (45 %), A♥5♥ (tirage couleur) 56 %.', 'Avec une overpaire sur un flop dangereux, tu mises gros pour faire payer les tirages ; avec tes mains moyennes, tu checkes.'] },
-      { ask: 'Comment ça décide ma mise ?', h: 'La règle de la taille', p: ['Avantage de range sans avantage de nuts (A72, K83 secs) : mise souvent, et petit. Tes mains moyennes gagnent encore, l’adversaire a peu de mains qui peuvent relancer.', 'Avantage de nuts (overpaires sur un flop bas, brelans) : mise moins souvent, mais gros, jusqu’à la surmise. Ta range est polarisée : très fortes ou bluffs.', 'Pas d’avantage : checke beaucoup, et mise seulement tes meilleures mains et tes meilleurs tirages.'] },
-      { ask: 'Et dans les pots 3-bet ?', h: 'Le relanceur a souvent les deux avantages', p: ['Grosse blinde qui a 3-bet, bouton qui a payé : sur A♠7♦2♣, le solveur mise 99 % du temps, presque toujours un tiers du pot. Sur K♦8♠3♣, il mise toujours, surtout la moitié du pot.', 'Mais sur 8♥7♥4♦, le bouton a touché bien plus souvent avec ses connecteurs assortis : la grosse blinde checke 82 % du temps.', 'Sur 5♥4♦2♣, sa range est polarisée : elle checke 40 % et, quand elle mise, c’est très gros ou à tapis (41 % du temps). Ses overpaires veulent tout mettre avant que le tableau ne change.'] },
-      { ask: 'La fréquence minimale de défense, c’est quoi ?', h: 'Combien de mains garder face à une mise ?', p: ['Si tu te couches trop souvent face à une mise, l’adversaire gagne de l’argent en bluffant avec n’importe quoi. Pour l’en empêcher, il faut garder au moins pot ÷ (pot + mise) de ta range.', 'Mise d’un tiers du pot : 75 %. La moitié : 67 %. Trois quarts : 57 %. Le pot : 50 %. Deux fois le pot : 33 %.', 'Côté bluff, c’est l’inverse : ton bluff est rentable si l’adversaire se couche plus de mise ÷ (pot + mise). Un tiers du pot : 25 % ; la moitié : 33 % ; le pot : 50 %.'] },
-      { ask: 'Je dois toujours défendre autant ?', h: 'Les limites de la fréquence de défense', p: ['Au flop, non. Sur K♦8♠3♣, face à une mise d’un tiers du pot, la grosse blinde du solveur se couche 39 % du temps, alors que la règle dirait 25 %. Pourquoi ? Les mises du bouton ne sont pas des bluffs purs : ses mains ont de l’équité, et tes mains sans rien n’en ont pas.', 'À la river, la règle sert vraiment : il n’y a plus de cartes à venir, les mains sont faites ou ratées. C’est là qu’elle te protège des bluffs (chapitre 28).', 'Au club, adapte-toi : contre un récréatif passif qui bluffe peu, couche-toi plus souvent que la règle ; contre un joueur agressif qui mise tout, défends au moins jusqu’à la règle.'] }
+      { ask: 'L’avantage de range, c’est quoi ?', h: 'Qui a les meilleures mains en moyenne ?',
+        lead: 'Celui dont les mains, en moyenne, ont le plus d’équité sur ce flop.',
+        p: ['Le bouton ouvre, la grosse blinde paie, flop A♠ 7♦ 2♣. Le bouton a tous les as forts (AK, AQ, AJ) ; la grosse blinde en a moins, car elle aurait souvent sur-relancé AK et AQ.'],
+        fig: [{ t: 'bars', title: 'Solveur, bouton contre grosse blinde, flop A♠ 7♦ 2♣', max: 100, rows: [{ l: 'Le bouton mise', v: 77, c: 'vert' }, { l: 'dont un tiers du pot', s: 'des mises', v: 45, c: 'vert' }] }] },
+      { ask: 'Et l’avantage de nuts ?', h: 'Qui a les mains très fortes ?',
+        lead: 'Celui qui a le plus de brelans, de doubles paires et de quintes : les mains qui gagnent les gros pots.',
+        p: ['Flop 8♥ 7♥ 4♦, bouton contre grosse blinde : la grosse blinde défend 87s, 74s, 65s, 44, 77… Elle a plus de doubles paires et de quintes. Le bouton checke 49 % du temps. Mais quand il mise, il mise gros.'],
+        fig: [{ t: 'bars', title: 'Solveur, flop 8♥ 7♥ 4♦ : mise de 1,25 fois le pot', max: 70, rows: [{ l: 'A-A', v: 45, c: 'rouge' }, { l: 'A♥ 5♥', s: 'tirage couleur', v: 56, c: 'orange' }] }],
+        after: ['Avec une overpaire sur un flop dangereux, tu mises gros pour faire payer les tirages ; avec tes mains moyennes, tu checkes.'] },
+      { ask: 'Comment ça décide ma mise ?', h: 'La règle de la taille',
+        lead: 'Avantage de range : souvent et petit. Avantage de nuts : moins souvent, gros. Aucun : checke.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Avantage de range seul', t: 'Souvent et petit', p: 'A-7-2, K-8-3 secs. Tes mains moyennes gagnent encore, l’adversaire a peu de mains pour relancer.' },
+          { c: 'rouge', k: 'Avantage de nuts', t: 'Moins souvent, gros', p: 'Overpaires sur un flop bas, brelans. Ta range est polarisée : très fortes ou bluffs. Jusqu’à la surmise.' },
+          { c: 'gris', k: 'Aucun avantage', t: 'Checke beaucoup', p: 'Mise seulement tes meilleures mains et tes meilleurs tirages.' }] }],
+        warn: 'Miser gros sur A-7-2 sec avec toute ta range (tu fais coucher les mains qui paieraient une petite mise), ou miser petit sur 8-7-4 avec une overpaire (tu offres une cote aux tirages).' },
+      { ask: 'Et dans les pots 3-bet ?', h: 'Le relanceur a souvent les deux avantages',
+        lead: 'Dans un pot 3-bet, celui qui a sur-relancé a une range encore plus forte : il mise presque toujours sur les flops hauts.',
+        fig: [{ t: 'bars', title: 'Grosse blinde qui a 3-bet, bouton qui a payé : le solveur mise', max: 100, rows: [{ l: 'A♠ 7♦ 2♣', s: 'un tiers du pot', v: 99, c: 'vert' }, { l: 'K♦ 8♠ 3♣', s: 'la moitié du pot', v: 100, c: 'vert' }, { l: '5♥ 4♦ 2♣', s: 'très gros ou tapis', v: 60, c: 'orange' }, { l: '8♥ 7♥ 4♦', v: 18, c: 'rouge' }] }],
+        p: ['Sur 8♥ 7♥ 4♦, le bouton a touché bien plus souvent avec ses connecteurs assortis : la grosse blinde checke 82 % du temps. Sur 5♥ 4♦ 2♣, sa range est polarisée : quand elle mise, c’est très gros ou à tapis, car ses overpaires veulent tout mettre avant que le tableau ne change.'] },
+      { ask: 'La fréquence minimale de défense, c’est quoi ?', h: 'Combien de mains garder face à une mise ?',
+        lead: 'Garde au moins pot ÷ (pot + mise) de ta range, sinon il bluffe avec n’importe quoi.',
+        fig: [{ t: 'bars', title: 'Part de ta range à garder', max: 100, rows: [{ l: '1/3 du pot', v: 75, c: 'vert' }, { l: '1/2 pot', v: 67, c: 'vert' }, { l: '3/4 du pot', v: 57, c: 'or' }, { l: 'Pot', v: 50, c: 'orange' }, { l: '2 fois le pot', v: 33, c: 'rouge' }] }],
+        p: ['Côté bluff, c’est l’inverse : ton bluff est rentable si l’adversaire se couche plus de mise ÷ (pot + mise). Un tiers du pot : 25 % ; la moitié : 33 % ; le pot : 50 %.'] },
+      { ask: 'Je dois toujours défendre autant ?', h: 'Les limites de la fréquence de défense',
+        lead: 'Au flop, on peut se coucher plus que la règle ; à la river, elle te protège des bluffs.',
+        fig: [{ t: 'cards', items: [
+          { c: 'or', k: 'Au flop', t: 'Couche-toi plus que la règle', p: 'Sur K♦ 8♠ 3♣, face à un tiers du pot, la grosse blinde du solveur se couche 39 % du temps au lieu de 25 %. Les mises du bouton ne sont pas des bluffs purs : ses mains ont de l’équité, tes mains sans rien n’en ont pas.' },
+          { c: 'vert', k: 'À la river', t: 'Applique-la', p: 'Plus de carte à venir : les mains sont faites ou ratées. C’est là que la règle te protège (chapitre 28).' },
+          { c: 'bleu', k: 'Au club', t: 'Selon le joueur', p: 'Contre un récréatif passif qui bluffe peu, couche-toi plus souvent ; contre un agressif qui mise tout, défends au moins jusqu’à la règle.' }] }] }
     ],
-    mistake: 'Miser gros sur A72 sec avec toute ta range (tu fais coucher les mains qui paieraient une petite mise), ou miser petit sur 874 avec une overpaire (tu offres une cote aux tirages).',
-    retain: ['Avantage de range → mise souvent et petit ; avantage de nuts → mise gros, range polarisée ; aucun → checke beaucoup.', 'Défense minimale = pot ÷ (pot + mise) : 75 % face à un tiers, 67 % face à la moitié, 50 % face au pot.', 'Un bluff est rentable si l’adversaire se couche plus de mise ÷ (pot + mise).', 'Au flop, on peut se coucher plus que la règle ; à la river, elle protège des bluffs.'],
-    quiz: [
-      { q: 'Bouton contre grosse blinde, flop A♠7♦2♣. Qui a l’avantage de range ?', o: ['La grosse blinde', 'Le bouton, qui a plus d’as forts', 'Personne', 'Celui qui a le plus de jetons'], a: 1, why: 'La grosse blinde aurait souvent 3-bet AK et AQ.' },
-      { q: 'Avec l’avantage de range sur un flop sec, tu mises…', o: ['rarement et gros', 'souvent et petit', 'jamais', 'toujours à tapis'], a: 1, why: 'Le solveur mise 77 % sur A72, surtout un tiers du pot.' },
-      { q: 'Face à une mise de la moitié du pot, la défense minimale est…', o: ['33 %', '50 %', '67 %', '90 %'], a: 2, why: 'Pot ÷ (pot + mise) = 1 ÷ 1,5 = 67 %.' },
-      { q: 'Ton bluff de la taille du pot est rentable si l’adversaire se couche plus de…', o: ['25 %', '33 %', '50 %', '75 %'], a: 2, why: 'Mise ÷ (pot + mise) = 1 ÷ 2.' },
-      { q: 'Flop 8♥7♥4♦, tu as AA au bouton. Le solveur…', o: ['checke toujours', 'mise un tiers du pot', 'mise gros, souvent 1,25 fois le pot', 'se couche'], a: 2, why: 'Overpaire sur flop dangereux : il fait payer les tirages.' },
-      { q: 'Pas d’avantage de range ni de nuts : tu…', o: ['mises souvent petit', 'checkes beaucoup et mises seulement tes meilleures mains et tirages', 'fais toujours tapis', 'surmises'], a: 1, why: 'C’est la troisième règle de la taille.' },
-      { q: 'Ton bluff d’un tiers du pot est rentable si l’adversaire se couche plus de…', o: ['10 %', '25 %', '50 %', '75 %'], a: 1, why: 'Mise ÷ (pot + mise) = 1 ÷ 4 = 25 %.' },
-      { q: 'Où la fréquence minimale de défense sert-elle vraiment ?', o: ['Au flop', 'À la river', 'Avant le flop', 'Nulle part'], a: 1, why: 'Plus de cartes à venir : les mains sont faites ou ratées.' }
-    ]
+    mistake: "Miser gros sur A72 sec avec toute ta range (tu fais coucher les mains qui paieraient une petite mise), ou miser petit sur 874 avec une overpaire (tu offres une cote aux tirages).",
+    retain: ["Avantage de range → mise souvent et petit ; avantage de nuts → mise gros, range polarisée ; aucun → checke beaucoup.","Défense minimale = pot ÷ (pot + mise) : 75 % face à un tiers, 67 % face à la moitié, 50 % face au pot.","Un bluff est rentable si l’adversaire se couche plus de mise ÷ (pot + mise).","Au flop, on peut se coucher plus que la règle ; à la river, elle protège des bluffs."],
+    quiz: [{"q":"Bouton contre grosse blinde, flop A♠7♦2♣. Qui a l’avantage de range ?","o":["La grosse blinde","Le bouton, qui a plus d’as forts","Personne","Celui qui a le plus de jetons"],"a":1,"why":"La grosse blinde aurait souvent 3-bet AK et AQ."},{"q":"Avec l’avantage de range sur un flop sec, tu mises…","o":["rarement et gros","souvent et petit","jamais","toujours à tapis"],"a":1,"why":"Le solveur mise 77 % sur A72, surtout un tiers du pot."},{"q":"Face à une mise de la moitié du pot, la défense minimale est…","o":["33 %","50 %","67 %","90 %"],"a":2,"why":"Pot ÷ (pot + mise) = 1 ÷ 1,5 = 67 %."},{"q":"Ton bluff de la taille du pot est rentable si l’adversaire se couche plus de…","o":["25 %","33 %","50 %","75 %"],"a":2,"why":"Mise ÷ (pot + mise) = 1 ÷ 2."},{"q":"Flop 8♥7♥4♦, tu as AA au bouton. Le solveur…","o":["checke toujours","mise un tiers du pot","mise gros, souvent 1,25 fois le pot","se couche"],"a":2,"why":"Overpaire sur flop dangereux : il fait payer les tirages."},{"q":"Pas d’avantage de range ni de nuts : tu…","o":["mises souvent petit","checkes beaucoup et mises seulement tes meilleures mains et tirages","fais toujours tapis","surmises"],"a":1,"why":"C’est la troisième règle de la taille."},{"q":"Ton bluff d’un tiers du pot est rentable si l’adversaire se couche plus de…","o":["10 %","25 %","50 %","75 %"],"a":1,"why":"Mise ÷ (pot + mise) = 1 ÷ 4 = 25 %."},{"q":"Où la fréquence minimale de défense sert-elle vraiment ?","o":["Au flop","À la river","Avant le flop","Nulle part"],"a":1,"why":"Plus de cartes à venir : les mains sont faites ou ratées."}]
   };
 
   L[26] = {
-    minutes: 14,
-    links: [{ href: '#cas', label: 'S’entraîner : cas concrets (mise sonde, c-bet retardé, float)' }, { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'Kd8s3c', line: 'x-x', card: '2d' })), label: 'Le solveur : la mise sonde sur K♦8♠3♣' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
-    key: ['Le float : payer en position avec une main faible pour reprendre le pot quand l’adversaire abandonne. La mise sonde : miser la turn hors de position quand l’ouvreur n’a pas misé le flop.', 'Le c-bet retardé : checker le flop, miser la turn. La donk bet : miser en premier vers celui qui avait l’initiative ; rare au flop, plus utile à la turn.'],
+    v2: true, plan: true, minutes: 14, links: [{ href: '#cas', label: 'S’entraîner : cas concrets (mise sonde, c-bet retardé, float)' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22Kd8s3c%22%2C%22line%22%3A%22x-x%22%2C%22card%22%3A%222d%22%7D', label: 'Le solveur : la mise sonde sur K♦8♠3♣' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
+    key: ['Quatre coups pour prendre des pots que personne ne veut : le <b>float</b>, la <b>mise sonde</b>, le <b>c-bet retardé</b> et la <b>donk bet</b>.', 'Tous reposent sur la même idée : un check montre souvent de la faiblesse, et celui qui mise ensuite ramasse le pot.'],
     sections: [
-      { ask: 'C’est quoi un float ?', h: 'Le float : payer pour voler plus tard', p: ['Tu es en position, l’adversaire fait son c-bet au flop. Tu paies avec une main faible ou moyenne, non pas pour gagner à l’abattage, mais pour miser quand il checkera la turn.', 'Exemple du solveur : le hijack ouvre, le bouton paie. Flop K♦8♠3♣, le hijack mise un tiers du pot : le bouton ne se couche que 20 % du temps, il paie 61 %. Puis, quand le hijack checke la turn, le bouton mise 53 % du temps.', 'Bonnes mains pour floater : des cartes hautes, une porte arrière de couleur ou de quinte, un tirage ventral. Tu as un peu d’équité si on te paie.', 'Quand floater : en position, contre un joueur qui mise souvent au flop et abandonne à la turn. Jamais contre une calling station (elle ne se couche pas), et rarement à plusieurs.'] },
-      { ask: 'Et la mise sonde ?', h: 'La mise sonde (probe)', p: ['Le flop a été checké par tout le monde : l’ouvreur n’a pas fait son c-bet. À la turn, tu parles en premier et tu mises.', 'Pourquoi ? Son check au flop montre souvent une main moyenne ou rien : il aurait misé ses bonnes mains sur beaucoup de flops. La grosse blinde du solveur mise ainsi la turn 48 % du temps sur K♦8♠3♣, 59 % sur 8♥7♥4♦, 42 % sur A♠7♦2♣.', 'Mains : tes paires (même petites), tes tirages, et les cartes qui t’ont aidé à la turn. Taille : la moitié du pot à la taille du pot.'] },
-      { ask: 'Et le c-bet retardé ?', h: 'Le c-bet retardé (delayed c-bet)', p: ['Tu as ouvert, tu as checké le flop derrière en position (sans c-bet), et l’adversaire checke encore la turn. Tu mises.', 'Le solveur le fait beaucoup : au bouton, après check-check au flop et check à la turn, il mise 65 % sur K♦8♠3♣, 75 % sur A♠7♦2♣.', 'Pourquoi ça marche : son double check montre de la faiblesse, et tes mains moyennes, que tu as protégées au flop, sont souvent devant. Tes tirages et tes cartes hautes ont aussi pris de l’équité.'] },
-      { ask: 'La donk bet, c’est quoi ?', h: 'La donk bet : miser en premier vers le relanceur', p: ['Tu as payé avant le flop, tu parles en premier, et au lieu de checker vers celui qui a relancé, tu mises.', 'Au flop, les bons joueurs le font rarement : le relanceur a souvent l’avantage de range. Le solveur de l’appli ne la propose d’ailleurs pas au flop.', 'À la turn, c’est différent : après avoir payé un c-bet, la grosse blinde du solveur mise en premier à la turn environ 38 % du temps sur K♦8♠3♣, le plus souvent petit (un tiers du pot), surtout quand la carte l’aide (une petite carte qui fait des doubles paires ou complète ses tirages).', 'Au club, la donk bet et la reprise de lead se font à 50 % du pot (repères des tailles : chapitre 20).'] },
-      { ask: 'Et au club, quand on me donk bet ?', h: 'Lire une donk bet au club', p: ['Un récréatif qui mise petit en premier a souvent une main moyenne qui « teste » : une paire faible ou un tirage. Relance tes mains fortes pour la valeur, paie tes mains moyennes, couche ce qui n’a rien.', 'Un joueur passif qui mise soudain gros en premier à la turn : c’est souvent une main forte, comme une double paire ou un brelan. Ralentis.'] },
-      { ask: 'Et quand on me fait ces coups ?', h: 'Se défendre', p: ['Contre un joueur qui floate beaucoup : fais moins de c-bets en bluff au flop, et mise plus souvent une deuxième fois à la turn avec tes mains qui ont de l’équité.', 'Contre la mise sonde d’un joueur prudent : prends-la au sérieux. Contre celle d’un agressif : paie plus large, il sonde avec beaucoup de mains.'] }
+      { ask: 'Ces quatre coups, c’est quoi ?', h: 'Les quatre coups en un coup d’œil',
+        lead: 'Qui mise, à quelle rue, et après quel check.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Float · en position', t: 'Payer au flop, miser la turn', p: 'Il fait son c-bet, tu paies avec une main faible, et tu mises quand il checke la turn.' },
+          { c: 'or', k: 'Mise sonde · hors de position', t: 'Flop checké, tu mises la turn', p: 'L’ouvreur n’a pas misé le flop : tu mises en premier à la turn.' },
+          { c: 'or', k: 'C-bet retardé · en position', t: 'Check au flop, mise à la turn', p: 'Tu as ouvert, tu checkes le flop derrière, il checke encore : tu mises.' },
+          { c: 'orange', k: 'Donk bet', t: 'Miser en premier vers le relanceur', p: 'Rare au flop, plus utile à la turn quand la carte t’aide.' }] }] },
+      { ask: 'C’est quoi un float ?', h: 'Le float : payer pour voler plus tard',
+        lead: 'Tu ne paies pas pour gagner à l’abattage, mais pour miser quand il abandonnera.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Le hijack ouvre, tu paies au bouton · flop K♦ 8♠ 3♣ · il mise 1/3', steps: ['Le solveur, au bouton : se couche 20 %, paie 61 %', 'Le hijack checke la turn', 'Le bouton mise 53 % du temps'], ans: 'Float, puis mise à la turn', c: 'vert' }] },
+          { t: 'cards', items: [{ c: 'vert', k: 'Bonnes mains', t: 'Cartes hautes, portes arrière, ventrale', p: 'Un peu d’équité si on te paie.' }, { c: 'vert', k: 'Bon adversaire', t: 'Mise au flop, abandonne à la turn', p: '' }, { c: 'rouge', k: 'Jamais', t: 'Contre une calling station, hors de position', p: 'Elle ne se couche pas ; hors de position, tu ne peux pas lui voler le pot.' }] }],
+        warn: 'Floater une calling station, ou floater hors de position : tu paies pour rien.' },
+      { ask: 'Et la mise sonde ?', h: 'La mise sonde (probe)',
+        lead: 'L’ouvreur aurait misé ses bonnes mains au flop : son check montre souvent une main moyenne ou rien.',
+        fig: [{ t: 'bars', title: 'Grosse blinde qui mise la turn après un flop checké (solveur)', max: 80, rows: [{ l: 'A♠ 7♦ 2♣', v: 42, c: 'or' }, { l: 'K♦ 8♠ 3♣', v: 48, c: 'or' }, { l: '8♥ 7♥ 4♦', v: 59, c: 'vert' }] }],
+        p: ['Mains : tes paires (même petites), tes tirages, et les cartes qui t’ont aidé à la turn. Taille : la moitié du pot à la taille du pot.'] },
+      { ask: 'Et le c-bet retardé ?', h: 'Le c-bet retardé (delayed c-bet)',
+        lead: 'Son double check montre de la faiblesse, et tes mains moyennes protégées au flop sont souvent devant.',
+        fig: [{ t: 'bars', title: 'Bouton qui mise la turn après check-check au flop et check à la turn', max: 100, rows: [{ l: 'K♦ 8♠ 3♣', v: 65, c: 'vert' }, { l: 'A♠ 7♦ 2♣', v: 75, c: 'vert' }] }],
+        p: ['Tes tirages et tes cartes hautes ont aussi pris de l’équité entre-temps. Taille : la moitié du pot.'] },
+      { ask: 'La donk bet, c’est quoi ?', h: 'La donk bet : miser en premier vers le relanceur',
+        lead: 'Au flop, rare : le relanceur a souvent l’avantage. À la turn, utile quand la carte t’aide.',
+        p: ['Le solveur de l’appli ne la propose pas au flop. À la turn, après avoir payé un c-bet, la grosse blinde mise en premier environ 38 % du temps sur K♦ 8♠ 3♣, le plus souvent petit (un tiers du pot), surtout quand la carte l’aide : une petite carte qui fait des doubles paires ou complète ses tirages.', 'Au club, la donk bet et la reprise de lead se font à 50 % du pot (chapitre 20).'] },
+      { ask: 'Et au club, quand on me donk bet ?', h: 'Lire une donk bet au club',
+        lead: 'Petite donk bet : une main moyenne qui teste. Grosse donk bet d’un passif : une main forte.',
+        fig: [{ t: 'cards', items: [{ c: 'or', k: 'Le récréatif mise petit en premier', t: 'Paire faible ou tirage', p: 'Relance tes mains fortes, paie tes mains moyennes, couche ce qui n’a rien.' }, { c: 'rouge', k: 'Le passif mise soudain gros à la turn', t: 'Double paire, brelan', p: 'Ralentis.' }] }] },
+      { ask: 'Et quand on me fait ces coups ?', h: 'Se défendre',
+        lead: 'Ajuste-toi à celui qui les fait.',
+        fig: [{ t: 'cards', items: [{ c: 'bleu', k: 'Contre un floateur', t: 'Moins de c-bets en bluff', p: 'Et mise plus souvent une deuxième fois à la turn avec tes mains qui ont de l’équité.' }, { c: 'bleu', k: 'Contre une mise sonde', t: 'Selon le joueur', p: 'Prudent : prends-la au sérieux. Agressif : paie plus large, il sonde avec beaucoup de mains.' }] }] }
     ],
-    mistake: 'Floater une calling station, ou floater hors de position : tu paies pour rien et tu ne peux jamais lui voler le pot.',
-    retain: ['Float : payer en position pour miser quand il checke la turn ; avec des cartes hautes, des portes arrière ou un ventral.', 'Mise sonde : flop checké par l’ouvreur, tu mises la turn hors de position (42 à 59 % du temps selon le flop).', 'C-bet retardé : check au flop, mise à la turn quand il checke encore (65 à 75 %).', 'Donk bet : rare au flop, utile à la turn quand la carte t’aide.'],
-    quiz: [
-      { q: 'Le float, c’est…', o: ['relancer le c-bet', 'payer en position pour reprendre le pot plus tard', 'checker hors de position', 'faire tapis'], a: 1, why: 'Tu paies pour miser quand il abandonnera à la turn.' },
-      { q: 'Contre qui ne faut-il jamais floater ?', o: ['Un joueur qui mise souvent au flop puis abandonne', 'Une calling station', 'Un nit', 'Le bouton'], a: 1, why: 'Elle ne se couche pas : ton vol ne marche jamais.' },
-      { q: 'La mise sonde se fait quand…', o: ['l’ouvreur a misé le flop', 'l’ouvreur a checké le flop, et tu mises la turn en premier', 'tu as relancé avant le flop', 'à la river seulement'], a: 1, why: 'Son check au flop montre souvent une main moyenne.' },
-      { q: 'Tu as checké le flop au bouton, la grosse blinde checke la turn. Le solveur…', o: ['checke toujours', 'mise le plus souvent (c-bet retardé)', 'se couche', 'fait tapis'], a: 1, why: 'Il mise 65 à 75 % du temps selon le flop.' },
-      { q: 'Un récréatif mise petit en premier au flop. Le plus souvent, il a…', o: ['les nuts', 'une main moyenne qui teste', 'rien du tout', 'un brelan'], a: 1, why: 'Relance tes mains fortes, paie tes mains moyennes.' },
-      { q: 'Bonne main pour floater ?', o: ['Rien du tout, sans tirage', 'Des cartes hautes avec une porte arrière ou un tirage ventral', 'AA', '72o'], a: 1, why: 'Tu gardes un peu d’équité si on te paie.' },
-      { q: 'Taille d’une mise sonde à la turn ?', o: ['Un dixième du pot', 'La moitié du pot à la taille du pot', 'Toujours tapis', 'Le minimum'], a: 1, why: 'Repère du chapitre.' },
-      { q: 'Un joueur passif mise soudain gros en premier à la turn. C’est souvent…', o: ['un bluff', 'une main forte (double paire, brelan)', 'un tirage raté', 'une erreur'], a: 1, why: 'Ralentis.' }
-    ]
+    mistake: "Floater une calling station, ou floater hors de position : tu paies pour rien et tu ne peux jamais lui voler le pot.",
+    retain: ["Float : payer en position pour miser quand il checke la turn ; avec des cartes hautes, des portes arrière ou un ventral.","Mise sonde : flop checké par l’ouvreur, tu mises la turn hors de position (42 à 59 % du temps selon le flop).","C-bet retardé : check au flop, mise à la turn quand il checke encore (65 à 75 %).","Donk bet : rare au flop, utile à la turn quand la carte t’aide."],
+    quiz: [{"q":"Le float, c’est…","o":["relancer le c-bet","payer en position pour reprendre le pot plus tard","checker hors de position","faire tapis"],"a":1,"why":"Tu paies pour miser quand il abandonnera à la turn."},{"q":"Contre qui ne faut-il jamais floater ?","o":["Un joueur qui mise souvent au flop puis abandonne","Une calling station","Un nit","Le bouton"],"a":1,"why":"Elle ne se couche pas : ton vol ne marche jamais."},{"q":"La mise sonde se fait quand…","o":["l’ouvreur a misé le flop","l’ouvreur a checké le flop, et tu mises la turn en premier","tu as relancé avant le flop","à la river seulement"],"a":1,"why":"Son check au flop montre souvent une main moyenne."},{"q":"Tu as checké le flop au bouton, la grosse blinde checke la turn. Le solveur…","o":["checke toujours","mise le plus souvent (c-bet retardé)","se couche","fait tapis"],"a":1,"why":"Il mise 65 à 75 % du temps selon le flop."},{"q":"Un récréatif mise petit en premier au flop. Le plus souvent, il a…","o":["les nuts","une main moyenne qui teste","rien du tout","un brelan"],"a":1,"why":"Relance tes mains fortes, paie tes mains moyennes."},{"q":"Bonne main pour floater ?","o":["Rien du tout, sans tirage","Des cartes hautes avec une porte arrière ou un tirage ventral","AA","72o"],"a":1,"why":"Tu gardes un peu d’équité si on te paie."},{"q":"Taille d’une mise sonde à la turn ?","o":["Un dixième du pot","La moitié du pot à la taille du pot","Toujours tapis","Le minimum"],"a":1,"why":"Repère du chapitre."},{"q":"Un joueur passif mise soudain gros en premier à la turn. C’est souvent…","o":["un bluff","une main forte (double paire, brelan)","un tirage raté","une erreur"],"a":1,"why":"Ralentis."}]
   };
 
   L[22] = {
-    minutes: 12,
-    links: [{ href: '#cas', label: 'S’entraîner : cas concrets (check-raise)' }, { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'KsKd5c', path: 'x' })), label: 'Le solveur : 55 sur K♠K♦5♣' }, { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: '8h7h4d', path: 'x-b33' })), label: 'Le solveur : le check-raise sur 8♥7♥4♦' }],
-    key: ['Le slowplay (jouer lentement une très grosse main) se fait sur les tableaux secs où l’adversaire n’a rien à payer ; sur les tableaux humides, on mise.', 'Le check-raise se joue avec les mains très fortes et les tirages qui ont des outs ; jamais avec rien du tout.'],
+    v2: true, plan: true, minutes: 12, links: [{ href: '#cas', label: 'S’entraîner : cas concrets (check-raise)' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22KsKd5c%22%2C%22path%22%3A%22x%22%7D', label: 'Le solveur : 55 sur K♠K♦5♣' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%228h7h4d%22%2C%22path%22%3A%22x-b33%22%7D', label: 'Le solveur : le check-raise sur 8♥7♥4♦' }],
+    key: ['Le <b>slowplay</b> (jouer lentement une très grosse main) se fait sur les tableaux secs, où l’adversaire n’a rien à payer. Sur les tableaux humides, on mise.', 'Le <b>check-raise</b> se joue avec les mains très fortes et les tirages qui ont des outs ; jamais avec rien du tout.'],
     sections: [
-      { ask: 'C’est quoi le slowplay ?', h: 'Jouer lentement une grosse main', p: ['Tu as une main très forte et tu checkes ou tu paies au lieu de miser, pour laisser l’adversaire bluffer ou toucher une deuxième meilleure main.', 'L’exemple parfait : tu as 5♥5♦ au bouton sur K♠K♦5♣ (full). Le solveur checke 90 % du temps. Le tableau est sec, tu as presque tout bloqué, l’adversaire n’a quasiment rien qui puisse payer une mise. Lui donner une carte ne coûte presque rien.'] },
-      { ask: 'Quand ne pas slowplay ?', h: 'Les tableaux humides et les stations', p: ['Sur 8♥7♥4♦, ton brelan de huit mise à chaque fois au bouton : chaque carte de cœur ou de quinte peut te battre, et les tirages paient.', 'Sur K♦8♠3♣, les brelans misent aussi presque toujours (88 : 78 %, 33 : 97 %). La grosse blinde a des rois et des huit qui paieront.', 'Contre une calling station : jamais de slowplay. Elle paie de toute façon, mise et fais-la payer.', 'À plusieurs joueurs : mise, quelqu’un a souvent touché quelque chose qui paiera.'] },
-      { ask: 'Le check-raise de valeur, c’est quand ?', h: 'Le check-raise de valeur', p: ['Hors de position, tu checkes, il mise, tu relances. Avec tes brelans, tes doubles paires, parfois une top paire forte sur un tableau humide : tu grossis le pot tout de suite et tu fais payer les tirages.', 'Le solveur, en grosse blinde face à une mise d’un tiers du pot du bouton, relance environ 20 % du temps selon le flop.'] },
-      { ask: 'Et le check-raise bluff ?', h: 'Le check-raise avec un tirage (semi-bluff)', p: ['Sur 8♥7♥4♦, face à une mise d’un tiers du pot, le solveur relance T♥9♥ et 6♠5♠ à 100 % : ils ont des dizaines d’outs, et l’adversaire peut se coucher tout de suite.', 'Bonnes mains : tirages couleur, tirages quinte par les deux bouts, tirages combinés. Si on te paie, tu as encore une bonne chance de toucher.', 'Jamais avec rien : Q♥J♥ sur K♦8♠3♣ se couche 96 % du temps face à une petite mise. Un check-raise sans outs, c’est jeter des jetons.'] },
-      { ask: 'Quelle taille pour le check-raise ?', h: 'La taille', p: ['Face à une petite mise (un tiers du pot) : 2,2 à 2,5 fois la mise sur un tableau sec, pour garder les mains plus faibles dans le coup ; 3 à 4 fois sur un tableau humide, pour faire payer cher les tirages.', 'À 40 BB, un check-raise au flop met souvent ton tapis en jeu à la turn : avec ton tirage, sois prêt à aller à tapis.'] },
-      { ask: 'Et face à un check-raise au club ?', h: 'Lire le check-raise', p: ['Un joueur passif qui check-raise a presque toujours une main très forte : couche une paire simple sans regret.', 'Un joueur agressif qui check-raise souvent mélange valeur et tirages : avec une top paire et un bon kicker, paie, et observe la turn.'] }
+      { ask: 'C’est quoi le slowplay ?', h: 'Jouer lentement une grosse main',
+        lead: 'Tu checkes ou tu paies au lieu de miser, pour laisser l’adversaire bluffer ou toucher une deuxième meilleure main.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Bouton · flop K♠ K♦ 5♣', hand: '5♥ 5♦', steps: ['Tu as un full', 'Tableau sec : l’adversaire n’a presque rien qui paie une mise', 'Lui donner une carte ne coûte presque rien'], ans: 'Check (le solveur : 90 %)', c: 'vert' }] }] },
+      { ask: 'Quand ne pas slowplay ?', h: 'Quand on ne slowplay pas',
+        lead: 'Tableau humide, calling station, ou plusieurs adversaires : on mise.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Tableau humide', t: '8♥ 7♥ 4♦', p: 'Ton brelan de huit mise à chaque fois : chaque cœur ou carte de quinte peut te battre, et les tirages paient.' },
+          { c: 'rouge', k: 'Tableau où il a touché', t: 'K♦ 8♠ 3♣', p: 'Les brelans misent presque toujours (88 : 78 %, 33 : 97 %) : la grosse blinde a des rois et des huit qui paieront.' },
+          { c: 'rouge', k: 'Calling station', t: 'Jamais de slowplay', p: 'Elle paie de toute façon : fais-la payer.' },
+          { c: 'rouge', k: 'Plusieurs adversaires', t: 'Mise', p: 'Quelqu’un a souvent touché quelque chose qui paiera.' }] }],
+        warn: 'Slowplay un brelan sur un tableau à deux cœurs connectés, et perdre contre la couleur qui tombe à la turn.' },
+      { ask: 'Le check-raise de valeur, c’est quand ?', h: 'Le check-raise de valeur',
+        lead: 'Hors de position, tu checkes, il mise, tu relances : tu grossis le pot tout de suite et tu fais payer les tirages.',
+        p: ['Avec tes brelans, tes doubles paires, parfois une top paire forte sur un tableau humide. Le solveur, en grosse blinde face à une mise d’un tiers du pot du bouton, relance environ 20 % du temps selon le flop.'] },
+      { ask: 'Et le check-raise bluff ?', h: 'Le check-raise avec un tirage',
+        lead: 'Un tirage qui check-raise gagne deux fois : il se couche tout de suite, ou il paie et tu touches.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Oui', t: '10♥ 9♥, 6♠ 5♠ sur 8♥ 7♥ 4♦', p: 'Le solveur les relance à 100 % : des dizaines d’outs, et l’adversaire peut se coucher.' },
+          { c: 'vert', k: 'Bonnes mains', t: 'Couleur, quinte par les deux bouts, tirages combinés', p: 'Payé, tu as encore une bonne chance de toucher.' },
+          { c: 'rouge', k: 'Jamais', t: 'Q♥ J♥ sur K♦ 8♠ 3♣', p: 'Sans outs, elle se couche 96 % du temps face à une petite mise. Check-raiser sans outs, c’est jeter des jetons.' }] }] },
+      { ask: 'Quelle taille pour le check-raise ?', h: 'La taille',
+        lead: '2,2 à 2,5 fois la mise sur un tableau sec ; 3 à 4 fois sur un tableau humide.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Il mise 2 BB dans un pot de 6', hand: 'K-K-x sec', steps: ['Tableau sec : garde les mains plus faibles dans le coup'], ans: 'Relance à 5 BB', c: 'rouge' }, { sit: 'Il mise 2 BB dans un pot de 6', hand: '9-8-6 deux cœurs', steps: ['Tableau humide : fais payer cher les tirages'], ans: 'Relance à 6 à 8 BB', c: 'rouge' }] }],
+        p: ['À 40 BB, un check-raise au flop met souvent ton tapis en jeu à la turn : avec ton tirage, sois prêt à aller à tapis.'] },
+      { ask: 'Et face à un check-raise au club ?', h: 'Lire le check-raise',
+        lead: 'Celui d’un passif, c’est presque toujours une main très forte.',
+        fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'Joueur passif', t: 'Main très forte', p: 'Couche une paire simple sans regret.' }, { c: 'or', k: 'Joueur agressif', t: 'Valeur et tirages', p: 'Avec une top paire bon kicker, paie, et observe la turn.' }] }] }
     ],
-    mistake: 'Slowplay un brelan sur un tableau à deux cœurs connectés, et perdre contre la couleur qui tombe à la turn.',
-    retain: ['Slowplay : tableau sec, tu bloques tout, l’adversaire n’a rien à payer (55 sur KK5 : check 90 %).', 'Pas de slowplay sur tableau humide, contre une station ou à plusieurs.', 'Check-raise valeur : brelans, doubles paires ; semi-bluff : tirages avec beaucoup d’outs ; jamais sans outs.', 'Taille : 2,2 à 2,5 fois la mise sur tableau sec, 3 à 4 fois sur tableau humide ; check-raise d’un passif = main très forte.'],
-    quiz: [
-      { q: 'Tu as 55 au bouton sur K♠K♦5♣. Le solveur…', o: ['mise gros', 'checke presque toujours', 'fait tapis', 'se couche'], a: 1, why: 'Tableau sec, l’adversaire n’a rien à payer : 90 % de check.' },
-      { q: 'Brelan de huit sur 8♥7♥4♦. Tu…', o: ['slowplay', 'mises à chaque fois', 'checkes et paies', 'te couches'], a: 1, why: 'Tableau humide : le solveur mise toujours, les tirages doivent payer.' },
-      { q: 'Meilleur check-raise semi-bluff sur 8♥7♥4♦ ?', o: ['Q♠J♣', 'T♥9♥', 'A♣2♦', 'K♠Q♦'], a: 1, why: 'Tirage couleur + tirage quinte : énormément d’outs.' },
-      { q: 'Face à une mise d’un tiers du pot, taille de check-raise ?', o: ['Une fois la mise', '2,2 à 4 fois la mise selon le tableau', '10 fois', 'Tapis toujours'], a: 1, why: '2,2 à 2,5 fois sur tableau sec, 3 à 4 fois sur tableau humide.' },
-      { q: 'Un joueur passif du club te check-raise. Avec une paire simple…', o: ['tu relances', 'tu te couches le plus souvent', 'tu paies toujours', 'tu fais tapis'], a: 1, why: 'Chez un passif, le check-raise = main très forte.' },
-      { q: 'Contre une calling station, avec une très grosse main, tu…', o: ['slowplay', 'mises : elle paie de toute façon', 'checkes jusqu’à la river', 'te couches'], a: 1, why: 'Jamais de slowplay contre une station.' },
-      { q: 'Q♥J♥ sur K♦8♠3♣ face à une petite mise : check-raise ?', o: ['Oui, en bluff', 'Non : sans outs, tu te couches', 'Oui, tapis', 'Tu paies toujours'], a: 1, why: 'Un check-raise sans outs, c’est jeter des jetons.' },
-      { q: 'À plusieurs joueurs, avec un brelan, tu…', o: ['slowplay', 'mises', 'te couches', 'checkes toujours'], a: 1, why: 'Quelqu’un a souvent touché quelque chose qui paiera.' }
-    ]
+    mistake: "Slowplay un brelan sur un tableau à deux cœurs connectés, et perdre contre la couleur qui tombe à la turn.",
+    retain: ["Slowplay : tableau sec, tu bloques tout, l’adversaire n’a rien à payer (55 sur KK5 : check 90 %).","Pas de slowplay sur tableau humide, contre une station ou à plusieurs.","Check-raise valeur : brelans, doubles paires ; semi-bluff : tirages avec beaucoup d’outs ; jamais sans outs.","Taille : 2,2 à 2,5 fois la mise sur tableau sec, 3 à 4 fois sur tableau humide ; check-raise d’un passif = main très forte."],
+    quiz: [{"q":"Tu as 55 au bouton sur K♠K♦5♣. Le solveur…","o":["mise gros","checke presque toujours","fait tapis","se couche"],"a":1,"why":"Tableau sec, l’adversaire n’a rien à payer : 90 % de check."},{"q":"Brelan de huit sur 8♥7♥4♦. Tu…","o":["slowplay","mises à chaque fois","checkes et paies","te couches"],"a":1,"why":"Tableau humide : le solveur mise toujours, les tirages doivent payer."},{"q":"Meilleur check-raise semi-bluff sur 8♥7♥4♦ ?","o":["Q♠J♣","T♥9♥","A♣2♦","K♠Q♦"],"a":1,"why":"Tirage couleur + tirage quinte : énormément d’outs."},{"q":"Face à une mise d’un tiers du pot, taille de check-raise ?","o":["Une fois la mise","2,2 à 4 fois la mise selon le tableau","10 fois","Tapis toujours"],"a":1,"why":"2,2 à 2,5 fois sur tableau sec, 3 à 4 fois sur tableau humide."},{"q":"Un joueur passif du club te check-raise. Avec une paire simple…","o":["tu relances","tu te couches le plus souvent","tu paies toujours","tu fais tapis"],"a":1,"why":"Chez un passif, le check-raise = main très forte."},{"q":"Contre une calling station, avec une très grosse main, tu…","o":["slowplay","mises : elle paie de toute façon","checkes jusqu’à la river","te couches"],"a":1,"why":"Jamais de slowplay contre une station."},{"q":"Q♥J♥ sur K♦8♠3♣ face à une petite mise : check-raise ?","o":["Oui, en bluff","Non : sans outs, tu te couches","Oui, tapis","Tu paies toujours"],"a":1,"why":"Un check-raise sans outs, c’est jeter des jetons."},{"q":"À plusieurs joueurs, avec un brelan, tu…","o":["slowplay","mises","te couches","checkes toujours"],"a":1,"why":"Quelqu’un a souvent touché quelque chose qui paiera."}]
   };
 
   L[11].podcast = [
@@ -8223,58 +7518,87 @@
   };
 
   L[27] = {
-    minutes: 15,
-    links: [{ href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'Kd8s3c', path: 'x' })), label: 'Le solveur : checker derrière sur K♦8♠3♣' }, { href: '#solveur?d=' + encodeURIComponent(JSON.stringify({ spot: 'btn-bb', flop: 'As7d2c', path: 'x' })), label: 'Le solveur : presque un range bet sur A♠7♦2♣' }, { href: '#cas', label: 'S’entraîner : cas concrets' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
-    key: ['Au flop, l’ouvreur choisit entre miser toute sa range petit (range bet), miser une partie, ou checker derrière. En face, on paie, on se couche, ou on relance le c-bet pour la valeur et en semi-bluff.', 'À la turn et à la river, on enchaîne les mises (barrels) avec les mains qui en valent trois, on garde le pot petit avec les mains moyennes (contrôle du pot), et on mise pour protéger quand l’adversaire a beaucoup d’outs.'],
+    v2: true, plan: true, minutes: 16, links: [{ href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22Kd8s3c%22%2C%22path%22%3A%22x%22%7D', label: 'Le solveur : checker derrière sur K♦8♠3♣' }, { href: '#solveur?d=%7B%22spot%22%3A%22btn-bb%22%2C%22flop%22%3A%22As7d2c%22%2C%22path%22%3A%22x%22%7D', label: 'Le solveur : presque un range bet sur A♠7♦2♣' }, { href: '#cas', label: 'S’entraîner : cas concrets' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
+    key: ['Au flop, l’ouvreur choisit entre <b>miser toute sa range</b> petit (range bet), miser une partie, ou <b>checker derrière</b>. En face, on paie, on se couche, ou on relance le c-bet.', 'Ensuite, on <b>enchaîne les mises</b> avec les mains qui valent trois rues, on <b>garde le pot petit</b> avec les mains moyennes, et on <b>protège</b> quand l’adversaire a beaucoup d’outs.'],
     sections: [
-      { ask: 'Checker derrière, c’est faible ?', h: 'Checker derrière (check back)', p: ['Tu es le dernier à parler, l’adversaire a checké, et tu checkes aussi : la carte suivante arrive gratuitement. Ce n’est pas un aveu de faiblesse, c’est un choix.', 'Le solveur le fait beaucoup : bouton contre grosse blinde, sur K♦8♠3♣, le bouton checke 40 % du temps. Avec seulement la hauteur as, il checke 64 % : la main gagne souvent au check, et une mise ne ferait coucher que des mains plus faibles. Sur 8♥7♥4♦, il checke 49 %.', 'Trois raisons de checker derrière : ta main gagne souvent à l’abattage mais ne se fait pas payer par pire (contrôle du pot) ; tu veux garder des mains fortes dans tes checks, pour ne pas être lisible ; tu as une main sans équité sur un flop qui aide l’adversaire.', 'Après ton check, la turn devient le moment de miser si l’adversaire checke encore : c’est le c-bet retardé (chapitre 26).'] },
-      { ask: 'Et le range bet ?', h: 'Le range bet : miser toute sa range', p: ['Miser avec toutes tes mains, petit, sans réfléchir main par main. Ça marche quand tu as un gros avantage de range (chapitre 18) : l’adversaire a peu de mains qui supportent la mise, et aucune qui peut relancer souvent.', 'Exemple du solveur : la grosse blinde a fait un 3-bet, le bouton a payé. Sur A♠7♦2♣, elle mise 99 % du temps, presque toujours un tiers du pot. C’est un range bet.', 'En pot simple, bouton contre grosse blinde sur A♠7♦2♣ : le bouton mise 77 %, presque toujours petit. On s’en approche, sans y être.', 'Jamais sur un flop bas et connecté : sur 8♥7♥4♦, le bouton checke environ la moitié de ses mains.', 'Face à un range bet, défends large : la mise est petite (75 % de ta range à garder face à un tiers du pot), et l’adversaire a beaucoup de mains faibles dans sa mise.'] },
-      { ask: 'Je peux relancer un c-bet en position ?', h: 'Relancer le c-bet', p: ['Hors position, c’est le check-raise (chapitre 22). En position, au bouton ou au cut-off, tu peux aussi relancer le c-bet : le hijack ouvre, tu paies au bouton, il mise, tu relances.', 'Exemple du solveur : le hijack ouvre, le bouton paie, flop K♦8♠3♣, le hijack mise un tiers du pot. Le bouton se couche 20 %, paie 61 %, relance 19 %.', 'Avec quoi : la valeur (doubles paires, brelans, top paire forte sur tableau humide) et les semi-bluffs (tirage couleur, tirage quinte par les deux bouts, ventrale avec overcards). Les mains moyennes paient : relancer les ferait coucher par pire et payer par mieux.', 'Taille : environ 3 fois sa mise, un peu plus sur un tableau humide.', 'Au club : un c-bet qui se fait relancer est souvent abandonné par les récréatifs. Mais face à la relance d’un joueur passif, couche tes paires moyennes : c’est presque toujours deux paires ou mieux.'] },
-      { ask: 'Double barrel, triple barrel ?', h: 'Double et triple barrel', p: ['Double barrel : miser au flop, puis encore à la turn. Triple barrel : flop, turn et river. Chaque barrel doit avoir une raison : la valeur, ou un bluff qui a encore de l’équité ou une bonne carte à représenter.', 'Bonnes turns pour continuer : une carte haute sur un tableau bas, qui aide ta range d’ouvreur ; une carte qui donne de l’équité à ton tirage. Mauvaises : une carte qui complète les tirages adverses quand tu n’en as pas, ou une petite carte qui donne des doubles paires à la grosse blinde (chapitre 25).', 'Sur K♦8♠3♣, turn 2♦, après un tiers du pot payé : le bouton mise 40 % du temps. Sa top paire mise toujours, la taille du pot ou tapis 88 % ; sa paire moyenne checke 84 %.', 'Le triple barrel est polarisé : grosses mains et bluffs. Sur A♠7♦2♣, turn K♥, river 3♦, après deux mises payées (un tiers du pot au flop, deux tiers à la turn), le bouton fait tapis 40 % : doubles paires 100 %, brelans 42 %, et 42 % de ses mains sans rien. Sa top paire checke 77 %.', 'Contre une calling station, oublie le triple barrel en bluff : elle paie. Garde tes trois mises pour la valeur.'] },
-      { ask: 'Comment choisir la taille pour arriver à tapis ?', h: 'Le sizing géométrique', p: ['Avec une très grosse main, tu veux mettre tout ton tapis en trois mises, sans en faire une énorme à la fin. La solution : miser la même fraction du pot à chaque rue. C’est le sizing géométrique.', 'Exemple : pot de 5,5 BB au flop, il te reste 38 BB (bouton contre grosse blinde à 40 BB). Trois mises d’environ 73 % du pot font tapis à la river. En deux mises seulement (flop checké), il faudrait 142 % du pot à chaque fois : d’où les surmises.', 'En pot 3-bet à 100 BB (pot de 17,5 BB, 92 BB derrière) : trois mises d’environ deux tiers du pot, ou deux mises de 120 % du pot.', 'La règle simple : plus le SPR est bas, plus tes mises sont petites pour arriver au tapis. Si tu as checké une rue, il faut miser plus gros ensuite.'] },
-      { ask: 'Et le contrôle du pot ?', h: 'Le contrôle du pot', p: ['Avec une main moyenne (paire moyenne, top paire petit kicker), tu ne veux pas jouer un gros pot : contre les mises fortes, tu es souvent battu, et les mains plus faibles ne paient pas trois rues.', 'Alors tu checkes une rue, souvent la turn, pour garder le pot petit et arriver à la river à bon prix. Le solveur le fait : paire moyenne à la turn sur K♦8♠3♣ 2♦, check 84 %.', 'Le contrôle du pot se joue mieux en position : tu choisis quand checker. Hors position, check-call est souvent le contrôle le plus simple.', 'Attention à l’excès : contrôler le pot avec une main forte, c’est laisser filer de la valeur. Le contrôle est pour les mains moyennes, pas pour les top paires bon kicker en pot simple.'] },
-      { ask: 'Miser pour protéger ma main, ça existe ?', h: 'La protection', p: ['Miser pour faire coucher les mains qui ont des outs contre toi. Exemple : tu as 9♠9♦ sur 8♥7♥4♦. Une main comme A♣K♣ a 6 outs (trois as, trois rois) : environ 24 % jusqu’à la river, 12 % sur la turn seule. Une mise la fait payer ou coucher, un check lui donne une carte gratuite.', 'Sur ces flops dangereux, le solveur mise gros avec les overpaires : surmise 64 % du temps sur 8♥7♥4♦. Il fait payer les tirages pendant qu’ils sont derrière.', 'La protection compte surtout sur les tableaux humides et à plusieurs joueurs. Sur un tableau sec comme K♦8♠3♣, l’adversaire a peu d’outs : rien à protéger, tu peux checker.', 'Protéger n’est pas une raison de miser une main qui ne se fait payer que par mieux : si tous les payeurs te battent, checke.'] }
+      { ask: 'Checker derrière, c’est faible ?', h: 'Checker derrière (check back)',
+        lead: 'Tu es le dernier à parler et tu checkes aussi : la carte suivante arrive gratuitement. C’est un choix, pas un aveu.',
+        fig: [{ t: 'bars', title: 'Le bouton checke derrière (solveur)', max: 80, rows: [{ l: 'K♦ 8♠ 3♣', s: 'toute sa range', v: 40, c: 'gris' }, { l: 'K♦ 8♠ 3♣', s: 'hauteur as', v: 64, c: 'gris' }, { l: '8♥ 7♥ 4♦', s: 'toute sa range', v: 49, c: 'gris' }] },
+          { t: 'cards', items: [{ c: 'gris', k: 'Raison 1', t: 'Contrôle du pot', p: 'Ta main gagne souvent à l’abattage mais ne se fait pas payer par pire.' }, { c: 'gris', k: 'Raison 2', t: 'Rester illisible', p: 'Garder quelques mains fortes dans tes checks.' }, { c: 'gris', k: 'Raison 3', t: 'Flop qui l’aide', p: 'Ta main sans équité ne ferait coucher personne.' }] }],
+        after: ['Après ton check, la turn devient le moment de miser s’il checke encore : le c-bet retardé (chapitre 26).'] },
+      { ask: 'Et le range bet ?', h: 'Le range bet : miser toute sa range',
+        lead: 'Miser petit avec toutes tes mains, seulement quand tu as un gros avantage de range.',
+        fig: [{ t: 'bars', title: 'Part de la range qui mise au flop (solveur)', max: 100, rows: [{ l: 'Pot 3-bet, A♠ 7♦ 2♣', s: 'grosse blinde', v: 99, c: 'vert' }, { l: 'Pot simple, A♠ 7♦ 2♣', s: 'bouton', v: 77, c: 'or' }, { l: 'Pot simple, 8♥ 7♥ 4♦', s: 'bouton', v: 51, c: 'gris' }] }],
+        p: ['L’adversaire a peu de mains qui supportent la mise, et aucune qui relance souvent. Jamais sur un flop bas et connecté.', 'Face à un range bet, défends large : la mise est petite (garde 75 % de ta range face à un tiers du pot), et sa mise contient beaucoup de mains faibles.'] },
+      { ask: 'Je peux relancer un c-bet en position ?', h: 'Relancer le c-bet en position',
+        lead: 'La valeur et les semi-bluffs relancent ; les mains moyennes paient.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Le hijack ouvre, tu paies au bouton · K♦ 8♠ 3♣ · il mise 1/3', steps: ['Le solveur : se couche 20 %, paie 61 %, relance 19 %', 'Relance : doubles paires, brelans, gros tirages', 'Les mains moyennes paient : relancer les ferait coucher par pire et payer par mieux'], ans: 'Relance environ 3 fois sa mise', c: 'rouge' }] }],
+        p: ['Au club : un c-bet relancé est souvent abandonné par les récréatifs. Mais face à la relance d’un joueur passif, couche tes paires moyennes : c’est presque toujours deux paires ou mieux.'] },
+      { ask: 'Double barrel, triple barrel ?', h: 'Double et triple barrel',
+        lead: 'Chaque mise doit avoir une raison : la valeur, ou un bluff qui a de l’équité ou une bonne carte à représenter.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'K♦ 8♠ 3♣, turn 2♦, après 1/3 payé', steps: ['Le bouton mise 40 % du temps', 'Top paire : mise toujours, pot ou tapis', 'Paire moyenne : check 84 %'], ans: 'Double barrel sélectif', c: 'orange' },
+          { sit: 'A♠ 7♦ 2♣, turn K♥, river 3♦, après deux mises payées', steps: ['Le bouton fait tapis 40 %', 'Doubles paires 100 %, brelans 42 %, mains sans rien 42 %', 'Sa top paire checke 77 %'], ans: 'Triple barrel polarisé', c: 'rouge' }] }],
+        warn: 'Enchaîner trois mises en bluff contre une calling station : elle paie. Garde tes trois mises pour la valeur.' },
+      { ask: 'Comment choisir la taille pour arriver à tapis ?', h: 'Le sizing géométrique',
+        lead: 'La même fraction du pot à chaque rue t’amène au tapis à la river.',
+        fig: [{ t: 'cards', items: [{ c: 'or', k: 'Pot simple · 40 BB', t: '3 mises de 73 %', p: 'Pot de 5,5 BB, 38 BB derrière. En deux mises (flop checké) : 142 % à chaque fois, d’où les surmises.' }, { c: 'or', k: 'Pot 3-bet · 100 BB', t: '3 mises de 2/3', p: 'Pot de 17,5 BB, 92 BB derrière ; ou deux mises de 120 %.' }] }],
+        p: ['Plus le SPR est bas, plus tes mises sont petites pour arriver au tapis. Si tu as checké une rue, il faut miser plus gros ensuite.'] },
+      { ask: 'Et le contrôle du pot ?', h: 'Le contrôle du pot',
+        lead: 'Avec une main moyenne, checke une rue pour garder le pot petit et arriver à la river à bon prix.',
+        p: ['Une paire moyenne ou une top paire petit kicker : contre les grosses mises, tu es souvent battu, et les mains plus faibles ne paient pas trois rues. Le solveur : paire moyenne à la turn sur K♦ 8♠ 3♣ 2♦, check 84 %.', 'Le contrôle du pot se joue mieux en position. Hors de position, check-call est souvent le plus simple.'],
+        warn: 'Contrôler le pot avec une main forte (top paire bon kicker en pot simple) : tu laisses filer de la valeur.' },
+      { ask: 'Miser pour protéger ma main, ça existe ?', h: 'La protection',
+        lead: 'Miser pour faire payer, ou coucher, les mains qui ont des outs contre toi.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Flop 8♥ 7♥ 4♦', hand: '9♠ 9♦', steps: ['A♣ K♣ a 6 outs : 24 % jusqu’à la river, 12 % sur la turn', 'Un check lui donne une carte gratuite', 'Le solveur surmise ses overpaires 64 % du temps sur ce flop'], ans: 'Mise, plutôt gros', c: 'rouge' }] }],
+        p: ['La protection compte surtout sur les tableaux humides et à plusieurs. Sur K♦ 8♠ 3♣, l’adversaire a peu d’outs : rien à protéger. Et si tous ceux qui paient te battent, checke.'] }
     ],
-    mistake: 'Enchaîner trois mises en bluff contre une calling station, ou miser chaque rue avec une paire moyenne : la première ne se couche pas, la seconde se fait payer par mieux.',
-    retain: ['Checker derrière : mains qui gagnent au check sans se faire payer, et quelques mains fortes pour rester illisible.', 'Range bet : toute la range petit, seulement avec un gros avantage de range (pot 3-bet sur A♠7♦2♣ : 99 %).', 'Relancer le c-bet en position : valeur et semi-bluffs, environ 3 fois la mise ; les mains moyennes paient.', 'Barrels : chaque mise a une raison ; le triple barrel est polarisé.', 'Sizing géométrique : même fraction du pot à chaque rue pour arriver au tapis (environ 73 % en pot simple à 40 BB).', 'Contrôle du pot avec les mains moyennes, protection avec les mains fortes sur tableau humide.'],
-    quiz: [
-      { q: 'Au bouton sur K♦8♠3♣, tu as A♥5♣ (hauteur as). Le solveur…', o: ['mise toujours', 'checke le plus souvent', 'fait tapis', 'se couche'], a: 1, why: 'Il checke 64 % : la main gagne souvent au check et une mise ne ferait coucher que pire.' },
-      { q: 'Quand le range bet marche-t-il ?', o: ['Sur un flop bas et connecté', 'Avec un gros avantage de range, comme un pot 3-bet sur A♠7♦2♣', 'Toujours', 'À plusieurs'], a: 1, why: 'L’adversaire a peu de mains qui supportent la mise.' },
-      { q: 'Le hijack fait son c-bet sur K♦8♠3♣, tu es au bouton avec une paire de 8. Tu…', o: ['relances', 'paies', 'te couches', 'fais tapis'], a: 1, why: 'Une main moyenne paie : relancer ferait coucher pire et payer mieux.' },
-      { q: 'Pot de 5,5 BB, 38 BB derrière. Pour arriver à tapis en trois mises égales, tu mises environ…', o: ['un tiers du pot', '73 % du pot', 'deux fois le pot', 'tapis au flop'], a: 1, why: '(1 + 2 × 0,73)³ ≈ 15 : le pot passe de 5,5 à environ 81,5 BB, tout le tapis.' },
-      { q: 'Tu as 9♠9♦ sur 8♥7♥4♦ face à une range avec beaucoup d’overcards et de tirages. Tu…', o: ['checkes pour piéger', 'mises pour protéger et pour la valeur', 'te couches', 'mises un dixième du pot'], a: 1, why: 'Tableau humide : chaque carte gratuite donne de l’équité à l’adversaire.' },
-      { q: 'Face à un range bet d’un tiers du pot, tu…', o: ['défends large : tu gardes environ 75 % de ta range', 'te couches souvent', 'relances tout', 'fais tapis'], a: 0, why: 'La mise est petite et l’adversaire mise beaucoup de mains faibles.' },
-      { q: 'Taille d’une relance de c-bet en position ?', o: ['Le minimum', 'Environ 3 fois sa mise', '10 fois sa mise', 'Tapis toujours'], a: 1, why: 'Un peu plus sur un tableau humide.' },
-      { q: 'Le contrôle du pot, c’est surtout pour…', o: ['les très grosses mains', 'les mains moyennes', 'les bluffs', 'les tirages'], a: 1, why: 'Avec une main forte, contrôler le pot laisse filer de la valeur.' }
-    ]
+    mistake: "Enchaîner trois mises en bluff contre une calling station, ou miser chaque rue avec une paire moyenne : la première ne se couche pas, la seconde se fait payer par mieux.",
+    retain: ["Checker derrière : mains qui gagnent au check sans se faire payer, et quelques mains fortes pour rester illisible.","Range bet : toute la range petit, seulement avec un gros avantage de range (pot 3-bet sur A♠7♦2♣ : 99 %).","Relancer le c-bet en position : valeur et semi-bluffs, environ 3 fois la mise ; les mains moyennes paient.","Barrels : chaque mise a une raison ; le triple barrel est polarisé.","Sizing géométrique : même fraction du pot à chaque rue pour arriver au tapis (environ 73 % en pot simple à 40 BB).","Contrôle du pot avec les mains moyennes, protection avec les mains fortes sur tableau humide."],
+    quiz: [{"q":"Au bouton sur K♦8♠3♣, tu as A♥5♣ (hauteur as). Le solveur…","o":["mise toujours","checke le plus souvent","fait tapis","se couche"],"a":1,"why":"Il checke 64 % : la main gagne souvent au check et une mise ne ferait coucher que pire."},{"q":"Quand le range bet marche-t-il ?","o":["Sur un flop bas et connecté","Avec un gros avantage de range, comme un pot 3-bet sur A♠7♦2♣","Toujours","À plusieurs"],"a":1,"why":"L’adversaire a peu de mains qui supportent la mise."},{"q":"Le hijack fait son c-bet sur K♦8♠3♣, tu es au bouton avec une paire de 8. Tu…","o":["relances","paies","te couches","fais tapis"],"a":1,"why":"Une main moyenne paie : relancer ferait coucher pire et payer mieux."},{"q":"Pot de 5,5 BB, 38 BB derrière. Pour arriver à tapis en trois mises égales, tu mises environ…","o":["un tiers du pot","73 % du pot","deux fois le pot","tapis au flop"],"a":1,"why":"(1 + 2 × 0,73)³ ≈ 15 : le pot passe de 5,5 à environ 81,5 BB, tout le tapis."},{"q":"Tu as 9♠9♦ sur 8♥7♥4♦ face à une range avec beaucoup d’overcards et de tirages. Tu…","o":["checkes pour piéger","mises pour protéger et pour la valeur","te couches","mises un dixième du pot"],"a":1,"why":"Tableau humide : chaque carte gratuite donne de l’équité à l’adversaire."},{"q":"Face à un range bet d’un tiers du pot, tu…","o":["défends large : tu gardes environ 75 % de ta range","te couches souvent","relances tout","fais tapis"],"a":0,"why":"La mise est petite et l’adversaire mise beaucoup de mains faibles."},{"q":"Taille d’une relance de c-bet en position ?","o":["Le minimum","Environ 3 fois sa mise","10 fois sa mise","Tapis toujours"],"a":1,"why":"Un peu plus sur un tableau humide."},{"q":"Le contrôle du pot, c’est surtout pour…","o":["les très grosses mains","les mains moyennes","les bluffs","les tirages"],"a":1,"why":"Avec une main forte, contrôler le pot laisse filer de la valeur."}]
   };
 
   L[30] = {
-    minutes: 15,
-    links: [{ href: '#cas', label: 'S’entraîner : cas concrets à la river' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
-    key: ['À la river, la valeur fine fait payer des mains plus faibles avec une main moyenne ; la block bet fixe le prix hors position ; la mise puis couche te fait payer, mais pas trop.', 'Hero call et hero fold : on sort de la règle de défense quand on a une vraie lecture. Et au club, savoir lire un snap call, accepter un cooler et ne pas confondre bad beat et erreur.'],
+    v2: true, plan: true, minutes: 16, links: [{ href: '#cas', label: 'S’entraîner : cas concrets à la river' }, { href: '#apf', label: 'Après le flop : que faire ?' }],
+    key: ['À la river, la <b>valeur fine</b> fait payer des mains plus faibles avec une main moyenne ; la <b>block bet</b> fixe le prix hors de position ; <b>mise puis couche</b> te fait payer, mais pas trop.', '<b>Hero call</b> et <b>hero fold</b> : on sort de la règle de défense seulement avec une vraie lecture. Et au club, savoir lire un snap call, accepter un cooler, et ne pas confondre bad beat et erreur.'],
     sections: [
-      { ask: 'C’est quoi la valeur fine ?', h: 'La valeur fine (thin value)', p: ['Miser à la river avec une main moyenne, parce que l’adversaire paiera encore avec des mains plus faibles. La règle : mise si tu bats plus de la moitié des mains qui paient.', 'Exemple du solveur : A♠7♦2♣, turn K♥, river 3♦, tout a été checké. Le bouton, avec une paire de rois faible, mise 64 % du temps : la grosse blinde a beaucoup de paires plus faibles qui paient.', 'Taille : petite, 25 à 40 % du pot. Une grosse mise ne se fait payer que par mieux.', 'Contre un récréatif qui paie large, la valeur fine rapporte beaucoup : c’est là que se gagne l’argent du club. Contre un nit qui ne paie qu’avec mieux, checke.'] },
-      { ask: 'Une range fusionnée, c’est quoi ?', h: 'La range fusionnée (merge)', p: ['Une range de mise qui mélange les mains fortes et les mains moyennes, sans vrais bluffs. Elle s’oppose à la range polarisée (très fortes et bluffs) et ressemble à la linéaire.', 'Quand : contre un joueur qui paie trop. Il ne se couche pas, donc tes bluffs perdent ; mais il paie avec pire, donc tes mains moyennes gagnent à miser.', 'Exemple : contre une calling station à la river, mise petite avec top paire, paire moyenne correcte et mieux ; checke tes mains sans valeur au lieu de bluffer.', 'Contre un joueur qui se couche beaucoup, c’est l’inverse : polarise.'] },
-      { ask: 'Et la block bet ?', h: 'La block bet (mise bloquante)', p: ['Tu es hors position à la river avec une main moyenne. Si tu checkes, l’adversaire peut miser gros et te mettre dans une décision difficile. Alors tu mises petit, 20 à 30 % du pot : tu fixes le prix.', 'Beaucoup de joueurs du club paient ta petite mise avec pire, et relancent rarement en bluff. Tu gagnes un peu de valeur et tu évites la grosse mise.', 'Le risque : un joueur agressif qui la lit comme faible et relance. Contre lui, préfère le check-call.', 'Garde-la pour les mains moyennes. Avec une très grosse main, mise plus gros ; avec rien, checke ou bluffe vraiment.'] },
-      { ask: 'Miser puis se coucher, c’est pas contradictoire ?', h: 'Mise puis couche (bet-fold)', p: ['Tu mises pour la valeur, et tu prévois de te coucher si l’adversaire relance. Pas de contradiction : tu bats les mains qui paient, mais pas celles qui relancent.', 'Exemple : top paire, kicker moyen, à la river. Un récréatif paie avec ses paires plus faibles. S’il relance, c’est presque toujours deux paires ou mieux : couche-toi sans regret.', 'C’est le complément naturel de la valeur fine : petite mise, et couche face à une relance d’un joueur passif.', 'Contre un joueur très agressif qui relance en bluff, ton plan change : mise et paie, ou checke et paie.'] },
-      { ask: 'Et check-call, check-fold ?', h: 'Check-call et check-fold', p: ['Check-call : tu checkes, et tu paies sa mise. Avec un attrape-bluffs (bluff catcher) : une main qui bat ses bluffs, mais pas sa valeur.', 'Check-fold : tu checkes, et tu te couches s’il mise. Avec une main qui ne bat aucune de ses mises, ou contre un joueur qui ne bluffe jamais.', 'Pour choisir, compare l’équité requise (33 % face à une mise du pot) à la part de bluffs dans sa ligne (chapitre 28). Contre un récréatif passif qui mise gros à la river : check-fold. Contre un agressif : check-call plus large.'] },
-      { ask: 'Hero call, hero fold ?', h: 'Hero call et hero fold', p: ['Hero call : payer avec une main faible parce que tu lis un bluff. Exemple : pot de 12 BB, il fait tapis pour 12 BB. Il te faut 33 % d’équité : si tu penses qu’il bluffe plus d’une fois sur trois, paie, même avec une paire faible.', 'Il faut une vraie raison : une ligne qui n’a pas de sens pour la valeur, un tirage manqué évident, un joueur qui bluffe trop.', 'Hero fold : te coucher avec une main forte parce que tu lis la valeur. Exemple : un nit qui n’a jamais relancé de la soirée te relance la river : ta top paire, même avec un bon kicker, se couche.', 'Attention : la plupart des « hero » coûtent cher. Contre un joueur inconnu, reviens à la défense minimale (chapitre 18).'] },
-      { ask: 'Induire un bluff, comment ?', h: 'Induire', p: ['Faire jouer l’adversaire à ta place : tu checkes une main forte pour qu’il bluffe, ou tu mises petit pour qu’il relance.', 'Contre un joueur agressif qui mise dès qu’on checke : checke ta main forte à la river, puis paie ou relance. Il bluffera avec des mains qui n’auraient jamais payé ta mise.', 'Contre un passif, n’essaie pas : il checkera derrière, et tu auras perdu ta valeur. Mise toi-même.'] },
-      { ask: 'Et le snap call, le cooler ?', h: 'Snap call, cooler et bad beat', p: ['Snap call : payer instantanément. Au club, c’est souvent une main moyenne déjà décidée à payer : avec une très grosse main, la plupart des joueurs prennent le temps de réfléchir à la relance. Un snap call au flop ou à la turn montre souvent un tirage ou une paire moyenne.', 'Cooler : deux très grosses mains l’une contre l’autre, où la perte est inévitable. KK contre AA avant le flop, brelan contre brelan supérieur. Tu as bien joué, tu as perdu : ce n’est pas une erreur.', 'Bad beat : tu étais largement devant quand l’argent est entré, et l’adversaire touche. AA contre KK à tapis avant le flop : les rois gagnent environ 18 % du temps. Ça arrivera.', 'Pour ton mental (chapitre 47) : un cooler ou un bad beat ne se corrige pas. Ne change pas ton jeu après eux. Seules tes erreurs se travaillent.'] }
+      { ask: 'C’est quoi la valeur fine ?', h: 'La valeur fine (thin value)',
+        lead: 'Mise si tu bats plus de la moitié des mains qui paient. Petit : 25 à 40 % du pot.',
+        fig: [{ t: 'ex', rows: [{ sit: 'A♠ 7♦ 2♣ K♥ 3♦ · tout a été checké · bouton', hand: 'Paire de rois faible', steps: ['La grosse blinde a beaucoup de paires plus faibles qui paient', 'Une grosse mise ne serait payée que par mieux'], ans: 'Mise petit (le solveur : 64 %)', c: 'vert' }] }],
+        p: ['Contre un récréatif qui paie large, la valeur fine rapporte beaucoup : c’est là que se gagne l’argent du club. Contre un nit qui ne paie qu’avec mieux, checke.'] },
+      { ask: 'Une range fusionnée, c’est quoi ?', h: 'La range fusionnée (merge)',
+        lead: 'Mélanger mains fortes et mains moyennes, sans vrais bluffs : la bonne réponse contre ceux qui paient trop.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Contre une calling station', t: 'Fusionnée', p: 'Mise petit avec top paire, paire moyenne correcte et mieux ; checke tes mains sans valeur au lieu de bluffer.' }, { c: 'orange', k: 'Contre un joueur qui se couche beaucoup', t: 'Polarisée', p: 'Très fortes et bluffs ; les mains moyennes checkent.' }] }] },
+      { ask: 'Et la block bet ?', h: 'La block bet (mise bloquante)',
+        lead: 'Hors de position avec une main moyenne, mise 20 à 30 % du pot : tu fixes le prix au lieu de subir une grosse mise.',
+        p: ['Beaucoup de joueurs du club paient ta petite mise avec pire, et relancent rarement en bluff : tu gagnes un peu de valeur et tu évites la grosse mise.', 'Le risque : un joueur agressif qui la lit comme faible et relance. Contre lui, préfère le check-call. Garde-la pour les mains moyennes : grosse main, mise plus gros ; rien, checke ou bluffe vraiment.'] },
+      { ask: 'Miser puis se coucher, c’est pas contradictoire ?', h: 'Mise puis couche (bet-fold)',
+        lead: 'Tu bats les mains qui paient, pas celles qui relancent.',
+        fig: [{ t: 'ex', rows: [{ sit: 'River · top paire, kicker moyen · contre un récréatif passif', steps: ['Il paie avec ses paires plus faibles : tu mises petit', 'S’il relance, c’est presque toujours deux paires ou mieux'], ans: 'Mise, puis couche sur relance', c: 'vert' }] }],
+        p: ['Contre un joueur très agressif qui relance en bluff, ton plan change : mise et paie, ou checke et paie.'] },
+      { ask: 'Et check-call, check-fold ?', h: 'Check-call et check-fold',
+        lead: 'Compare l’équité requise à la part de bluffs dans sa ligne.',
+        fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Check-call', t: 'Avec un attrape-bluffs', p: 'Une main qui bat ses bluffs, mais pas sa valeur. Plus large contre un agressif.' }, { c: 'gris', k: 'Check-fold', t: 'Quand rien ne bat ses mises', p: 'Ou contre un récréatif passif qui mise gros à la river.' }] }] },
+      { ask: 'Hero call, hero fold ?', h: 'Hero call et hero fold',
+        lead: 'Sortir de la règle de défense, mais seulement avec une vraie lecture.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Hero call', t: 'Payer avec une main faible', p: 'Pot de 12 BB, il fait tapis pour 12 BB : il te faut 33 %. S’il bluffe plus d’une fois sur trois, paie, même avec une paire faible. Il faut une raison : une ligne absurde pour la valeur, un tirage manqué évident, un joueur qui bluffe trop.' },
+          { c: 'rouge', k: 'Hero fold', t: 'Jeter une main forte', p: 'Un nit qui n’a jamais relancé de la soirée te relance la river : ta top paire bon kicker se couche.' }] }],
+        warn: 'Faire un hero call contre un joueur passif qui mise gros à la river : il bluffe très peu. Contre un inconnu, reviens à la défense minimale (chapitre 18).' },
+      { ask: 'Induire un bluff, comment ?', h: 'Induire',
+        lead: 'Faire jouer l’adversaire à ta place : checker une main forte pour qu’il bluffe.',
+        p: ['Contre un joueur agressif qui mise dès qu’on checke : checke ta main forte à la river, puis paie ou relance. Il bluffera avec des mains qui n’auraient jamais payé ta mise.', 'Contre un passif, n’essaie pas : il checkera derrière, et tu auras perdu ta valeur.'] },
+      { ask: 'Et le snap call, le cooler ?', h: 'Snap call, cooler et bad beat',
+        lead: 'Un cooler et un bad beat ne se corrigent pas. Seules tes erreurs se travaillent.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Snap call', t: 'Payer instantanément', p: 'Au club, souvent une main moyenne déjà décidée à payer. Avec une très grosse main, la plupart des joueurs réfléchissent à relancer.' },
+          { c: 'or', k: 'Cooler', t: 'Deux très grosses mains', p: 'KK contre AA avant le flop, brelan contre brelan supérieur. Tu as bien joué, tu as perdu.' },
+          { c: 'or', k: 'Bad beat', t: 'Il touche alors que tu étais loin devant', p: 'AA contre KK à tapis avant le flop : les rois gagnent environ 18 % du temps. Ça arrivera.' }] }],
+        retain: 'Ne change pas ton jeu après un cooler ou un bad beat (chapitre 47).' }
     ],
-    mistake: 'Faire un hero call contre un joueur passif qui mise gros à la river : il bluffe très peu. Le « héros » finit souvent par payer la valeur.',
-    retain: ['Valeur fine : mise petit (25 à 40 %) si tu bats plus de la moitié des mains qui paient.', 'Range fusionnée contre les stations, polarisée contre ceux qui se couchent.', 'Block bet : 20 à 30 % hors position avec une main moyenne, pour fixer le prix.', 'Mise puis couche face à la relance d’un joueur passif.', 'Hero call seulement avec une vraie lecture ; hero fold face au nit qui relance la river.', 'Induire contre les agressifs ; cooler et bad beat ne sont pas des erreurs.'],
-    quiz: [
-      { q: 'Valeur fine : tu mises si…', o: ['tu as les nuts', 'tu bats plus de la moitié des mains qui paient', 'l’adversaire est un nit', 'tu as un tirage'], a: 1, why: 'Contre un nit qui ne paie qu’avec mieux, checke.' },
-      { q: 'Contre une calling station à la river, ta range de mise est…', o: ['polarisée, avec beaucoup de bluffs', 'fusionnée : valeur et mains moyennes, sans bluffs', 'vide', 'composée de bluffs seulement'], a: 1, why: 'Elle paie avec pire et ne se couche pas.' },
-      { q: 'Tu mises top paire à la river, un récréatif passif relance. Tu…', o: ['relances', 'te couches le plus souvent', 'paies toujours', 'fais tapis'], a: 1, why: 'C’est le plan mise puis couche : sa relance est presque toujours deux paires ou mieux.' },
-      { q: 'Pot de 12 BB, il fait tapis pour 12 BB. Pour un hero call, il doit bluffer plus de…', o: ['10 %', '33 %', '50 %', '75 %'], a: 1, why: '12 ÷ (12 + 12 + 12) = 33 %.' },
-      { q: 'KK perd contre AA à tapis avant le flop. C’est…', o: ['une erreur', 'un cooler', 'un bad beat', 'un hero call'], a: 1, why: 'Deux très grosses mains : la perte était inévitable. Le bad beat, c’est quand KK gagne.' },
-      { q: 'La block bet se fait…', o: ['en position avec une grosse main', 'hors de position avec une main moyenne, 20 à 30 % du pot', 'avec rien', 'toujours à tapis'], a: 1, why: 'Tu fixes le prix au lieu de subir une grosse mise.' },
-      { q: 'Contre un joueur passif, induire un bluff en checkant ta grosse main…', o: ['marche très bien', 'ne marche pas : il checkera derrière', 'est obligatoire', 'se fait à tapis'], a: 1, why: 'Contre un passif, mise toi-même.' },
-      { q: 'Hero fold : un nit qui n’a jamais relancé te relance la river. Avec top paire bon kicker…', o: ['tu paies', 'tu te couches', 'tu relances', 'tu fais tapis'], a: 1, why: 'Tu lis la valeur.' }
-    ]
+    mistake: "Faire un hero call contre un joueur passif qui mise gros à la river : il bluffe très peu. Le « héros » finit souvent par payer la valeur.",
+    retain: ["Valeur fine : mise petit (25 à 40 %) si tu bats plus de la moitié des mains qui paient.","Range fusionnée contre les stations, polarisée contre ceux qui se couchent.","Block bet : 20 à 30 % hors position avec une main moyenne, pour fixer le prix.","Mise puis couche face à la relance d’un joueur passif.","Hero call seulement avec une vraie lecture ; hero fold face au nit qui relance la river.","Induire contre les agressifs ; cooler et bad beat ne sont pas des erreurs."],
+    quiz: [{"q":"Valeur fine : tu mises si…","o":["tu as les nuts","tu bats plus de la moitié des mains qui paient","l’adversaire est un nit","tu as un tirage"],"a":1,"why":"Contre un nit qui ne paie qu’avec mieux, checke."},{"q":"Contre une calling station à la river, ta range de mise est…","o":["polarisée, avec beaucoup de bluffs","fusionnée : valeur et mains moyennes, sans bluffs","vide","composée de bluffs seulement"],"a":1,"why":"Elle paie avec pire et ne se couche pas."},{"q":"Tu mises top paire à la river, un récréatif passif relance. Tu…","o":["relances","te couches le plus souvent","paies toujours","fais tapis"],"a":1,"why":"C’est le plan mise puis couche : sa relance est presque toujours deux paires ou mieux."},{"q":"Pot de 12 BB, il fait tapis pour 12 BB. Pour un hero call, il doit bluffer plus de…","o":["10 %","33 %","50 %","75 %"],"a":1,"why":"12 ÷ (12 + 12 + 12) = 33 %."},{"q":"KK perd contre AA à tapis avant le flop. C’est…","o":["une erreur","un cooler","un bad beat","un hero call"],"a":1,"why":"Deux très grosses mains : la perte était inévitable. Le bad beat, c’est quand KK gagne."},{"q":"La block bet se fait…","o":["en position avec une grosse main","hors de position avec une main moyenne, 20 à 30 % du pot","avec rien","toujours à tapis"],"a":1,"why":"Tu fixes le prix au lieu de subir une grosse mise."},{"q":"Contre un joueur passif, induire un bluff en checkant ta grosse main…","o":["marche très bien","ne marche pas : il checkera derrière","est obligatoire","se fait à tapis"],"a":1,"why":"Contre un passif, mise toi-même."},{"q":"Hero fold : un nit qui n’a jamais relancé te relance la river. Avec top paire bon kicker…","o":["tu paies","tu te couches","tu relances","tu fais tapis"],"a":1,"why":"Tu lis la valeur."}]
   };
 
   L[12].podcast = [
