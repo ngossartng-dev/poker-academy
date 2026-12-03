@@ -59,45 +59,17 @@
       }
       return '<figure class="lx-card">' + (f.title ? '<div class="lx-ft">' + f.title + ' <em>' + String((n / 1326 * 100).toFixed(1)).replace('.', ',') + ' %</em></div>' : '') + '<div class="lx-grid">' + g + '</div>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
     }
-    if (t === 'seats') return seatFig(f);
-    return '';
-  }
-  function cardsTxt(hd) { return hd.replace('T', '10'); }
-  /* ---------- Nouveau format de leçon (v2) : une idée par bloc, une phrase clé, un schéma, un encadré ---------- */
-  var COLS = { rouge: ['#c62828', '#fff'], vert: ['#63e083', '#06280f'], bleu: ['#a9d2f7', '#0a2340'], gris: ['#3a3a42', '#d4d4da'], or: ['#ffd23f', '#1a1400'], cyan: ['#22c3e6', '#03222b'], orange: ['#ff8f3a', '#2a1200'] };
-  function rs(x) { return String(x).replace(/([AKQJT2-9]|10)?([♥♦])/g, '<span style="color:#e5383b;font-weight:800">$1$2</span>'); }
-  function secV2(s, lx, id, num) {
-    return rs('<section class="lx-sec" id="' + id + '"><div class="lx-h"><b>' + num + '</b><h3>' + s.h + '</h3></div>' +
-      (s.lead ? '<div class="lx-lead">' + lx(s.lead) + '</div>' : '') +
-      (s.p || []).map(function (x, i) { return '<p>' + lx(x) + '</p>' + (s.figs && s.figs[i] ? seatFig(s.figs[i]) : ''); }).join('') +
-      (s.fig || []).map(figHtml).join('') +
-      (s.after || []).map(function (x) { return '<p>' + lx(x) + '</p>'; }).join('') +
-      (s.warn ? '<div class="lx-box lx-warn"><span>Erreur classique</span><div>' + lx(s.warn) + '</div></div>' : '') +
-      (s.retain ? '<div class="lx-box"><span>À retenir</span><div>' + lx(s.retain) + '</div></div>' : '') + '</section>');
-  }
-  function col(c) { return COLS[c] || [c, '#111']; }
-  function figHtml(f) {
-    var t = f.t, h = '';
-    if (t === 'img') return '<figure class="lx-fig"><a href="' + f.src + '" target="_blank" rel="noopener"><img src="' + f.src + '" alt="' + (f.alt || '') + '" loading="lazy"></a>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
-    if (t === 'chips') return '<div class="lx-chips' + (f.light ? ' light' : '') + '">' + f.items.map(function (x) { var c = col(x.c); return '<div><i style="background:' + c[0] + (x.line ? ';height:6px;border-radius:3px;width:34px' : '') + '"></i><span>' + x.t + '</span>' + (x.v ? '<em>' + x.v + '</em>' : '') + '</div>'; }).join('') + '</div>';
-    if (t === 'bars') {
-      var mx = f.max || 100;
-      h = f.title ? '<div class="lx-ft">' + f.title + '</div>' : '';
-      h += f.rows.map(function (r) { var c = col(r.c || 'or'); return '<div class="lx-bar"><div class="lx-bl"><b>' + r.l + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + '</div><div class="lx-bt"><i style="width:' + Math.max(2, Math.min(100, r.v / mx * 100)).toFixed(1) + '%;background:' + c[0] + '"></i></div><div class="lx-bv">' + String(r.v).replace('.', ',') + (f.unit === undefined ? ' %' : f.unit) + '</div></div>'; }).join('');
-      return '<figure class="lx-card">' + h + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
-    }
-    if (t === 'cards') return '<div class="lx-cards' + (f.cols === 1 ? ' one' : '') + '">' + f.items.map(function (x) { var c = col(x.c || 'or'); return '<div class="lx-cd" style="border-top-color:' + c[0] + '">' + (x.k ? '<small>' + x.k + '</small>' : '') + '<b>' + x.t + '</b>' + (x.tag ? '<span class="lx-tag" style="background:' + c[0] + ';color:' + c[1] + '">' + x.tag + '</span>' : '') + (x.p ? '<p>' + x.p + '</p>' : '') + '</div>'; }).join('') + '</div>';
-    if (t === 'steps') return '<div class="lx-steps">' + f.items.map(function (x, i) { return '<div><b>' + (i + 1) + '</b><span>' + x + '</span></div>'; }).join('<i>›</i>') + '</div>';
-    if (t === 'ex') return '<div class="lx-ex">' + (f.title ? '<div class="lx-ft">' + f.title + '</div>' : '') + f.rows.map(function (r, i) { var c = col(r.c || 'or'); return '<div class="lx-exr"><div class="lx-exh"><small>Exemple ' + (i + 1) + '</small><b>' + r.sit + '</b>' + (r.hand ? '<span class="lx-hand">' + cardsTxt(r.hand) + '</span>' : '') + '</div><ol>' + r.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><div class="lx-ans"><span class="lx-tag" style="background:' + c[0] + ';color:' + c[1] + '">' + r.ans + '</span>' + (r.why ? '<small>' + r.why + '</small>' : '') + '</div></div>'; }).join('') + '</div>';
-    if (t === 'grid') {
-      var set = {}; window.PA.expand(f.hands).forEach(function (x) { set[x] = 1; });
-      var R = 'AKQJT98765432', c = col(f.c || 'cyan'), n = 0, g = '';
-      for (var i = 0; i < 13; i++) for (var j = 0; j < 13; j++) {
-        var hd = i === j ? R[i] + R[j] : (i < j ? R[i] + R[j] + 's' : R[j] + R[i] + 'o'), on = set[hd];
-        if (on) n += i === j ? 6 : (i < j ? 4 : 12);
-        g += '<i style="' + (on ? 'background:' + c[0] + ';color:' + c[1] : '') + '">' + hd.slice(0, 2).replace(/T/g, '10') + (hd.length > 2 ? '<sub>' + hd[2] + '</sub>' : '') + '</i>';
+    if (t === 'bvb') {
+      var B = window.PA_BVB; if (!B) return '';
+      var node = f.node || 'sb', band = f.band || 'deep', str = node === 'sb' ? B.sb[band] : B.bb[band][node];
+      var LB = { sb: { F: ['gris', 'Se coucher'], L: ['vert', 'Compléter'], R: ['orange', 'Relancer 3 BB'], A: ['cyan', 'Tapis'] }, limp: { C: ['vert', 'Checker'], R: ['orange', 'Relancer'], A: ['cyan', 'Tapis'] }, raise: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'], R: ['orange', '3-bet'], A: ['cyan', 'Tapis'] }, shove: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'] } }[node];
+      var R2 = 'AKQJT98765432', pc = (B.pct[band] || {})[node] || {}, g2 = '';
+      for (var a = 0; a < 13; a++) for (var b2 = 0; b2 < 13; b2++) {
+        var hd2 = a === b2 ? R2[a] + R2[b2] : (a < b2 ? R2[a] + R2[b2] + 's' : R2[b2] + R2[a] + 'o'), k = str.charAt(B.hands.indexOf(hd2)), cc = col((LB[k] || ['gris'])[0]);
+        g2 += '<i style="background:' + cc[0] + ';color:' + cc[1] + '">' + hd2.slice(0, 2).replace(/T/g, '10') + (hd2.length > 2 ? '<sub>' + hd2[2] + '</sub>' : '') + '</i>';
       }
-      return '<figure class="lx-card">' + (f.title ? '<div class="lx-ft">' + f.title + ' <em>' + String((n / 1326 * 100).toFixed(1)).replace('.', ',') + ' %</em></div>' : '') + '<div class="lx-grid">' + g + '</div>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
+      var lg = Object.keys(LB).filter(function (k) { return pc[k] !== undefined && (pc[k] > 0 || k === 'F'); }).map(function (k) { var cc = col(LB[k][0]); return '<div><i style="background:' + cc[0] + '"></i><span>' + LB[k][1] + '</span><em>' + String(pc[k]).replace('.', ',') + ' %</em></div>'; }).join('');
+      return '<figure class="lx-card">' + (f.title ? '<div class="lx-ft">' + f.title + '</div>' : '') + '<div class="lx-grid">' + g2 + '</div><div class="lx-chips">' + lg + '</div>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
     }
     if (t === 'seats') return seatFig(f);
     return '';
