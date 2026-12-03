@@ -979,6 +979,27 @@
     });
   }
 
+  /* Message du coach pour une ouverture (personne n'a encore relancé) : la main est-elle dans ta range à cette place ? */
+  var OPOS = { UTG: 'sous le pistolet (UTG)', 'UTG+1': 'en UTG+1', MP: 'en MP', LJ: 'au lojack (ligne LJ)', HJ: 'au hijack (ligne HJ)', CO: 'au cut-off', BTN: 'au bouton', SB: 'en petite blinde' };
+  function openMsg(r) {
+    var s = r.q.sit, g = r.given, a = r.q.answer, h = '<b>' + r.q.hand + '</b>';
+    var where = (OPOS[s.pos] || 'à ta place') + (s.bb === 30 ? ' entre 20 et 40 BB' : (s.bb < 20 ? ' à ' + Math.round(s.bb) + ' BB' : ''));
+    var inR = function (x) { return x === 'raise' || x === 'allin'; };
+    var ko = r.j.kind === 'style' ? '⚠️ ' : '❌ ';
+    if (r.j.ok) {
+      if (g === 'fold') return '✅ Bon fold : ' + h + ' n’est pas dans ta range ' + where + '.';
+      if (g === 'allin') return '✅ Bon tapis : ' + h + ' est dans ta range de tapis ' + where + '.';
+      return '✅ Bonne ouverture : ' + h + ' est dans ta range ' + where + '.';
+    }
+    if (g === 'limp') return ko + 'Pas de limp : ' + (inR(a) ? h + ' est dans ta range ' + where + (a === 'allin' ? ', on fait tapis.' : ', on ouvre en relançant.') : h + ' n’est pas dans ta range ' + where + ', on se couche.');
+    if (inR(g) && a === 'fold') return ko + 'Ouverture en trop : ' + h + ' n’est pas dans ta range ' + where + '.';
+    if (g === 'fold' && a === 'allin') return ko + 'Tu aurais dû faire tapis : ' + h + ' est dans ta range de tapis ' + where + '.';
+    if (g === 'fold' && inR(a)) return ko + 'Tu aurais dû ouvrir : ' + h + ' est dans ta range ' + where + '.';
+    if (g === 'raise' && a === 'allin') return ko + 'Bonne main, mauvaise taille : avec ' + h + ' ' + where + ', ta range dit tapis direct.';
+    if (g === 'allin' && a === 'raise') return ko + 'Bonne main, mauvaise taille : avec ' + h + ' ' + where + ', ta range dit relance normale, pas tapis.';
+    return ko + 'Ici ta range joue « ' + U().actName(a, s) + ' » avec ' + h + ' ' + where + '.';
+  }
+
   /* ---------- Actions du héros ---------- */
   function heroAct(type, amt) {
     var H = G.hand; if (!H || H.toAct !== 0 || H.done) return;
@@ -990,7 +1011,7 @@
         var ph = H.phase || 'Début et milieu'; G.stats.phase[ph] = G.stats.phase[ph] || { n: 0, ok: 0 }; G.stats.phase[ph].n++; if (r.j.ok) G.stats.phase[ph].ok++;
         var pl = PA.player(); PA.updateNotion(pl, PA.notionOf(r.q.sit), 1350, r.j.ok ? 1 : (r.j.kind === 'style' ? 0.5 : 0)); if (!r.j.ok) PA.srsMiss(pl, PA.sitKey(r.q.sit) + '#' + r.q.hand, { sit: r.q.sit, hand: r.q.hand }); PA.save();
         if (!r.j.ok) G.stats.notes.push({ hand: G.handNo, code: r.q.hand, cards: H.hole[0].slice(), sit: r.q.sit, given: r.given, answer: r.q.answer, kind: r.j.kind, note: r.j.note || '', profs: r.j.profiles || null, lvl: H.L.sb + '/' + H.L.bb, bb: Math.round((G.players[0].stack + H.bets[0]) / H.L.bb) });
-        if (G.opts.coach) G.coachMsg = (r.q.sit.bubble ? '🫧 <b>Bulle, ' + PA.BUBBLE_NAME[r.q.sit.bubble] + '</b> : ' : '') + (r.j.ok ? 'Bonne décision préflop.' : (r.j.kind === 'style' ? 'Écart de style : ton profil jouerait plutôt' : 'Erreur : ici ton profil joue') + ' « ' + U().actName(r.q.answer, r.q.sit) + ' ».' + (r.j.note ? ' ' + r.j.note : '') + bbWhy(r.q.sit));
+        if (G.opts.coach) G.coachMsg = (r.q.sit.bubble ? '🫧 <b>Bulle, ' + PA.BUBBLE_NAME[r.q.sit.bubble] + '</b> : ' : '') + (r.q.sit.type === 'open' ? openMsg(r) : (r.j.ok ? 'Bonne décision préflop.' : (r.j.kind === 'style' ? 'Écart de style : ton profil jouerait plutôt' : 'Erreur : ici ton profil joue') + ' « ' + U().actName(r.q.answer, r.q.sit) + ' ».')) + (!r.j.ok && r.j.note ? ' ' + r.j.note : '') + bbWhy(r.q.sit);
       } else if (G.opts.coach) G.coachMsg = null;
     } else {
       var tc = toCall(0), pot = potTotal(), opp0 = Math.max(1, activeCount() - 1), eq = equity(H.hole[0], H.board, opp0, 400), need = tc > 0 ? tc / (pot + tc) : 0;
