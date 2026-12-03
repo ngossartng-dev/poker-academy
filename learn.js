@@ -21,6 +21,7 @@
         }).join('') + '</div>';
       }).join('') + '<div class="card stack"><h3>Annexes · à garder sous la main</h3>' +
       '<a class="row" href="#memo" style="justify-content:space-between;text-decoration:none;color:#fff;padding:8px 0;border-bottom:1px solid var(--line)"><span>Fiche mémo</span><span class="chip">1 page</span></a>' +
+      (embed() ? '' : '<a class="row" href="fiches/Fiche-ouvertures-et-tailles-de-mise.pdf" target="_blank" rel="noopener" style="justify-content:space-between;text-decoration:none;color:#fff;padding:8px 0;border-bottom:1px solid var(--line)"><span>Fiche ouvertures et tailles de mise</span><span class="chip">PDF · 2 p.</span></a>' + '<a class="row" href="fiches/Fiche-defense-et-reponse-au-3-bet.pdf" target="_blank" rel="noopener" style="justify-content:space-between;text-decoration:none;color:#fff;padding:8px 0;border-bottom:1px solid var(--line)"><span>Fiche défense et réponse au 3-bet</span><span class="chip">PDF · 4 p.</span></a>') +
       '<a class="row" href="#lexique" style="justify-content:space-between;text-decoration:none;color:#fff;padding:8px 0"><span>Lexique</span><span class="chip">' + (window.PA_LEX ? window.PA_LEX.TERMS.length : '') + ' termes</span></a></div>' + (embed() ? '<p class="muted small">Le PDF n’est pas inclus dans cette version de test en ligne : il est dans l’appli installée.</p>' : '') + '</div>';
     return ui.shell('apprendre', body);
   }

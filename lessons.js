@@ -2007,7 +2007,7 @@
     ['J', 'Et quand c’est moi qu’on squeeze ?'],
     ['Y', 'Tu as ouvert, un joueur a payé, et quelqu’un squeeze derrière. Tu es hors de position, avec le payeur qui peut encore se réveiller. Continue plus serré que face à un simple trois-bet : dames et mieux, as-roi, quelques mains fortes. Neuf-neuf ou roi-dame assortis, qui payaient un trois-bet simple, deviennent souvent des abandons.'],
     ['J', 'Et au club, avec nos tapis plus courts ?'],
-    ['Y', 'Entre vingt et trente blindes, le squeeze devient un tapis. C’est l’un des coups les plus rentables du tapis court. Exemple : ouverture à deux, un payeur, tu as vingt-cinq blindes avec as-dix assortis. Au milieu : deux, plus deux, plus les blindes et l’ante, six blindes et demie. Les deux joueurs doivent avoir une vraie main pour payer ton tapis. Tu ramasses très souvent sans combat.'],
+    ['Y', 'Sous quarante blindes, le squeeze devient un tapis. C’est l’un des coups les plus rentables du tapis court. Exemple : ouverture à deux, un payeur, tu as vingt-cinq blindes avec as-dix assortis. Au milieu : deux, plus deux, plus les blindes et l’ante, six blindes et demie. Les deux joueurs doivent avoir une vraie main pour payer ton tapis. Tu ramasses très souvent sans combat.'],
     ['J', 'Le quiz ?'],
     ['Y', 'Première question. Ouverture à deux blindes, un payeur, tu es au bouton. Taille de squeeze ?'],
     ['P', 5],
@@ -4060,7 +4060,7 @@
     ['J', 'Justement, le bon client ?'],
     ['Y', 'Un ouvreur voleur, qui ouvre large en fin de table et se couche souvent. Et un payeur serré-passif, qui paie ses petites paires et lâche sous la pression. Le mauvais client, c’est la calling station : contre elle, squeeze seulement pour la valeur, et deux blindes plus gros.'],
     ['J', 'Et avec un tapis plus court ?'],
-    ['Y', 'À cent ou quarante blindes, la même taille : quatre fois l’ouverture plus une par payeur. Mais à quarante, c’est déjà un quart de ton tapis : avec ton bluff, tu te couches si on te fait tapis. Entre vingt et trente blindes, tapis direct, avec neuf-neuf et mieux, as-valet assortis, as-dame, roi-dame assortis.'],
+    ['Y', 'À cent ou quarante blindes, la même taille : quatre fois l’ouverture plus une par payeur. Mais à quarante, c’est déjà un quart de ton tapis : avec ton bluff, tu te couches si on te fait tapis. Sous quarante blindes, tapis direct, avec neuf-neuf et mieux, as-valet assortis, as-dame, roi-dame assortis.'],
     ['J', 'Et si c’est moi qui ai payé, et qu’on squeeze derrière ?'],
     ['Y', 'Ta range est plafonnée : tu te couches presque toujours. Tu continues avec dames et mieux, as-roi. Et la leçon : si les blindes squeezent souvent, ne paie pas avec des mains fragiles. Sur-relance ou couche-toi.'],
     ['J', 'Et après le flop ?'],
@@ -4075,7 +4075,7 @@
     ['Y', 'Parfait. Troisième question. Tu as payé au bouton avec six-six, la grosse blinde squeeze. Tu…'],
     ['P', 5],
     ['J', 'Je me couche.'],
-    ['Y', 'Exact. On résume. Six blindes et demie d’argent mort, un payeur plafonné, un ouvreur coincé. Le bluff de la grosse blinde gagne dès soixante et un pour cent d’abandons. Taille : quatre fois l’ouverture plus une par payeur, tapis entre vingt et trente blindes. Valeur et as assortis, jamais les dépareillées moyennes. Et payé puis squeezé, tu te couches. À bientôt !']
+    ['Y', 'Exact. On résume. Six blindes et demie d’argent mort, un payeur plafonné, un ouvreur coincé. Le bluff de la grosse blinde gagne dès soixante et un pour cent d’abandons. Taille : quatre fois l’ouverture plus une par payeur, tapis sous quarante blindes. Valeur et as assortis, jamais les dépareillées moyennes. Et payé puis squeezé, tu te couches. À bientôt !']
   ];
 
   L[15].podcast = [
@@ -4088,7 +4088,7 @@
     ['J', 'Les petites paires, elles touchent souvent ?'],
     ['Y', 'Une fois sur huit environ. Les sept autres fois, tu lâches. Donc il faut gagner gros la fois où tu touches : au moins quinze fois la mise dans les tapis. Si tu paies deux blindes, il faut trente blindes chez toi et chez lui.'],
     ['J', 'Et les cold calls à éviter ?'],
-    ['Y', 'En petite blinde : hors de position, et la grosse blinde peut squeezer. Là, on sur-relance ou on se couche. En milieu de table face à U T G avec as-valet ou roi-dame : dominé, avec des joueurs qui parlent après toi. Et entre vingt et trente blindes : payer deux blindes, c’est dix pour cent de ton tapis pour une main qui ne pourra pas continuer.'],
+    ['Y', 'En petite blinde : hors de position, et la grosse blinde peut squeezer. Là, on sur-relance ou on se couche. En milieu de table face à U T G avec as-valet ou roi-dame : dominé, avec des joueurs qui parlent après toi. Et sous quarante blindes, pas de cold call : à vingt blindes, payer deux blindes, c’est déjà dix pour cent de ton tapis, pour une main qui ne pourra pas continuer.'],
     ['J', 'Passons au quatre-bet. On me quatre-bet, je fais quoi ?'],
     ['Y', 'D’abord, la cote. Tu as relancé à sept et demie, il quatre-bet à dix-huit. Payer coûte dix et demie pour un pot de vingt-huit : environ vingt-sept pour cent. Pas cher, mais tu joueras un gros pot, souvent hors de position.'],
     ['J', 'Et avec quelles mains je continue ?'],
