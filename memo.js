@@ -7,20 +7,20 @@
   }
   // les tailles du club après le flop (chapitres 20, 25 et 28) : servent ici et dans le rappel de Ma range
   var CLUB_SZ = {
-    flop: [['C-bet sur board sec, pairé ou d’une couleur', '25 à 33 %'], ['Tirage, bluff ou semi-bluff', '25 à 35 %'], ['Main forte sur board à tirages', '66 à 75 %'], ['Très grosse main sur board sec', '25 à 33 %, puis plus gros'], ['Donk bet (board bas et connecté)', '50 %'], ['À 3 joueurs ou plus', '50 à 66 %'], ['Check-raise', '× 2,2 à 2,5 (sec) · × 3 à 4 (tirages)']],
-    turn: [['Deuxième mise, la carte t’aide', '50 à 75 %'], ['Valeur sur board à tirages', '66 à 75 % (ou le pot à 40 BB)'], ['Tirage avec beaucoup d’outs', '50 à 66 %'], ['Mise retardée (flop checké)', '50 %'], ['Main moyenne, ou la carte complète un tirage', 'check']],
-    river: [['Valeur forte', '66 à 75 %'], ['Valeur fine', '25 à 40 %'], ['Mise de blocage (main moyenne, hors position)', '20 à 33 %'], ['Bluff', 'même taille que la valeur'], ['Bluff-catcher, ou rien', 'check']]
+    flop: [['C-bet sur board sec, pairé ou d’une couleur', '25 à 33 %'], ['Tirage, bluff ou semi-bluff (choix du club)', '25 à 35 %'], ['Main forte sur board à tirages', '66 à 75 %'], ['Très grosse main sur board sec', '25 à 33 %, puis plus gros'], ['Donk bet (board bas et connecté)', '50 %'], ['À 3 joueurs ou plus', '50 à 66 %'], ['Check-raise', '× 2,2 à 2,5 (sec) · × 3 à 4 (tirages)'], ['Tapis de 30 BB : aller à tapis', '3 mises de 60 % ou 2 de 115 %'], ['Tapis de 20 BB : aller à tapis', '3 mises de 50 % ou 2 de 85 %']],
+    turn: [['Deuxième mise, la carte t’aide', '50 à 75 %'], ['Valeur sur board à tirages', '66 à 75 % (ou le pot à 40 BB)'], ['Tirage avec beaucoup d’outs', '50 à 66 %'], ['Mise retardée (flop checké)', '50 %'], ['Main moyenne, ou la carte complète un tirage', 'check'], ['Surmise (carte blanche, avantage des nuts)', '120 à 150 %']],
+    river: [['Valeur forte', '66 à 75 %'], ['Valeur fine', '25 à 40 %'], ['Mise de blocage (main moyenne, hors position)', '20 à 33 %'], ['Très grosse main, board effrayant', 'jusqu’à la surmise'], ['Bluff', 'même taille que la valeur'], ['Bluff-catcher, ou rien', 'check']]
   };
   function clubSizes() { return CLUB_SZ; }
   function body() {
     var sizes = tbl(['Coup', 'Taille'], [
       ['Ouverture (club)', '2 BB · petite blinde 3 BB'],
       ['Isolement d’un limper', '3 BB du hijack, du cut-off ou du bouton (en position), 4 BB des blindes (hors position), +1 BB par limper'],
-      ['3-bet', '3 × l’ouverture en position (cut-off ou bouton face à une ouverture plus tôt), 4 × hors position (petite ou grosse blinde)'],
+      ['3-bet', '3 × l’ouverture en position (cut-off ou bouton face à une ouverture plus tôt), 4 × hors position (petite ou grosse blinde) ; face à 2 BB : 6 à 6,5 BB en position, 8 BB hors position'],
       ['Squeeze', '4 × l’ouverture + 1 BB par payeur (+1 à 2 BB des blindes)'],
       ['4-bet (100 BB)', '2,2 × le 3-bet si tu parles après lui au flop, 2,5 × si tu parles avant (ex. : tu as ouvert au cut-off, le bouton 3-bet → 2,5 ×)'],
       ['5-bet (100 BB)', 'tapis'],
-      ['20 à 30 BB', '3-bet, squeeze et isolement à tapis'],
+      ['Moins de 40 BB', '3-bet, squeeze et isolement à tapis ; depuis les blindes, pas de call (règle du club)'],
       ['40 BB', 'le 4-bet est un tapis'],
       ['Check-raise', '2,2 à 2,5 × la mise sur board sec, 3 à 4 × sur board à tirages']
     ]);
@@ -62,7 +62,7 @@
       '<section><h2>Les seuils</h2>' + seuils + '</section>' +
       '<section><h2>Défense minimale et bluff</h2>' + mdf + '<div class="small muted">Défense = pot ÷ (pot + mise) · bluff = mise ÷ (pot + mise)</div></section>' +
       '<section><h2>Les outs</h2>' + outs + '<div class="small muted">Règle du 4 au flop (avec deux cartes à venir), du 2 à la turn.</div></section>' +
-      '<section class="wide"><h2>Après le flop : les tailles du club</h2><div class="memo-grid">' + ['flop', 'turn', 'river'].map(function (k) { return '<div><b>' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</b>' + tbl(['Coup', '% du pot'], CLUB_SZ[k]) + '</div>'; }).join('') + '</div><div class="small muted">Turn et river : repères à valider par Lionel. Détails et exemples : chapitres 20, 25 et 28.</div></section>' +
+      '<section class="wide"><h2>Après le flop : les tailles du club</h2><div class="memo-grid">' + ['flop', 'turn', 'river'].map(function (k) { return '<div><b>' + { flop: 'Flop', turn: 'Turn', river: 'River' }[k] + '</b>' + tbl(['Coup', '% du pot'], CLUB_SZ[k]) + '</div>'; }).join('') + '</div><div class="small muted">Turn et river : repères à valider par Lionel. Tirages petits : choix du club, contre des joueurs qui ne lisent pas les tailles (contre un joueur attentif, même taille que la valeur). Détails et exemples : chapitres 20, 25, 28 et 35.</div></section>' +
       '<section class="wide"><h2>Après le flop</h2>' + post + '</section></div>';
   }
 
