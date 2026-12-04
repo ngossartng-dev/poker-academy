@@ -20,8 +20,10 @@
       ['Squeeze', '4 × l’ouverture + 1 BB par payeur (+1 à 2 BB des blindes)'],
       ['4-bet (100 BB)', '2,2 × le 3-bet si tu parles après lui au flop, 2,5 × si tu parles avant (ex. : tu as ouvert au cut-off, le bouton 3-bet → 2,5 ×)'],
       ['5-bet (100 BB)', 'tapis'],
-      ['Moins de 40 BB', '3-bet, squeeze et isolement à tapis ; depuis les blindes, pas de call (règle du club)'],
+      ['Moins de 40 BB', '3-bet, squeeze et isolement à tapis ; pas de call, ni depuis les blindes ni en cold call (règle du club)'],
       ['40 BB', 'le 4-bet est un tapis'],
+      ['15 à 20 BB', 'ouvrir à 2 BB les mains qui supportent une relance, tapis direct avec les autres'],
+      ['Moins de 15 BB', 'tapis ou rien (au bouton à 11 BB et moins : range de Lionel)'],
       ['Check-raise', '2,2 à 2,5 × la mise sur board sec, 3 à 4 × sur board à tirages']
     ]);
     var seuils = tbl(['Situation', 'Il faut'], [

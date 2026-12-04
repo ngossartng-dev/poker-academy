@@ -123,6 +123,8 @@
   })();
   // la base du profil Perso : la range du club, sauf pour un profil Perso créé avant (il reste sur TAG tant qu'on ne le refait pas)
   function persoBase() { var p = player(); if (!p) return 'club'; if (p.persoBase) return p.persoBase === 'club' ? 'club' : 'tag'; return (p.perso && Object.keys(p.perso).length) || p.persoFrom ? 'tag' : 'club'; }
+  // règle du club : sous 40 BB, pas de call ni de petit 3-bet (blindes, cold call, squeeze, isolement) : tapis ou se coucher
+  function isClub(id) { return id === 'club' || (id === 'perso' && persoBase() === 'club'); }
   function prof(id) { return D.profiles[id === 'perso' ? persoBase() : id]; }
   function depthKey(bb) { return bb > 40 ? 'deep' : (bb >= 20 ? 'mid' : 'push'); }
   function nearestPush(bb) { var best = 15; PUSH_DEPTHS.forEach(function (d) { if (Math.abs(d - bb) < Math.abs(best - bb)) best = d; }); return best; }
@@ -239,7 +241,7 @@
   function isoChart(profileId, s, out) {
     var b = baseProfile(profileId), g = isoGroup(s.pos), t = (ISO[b] || ISO.tag)[g] || ISO.tag.CO;
     if (s.pos === 'BB') HANDS.forEach(function (h) { out[h] = 'call'; }); // en grosse blinde, on checke gratuitement
-    if (s.bb <= 20) {
+    if (s.bb <= (isClub(profileId) ? 40 : 20)) {
       var sh = toSet(expand(ISO_SHOVE[g] || ISO_SHOVE.CO));
       if (b === 'nit') sh = keepTop(Object.keys(sh), 0.75); else if (b === 'lag') expand(g === 'BTN' ? '33,A6s,A7o,KTs,QTs' : 'A8o,KJo,QJs').forEach(function (h) { sh[h] = true; });
       HANDS.forEach(function (h) { if (sh[h]) out[h] = 'allin'; });
@@ -251,7 +253,7 @@
   }
   function sqzChart(profileId, s, out) {
     var b = baseProfile(profileId), t = (SQZ[b] || SQZ.tag)[sqzGroup(s.pos)] || SQZ.tag.CO;
-    if (s.bb <= 30) { expand(SQZ_SHOVE[b] || SQZ_SHOVE.tag).forEach(function (h) { out[h] = 'allin'; }); return out; }
+    if (s.bb <= (isClub(profileId) ? 40 : 30)) { expand(SQZ_SHOVE[b] || SQZ_SHOVE.tag).forEach(function (h) { out[h] = 'allin'; }); return out; }
     expand(t[1]).forEach(function (h) { out[h] = 'call'; });
     expand(t[0]).forEach(function (h) { out[h] = 'raise'; });
     return out;
@@ -344,8 +346,16 @@
           var rset = toSet(rl); raiseL = rl;
           callL = src.call.concat(src.raise).filter(function (h) { return !rset[h]; }).sort(byDef); callL = callL.slice(0, Math.round(src.call.length * (bp === 'lag' ? 0.8 : 0.7)));
         }
+        if (isClub(profileId) && dk !== 'deep') {
+          // règle du club sous 40 BB : tapis (resteal) ou se coucher, jamais de call ; la range de tapis dépend de l'ouvreur
+          // (20 à 40 BB : la ligne de l'ouvreur dans le tableau des 3-bets à tapis ; moins de 20 BB : le resteal du chapitre 36)
+          callL = [];
+          var ok3 = ['UTG', 'UTG+1', 'MP', 'LJ'].indexOf(s.opener) >= 0 ? 'MP' : s.opener;
+          if (dk === 'push') raiseL = expand(RESTEAL[restealGroup(s.opener)] || RESTEAL.CO);
+          else if (P.mid3b[ok3] && P.mid3b[ok3].length) raiseL = P.mid3b[ok3];
+        }
         callL.forEach(function (h) { out[h] = 'call'; });
-        raiseL.forEach(function (h) { out[h] = (dk === 'push' && s.pos === 'BB') || (dk === 'mid' && s.bb <= 30) ? 'allin' : 'raise'; }); // 20-30 BB : 3-bet à tapis ; 31-40 BB : 3-bet normal (chapitre 15)
+        raiseL.forEach(function (h) { out[h] = (dk === 'push' && (s.pos === 'BB' || isClub(profileId))) || (dk === 'mid' && (s.bb <= 30 || isClub(profileId))) ? 'allin' : 'raise'; }); // 20-30 BB : 3-bet à tapis ; 31-40 BB : 3-bet normal (chapitre 15)
       }
     } else if (s.type === 'vs3bet') {
       var v = s.scen === 'bvb' ? (P.vs3bet.bvb || bvbChart(profileId, P)) : P.vs3bet[s.scen || 'ip'];
@@ -530,8 +540,8 @@
         if (dk === 'mid' && answer === 'raise') return { kind: 'style', note: 'Vers 20-25 BB, le tapis direct se défend parfois, mais le livre recommande la relance minimum puis tapis ou fold.' };
       }
       if (given === 'raise' && dk === 'push' && answer === 'allin') {
-        if (bb >= 12) return { kind: 'style', note: 'À ' + bb + ' BB, la relance minimum avec projet de tapis sur sur-relance est jouable ; l’équilibre pousse directement.' };
-        return { kind: 'error', note: 'Sous 12 BB, une relance qui n’est pas tapis t’engage déjà fortement : pousse directement pour garder toute ta fold equity.' };
+        if (bb >= 15) return { kind: 'style', note: 'À ' + bb + ' BB, la relance à 2 BB avec projet de tapis sur sur-relance est jouable ; l’équilibre pousse directement.' };
+        return { kind: 'error', note: 'Sous 15 BB, c’est tapis ou rien : une relance qui n’est pas tapis t’engage déjà fortement, pousse directement pour garder toute ta fold equity.' };
       }
     }
     if (s.type === 'def') {
@@ -569,8 +579,12 @@
   function judge(profileId, q, given) {
     if (given === q.answer) return { ok: true };
     if (q.sit.bvb) return bvbJudge(q, given);
-    // 16 à 19 BB : ouvrir petit puis tapis ou fold est aussi le plan du cours (chapitre 36)
-    if (q.sit.type === 'open' && q.sit.bb >= 16 && q.sit.bb < 20 && q.answer === 'allin' && given === 'raise') return { ok: true, note: 'Entre 16 et 20 BB, ouvrir petit puis tapis ou fold est aussi une bonne ligne (chapitre 36).' };
+    // 15 à 19 BB : ouvrir à 2 BB puis tapis ou fold est aussi le plan du cours (chapitre 36) ; sous 15 BB, tapis ou rien
+    if (q.sit.type === 'open' && q.sit.bb >= 15 && q.sit.bb < 20 && q.answer === 'allin' && given === 'raise') return { ok: true, note: 'Entre 15 et 20 BB, ouvrir à 2 BB puis tapis ou fold est aussi une bonne ligne (chapitre 36).' };
+    // règle du club sous 40 BB : ni call ni petite relance (blindes, cold call, squeeze, isolement)
+    var ct = q.sit.type;
+    if (isClub(profileId) && q.sit.bb < 40 && (ct === 'def' || ct === 'squeeze' || (ct === 'iso' && q.sit.pos !== 'BB')) && (given === 'call' || given === 'raise'))
+      return { ok: false, kind: 'error', note: 'Règle du club : sous 40 BB, pas de call ni de petite relance' + (ct === 'def' ? ' (blindes comme cold call)' : '') + ' : tapis ou se coucher.' };
     var others = BASE_PROFILES.map(function (id) { return { id: id, a: actionFor(id, q.sit, q.hand) }; });
     var same = others.filter(function (o) { return o.a === given; });
     if (same.length) return { ok: false, kind: 'style', profiles: same.map(function (o) { return o.id; }) };
@@ -598,12 +612,12 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 5, 6: 4, 7: 5, 8: 5, 9: 3, 10: 3, 11: 4, 12: 4, 13: 3, 14: 4, 15: 4, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 2, 34: 3, 35: 6, 36: 3, 37: 4, 39: 4, 40: 3, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
+  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 6, 6: 4, 7: 5, 8: 7, 9: 4, 10: 3, 11: 4, 12: 5, 13: 3, 14: 4, 15: 4, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 7, 36: 4, 37: 5, 39: 4, 40: 3, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,
     combos: combos, pct: pct, load: load, save: save, player: player, newPlayer: newPlayer, wipeAll: wipeAll, wipeTraining: wipeTraining,
-    chart: chart, actionFor: actionFor, firstOpenPos: firstOpenPos, validOpeners: validOpeners, shoveSituations: shoveSituations,
+    chart: chart, actionFor: actionFor, isClub: isClub, firstOpenPos: firstOpenPos, validOpeners: validOpeners, shoveSituations: shoveSituations,
     depthKey: depthKey, nearestPush: nearestPush, sitKey: sitKey, NOTIONS: NOTIONS, notionOf: notionOf, notionState: notionState,
     bubbleChart: bubbleChart, isoGroup: isoGroup, sqzGroup: sqzGroup, BUBBLE_NAME: BUBBLE_NAME, expand: expand, level: level, updateNotion: updateNotion, srsMiss: srsMiss, srsHit: srsHit, srsDue: srsDue, makeQuestion: makeQuestion,
     randomSituation: randomSituation, choicesFor: choicesFor, judge: judge, difficulty: difficulty, blindsFor: blindsFor, fmt: fmt, openBB: openBB, clubOpen: clubOpen, CLUB_STEP: CLUB_STEP, CLUB_MID_STEP: CLUB_MID_STEP, persoBase: persoBase, VS_PROF: VS_PROF, vsOn: vsOn, noVs: noVs,

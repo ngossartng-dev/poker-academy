@@ -8,8 +8,8 @@
       ['Je suis en fin de table et je veux voler les blindes', [6]],
       ['Tout le monde s’est couché jusqu’à moi, en petite blinde', [51, 6]],
       ['J’ai 20 à 40 BB', [35]],
-      ['J’ai 15 à 25 BB', [36]],
-      ['J’ai 15 BB ou moins : tapis ou rien', [37]],
+      ['J’ai 15 à 20 BB', [36]],
+      ['J’ai moins de 15 BB : tapis ou rien', [37]],
       ['Bouton, 11 BB ou moins : la range de Lionel', [37, 5]] ] },
     { t: 'Avant le flop : quelqu’un a ouvert avant moi', r: [
       ['Je suis en grosse blinde', [7, 51]],

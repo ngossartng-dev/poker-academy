@@ -1,4 +1,4 @@
-/* Poker Academy — le cours en leçons (50 chapitres, dans l’ordre de lecture conseillé) */
+/* Poker Academy — le cours en leçons (51 chapitres, dans l’ordre de lecture conseillé) */
 (function () {
   'use strict';
   var PARTS = [
@@ -42,8 +42,8 @@
     [32, 'III', 'Pots multiway', 0],
     [33, 'IV', 'Les phases d’un tournoi et le gros tapis', 0],
     [34, 'IV', 'Re-entry, recave et add-on', 0],
-    [35, 'IV', 'Tapis de 25 à 40 BB', 113],
-    [36, 'IV', 'Tapis de 15 à 25 BB', 117],
+    [35, 'IV', 'Tapis de 20 à 40 BB', 113],
+    [36, 'IV', 'Tapis de 15 à 20 BB', 117],
     [37, 'IV', 'Tables de push/fold', 123],
     [38, 'IV', 'L’ICM complet', 134],
     [39, 'IV', 'Jouer la bulle et les places payées', 0],
@@ -233,7 +233,7 @@
       { ask: 'Concrètement, une soirée au club, ça se passe comment pour mes jetons ?', h: 'Ton tapis au fil d’une soirée',
         lead: 'Tu commences profond, tu finis presque toujours en « tapis ou rien » : chaque partie du cours a son moment de la soirée.',
         fig: [{ t: 'bars', title: '20 000 jetons au départ, sans gagner ni perdre', unit: ' BB', max: 200, rows: [{ l: 'Début', s: '50/100', v: 200, c: 'vert' }, { l: 'Après 1 heure', s: 'environ ×2', v: 100, c: 'vert' }, { l: 'Milieu de soirée', v: 35, c: 'or' }, { l: 'Fin de soirée', v: 15, c: 'rouge' }] },
-          { t: 'cards', items: [{ c: 'vert', k: '40 BB et plus', t: 'Début de tournoi', p: 'Le jeu « profond » : ouvrir, voler, jouer après le flop (chapitres 5 à 32).' }, { c: 'or', k: '20 à 40 BB', t: 'Milieu de soirée', p: 'Beaucoup de joueurs sont là : le 3-bet devient un tapis (chapitre 35).' }, { c: 'rouge', k: 'Sous 25 BB', t: 'Fin de soirée', p: 'On joue surtout tapis ou rien (chapitres 36 et 37). Ces chapitres sont décisifs au club.' }] }],
+          { t: 'cards', items: [{ c: 'vert', k: '40 BB et plus', t: 'Début de tournoi', p: 'Le jeu « profond » : ouvrir, voler, jouer après le flop (chapitres 5 à 32).' }, { c: 'or', k: '20 à 40 BB', t: 'Milieu de soirée', p: 'Beaucoup de joueurs sont là : le 3-bet devient un tapis (chapitre 35).' }, { c: 'rouge', k: 'Sous 20 BB', t: 'Fin de soirée', p: 'On joue surtout tapis ou rien (chapitres 36 et 37). Ces chapitres sont décisifs au club.' }] }],
         p: ['Les blindes montent d’environ un tiers à chaque niveau. Si ton tapis ne bouge pas, il vaut deux fois moins de grosses blindes au bout de trois niveaux, soit une heure.'],
         after: ['À chaque pause, regarde le tapis moyen sur l’écran de l’horloge et compare-le au tien. Plus petit : il faut accélérer (voler plus). Plus gros : tu peux rester patient et mettre la pression.'],
         warn: 'Jouer au club comme en ligne, en attendant les grosses mains : au rythme du club, les blindes te rattrapent avant.' }
@@ -471,7 +471,7 @@
 
   L[35] = {
     v2: true, plan: true, minutes: 17, range: { type: 'open', pos: 'CO', bb: 30 },
-    key: ['Entre 25 et 40 BB, la sur-relance devient <b>le plus souvent un tapis</b>, et chaque ouverture pose la question : « suis-je prêt à mettre tout mon tapis avec cette main ? »', 'On ouvre <b>un cran plus serré</b> (la ligne de la place d’avant), on <b>resteal</b> à tapis contre les voleurs, et on paie un tapis avec un calcul, pas au feeling.'],
+    key: ['Entre 20 et 40 BB, la sur-relance devient <b>un tapis</b>, et chaque ouverture pose la question : « suis-je prêt à mettre tout mon tapis avec cette main ? »', 'On ouvre <b>un cran plus serré</b> (la ligne de la place d’avant), on <b>resteal</b> à tapis contre les voleurs, et on paie un tapis avec un calcul, pas au feeling.'],
     sections: [
       { ask: 'Pourquoi 40 BB est-elle une vraie frontière ?', h: 'Pourquoi 40 BB change tout : le rapport tapis-pot',
         lead: 'À 100 BB, il te reste 18 fois le pot au flop ; à 30 BB, à peine 5 fois. Deux mises, et tout ton tapis est au milieu.',
@@ -502,7 +502,7 @@
         fig: [{ t: 'cards', items: [
           { c: 'vert', k: 'M de 20 et plus', t: 'Zone verte', p: 'Jeu normal (50 BB et plus).' },
           { c: 'or', k: 'M de 10 à 20', t: 'Zone jaune', p: 'On vole davantage (25 à 50 BB). 30 BB = M de 12.' },
-          { c: 'orange', k: 'M de 6 à 10', t: 'Zone orange', p: 'Tapis ou se coucher (15 à 25 BB).' },
+          { c: 'orange', k: 'M de 6 à 10', t: 'Zone orange', p: 'Ouvrir à 2 BB ou tapis selon la main (15 à 25 BB), tapis ou rien sous 15 BB.' },
           { c: 'rouge', k: 'M de 5 et moins', t: 'Zone rouge', p: 'Tapis avec une large range dès que personne n’a ouvert.' }] }] },
       { ask: 'Et après le flop, avec 30 BB ?', h: 'Après le flop : s’engager ou lâcher',
         lead: 'Si ta main mérite une mise de valeur au flop, demande-toi tout de suite si elle est prête à aller au bout.',
@@ -522,26 +522,26 @@
         warn: 'Miser un tiers au flop avec une top paire à 30 BB, puis ne plus savoir quoi faire à la turn : il reste 26 BB pour un pot de 9,5 BB, et seul un tapis énorme passe encore.' }
     ],
     mistake: "Faire un petit 3-bet à 30 BB puis se coucher face au tapis : tu as perdu 20 % de ton tapis sans voir de flop.",
-    retain: ["À 25-40 BB, les ouvertures se resserrent un peu en début de table.","Le 3-bet devient un tapis (resteal) contre les voleurs.","M = tapis ÷ coût d’un tour ; zones verte, jaune, orange, rouge.","Payer un tapis : (montant à payer) ÷ (pot final) = l’équité nécessaire ; compare à ton équité contre sa range.","Resteal avec A-x assortis et figures : l’adversaire se couche souvent, et il te reste environ un tiers quand il paie."],
+    retain: ["De 20 à 40 BB, chaque place ouvre la ligne de la place d’avant.","Le 3-bet devient un tapis (resteal) contre les voleurs.","M = tapis ÷ coût d’un tour ; zones verte, jaune, orange, rouge.","Payer un tapis : (montant à payer) ÷ (pot final) = l’équité nécessaire ; compare à ton équité contre sa range.","Resteal avec A-x assortis et figures : l’adversaire se couche souvent, et il te reste environ un tiers quand il paie."],
     quiz: [{"q": "30 BB, pot simple de 5,5 BB, top paire meilleur kicker. Pour finir à tapis en trois mises, tu mises à chaque rue environ…", "o": ["un tiers du pot", "60 % du pot", "le pot", "deux fois le pot"], "a": 1, "why": "Trois mises d’environ 62 % du pot amènent 28 BB au milieu à la river."},{"q":"Avec la BB ante, un tapis de 25 BB donne un M de…","o":["5","10","25","62"],"a":1,"why":"25 ÷ 2,5 = 10."},{"q":"Zone orange (M de 6 à 10) : tu joues…","o":["normalement","tapis ou fold","en limpant","en payant"],"a":1,"why":"Le tapis devient la seule arme efficace."},{"q":"À 30 BB face à une ouverture du bouton, avec A5s, une bonne option est…","o":["le petit 3-bet","le tapis (resteal)","le limp","la paye systématique"],"a":1,"why":"A5s bloque les as et garde de l’équité."},{"q":"Pourquoi éviter le petit 3-bet à 30 BB ?","o":["Il est trop cher","Il te laisse sans bonne option face au tapis adverse","Il est interdit","Il fait peur"],"a":1,"why":"Tu engages une grosse part de ton tapis puis tu dois te coucher."},{"q":"Avec la BB ante, combien coûte un tour de table ?","o":["1,5 BB","2,5 BB","5 BB","10 BB"],"a":1,"why":"Petite blinde + grosse blinde + ante de grosse blinde."},{"q":"Tapis de 30 BB : M ?","o":["6","12","20","30"],"a":1,"why":"30 ÷ 2,5 = 12."},{"q":"Zone jaune (M de 10 à 20) : tu…","o":["joues normalement","voles davantage","joues tapis ou fold","attends"],"a":1,"why":"Zone verte : normal ; jaune : on vole ; orange : tapis ou fold."},{"q":"Range du club à 30 BB, au bouton : environ…","o":["17,6 %","28,2 %","35,1 %","43 %"],"a":2,"why":"Un cran plus serré qu’à 40 BB et plus (43 %)."},{"q":"30 BB, tu ouvres à 2 BB au cut-off, le bouton fait tapis 25 BB. Quelle équité te faut-il pour payer ?","o":["25 %","33 %","Environ 44 %","60 %"],"a":2,"why":"Tu paies 23 BB pour un pot final de 52,5 BB : 23 ÷ 52,5 ≈ 44 %."},{"q":"Contre un resteal du bouton (44+, A9s+, KTs+, QJs, ATo+, KQo), A-10 dépareillé a environ 40 %. Tu…","o":["paies","te couches","relances","ça dépend du flop"],"a":1,"why":"40 % est sous les 44 % nécessaires : fold, sans regret."},{"q":"Pourquoi 7-6 assorti sort-il de l’ouverture du hijack à 30 BB ?","o":["Il est trop fort","Il comptait sur les cotes implicites, qui disparaissent avec peu de jetons derrière","Le club l’interdit","Il bloque les as"],"a":1,"why":"Ces mains gagnent surtout des gros pots après le flop ; à 30 BB, il n’y a plus assez de jetons derrière."},{"q":"Resteal avec A5s : pourquoi l’as est-il utile ?","o":["Il fait une paire plus souvent","Il retire des as forts à la range qui paie (bloqueur)","Il assure la couleur","Il n’est pas utile"],"a":1,"why":"Moins de combinaisons d’as forts chez l’adversaire : il paie moins souvent."},{"q":"Au flop, à 30 BB, ta main est assez bonne pour miser pour la valeur. Que te demandes-tu tout de suite ?","o":["Si je peux bluffer la river","Si elle est prête à aller jusqu’au tapis","Si je dois checker","Rien"],"a":1,"why":"Avec un petit SPR, miser pour la valeur, c’est souvent préparer le tapis."}]
   };
 
   L[36] = {
     v2: true, plan: true, minutes: 16,
-    key: ['Entre 15 et 25 BB, chaque ouverture est presque un engagement : on choisit entre <b>ouvrir à 2 BB</b> (puis tapis ou se coucher), le <b>tapis direct</b>, et se coucher.', 'Face à une ouverture, on fait tapis (<b>re-shove</b>) avec une range étroite contre le début de table, plus large contre les voleurs.'],
+    key: ['Entre 15 et 20 BB, chaque ouverture est presque un engagement : on choisit entre <b>ouvrir à 2 BB</b> (puis tapis ou se coucher), le <b>tapis direct</b>, et se coucher.', 'Face à une ouverture, on fait tapis (<b>re-shove</b>) avec une range étroite contre le début de table, plus large contre les voleurs.'],
     sections: [
       { ask: 'Quelles options quand personne n’a ouvert ?', h: 'Les trois options',
         lead: 'Ouvrir à 2 BB, tapis direct, ou se coucher : selon ton tapis et ta main.',
         fig: [{ t: 'cards', items: [
-          { c: 'vert', k: '18 à 25 BB', t: 'Ouvrir à 2 BB', p: 'Puis tapis ou se coucher face à une relance.' },
-          { c: 'cyan', k: 'Vers 15 BB et moins, fin de table', t: 'Tapis direct', p: 'Les tables du chapitre 37 (au bouton, la range de Lionel dès 11 BB).' },
+          { c: 'vert', k: '15 à 20 BB', t: 'Ouvrir à 2 BB', p: 'Les mains qui supportent une relance : puis tapis ou se coucher face à une relance.' },
+          { c: 'cyan', k: 'Moins de 15 BB', t: 'Tapis ou rien', p: 'Les tables du chapitre 37 (au bouton à 11 BB et moins, la range de Lionel).' },
           { c: 'gris', k: 'Mains marginales en début de table', t: 'Se coucher', p: '' }] }],
         retain: 'Se coucher après avoir ouvert face à un tapis, c’est le prix normal de la fold equity, pas une erreur.' },
       { ask: 'Comment choisir entre ouvrir et pousser ?', h: 'Ouvrir à 2 BB ou faire tapis directement ?',
         lead: 'La main qui veut être payée ouvre à 2 BB. La main qui fait un bon tapis mais ne veut pas en payer un pousse directement.',
         fig: [{ t: 'cards', items: [
           { c: 'vert', k: 'Ouvre à 2 BB', t: 'Paires moyennes, A-x fort', p: 'Tu seras content d’être payé si on te relance à tapis.' },
-          { c: 'cyan', k: 'Tapis direct', t: 'A-8, K-10, 6-6 vers 15 BB', p: 'Assez fortes pour faire tapis, pas assez pour payer un tapis.' }] },
+          { c: 'cyan', k: 'Tapis direct', t: 'A-8, K-10, 6-6 vers 15 à 17 BB', p: 'Assez fortes pour faire tapis, pas assez pour payer un tapis.' }] },
           { t: 'ex', rows: [{ sit: '16 BB au cut-off · tout le monde s’est couché', hand: 'A-8o', steps: ['Ouvrir puis se coucher face à un tapis : − 2 BB', 'Payer ce tapis serait perdant', 'Le tapis direct évite le dilemme : les blindes doivent avoir une vraie main pour payer'], ans: 'Tapis', c: 'cyan' }] }],
         warn: 'Ouvrir à 2 BB avec 16 BB puis payer un tapis avec une main moyenne : il fallait pousser directement, ou se coucher.' },
       { ask: 'Contre qui je fais un re-shove ?', h: 'Le re-shove : contre qui, et avec quoi',
@@ -567,13 +567,13 @@
           { c: 'gris', k: 'Limp-shove', t: 'Limper une très grosse main pour faire tapis sur la relance', p: 'Rare et lisible. Au club, le limp est interdit à table pleine : ce coup n’y existe pas (sauf en petite blinde contre la grosse blinde seule).' }] }] }
     ],
     mistake: "Ouvrir à 2 BB avec 16 BB puis payer un tapis avec une main moyenne : il fallait soit pousser directement, soit se coucher.",
-    retain: ["15-25 BB : tapis direct, ouverture puis tapis ou fold, ou fold.","Re-shove étroit contre le début de table, large contre le bouton et la SB.","Stop-and-go et limp-shove : rares, situations précises.","Main qui veut être payée : ouvre à 2 BB. Main qui ne veut pas payer un tapis mais en fait un bon : pousse directement.","Décide avant d’ouvrir si tu paieras un re-shove."],
-    quiz: [{"q":"À 15 BB, re-shove face à une ouverture UTG avec…","o":["A9s","99+, AQs+, AKo","toutes les paires","K9o"],"a":1,"why":"Contre une range forte, seule la crème se pousse."},{"q":"Après avoir ouvert, se coucher face à un tapis avec une main moyenne est…","o":["une erreur","le prix normal de la fold equity","interdit","toujours mauvais"],"a":1,"why":"Ta range d’ouverture n’est pas faite pour payer entièrement."},{"q":"Le stop-and-go consiste à…","o":["limper puis se coucher","payer le 3-bet puis pousser au flop","pousser préflop","checker deux rues"],"a":1,"why":"Tu reprends l’initiative au flop."},{"q":"À 22 BB au CO avec une main correcte, l’option la plus courante est…","o":["limp","ouverture à 2 BB puis tapis ou fold","tapis direct","fold toujours"],"a":1,"why":"De 18 à 25 BB, on garde l’ouverture minimale."},{"q":"À 15 BB, face à une ouverture tardive (CO, bouton, SB), on re-shove environ…","o":["3 à 4 % des mains","12 à 21 % des mains","50 %","tout"],"a":1,"why":"Par exemple 44+, A9s+, KTs+, QJs, ATo+, KQo."},{"q":"À 15 BB, l’ouvreur paie un re-shove avec…","o":["presque rien","47 à 66 % de sa range d’ouverture","toute sa range","seulement AA"],"a":1,"why":"Il paie souvent : ton re-shove doit avoir de la valeur."},{"q":"Vers combien de BB passe-t-on au tapis direct en fin de table ?","o":["40 BB","25 BB","15 BB et moins","2 BB"],"a":2,"why":"Ouverture puis tapis ou fold de 18 à 25 BB ; tapis direct vers 15 BB et moins."},{"q":"Au club, 20 BB en grosse blinde, le bouton ouvre. Avec AJo, tu…","o":["paies","fais tapis (resteal) ou te couches","fais un petit 3-bet","limpes"],"a":1,"why":"Sous 40 BB, pas de paye depuis les blindes ; le resteal à tapis reste permis."},{"q":"16 BB au cut-off avec A-8 dépareillé, personne n’a ouvert. La meilleure option est souvent…","o":["Limper","Ouvrir à 2 BB puis voir","Tapis direct","Se coucher"],"a":2,"why":"A-8 ne veut pas payer un tapis mais en fait un bon : tapis direct."},{"q":"Contre une ouverture UTG, ton re-shove à 15 BB est plutôt…","o":["un vol","de la valeur (3 à 4 % des mains)","n’importe quelle paire","toutes les A-x"],"a":1,"why":"La range UTG est forte : on ne relance qu’avec 99+, AQs+, AKo."},{"q":"18 BB au bouton, tu ouvres à 2 BB, la grosse blinde re-shove 18 BB. Équité nécessaire ?","o":["Environ 25 %","Environ 43 %","Environ 55 %","70 %"],"a":1,"why":"16 BB à payer pour un pot final de 37,5 BB : environ 43 %."},{"q":"Au club, 15 BB en grosse blinde face à une ouverture du bouton, avec K-10 assorti. Tes options ?","o":["Payer ou 3-bet","Tapis ou fold","Payer seulement","Fold seulement"],"a":1,"why":"Sous 40 BB, en blinde : tapis ou fold, pas de call ni de petit 3-bet."},{"q":"L’ouvreur n’a que 10 BB. Ton re-shove doit être…","o":["plus large","surtout de la valeur","un bluff","interdit"],"a":1,"why":"Très court, il paiera presque toujours : ne relance qu’avec de la valeur."}]
+    retain: ["15-20 BB : ouverture à 2 BB puis tapis ou fold, tapis direct, ou fold. Sous 15 BB : tapis ou rien.","Re-shove étroit contre le début de table, large contre le bouton et la SB.","Stop-and-go et limp-shove : rares, situations précises.","Main qui veut être payée : ouvre à 2 BB. Main qui ne veut pas payer un tapis mais en fait un bon : pousse directement.","Décide avant d’ouvrir si tu paieras un re-shove."],
+    quiz: [{"q":"À 15 BB, re-shove face à une ouverture UTG avec…","o":["A9s","99+, AQs+, AKo","toutes les paires","K9o"],"a":1,"why":"Contre une range forte, seule la crème se pousse."},{"q":"Après avoir ouvert, se coucher face à un tapis avec une main moyenne est…","o":["une erreur","le prix normal de la fold equity","interdit","toujours mauvais"],"a":1,"why":"Ta range d’ouverture n’est pas faite pour payer entièrement."},{"q":"Le stop-and-go consiste à…","o":["limper puis se coucher","payer le 3-bet puis pousser au flop","pousser préflop","checker deux rues"],"a":1,"why":"Tu reprends l’initiative au flop."},{"q":"À 22 BB au CO avec une main correcte, l’option la plus courante est…","o":["limp","ouverture à 2 BB puis tapis ou fold","tapis direct","fold toujours"],"a":1,"why":"De 15 à 20 BB, on garde l’ouverture à 2 BB pour les mains qui supportent une relance."},{"q":"À 15 BB, face à une ouverture tardive (CO, bouton, SB), on re-shove environ…","o":["3 à 4 % des mains","12 à 21 % des mains","50 %","tout"],"a":1,"why":"Par exemple 44+, A9s+, KTs+, QJs, ATo+, KQo."},{"q":"À 15 BB, l’ouvreur paie un re-shove avec…","o":["presque rien","47 à 66 % de sa range d’ouverture","toute sa range","seulement AA"],"a":1,"why":"Il paie souvent : ton re-shove doit avoir de la valeur."},{"q":"En tournoi, sous combien de BB joue-t-on tapis ou rien ?","o":["40 BB","25 BB","15 BB","2 BB"],"a":2,"why":"Ouverture à 2 BB ou tapis de 15 à 20 BB ; sous 15 BB, tapis ou rien."},{"q":"Au club, 20 BB en grosse blinde, le bouton ouvre. Avec AJo, tu…","o":["paies","fais tapis (resteal) ou te couches","fais un petit 3-bet","limpes"],"a":1,"why":"Sous 40 BB, pas de paye depuis les blindes ; le resteal à tapis reste permis."},{"q":"16 BB au cut-off avec A-8 dépareillé, personne n’a ouvert. La meilleure option est souvent…","o":["Limper","Ouvrir à 2 BB puis voir","Tapis direct","Se coucher"],"a":2,"why":"A-8 ne veut pas payer un tapis mais en fait un bon : tapis direct."},{"q":"Contre une ouverture UTG, ton re-shove à 15 BB est plutôt…","o":["un vol","de la valeur (3 à 4 % des mains)","n’importe quelle paire","toutes les A-x"],"a":1,"why":"La range UTG est forte : on ne relance qu’avec 99+, AQs+, AKo."},{"q":"18 BB au bouton, tu ouvres à 2 BB, la grosse blinde re-shove 18 BB. Équité nécessaire ?","o":["Environ 25 %","Environ 43 %","Environ 55 %","70 %"],"a":1,"why":"16 BB à payer pour un pot final de 37,5 BB : environ 43 %."},{"q":"Au club, 15 BB en grosse blinde face à une ouverture du bouton, avec K-10 assorti. Tes options ?","o":["Payer ou 3-bet","Tapis ou fold","Payer seulement","Fold seulement"],"a":1,"why":"Sous 40 BB, en blinde : tapis ou fold, pas de call ni de petit 3-bet."},{"q":"L’ouvreur n’a que 10 BB. Ton re-shove doit être…","o":["plus large","surtout de la valeur","un bluff","interdit"],"a":1,"why":"Très court, il paiera presque toujours : ne relance qu’avec de la valeur."}]
   };
 
   L[37] = {
     v2: true, plan: true, minutes: 16, range: { type: 'open', pos: 'BTN', bb: 10 },
-    key: ['Sous 15 BB, chaque décision se résume à <b>pousser ou se coucher</b> : des tables d’équilibre donnent la bonne range par place. Au bouton, dès 11 BB, c’est la <b>range de Lionel</b>.', 'Plus tu es près du bouton et plus ton tapis est court, <b>plus tu pousses large</b>. Et on paie toujours plus serré qu’on ne pousse.'],
+    key: ['Sous 15 BB, chaque décision se résume à <b>pousser ou se coucher</b> : des tables d’équilibre donnent la bonne range par place. Au bouton, à 11 BB et moins, c’est la <b>range de Lionel</b>.', 'Plus tu es près du bouton et plus ton tapis est court, <b>plus tu pousses large</b>. Et on paie toujours plus serré qu’on ne pousse.'],
     sections: [
       { ask: 'D’où viennent ces tables ?', h: 'Les tables d’équilibre',
         lead: 'Calculées pour le cours : la range où personne ne gagne à changer seul sa stratégie.',
@@ -605,9 +605,9 @@
           { c: 'bleu', k: 'Un tapis moyen qui a peur de sauter', t: 'Élargis', p: 'Avant les places payées (chapitre 39).' }] }],
         p: ['Près d’une bulle ou en table finale, l’ICM resserre surtout tes payes (chapitre 38) ; tes tapis en premier restent proches des tables.'] }
     ],
-    retain: ['Sous 15 BB : tapis ou rien. Au bouton, dès 11 BB : la range de Lionel (39,7 %).', '15 BB : UTG 9 %, bouton 38 %, petite blinde 65 %. 10 BB : UTG 15 %, cut-off 34 %, petite blinde 75 %.', 'On paie plus serré qu’on ne pousse : à 8 BB, la grosse blinde paie la petite blinde avec 64 %, le bouton avec 45 %.', 'Ajuste à l’adversaire : plus large contre ceux qui attendent les as, plus de valeur contre ceux qui paient tout.', 'Plus de joueurs derrière = plus serré ; tapis plus court = plus large.'],
+    retain: ['Sous 15 BB : tapis ou rien. Au bouton, à 11 BB et moins : la range de Lionel (39,7 %).', '15 BB : UTG 9 %, bouton 38 %, petite blinde 65 %. 10 BB : UTG 15 %, cut-off 34 %, petite blinde 75 %.', 'On paie plus serré qu’on ne pousse : à 8 BB, la grosse blinde paie la petite blinde avec 64 %, le bouton avec 45 %.', 'Ajuste à l’adversaire : plus large contre ceux qui attendent les as, plus de valeur contre ceux qui paient tout.', 'Plus de joueurs derrière = plus serré ; tapis plus court = plus large.'],
     mistake: "Attendre une « vraie main » avec 8 BB en fin de table : chaque tour de blindes coûte plus de 30 % de ton tapis.",
-    quiz: [{"q": "Au club, 10 BB au bouton, personne n’a ouvert. Quelle range de tapis suis-tu ?", "o": ["La table théorique (45 %)", "La range de Lionel (environ 40 %)", "Seulement les paires et les as", "Tu ouvres à 2 BB"], "a": 1, "why": "Au bouton, dès 11 BB, le club suit la range de tapis de Lionel, un peu plus serrée que la table théorique."},{"q": "Bouton, 10 BB, tu as J6o. La range de Lionel…", "o": ["pousse", "se couche", "ouvre à 2 BB", "complète"], "a": 1, "why": "J6o n’est pas dans la range de Lionel (valets dépareillés à partir de J9o seulement)."},{"q":"À 8 BB, part des mains poussées au bouton (équilibre) ?","o":["19 %","36 %","48 %","78 %"],"a":2,"why":"Selon les tables du cours."},{"q":"À 8 BB, la BB paie un tapis de la SB avec…","o":["26 %","45 %","64 %","90 %"],"a":2,"why":"La SB pousse très large en face-à-face."},{"q":"Contre un joueur qui paie trop peu, tu pousses…","o":["plus serré","plus large","pareil","jamais"],"a":1,"why":"Ta fold equity augmente."},{"q":"Ces tables tiennent-elles compte de l’ICM ?","o":["Oui","Non, elles sont en jetons"],"a":1,"why":"Il faut les ajuster près des paliers."},{"q":"À 15 BB, part de mains poussées en UTG (équilibre) ?","o":["9 %","19 %","38 %","65 %"],"a":0,"why":"UTG 9 %, bouton 38 %, SB 65 %."},{"q":"À 8 BB, la BB paie un tapis UTG avec…","o":["26 % des mains","45 %","64 %","90 %"],"a":0,"why":"La range UTG est forte."},{"q":"Contre un joueur qui paie tout, tu pousses…","o":["plus large","plus serré","pareil","jamais"],"a":1,"why":"Ce sont des ranges d’équilibre : on s’adapte."},{"q":"Où trouver les tables dans l’appli ?","o":["Ma range › Moins de 20 BB","Réglages","Le chrono","Analyser"],"a":0,"why":"Puis la profondeur, de 15 à 3 BB."},{"q":"Que contient une table de push/fold ?","o":["Les ouvertures à 2 BB","Les mains qui font tapis quand personne n’a ouvert","Les mains à limper","Les tailles de mise"],"a":1,"why":"Tapis ou fold : rien d’autre."},{"q":"Pourquoi paie-t-on plus serré qu’on ne pousse ?","o":["Pour être poli","Celui qui pousse gagne aussi quand tout le monde se couche","Les tables sont fausses","Parce qu’on a moins de jetons"],"a":1,"why":"La fold equity n’existe que pour celui qui pousse."},{"q":"Contre un joueur qui paie tout, tu pousses…","o":["plus large","plus serré, avec plus de valeur","pareil","jamais"],"a":1,"why":"Il paiera avec pire : garde ta valeur, retire les mains spéculatives."},{"q":"À 10 BB, la grosse blinde paie un tapis de la petite blinde avec environ…","o":["15 %","35 %","56 %","90 %"],"a":2,"why":"La petite blinde pousse très large : on paie plus d’une main sur deux."}]
+    quiz: [{"q": "Au club, 10 BB au bouton, personne n’a ouvert. Quelle range de tapis suis-tu ?", "o": ["La table théorique (45 %)", "La range de Lionel (environ 40 %)", "Seulement les paires et les as", "Tu ouvres à 2 BB"], "a": 1, "why": "Au bouton, à 11 BB et moins, le club suit la range de tapis de Lionel, un peu plus serrée que la table théorique."},{"q": "Bouton, 10 BB, tu as J6o. La range de Lionel…", "o": ["pousse", "se couche", "ouvre à 2 BB", "complète"], "a": 1, "why": "J6o n’est pas dans la range de Lionel (valets dépareillés à partir de J9o seulement)."},{"q":"À 8 BB, part des mains poussées au bouton (équilibre) ?","o":["19 %","36 %","48 %","78 %"],"a":2,"why":"Selon les tables du cours."},{"q":"À 8 BB, la BB paie un tapis de la SB avec…","o":["26 %","45 %","64 %","90 %"],"a":2,"why":"La SB pousse très large en face-à-face."},{"q":"Contre un joueur qui paie trop peu, tu pousses…","o":["plus serré","plus large","pareil","jamais"],"a":1,"why":"Ta fold equity augmente."},{"q":"Ces tables tiennent-elles compte de l’ICM ?","o":["Oui","Non, elles sont en jetons"],"a":1,"why":"Il faut les ajuster près des paliers."},{"q":"À 15 BB, part de mains poussées en UTG (équilibre) ?","o":["9 %","19 %","38 %","65 %"],"a":0,"why":"UTG 9 %, bouton 38 %, SB 65 %."},{"q":"À 8 BB, la BB paie un tapis UTG avec…","o":["26 % des mains","45 %","64 %","90 %"],"a":0,"why":"La range UTG est forte."},{"q":"Contre un joueur qui paie tout, tu pousses…","o":["plus large","plus serré","pareil","jamais"],"a":1,"why":"Ce sont des ranges d’équilibre : on s’adapte."},{"q":"Où trouver les tables dans l’appli ?","o":["Ma range › Moins de 20 BB","Réglages","Le chrono","Analyser"],"a":0,"why":"Puis la profondeur, de 15 à 3 BB."},{"q":"Que contient une table de push/fold ?","o":["Les ouvertures à 2 BB","Les mains qui font tapis quand personne n’a ouvert","Les mains à limper","Les tailles de mise"],"a":1,"why":"Tapis ou fold : rien d’autre."},{"q":"Pourquoi paie-t-on plus serré qu’on ne pousse ?","o":["Pour être poli","Celui qui pousse gagne aussi quand tout le monde se couche","Les tables sont fausses","Parce qu’on a moins de jetons"],"a":1,"why":"La fold equity n’existe que pour celui qui pousse."},{"q":"Contre un joueur qui paie tout, tu pousses…","o":["plus large","plus serré, avec plus de valeur","pareil","jamais"],"a":1,"why":"Il paiera avec pire : garde ta valeur, retire les mains spéculatives."},{"q":"À 10 BB, la grosse blinde paie un tapis de la petite blinde avec environ…","o":["15 %","35 %","56 %","90 %"],"a":2,"why":"La petite blinde pousse très large : on paie plus d’une main sur deux."}]
   };
 
   L[43] = {
@@ -756,7 +756,7 @@
           { c: 'vert', k: 'Après', t: 'Écris la main', p: 'Analyse la décision, pas le résultat (chapitre 48).' }] }] },
       { ask: 'Que faire juste après un coup perdu à 80 % ?', h: 'Juste après un « bad beat »',
         lead: 'Le moment le plus dangereux, ce n’est pas le coup lui-même : ce sont les dix mains qui suivent.',
-        fig: [{ t: 'ex', rows: [{ sit: 'Tu as payé un tapis avec A♠ A♦ contre 7♣ 7♥, le 7 tombe à la river', steps: ['Dis-toi : « j’ai pris la bonne décision ». Payer avec 80 % de chances gagne de l’argent sur la durée', 'Joue les trois tours suivants strictement à la range. Pas de coup de revanche, pas de call « pour voir »', 'Ton tapis a changé ? Relis le chapitre de ton nouveau tapis : 35 (25 à 40 BB), 36 (15 à 25 BB) ou 37 (tapis ou rien)', 'Envie de te refaire : lève-toi une main ou deux. Au club, personne ne te le reprochera'], ans: 'Revenir à la range', c: 'vert' }] }],
+        fig: [{ t: 'ex', rows: [{ sit: 'Tu as payé un tapis avec A♠ A♦ contre 7♣ 7♥, le 7 tombe à la river', steps: ['Dis-toi : « j’ai pris la bonne décision ». Payer avec 80 % de chances gagne de l’argent sur la durée', 'Joue les trois tours suivants strictement à la range. Pas de coup de revanche, pas de call « pour voir »', 'Ton tapis a changé ? Relis le chapitre de ton nouveau tapis : 35 (20 à 40 BB), 36 (15 à 20 BB) ou 37 (moins de 15 BB, tapis ou rien)', 'Envie de te refaire : lève-toi une main ou deux. Au club, personne ne te le reprochera'], ans: 'Revenir à la range', c: 'vert' }] }],
         warn: 'Continuer à jouer « pour se refaire » après une mauvaise carte : c’est exactement le moment où les décisions sont les pires.' },
       { ask: 'Tu as une routine pour un soir de tournoi ?', h: 'La routine d’un soir de tournoi au club',
         lead: 'La faim et la fatigue sont les deux premières causes de mauvaises décisions en fin de tournoi.',
@@ -771,7 +771,7 @@
     ],
     mistake: "Continuer à jouer « pour se refaire » après une mauvaise carte : c’est exactement le moment où les décisions sont les pires.",
     retain: ["Injustice, perte, revanche, fatigue, victoire : cinq familles de tilt.","Connais tes trois signes personnels.","Limite de perte, pauses et routine, décidées à froid.","Après un bad beat : « j’ai pris la bonne décision », puis trois tours strictement à la range.","Juge ta soirée à tes décisions (range suivie, tapis au bon moment), pas à ta place."],
-    quiz: [{"q": "Après un gros coup perdu, tu passes de 30 à 18 BB. Quel chapitre relire ?", "o": ["Le chapitre 35 (25 à 40 BB)", "Le chapitre 36 (15 à 25 BB)", "Le chapitre 37 (push/fold)", "Aucun, on continue pareil"], "a": 1, "why": "Ton tapis a changé de zone : à 18 BB, c’est le jeu du chapitre 36."},{"q":"Vouloir se refaire après une perte, c’est…","o":["de la stratégie","un tilt de perte","normal et sans risque","une bonne idée"],"a":1,"why":"C’est l’un des tilts les plus coûteux."},{"q":"Premier réflexe quand un signe de tilt apparaît ?","o":["Jouer plus vite","Faire une pause","Monter de niveau","Payer plus"],"a":1,"why":"La pause casse l’enchaînement émotionnel."},{"q":"Quand fixer sa limite de perte ?","o":["Après avoir perdu","Avant la session, à froid","Jamais","Au milieu de la session"],"a":1,"why":"À froid, le jugement est intact."},{"q":"Se croire invincible après un gros gain, c’est…","o":["de la confiance","un tilt de victoire","normal","un bon signe"],"a":1,"why":"Le tilt de victoire existe aussi."},{"q":"Lequel est un signe de tilt ?","o":["Jouer plus vite et sortir de ta range","Faire des pauses","Suivre ton plan","Revoir tes mains"],"a":0,"why":"Note tes trois signes personnels : ce sont tes alarmes."},{"q":"Avant chaque grosse décision, l’outil conseillé…","o":["trois respirations lentes","un café","décider vite","regarder ton téléphone"],"a":0,"why":"Un outil simple préparé à froid."},{"q":"Après la session, la main qui t’a énervé…","o":["s’oublie","s’écrit et s’analyse sur la décision, pas le résultat","se rejoue tout de suite","se raconte à la table"],"a":1,"why":"C’est la revue du chapitre 48."},{"q":"Ton garde-fou contre le tilt pendant la partie ?","o":["Ta range","La chance","Tes adversaires","Ton nombre de jetons"],"a":0,"why":"Si tu t’en écartes sans raison, tu es en tilt."},{"q":"Juste après un bad beat, la règle est…","o":["jouer plus de mains pour se refaire","jouer les tours suivants strictement à la range","partir","bluffer le joueur qui t’a battu"],"a":1,"why":"Les mains qui suivent un bad beat sont les plus dangereuses."},{"q":"Comment juger ton tournoi ?","o":["À ta place","À ta chance","Au suivi de ta range et à la qualité de tes décisions","Aux points"],"a":2,"why":"Le résultat d’un tournoi dépend beaucoup de la chance."}]
+    quiz: [{"q": "Après un gros coup perdu, tu passes de 30 à 18 BB. Quel chapitre relire ?", "o": ["Le chapitre 35 (20 à 40 BB)", "Le chapitre 36 (15 à 20 BB)", "Le chapitre 37 (push/fold)", "Aucun, on continue pareil"], "a": 1, "why": "Ton tapis a changé de zone : à 18 BB, c’est le jeu du chapitre 36."},{"q":"Vouloir se refaire après une perte, c’est…","o":["de la stratégie","un tilt de perte","normal et sans risque","une bonne idée"],"a":1,"why":"C’est l’un des tilts les plus coûteux."},{"q":"Premier réflexe quand un signe de tilt apparaît ?","o":["Jouer plus vite","Faire une pause","Monter de niveau","Payer plus"],"a":1,"why":"La pause casse l’enchaînement émotionnel."},{"q":"Quand fixer sa limite de perte ?","o":["Après avoir perdu","Avant la session, à froid","Jamais","Au milieu de la session"],"a":1,"why":"À froid, le jugement est intact."},{"q":"Se croire invincible après un gros gain, c’est…","o":["de la confiance","un tilt de victoire","normal","un bon signe"],"a":1,"why":"Le tilt de victoire existe aussi."},{"q":"Lequel est un signe de tilt ?","o":["Jouer plus vite et sortir de ta range","Faire des pauses","Suivre ton plan","Revoir tes mains"],"a":0,"why":"Note tes trois signes personnels : ce sont tes alarmes."},{"q":"Avant chaque grosse décision, l’outil conseillé…","o":["trois respirations lentes","un café","décider vite","regarder ton téléphone"],"a":0,"why":"Un outil simple préparé à froid."},{"q":"Après la session, la main qui t’a énervé…","o":["s’oublie","s’écrit et s’analyse sur la décision, pas le résultat","se rejoue tout de suite","se raconte à la table"],"a":1,"why":"C’est la revue du chapitre 48."},{"q":"Ton garde-fou contre le tilt pendant la partie ?","o":["Ta range","La chance","Tes adversaires","Ton nombre de jetons"],"a":0,"why":"Si tu t’en écartes sans raison, tu es en tilt."},{"q":"Juste après un bad beat, la règle est…","o":["jouer plus de mains pour se refaire","jouer les tours suivants strictement à la range","partir","bluffer le joueur qui t’a battu"],"a":1,"why":"Les mains qui suivent un bad beat sont les plus dangereuses."},{"q":"Comment juger ton tournoi ?","o":["À ta place","À ta chance","Au suivi de ta range et à la qualité de tes décisions","Aux points"],"a":2,"why":"Le résultat d’un tournoi dépend beaucoup de la chance."}]
   };
 
   L[49] = {
@@ -877,9 +877,9 @@
         fig: [{ t: 'cards', items: [
           { c: 'vert', k: '40 BB et plus', t: 'Tapis profond', tag: 'Ouvrir 2 BB', p: 'La grille du club, telle quelle.' },
           { c: 'or', k: '20 à 40 BB', t: 'Tapis moyen', tag: 'Ouvrir 2 BB', p: 'Chaque place joue la ligne de la place d’avant : le CO joue la ligne du HJ, le bouton celle du CO. Le MP descend à 17,6 %.' },
-          { c: 'orange', k: '12 à 20 BB', t: 'Tapis court', tag: 'Ouvrir ou tapis', p: 'Ouvrir petit avec les mains qui supportent une relance, tapis directement avec les autres (chapitre 36).' },
-          { c: 'cyan', k: '11 BB et moins', t: 'Tapis ou rien', tag: 'Tapis', p: 'On ne relance plus à 2 BB : on fait tapis, ou on se couche.' }] },
-          { t: 'grid', title: 'Tapis au bouton à 10 BB · range de Lionel', hands: '22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o', c: 'cyan', cap: 'Personne n’a ouvert avant toi. En théorie, on passe en tapis ou rien dès 11 BB : cette range s’applique donc à 11 BB et moins. Toutes les paires, tous les As, tous les Rois assortis.' }],
+          { c: 'orange', k: '15 à 20 BB', t: 'Tapis court', tag: 'Ouvrir ou tapis', p: 'Ouvrir à 2 BB avec les mains qui supportent une relance, tapis directement avec les autres (chapitre 36).' },
+          { c: 'cyan', k: 'Moins de 15 BB', t: 'Tapis ou rien', tag: 'Tapis', p: 'On ne relance plus à 2 BB : on fait tapis, ou on se couche. Au bouton à 11 BB et moins, la range de Lionel ; sinon les tables du chapitre 37.' }] },
+          { t: 'grid', title: 'Tapis au bouton à 10 BB · range de Lionel', hands: '22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o', c: 'cyan', cap: 'Personne n’a ouvert avant toi. Sous 15 BB, c’est tapis ou rien ; au bouton, cette range de Lionel s’applique à 11 BB et moins (entre 12 et 14 BB, les tables du chapitre 37). Toutes les paires, tous les As, tous les Rois assortis.' }],
         warn: 'À 10 BB, ouvrir à 2 BB puis se coucher sur une relance : tu perds 20 % de ton tapis sans voir le flop. À cette profondeur, le tapis fait coucher les adversaires et te donne toute ton équité si tu es payé.' },
       { ask: 'Comment je décide à la table ?', h: 'Avant d’ouvrir : les quatre réflexes',
         lead: 'Quatre questions, toujours dans le même ordre.',
@@ -895,7 +895,7 @@
         after: ['Les écarts sont faibles en début de table et grands au bouton : c’est là que se joue le style. Pour défendre ta grosse blinde, sur-relancer ou squeezer, le profil du club reprend pour l’instant les repères TAG : c’est pour cela que plusieurs chapitres les citent.'] }
     ],
     mistake: 'Ouvrir la même range au MP et au bouton, payer une sur-relance avec une main bleue, ou ouvrir à 2 BB avec 10 BB au lieu de faire tapis.',
-    retain: ['Ta place te donne ta ligne : MP 22,5 %, HJ 28,2 %, CO 35,1 %, bouton et petite blinde 43,3 %.', 'Toutes les paires et tous les As assortis s’ouvrent dès le MP.', 'Si on te relance : rouge 4-bet ou tapis, vert payer, bleu se coucher.', 'Taille : 2 BB au club, 3 BB depuis la petite blinde.', 'De 20 à 40 BB, la ligne de la place d’avant ; à 11 BB et moins, tapis ou rien.'],
+    retain: ['Ta place te donne ta ligne : MP 22,5 %, HJ 28,2 %, CO 35,1 %, bouton et petite blinde 43,3 %.', 'Toutes les paires et tous les As assortis s’ouvrent dès le MP.', 'Si on te relance : rouge 4-bet ou tapis, vert payer, bleu se coucher.', 'Taille : 2 BB au club, 3 BB depuis la petite blinde.', 'De 20 à 40 BB, la ligne de la place d’avant ; de 15 à 20 BB, ouvrir à 2 BB ou tapis ; sous 15 BB, tapis ou rien.'],
     quiz: [
       { q: 'Range du club, 40 BB et plus : part de mains ouvertes au bouton ?', o: ['15 %', '30 %', '43 %', '70 %'], a: 2, why: 'Environ 43 % : MP 22,5 %, hijack 28,2 %, cut-off 35,1 %, bouton et petite blinde 43,3 %.' },
       { q: 'Au MP, à 40 BB, tu as 33. Que fais-tu ?', o: ['Je me couche', 'J’ouvre à 2 BB', 'Je limpe', 'Je fais tapis'], a: 1, why: 'Toutes les paires s’ouvrent dès le MP : elles sont toutes du bon côté des quatre lignes.' },
@@ -905,8 +905,8 @@
       { q: 'Tu ouvres 99 et on te relance (3-bet). Couleur de la case ?', o: ['Rouge : 4-bet ou tapis', 'Vert : tu paies', 'Bleu : tu te couches', 'Gris : tu ne l’ouvres pas'], a: 1, why: '99 est en vert : tu paies la sur-relance.' },
       { q: 'Tu ouvres A5s au MP et on te relance. Que fais-tu ?', o: ['4-bet', 'Je paie', 'Je me couche', 'Tapis'], a: 2, why: 'A5s est bleu : tu l’as ouvert pour prendre les blindes. Face à une relance, tu te couches.' },
       { q: 'Tapis de 30 BB : quelle ligne joue le cut-off ?', o: ['Celle du MP', 'Celle du HJ', 'La sienne', 'Celle du bouton'], a: 1, why: 'Entre 20 et 40 BB, chaque place joue la ligne de la place d’avant : le CO joue la ligne du HJ (28,2 %).' },
-      { q: 'Bouton, 10 BB, personne n’a ouvert, tu as K8o. La range de Lionel dit…', o: ['Ouvrir à 2 BB', 'Tapis', 'Se coucher', 'Limper'], a: 1, why: 'À 11 BB et moins, c’est tapis ou rien. K8o est dans la range de tapis au bouton (39,7 % des mains).' },
-      { q: 'À partir de combien de blindes passe-t-on en tapis ou rien au bouton ?', o: ['20 BB', '15 BB', '11 BB', '5 BB'], a: 2, why: 'En théorie dès 11 BB : la range de Lionel à 10 BB s’applique à 11 BB et moins.' }
+      { q: 'Bouton, 10 BB, personne n’a ouvert, tu as K8o. La range de Lionel dit…', o: ['Ouvrir à 2 BB', 'Tapis', 'Se coucher', 'Limper'], a: 1, why: 'Sous 15 BB, c’est tapis ou rien. K8o est dans la range de tapis de Lionel au bouton (39,7 % des mains).' },
+      { q: 'En tournoi, sous combien de blindes joue-t-on tapis ou rien ?', o: ['20 BB', '15 BB', '11 BB', '5 BB'], a: 1, why: 'Sous 15 BB, c’est tapis ou rien. Au bouton, à 11 BB et moins, on suit la range de tapis de Lionel.' }
     ]
   };
 
@@ -932,7 +932,7 @@
         fig: [{ t: 'cards', items: [
           { c: 'rouge', k: 'Valeur', t: 'Grosses paires, AK, AQ', p: 'Et AJs contre le bouton. Tu veux être payé par moins bien.' },
           { c: 'orange', k: 'Bluff', t: 'A5s à A2s', p: 'L’as bloque ses AA, AK, AQ. Payé, tu as encore des couleurs et des quintes.' },
-          { c: 'or', k: 'Taille', t: '4 fois l’ouverture', p: 'Hors de position, on relance plus gros : contre 2,5 BB, 10 à 11 BB ; contre 2 BB, 8 à 9 BB.' }] }] },
+          { c: 'or', k: 'Taille', t: '4 fois l’ouverture', p: 'Hors de position, on relance plus gros : contre 2,5 BB, 10 à 11 BB ; contre 2 BB, 8 BB.' }] }] },
       { ask: 'Et s’il me répond par un 4-bet ?', h: 'Préparer sa réponse au 4-bet',
         lead: 'Avant de sur-relancer, tu sais déjà ce que tu feras s’il te fait tapis : chaque main de 3-bet est rouge ou bleue.',
         fig: [{ t: 'steps', items: ['Grosse blinde : 1re mise', 'Ouverture : 2e', 'Ta sur-relance : 3-bet', 'Sa réponse : 4-bet'] },
@@ -1011,10 +1011,10 @@
           { c: 'vert', k: 'En position', t: '× 3', p: 'Au club (ouverture à 2 BB) : 6 BB. Face à 2,5 BB : 7,5 BB.' },
           { c: 'orange', k: 'Hors de position', t: '× 4', p: 'Depuis les blindes : 8 BB face à 2 BB, 10 BB face à 2,5 BB.' },
           { c: 'or', k: 'Avec un payeur', t: '+ 1 BB par payeur', p: 'Si un joueur a déjà payé l’ouverture, c’est un squeeze (chapitres 13 et 14).' }] }],
-        p: ['Sous 40 BB, au club, la grosse blinde ne fait pas de petit 3-bet : c’est tapis ou se coucher. En position, à 25-35 BB, un 3-bet à 6 BB t’engage déjà fortement : on préfère souvent le tapis direct (chapitre 35).'] },
+        p: ['Sous 40 BB, au club, la grosse blinde ne fait pas de petit 3-bet : c’est tapis ou se coucher. En position aussi : sous 40 BB, le 3-bet se fait à tapis (chapitre 35).'] },
       { ask: 'Et le 3-bet light ?', h: 'Le 3-bet léger contre les voleurs',
         lead: 'Contre un joueur qui ouvre large au CO ou au bouton, sur-relancer une main moyenne à bloqueur lui reprend le pot.',
-        p: ['A8s, KTs : trop faibles pour payer souvent, mais l’as ou le roi bloque ses meilleures mains. C’est encore plus fort à 20-35 BB, où le 3-bet devient un tapis (chapitres 35 et 36). Le chapitre 11 détaille le calcul et le choix des mains.'] },
+        p: ['A8s, KTs : trop faibles pour payer souvent, mais l’as ou le roi bloque ses meilleures mains. C’est encore plus fort sous 40 BB, où le 3-bet devient un tapis (chapitres 35 et 36). Le chapitre 11 détaille le calcul et le choix des mains.'] },
       { ask: 'Que faire quand on me 3-bet ?', h: 'On te 3-bet : la couleur décide',
         lead: 'Ta réponse est écrite dans la case de ta main, de la première place au bouton.',
         fig: [{ t: 'cards', items: [
@@ -1028,10 +1028,10 @@
         after: ['Variantes du club : certains jouent 1010 en vert ou 99 en rouge. Tu peux changer ces cases dans ton profil Perso. En petite blinde contre la grosse blinde, voir le chapitre 6.'],
         warn: 'Payer un 3-bet hors de position avec AJo ou KQo : dominées par sa range de valeur, elles perdent de gros pots.' },
       { ask: 'Et au bouton, quand la grosse blinde me 3-bet ?', h: 'Au bouton, face au 3-bet de la grosse blinde',
-        lead: 'À 40 BB et plus, ton 4-bet est un tapis ; sous 40 BB, c’est elle qui fait tapis, et tu paies ou tu te couches.',
+        lead: 'À 40 BB, ton 4-bet est un tapis (à 100 BB, même range, 4-bet à 2,2 fois son 3-bet) ; sous 40 BB, c’est elle qui fait tapis, et tu paies ou tu te couches.',
         fig: [{ t: 'img', src: 'img/fig-def-btndeep.svg', alt: 'Au bouton face au 3-bet de la grosse blinde, 40 BB et plus' },
           { t: 'cards', items: [
-            { c: 'rouge', k: '40 BB et plus', t: '4-bet = tapis', p: '1010 et mieux, AK, AQs. Et contre une grosse blinde qui 3-bet large (point jaune) : 99 à 77, AJs, KQs, AQo, A5s et A4s.' },
+            { c: 'rouge', k: '40 BB et plus', t: '4-bet (tapis à 40 BB)', p: '1010 et mieux, AK, AQs. À 100 BB, 4-bet à 2,2 fois son 3-bet. Et contre une grosse blinde qui 3-bet large (point jaune) : 99 à 77, AJs, KQs, AQo, A5s et A4s.' },
             { c: 'vert', k: '40 BB et plus', t: 'Payer son 3-bet', p: '99, AJs, A10s, KQs, KJs, K10s, QJs, Q10s, J10s, AQo : tu joueras en position.' },
             { c: 'bleu', k: 'Moins de 40 BB', t: 'Elle fait tapis : paie 77+, AJs+, AQo+', p: 'À 25 BB, il te faut environ 45 % : 77 et AJo sont pile à la limite. À 30 BB, 77 se couche aussi.' }] }],
         p: ['Ton ouverture au bouton reste celle de la range du club (43 % des mains, 35 % entre 20 et 40 BB). Face au 3-bet, tu en jettes environ huit sur dix : la théorie en jette sept sur dix, le club un peu plus, parce que la plupart des 3-bets de grosse blinde y sont de la valeur.'] },
@@ -1133,17 +1133,17 @@
       { ask: 'Et contre une calling station qui limpe ?', h: 'Isoler une calling station',
         lead: 'Elle paie tout : isole uniquement pour la valeur, un peu plus gros, et ne bluffe plus.',
         fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Avant le flop', t: 'Valeur seulement, 1 BB de plus', p: 'Paires moyennes et hautes, as forts, figures assorties. Elle paiera quand même la taille plus grosse.' }, { c: 'vert', k: 'Après le flop', t: 'Mise gros quand tu touches', p: 'Elle paie avec des paires faibles et des tirages. Et arrête de bluffer : elle ne se couche pas.' }] }] },
-      { ask: 'Et avec un tapis court ?', h: 'Entre 12 et 20 BB : isoler à tapis',
-        lead: 'Avec un tapis court, une relance d’isolement engage déjà un quart de ton tapis : autant faire tapis.',
+      { ask: 'Et avec un tapis court ?', h: 'Sous 40 BB : isoler à tapis',
+        lead: 'Règle du club : sous 40 BB, l’isolement se fait à tapis. Une relance d’isolement engagerait déjà une grosse part de ton tapis : autant tout mettre.',
         p: ['<b>Le calcul.</b> Il y a déjà 3,5 BB au milieu (le limp, les blindes et l’ante). Le limper paie rarement un tapis avec sa main moyenne : tu gagnes souvent ces 3,5 BB sans combat, et tu as de l’équité quand il paie.'],
-        fig: [{ t: 'cards', items: [{ c: 'cyan', k: '12 à 20 BB', t: 'Iso-tapis', tag: 'Tapis', p: '66+, A9+, ATs+, KQ. Plus large au bouton contre un limper qui se couche beaucoup. Plus serré contre un joueur qui limpe ses grosses mains (limp-trap).' }] }] },
+        fig: [{ t: 'cards', items: [{ c: 'cyan', k: 'Moins de 40 BB', t: 'Iso-tapis', tag: 'Tapis', p: '66+, A9+, ATs+, KQ. Plus large au bouton contre un limper qui se couche beaucoup. Plus serré contre un joueur qui limpe ses grosses mains (limp-trap).' }] }] },
       { ask: 'Et si on isole devant moi quand je suis en grosse blinde ?', h: 'En grosse blinde, face à un isolement',
         lead: 'Un limper, puis un isolement : c’est une belle occasion de squeeze.',
         p: ['Le bouton isole à 4 BB : sa range est large (il veut punir le limper), et le limper reste au milieu avec une main moyenne.'],
         fig: [{ t: 'cards', items: [{ c: 'rouge', k: 'Squeeze', t: 'TT+, AQ+ et A5s-A2s', p: 'Sur-relance à environ 14 BB. Le limper se couche presque toujours, l’isoleur souvent.' }, { c: 'vert', k: 'Payer', t: 'Petites paires, connecteurs assortis', p: 'Si la cote est bonne : elles jouent bien à plusieurs.' }, { c: 'gris', k: 'Se coucher', t: 'Les dépareillées moyennes', p: 'Elles perdent à plusieurs et hors de position.' }] }] }
     ],
     mistake: 'Relancer trop petit (2 BB) face à deux limpers : tout le monde paie, tu joues hors de contrôle à quatre joueurs avec une main moyenne.',
-    retain: ['Isoler = 3 BB en position (4 BB des blindes) + 1 BB par limper ; contre une station, valeur seulement et 1 BB de plus.', 'Plus tu es loin du bouton, plus tu serres : début de table 88+, AJs+, AQo+ ; bouton, une main sur cinq.', 'Isole les mains fortes, suis avec les petites paires et les connecteurs assortis, couche les dépareillées moyennes.', 'Entre 12 et 20 BB, isole à tapis : 66+, A9+, ATs+, KQ.', 'Contre un limper seul, la mise au flop gagne très souvent.'],
+    retain: ['Isoler = 3 BB en position (4 BB des blindes) + 1 BB par limper ; contre une station, valeur seulement et 1 BB de plus.', 'Plus tu es loin du bouton, plus tu serres : début de table 88+, AJs+, AQo+ ; bouton, une main sur cinq.', 'Isole les mains fortes, suis avec les petites paires et les connecteurs assortis, couche les dépareillées moyennes.', 'Sous 40 BB, isole à tapis : 66+, A9+, ATs+, KQ.', 'Contre un limper seul, la mise au flop gagne très souvent.'],
     quiz: [
       { q: 'Blindes 100/200, un limper, tu es au bouton avec AJo. Quelle relance ?', o: ['400', '600', '800', '1 200'], a: 2, why: '3 BB + 1 BB pour le limper = 4 BB, soit 800.' },
       { q: 'Deux limpers, tu es en grosse blinde avec AQo. Taille d’isolement ?', o: ['3 BB', '4 BB', '6 BB', '8 BB'], a: 2, why: '4 BB hors de position + 2 limpers = 6 BB.' },
@@ -1151,7 +1151,7 @@
       { q: 'Un limper, tu es au HJ avec K8o. Que fais-tu ?', o: ['Isoler', 'Suivre', 'Se coucher', 'Tapis'], a: 2, why: 'Dépareillée moyenne : souvent dominée.' },
       { q: 'Un joueur UTG limpe, tu es en UTG+1 avec ATo. Que fais-tu ?', o: ['Tu isoles', 'Tu suis', 'Tu te couches', 'Tapis'], a: 2, why: 'En début de table, on isole 88+, AJs+, AQo+.' },
       { q: 'Un limper, tu es en grosse blinde avec J7s. Que fais-tu ?', o: ['Tu isoles', 'Tu checkes', 'Tu te couches', 'Tapis'], a: 1, why: 'Le flop est gratuit.' },
-      { q: '15 BB, un limper devant toi au cut-off, tu as A9o. Que fais-tu ?', o: ['Relance à 4 BB', 'Tapis', 'Suivre', 'Se coucher'], a: 1, why: 'Entre 12 et 20 BB, on isole à tapis : A9 fait partie de la range.' },
+      { q: '15 BB, un limper devant toi au cut-off, tu as A9o. Que fais-tu ?', o: ['Relance à 4 BB', 'Tapis', 'Suivre', 'Se coucher'], a: 1, why: 'Sous 40 BB, on isole à tapis : A9 fait partie de la range.' },
       { q: 'Pourquoi isoler plutôt que suivre avec AQo ?', o: ['Pour voir le flop moins cher', 'Pour jouer seul contre une range plus faible, avec l’initiative', 'Pour bluffer plus tard', 'Ça ne change rien'], a: 1, why: 'Seul, en position, avec la meilleure main.' },
       { q: 'Au club, ce chapitre sur les limpers sert surtout…', o: ['à chaque tournoi du club', 'en ligne et dans d’autres clubs, car le limp est interdit chez nous à table pleine', 'jamais', 'seulement en fin de soirée'], a: 1, why: 'Au club, seule la petite blinde peut compléter face à la grosse blinde.' }
     ]
@@ -1381,9 +1381,9 @@
         lead: 'Au même moment, un joueur à 60 BB joue encore « profond » pendant qu’un autre à 15 BB est déjà en tapis ou rien.',
         fig: [{ t: 'cards', items: [
           { c: 'vert', k: '40 BB et plus', t: 'Jeu normal', p: 'Chapitres 5 à 32 : ouvrir, voler, défendre, jouer après le flop.' },
-          { c: 'or', k: '25 à 40 BB', t: 'Le 3-bet devient un tapis', p: 'Chapitre 35.' },
-          { c: 'orange', k: '15 à 25 BB', t: 'Re-shove et ouverture-tapis', p: 'Chapitre 36.' },
-          { c: 'cyan', k: '11 BB et moins', t: 'Tapis ou rien', p: 'Chapitre 37 (12 à 15 BB : ouvrir ou tapis selon la main).' }] }],
+          { c: 'or', k: '20 à 40 BB', t: 'Le 3-bet devient un tapis', p: 'Chapitre 35.' },
+          { c: 'orange', k: '15 à 20 BB', t: 'Ouvrir à 2 BB ou tapis', p: 'Chapitre 36.' },
+          { c: 'cyan', k: 'Moins de 15 BB', t: 'Tapis ou rien', p: 'Chapitre 37.' }] }],
         p: ['Calcule ton tapis divisé par la grosse blinde à chaque niveau, et compare-toi au tapis moyen affiché par l’horloge du club.', 'Au club, les blindes montent d’environ un tiers toutes les 20 minutes : un tapis qui ne gagne aucun pot perd la moitié de sa valeur en grosses blindes en une heure. C’est pour cela qu’il faut voler et défendre (au-dessus de 40 BB) avant d’être court.'] },
       { ask: 'Comment jouer le début de tournoi ?', h: 'Le début : tapis profonds',
         lead: 'C’est la phase où les récréatifs donnent le plus de jetons : mise pour la valeur, peu de bluffs.',
@@ -1391,7 +1391,7 @@
       { ask: 'Et quand les antes arrivent ?', h: 'Le milieu : les antes changent tout',
         lead: 'Avec l’ante de grosse blinde, il y a 2,5 BB au milieu au lieu de 1,5 : voler rapporte bien plus.',
         fig: [{ t: 'bars', title: 'Ce qu’il y a à voler avant le flop', unit: ' BB', max: 3, rows: [{ l: 'Sans ante', v: 1.5, c: 'gris' }, { l: 'Avec ante de grosse blinde', v: 2.5, c: 'or' }] }],
-        p: ['On élargit les ouvertures en fin de table et on défend plus large en grosse blinde. Ton tapis baisse souvent vers 25-40 BB : c’est la zone des chapitres 35 et 36.'] },
+        p: ['On élargit les ouvertures en fin de table et on défend plus large en grosse blinde. Ton tapis baisse souvent vers 20-40 BB : c’est la zone du chapitre 35.'] },
       { ask: 'Et l’approche de la bulle ?', h: 'L’approche de la bulle et la bulle',
         lead: 'Avant les places payées, les tapis moyens se crispent : c’est le moment de les voler.',
         fig: [{ t: 'cards', items: [
@@ -1782,11 +1782,11 @@
     ['J', 'Et quand mon tapis baisse ?'],
     ['Y', 'Quatre zones. Quarante grosses blindes et plus : la grille telle quelle. Entre vingt et quarante, chaque place joue la ligne de la place d’avant : le cut-off joue la ligne du hijack, le bouton celle du cut-off.'],
     ['J', 'Et plus court ?'],
-    ['Y', 'Entre douze et vingt : on ouvre petit avec les mains qui supportent une relance, et tapis directement avec les autres. C’est le chapitre trente-six. Et à onze grosses blindes et moins, c’est tapis ou rien.'],
+    ['Y', 'Entre quinze et vingt : on ouvre à deux avec les mains qui supportent une relance, et tapis directement avec les autres. C’est le chapitre trente-six. Et sous quinze grosses blindes, c’est tapis ou rien.'],
     ['J', 'Tapis avec quoi, au bouton ?'],
     ['Y', 'Lionel nous a donné sa range à dix grosses blindes. Quarante pour cent des mains. Toutes les paires, tous les as, tous les rois assortis. Dame-quatre assorti et mieux, valet-sept, dix-sept, neuf-sept assortis et mieux, huit-sept, sept-six, six-cinq assortis. Et en dépareillé : roi-huit et mieux, dame-neuf, valet-neuf, dix-neuf.'],
-    ['J', 'Et on la joue dès onze ?'],
-    ['Y', 'Dès onze. En théorie, c’est là qu’on passe en tapis ou rien. Ouvrir à deux avec dix grosses blindes, puis se coucher sur une relance, c’est jeter vingt pour cent de ton tapis sans voir le flop.'],
+    ['J', 'Et on la joue à partir de quand ?'],
+    ['Y', 'À onze grosses blindes et moins. Entre douze et quatorze, on prend les tables du chapitre trente-sept : sous quinze, c’est déjà tapis ou rien. Ouvrir à deux avec dix grosses blindes, puis se coucher sur une relance, c’est jeter vingt pour cent de ton tapis sans voir le flop.'],
     ['J', 'Tu me donnes la méthode à la table ?'],
     ['Y', 'Quatre questions, toujours dans le même ordre. Où suis-je ? Combien de blindes ? Ma main est-elle dans ma ligne ? Et enfin : ouvrir, tapis, ou me coucher ?'],
     ['J', 'Exemple.'],
@@ -1924,7 +1924,7 @@
     ['J', 'Et contre une calling station qui limpe ?'],
     ['Y', 'Isole uniquement pour la valeur, une blinde de plus que d’habitude : elle paiera quand même. Et après le flop, mise gros quand tu touches, et arrête de bluffer.'],
     ['J', 'Et avec un petit tapis ?'],
-    ['Y', 'Entre douze et vingt blindes, ta relance d’isolement engage déjà un quart de ton tapis. Autant faire tapis. Il y a trois blindes et demie au milieu, et le limper paie rarement un tapis avec sa main moyenne. Six-six et mieux, as-neuf, as-dix assortis, roi-dame.'],
+    ['Y', 'Au club, sous quarante blindes, l’isolement se fait à tapis : une relance d’isolement engagerait déjà une grosse part de ton tapis. Autant tout mettre. Il y a trois blindes et demie au milieu, et le limper paie rarement un tapis avec sa main moyenne. Six-six et mieux, as-neuf, as-dix assortis, roi-dame.'],
     ['J', 'Et si je suis en grosse blinde, avec un limper et quelqu’un qui l’isole ?'],
     ['Y', 'Belle occasion de squeeze. L’isoleur a une range large, le limper une main moyenne. Avec dix-dix et mieux, as-dame et mieux, et les petits as assortis en bluff, tu sur-relances à environ quatorze blindes.'],
     ['J', 'Le quiz ?'],
@@ -1937,7 +1937,7 @@
     ['Y', 'Parfait. Troisième question. Un limper, tu as roi-huit dépareillé au hijack.'],
     ['P', 5],
     ['J', 'Je me couche.'],
-    ['Y', 'Exact. On résume. Isoler : trois blindes en position, quatre des blindes, plus une par limper. Isole les mains fortes, suis avec les petites paires et les connecteurs assortis, couche les dépareillées moyennes. Entre douze et vingt blindes, isole à tapis. Et au club, à table pleine, on ne limpe pas. À bientôt !']
+    ['Y', 'Exact. On résume. Isoler : trois blindes en position, quatre des blindes, plus une par limper. Isole les mains fortes, suis avec les petites paires et les connecteurs assortis, couche les dépareillées moyennes. Au club, sous quarante blindes, isole à tapis. Et au club, à table pleine, on ne limpe pas. À bientôt !']
   ];
 
   L[10].podcast = [
@@ -2339,7 +2339,7 @@
     ['J', 'Salut Yo ! Aujourd’hui, les phases d’un tournoi.'],
     ['Y', 'Salut ! Première idée : ta phase de tournoi se lit à ton tapis en grosses blindes, pas à la pendule. Au même moment, un joueur à soixante blindes joue encore profond, pendant qu’un autre à quinze est déjà en tapis ou rien.'],
     ['J', 'Donc je compte mes blindes à chaque niveau.'],
-    ['Y', 'Voilà. Et tu te compares au tapis moyen de l’horloge du club. Quarante blindes et plus : jeu normal, chapitres cinq à trente-deux. Vingt-cinq à quarante : le trois-bet devient un tapis, chapitre trente-cinq. Quinze à vingt-cinq : re-shove et ouverture à tapis, chapitre trente-six. Onze et moins : tapis ou rien, chapitre trente-sept.'],
+    ['Y', 'Voilà. Et tu te compares au tapis moyen de l’horloge du club. Quarante blindes et plus : jeu normal, chapitres cinq à trente-deux. Vingt à quarante : le trois-bet devient un tapis, chapitre trente-cinq. Quinze à vingt : ouverture à deux ou tapis, chapitre trente-six. Sous quinze : tapis ou rien, chapitre trente-sept.'],
     ['J', 'Et les blindes montent vite au club ?'],
     ['Y', 'D’environ un tiers toutes les vingt minutes. Un tapis qui ne gagne aucun pot perd la moitié de sa valeur en grosses blindes en une heure. C’est pour ça qu’il faut voler.'],
     ['J', 'Et le début de tournoi ?'],
@@ -2368,7 +2368,7 @@
   ];
 
   L[35].podcast = [
-    ['J', 'Salut Yo ! Aujourd’hui, le tapis de vingt-cinq à quarante blindes. C’est là que je passe le plus de temps au club.'],
+    ['J', 'Salut Yo ! Aujourd’hui, le tapis de vingt à quarante blindes. C’est là que je passe le plus de temps au club.'],
     ['Y', 'Salut ! Et c’est une zone à part. Chaque ouverture pose une question : suis-je prêt à mettre tout mon tapis avec cette main ?'],
     ['J', 'Pourquoi quarante blindes change tout ?'],
     ['Y', 'Le rapport tapis-pot. Ouverture à deux payée par la grosse blinde, pot de cinq et demie. À cent blindes, il te reste dix-huit fois le pot. À trente, à peine cinq. Deux mises, et tout ton tapis est au milieu.'],
@@ -2387,7 +2387,7 @@
     ['J', 'Et me coucher après avoir ouvert, c’est pas une erreur ?'],
     ['Y', 'Non. Deux blindes, c’est le prix normal de toutes les fois où ton ouverture gagne sans combat. L’erreur, c’est le petit trois-bet à trente blindes puis se coucher face au tapis : vingt pour cent de ton tapis perdus sans voir de flop.'],
     ['J', 'Et le M, on en parle ?'],
-    ['Y', 'M, c’est ton tapis divisé par le coût d’un tour de table : deux blindes et demie avec l’ante. Trente blindes, M de douze : zone jaune, on vole davantage. De six à dix : zone orange, tapis ou se coucher. Cinq et moins : zone rouge.'],
+    ['Y', 'M, c’est ton tapis divisé par le coût d’un tour de table : deux blindes et demie avec l’ante. Trente blindes, M de douze : zone jaune, on vole davantage. De six à dix : zone orange, ouverture à deux ou tapis, puis tapis ou rien sous quinze blindes. Cinq et moins : zone rouge.'],
     ['J', 'Et après le flop ?'],
     ['Y', 'Si ta main mérite une mise de valeur, demande-toi tout de suite si elle va au bout. Oui : la moitié du pot au flop, tapis à la turn. Non : checke et garde le pot petit. Et payer flop, payer turn, puis se coucher à la river, à ce tapis, ça coûte la moitié de tes jetons sans jamais gagner le pot.'],
     ["J", "Et après le flop, concrètement, combien je mise avec trente blindes ?"],
@@ -2408,10 +2408,10 @@
     ['Y', 'Parfait. Troisième question. Resteal avec as-cinq assortis : pourquoi l’as est-il utile ?'],
     ['P', 5],
     ['J', 'Il bloque ses as forts.'],
-    ['Y', 'Exact. On résume. Entre vingt-cinq et quarante blindes, chaque place joue la ligne de la place d’avant. Le trois-bet devient un tapis, le resteal contre les voleurs. Pour payer un tapis : la cote, puis ton équité contre sa range. Et au flop, tu t’engages ou tu lâches, mais tu décides tout de suite. À bientôt !']
+    ['Y', 'Exact. On résume. Entre vingt et quarante blindes, chaque place joue la ligne de la place d’avant. Le trois-bet devient un tapis, le resteal contre les voleurs. Pour payer un tapis : la cote, puis ton équité contre sa range. Et au flop, tu t’engages ou tu lâches, mais tu décides tout de suite. À bientôt !']
   ];
   L[36].podcast = [
-    ["J","Salut Yo ! Aujourd’hui, le tapis de quinze à vingt-cinq grosses blindes."],
+    ["J","Salut Yo ! Aujourd’hui, le tapis de quinze à vingt grosses blindes."],
     ["Y","Salut ! La zone où chaque ouverture est presque un engagement. Commençons par une situation. Tu as seize grosses blindes au cut-off, as-huit dépareillé, tout le monde s’est couché. Tu fais quoi ?"],
     ["J","J’ouvre à deux grosses blindes, comme d’habitude."],
     ["Y","Et si la grosse blinde fait tapis ?"],
@@ -2421,7 +2421,7 @@
     ["Y","Tapis direct. As-huit ne veut pas payer un tapis, mais il en fait un très bon : les blindes doivent avoir une vraie main pour payer, et tu ne te poses plus de question."],
     ["J","Donc je pousse tout le temps à seize ?"],
     ["Y","Non. La règle simple : une main qui veut être payée, tu l’ouvres normalement à deux grosses blindes. Les paires moyennes, as-roi : tu seras content qu’on te fasse tapis dessus. Une main qui ne veut pas payer un tapis mais qui en fait un bon, tu pousses directement."],
-    ["J","Et vers vingt-cinq ?"],
+    ["J","Et vers vingt ?"],
     ["Y","Là, l’ouverture à deux grosses blindes reprend le dessus pour presque tout. Le tapis direct devient trop gros pour ce qu’il rapporte."],
     ["J","Et quand quelqu’un a ouvert avant moi ?"],
     ["Y","C’est le re-shove : ton tapis par-dessus son ouverture. Tout dépend de sa place. Contre une ouverture du début de table, sa range est forte. Tu ne voles pas : tu mets ta valeur. Neuf-neuf et mieux, as-dame assortis et mieux, as-roi. Trois à quatre pour cent des mains."],
@@ -2453,7 +2453,7 @@
     ["Y","Parfait. Troisième question. Quand décides-tu si tu paies un re-shove ?"],
     ["P",5],
     ["J","Avant d’ouvrir."],
-    ["Y","Exact. On résume. Entre quinze et vingt-cinq grosses blindes : main qui veut être payée, ouverture à deux ; main qui fait un bon tapis sans vouloir en payer un, tapis direct. Le re-shove est serré contre le début de table, large contre les voleurs. En grosse blinde au club, tapis ou fold. Et tu décides avant d’ouvrir si tu paieras. À bientôt !"]
+    ["Y","Exact. On résume. Entre quinze et vingt grosses blindes : main qui veut être payée, ouverture à deux ; main qui fait un bon tapis sans vouloir en payer un, tapis direct. Le re-shove est serré contre le début de table, large contre les voleurs. En grosse blinde au club, tapis ou fold. Sous quinze, tapis ou rien. Et tu décides avant d’ouvrir si tu paieras. À bientôt !"]
   ];
 
   L[37].podcast = [
@@ -2468,7 +2468,7 @@
     ["J","Soixante-cinq pour cent ? Presque tout !"],
     ["Y","Parce que la petite blinde ne joue que contre la grosse blinde. Celle-ci doit avoir une vraie main pour payer, et la petite blinde a déjà mis une demi-blinde. Même dame-sept dépareillé gagne de l’argent à tapis à dix grosses blindes."],
     ["J","Et à dix ?"],
-    ["Y","Tout s’élargit. UTG quinze pour cent, cut-off trente-quatre, petite blinde soixante-quinze. Et au bouton, au club, on ne suit pas la table théorique : dès onze grosses blindes, on prend la range de tapis de Lionel. Environ quarante pour cent des mains. Plus ton tapis est court, plus il faut agir. Attendre une main forte, c’est laisser les blindes te manger."],
+    ["Y","Tout s’élargit. UTG quinze pour cent, cut-off trente-quatre, petite blinde soixante-quinze. Et au bouton, au club, on ne suit pas la table théorique : à onze grosses blindes et moins, on prend la range de tapis de Lionel. Environ quarante pour cent des mains. Plus ton tapis est court, plus il faut agir. Attendre une main forte, c’est laisser les blindes te manger."],
     ["J","Et pour payer un tapis ?"],
     ["Y","On paie toujours plus serré qu’on ne pousse. Tu sais pourquoi ?"],
     ["J","Parce que… celui qui pousse gagne aussi quand tout le monde se couche ?"],
@@ -2497,7 +2497,7 @@
     ["Y","Parfait. Troisième question. Contre un joueur qui paie tout, tu pousses…"],
     ["P",5],
     ["J","Plus serré, avec plus de valeur."],
-    ["Y","Exact. On résume. Sous quinze grosses blindes, c’est tapis ou fold. Plus de joueurs derrière, plus serré ; tapis plus court, plus large. On paie plus serré qu’on ne pousse. Trois repères : au bouton, dès onze grosses blindes, la range de Lionel, quatre mains sur dix ; la petite blinde à dix, trois sur quatre ; l’UTG à quinze, seulement les très bonnes mains. Et on s’adapte aux joueurs du club. À bientôt !"]
+    ["Y","Exact. On résume. Sous quinze grosses blindes, c’est tapis ou fold. Plus de joueurs derrière, plus serré ; tapis plus court, plus large. On paie plus serré qu’on ne pousse. Trois repères : au bouton, à onze grosses blindes et moins, la range de Lionel, quatre mains sur dix ; la petite blinde à dix, trois sur quatre ; l’UTG à quinze, seulement les très bonnes mains. Et on s’adapte aux joueurs du club. À bientôt !"]
   ];
 
   L[38].podcast = [
@@ -3253,10 +3253,10 @@
         retain: 'En dehors de la petite blinde, garde le limp-trap comme une arme rare, contre un joueur précis.' }
     ],
     mistake: 'Limper A-A sur une table passive, se retrouver à cinq, et payer tout son tapis sur un flop 8-9-10 avec une seule paire.',
-    retain: ['Limp-trap : seulement avec des joueurs agressifs derrière.', 'Table passive : ouvre normalement tes grosses paires.', 'Relancé : tapis sous 25 BB, sinon sur-relance de 4 à 5 fois ; pas relancé : prudence à plusieurs.', 'En petite blinde contre la grosse blinde, quelques grosses mains dans tes limps les protègent.', 'Garde-le rare, sinon tu deviens lisible.'],
+    retain: ['Limp-trap : seulement avec des joueurs agressifs derrière.', 'Table passive : ouvre normalement tes grosses paires.', 'Relancé : tapis sous 40 BB, sinon sur-relance de 4 à 5 fois ; pas relancé : prudence à plusieurs.', 'En petite blinde contre la grosse blinde, quelques grosses mains dans tes limps les protègent.', 'Garde-le rare, sinon tu deviens lisible.'],
     quiz: [
       { q: 'Table passive (en ligne), A-A en début de table. Tu…', o: ['limpes pour piéger', 'ouvres normalement', 'fais tapis', 'te couches'], a: 1, why: 'Personne ne relance : le piège ne se referme jamais.' },
-      { q: 'Tu as limpé K-K avec 20 BB, un joueur relance. Tu…', o: ['paies', 'fais tapis', 'te couches', 'sur-relances petit'], a: 1, why: 'Sous 25 BB, tapis direct.' },
+      { q: 'Tu as limpé K-K avec 20 BB, un joueur relance. Tu…', o: ['paies', 'fais tapis', 'te couches', 'sur-relances petit'], a: 1, why: 'Sous 40 BB, tapis direct.' },
       { q: 'La meilleure cible pour un limp-trap ?', o: ['Une calling station', 'Un large-agressif à ta gauche', 'Un nit', 'Personne'], a: 1, why: 'Il relance les limpers.' },
       { q: 'Le principal danger du limp-trap ?', o: ['Gagner trop petit', 'Jouer à plusieurs avec une seule paire et devenir lisible', 'Le croupier', 'Aucun'], a: 1, why: 'Sur table passive, tu joues A-A à cinq.' },
       { q: 'A-A contre quatre adversaires : équité environ…', o: ['85 %', '73 %', '55 %', '30 %'], a: 2, why: 'Contre une main, 85 % ; contre quatre, 55 %.' },
@@ -3322,7 +3322,7 @@
     ['J', 'Et sur une table agressive ?'],
     ['Y', 'Là, le limp-trap peut se tenter. Un joueur à ta gauche qui relance chaque limp, c’est la cible idéale.'],
     ['J', 'Et si quelqu’un relance ?'],
-    ['Y', 'Tu sur-relances. Avec vingt-cinq blindes ou moins, tu fais tapis directement. Avec plus, tu sur-relances fort : quatre à cinq fois sa relance.'],
+    ['Y', 'Tu sur-relances. Sous quarante blindes, tu fais tapis directement. Avec plus, tu sur-relances fort : quatre à cinq fois sa relance.'],
     ['J', 'Et si personne ne relance ?'],
     ['Y', 'Alors tu joues un pot à plusieurs, avec une seule paire. Tu restes prudent. Sur un tableau connecté ou à trois cartes de même couleur, tu ne mets pas tout ton tapis avec une paire.'],
     ['J', 'Et le limp-shove dont parle le chapitre des tapis courts ?'],
@@ -3347,7 +3347,7 @@
     ['Y', 'Troisième question. Le principal danger du limp-trap ?'],
     ['P', 5],
     ['J', 'Jouer à plusieurs avec une seule paire, et devenir lisible.'],
-    ['Y', 'Parfait. On résume. Le limp-trap demande des joueurs agressifs derrière toi. Sur une table passive, ouvre normalement. Si on relance, sur-relance fort, ou tapis sous vingt-cinq blindes. Si personne ne relance, joue prudemment avec une seule paire. Et garde-le rare, sinon tu deviens lisible. À bientôt !']
+    ['Y', 'Parfait. On résume. Le limp-trap demande des joueurs agressifs derrière toi. Sur une table passive, ouvre normalement. Si on relance, sur-relance fort, ou tapis sous quarante blindes. Si personne ne relance, joue prudemment avec une seule paire. Et garde-le rare, sinon tu deviens lisible. À bientôt !']
   ];
 
   L[29] = {
@@ -3532,7 +3532,7 @@
         lead: 'Ta range de vol, c’est ta range d’ouverture du club : les lignes du HJ, du CO et du bouton.',
         fig: [{ t: 'img', src: 'img/fig-ouvertures-club.svg', alt: 'Range du club avec une ligne par place' },
           { t: 'bars', title: 'Mains ouvertes, 40 BB et plus', max: 60, rows: [{ l: 'Hijack', s: 'club', v: 28.2, c: 'or' }, { l: 'Cut-off', s: 'club', v: 35.1, c: 'or' }, { l: 'Bouton et SB', s: 'club', v: 43.3, c: 'or' }, { l: 'Bouton', s: 'TAG', v: 46.6, c: 'bleu' }, { l: 'Bouton', s: 'serré', v: 29.7, c: 'gris' }, { l: 'Bouton', s: 'large-agressif', v: 56, c: 'orange' }] }],
-        p: ['Entre 20 et 40 BB, chaque place joue la ligne de la place d’avant : un 3-bet adverse met vite ton tapis en jeu. À 11 BB et moins, le vol se fait à tapis (chapitre 5, range de Lionel au bouton).', 'Dans Ma range › Vue globale, touche une main pour voir à partir de quelle place on l’ouvre, et quoi faire si on te relance.'] },
+        p: ['Entre 20 et 40 BB, chaque place joue la ligne de la place d’avant : un 3-bet adverse met vite ton tapis en jeu. Sous 15 BB, le vol se fait à tapis (chapitre 37 ; au bouton à 11 BB et moins, la range de Lionel).', 'Dans Ma range › Vue globale, touche une main pour voir à partir de quelle place on l’ouvre, et quoi faire si on te relance.'] },
       { ask: 'Et le hijack, c’est encore du vol ?', h: 'Hijack, cut-off, bouton : trois vols différents',
         lead: 'Plus il reste de joueurs derrière toi, plus ta range de vol doit rester solide.',
         fig: [{ t: 'cards', items: [
@@ -3740,7 +3740,7 @@
           { c: 'rouge', k: 'À éviter', t: 'K7o, Q8o, J9o', p: 'Dépareillées sans bloqueur : payées, elles ne valent rien. Et garde tes petites paires pour payer en position.' }] }] },
       { ask: 'Quelle taille ?', h: 'La même taille pour la valeur et le bluff',
         lead: 'Si ta taille change avec ta main, elle trahit ta main.',
-        p: ['En position, 3 fois l’ouverture (6 à 6,5 BB face à 2 BB). Hors de position, 4 fois (8 à 9 BB). Ajoute 1 BB par joueur qui a payé avant toi.', 'À 40 BB, un 3-bet à 6,5 BB engage déjà 16 % de ton tapis : avec une main light, tu te couches sans regret si on te fait tapis. Sous 40 BB, le 3-bet light devient un tapis direct (le resteal des chapitres 35 et 36).'],
+        p: ['En position, 3 fois l’ouverture (6 à 6,5 BB face à 2 BB). Hors de position, 4 fois (8 BB face à 2 BB). Ajoute 1 BB par joueur qui a payé avant toi.', 'À 40 BB, un 3-bet à 6,5 BB engage déjà 16 % de ton tapis : avec une main light, tu te couches sans regret si on te fait tapis. Sous 40 BB, le 3-bet light devient un tapis direct (le resteal des chapitres 35 et 36).'],
         warn: 'Sur-relancer AA à 9 BB et A4s à 6 BB : au bout de quelques coups, tout le monde sait lire ta taille.' },
       { ask: 'Et si on me paie ?', h: 'Après le flop, avec un 3-bet light payé',
         lead: 'Tu as l’initiative et la range la plus forte sur les flops hauts : mise une fois, puis abandonne si ça ne passe pas.',
@@ -3766,7 +3766,7 @@
 
   L[14] = {
     v2: true, plan: true, minutes: 17, range: { type: 'squeeze', pos: 'BB', opener: 'CO', caller: 'BTN', bb: 100 }, links: [{ href: '#ranges', label: 'Ma range › Squeeze (selon ta position)' }, { href: '#situations', label: 'Exercices : Squeezer' }, { href: '#choix3b', label: 'S’entraîner : 3-bet, squeeze ou pas ?' }],
-    key: ['Le squeeze, c’est sur-relancer après une ouverture <b>et</b> au moins un call. L’argent mort et la range limitée du payeur le rendent très rentable.', 'On squeeze surtout depuis les blindes et le bouton, contre un ouvreur large et un payeur qui se couche. À 20-30 BB, le squeeze devient un tapis.'],
+    key: ['Le squeeze, c’est sur-relancer après une ouverture <b>et</b> au moins un call. L’argent mort et la range limitée du payeur le rendent très rentable.', 'On squeeze surtout depuis les blindes et le bouton, contre un ouvreur large et un payeur qui se couche. Sous 40 BB, le squeeze devient un tapis.'],
     sections: [
       { ask: 'Pourquoi le squeeze marche si bien ?', h: 'Trois raisons pour lesquelles le squeeze marche',
         lead: 'Plus d’argent au milieu, un payeur plafonné, un ouvreur coincé.',
@@ -4223,13 +4223,13 @@
     key: ['Avec un petit tapis, on <b>ouvre à tapis</b> (open shove) et on <b>relance à tapis</b> sur les voleurs (resteal). Avec un tapis profond, le <b>cold 4-bet</b> se garde pour les très grosses mains.', 'Compléter en petite blinde, sur-limper, ouvrir au minimum ou payer un 3-bet : des coups simples, rentables seulement à la bonne place et avec les bonnes mains.'],
     sections: [
       { ask: 'C’est quoi un open shove ?', h: 'L’open shove : ouvrir directement à tapis',
-        lead: 'Tout le monde s’est couché avant toi : au lieu d’ouvrir à 2 BB, tu fais tapis. C’est le coup normal à 11 BB et moins.',
+        lead: 'Tout le monde s’est couché avant toi : au lieu d’ouvrir à 2 BB, tu fais tapis. C’est le coup normal sous 15 BB.',
         p: ['<b>Pourquoi pas une ouverture à 2 BB ?</b> Avec 10 BB, 2 BB font 20 % de ton tapis. Si on te relance à tapis, tu es obligé de payer avec presque tout : tu as perdu ta « fold equity », ta capacité à faire coucher. En faisant tapis toi-même, c’est l’adversaire qui doit décider, et il se couche le plus souvent.', '<b>Le calcul.</b> Il y a 2,5 BB au milieu (0,5 + 1 + 1 d’ante). Tu risques 10 BB pour les gagner. Même si tu perdais toujours quand on paie, il suffirait que tout le monde se couche 80 % du temps. Mais quand on paie, tu gagnes encore souvent 30 à 50 % du temps : il en faut bien moins.'],
-        fig: [{ t: 'grid', title: 'Tapis au bouton à 10 BB · range de Lionel', hands: '22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o', c: 'cyan', cap: 'On la joue dès 11 BB. Aux autres places, les tables du chapitre 37 : à 8 BB, UTG pousse 19 % des mains, le cut-off 36 %, la petite blinde 78 %.' }],
+        fig: [{ t: 'grid', title: 'Tapis au bouton à 10 BB · range de Lionel', hands: '22+,A2s+,K2s+,Q4s+,J7s+,T7s+,97s+,87s,76s,65s,A2o+,K8o+,Q9o+,J9o+,T9o', c: 'cyan', cap: 'On la joue à 11 BB et moins. Aux autres places, les tables du chapitre 37 : à 8 BB, UTG pousse 19 % des mains, le cut-off 36 %, la petite blinde 78 %.' }],
         warn: 'Ouvrir à 2 BB avec 9 BB au bouton : si on te relance à tapis, tu dois payer presque tout. Ton tapis direct, lui, fait coucher.' },
       { ask: 'Et le resteal ?', h: 'Le resteal : reprendre le vol',
         lead: 'Un joueur ouvre en fin de table pour voler les blindes. Tu es derrière lui et tu relances : tu lui « re-voles » le pot.',
-        p: ['Avec 15 à 25 BB, le resteal se fait à tapis (le re-shove, chapitre 36).'],
+        p: ['Sous 40 BB, le resteal se fait à tapis (règle du club ; le re-shove, chapitres 35 et 36).'],
         fig: [{ t: 'ex', rows: [{ sit: 'Le bouton ouvre à 2 BB · tu as 15 BB en grosse blinde', hand: 'A9s', steps: ['Au milieu : 2 + 0,5 + 1 + 1 d’ante = 4,5 BB', 'Tu risques 14 BB de plus pour les prendre', 'Sans compter ton équité, il faudrait qu’il se couche 76 % du temps ; avec ton équité quand il paie, bien moins', 'A9s est dans la range (12 à 21 % des mains contre une ouverture tardive)'], ans: 'Tapis', c: 'cyan' }] },
           { t: 'cards', items: [{ c: 'cyan', k: 'Contre une ouverture tardive · 15 BB', t: '12 à 21 % des mains', p: 'Par exemple 44+, A9s+, KTs+, QJs, ATo+, KQo.' }, { c: 'rouge', k: 'Contre une ouverture d’UTG · 15 BB', t: '3 à 4 % seulement', p: '99+, AQs+, AKo : sa range est forte.' }] }],
         after: ['À 40 BB et plus, le resteal est un 3-bet normal, souvent un 3-bet light (chapitre 11).', 'Au club : vise les joueurs qui ouvrent beaucoup au bouton et se couchent face à une relance. Contre celui qui paie tout, ne resteal qu’avec de la valeur.'] },
@@ -4256,8 +4256,8 @@
           { c: 'rouge', k: 'À éviter', t: 'Mains dominées, tapis courts', p: 'AJo et KQo contre un 3-bet serré d’UTG. Et payer souvent sous 40 BB : le 4-bet serait déjà un tapis, et payer te laisse un énorme pot hors de position.' }] }],
         p: ['Après le flat call, le SPR (rapport tapis sur pot) tourne autour de 5 (chapitre 31) : une top paire forte ou une overpaire s’engage, une paire moyenne contrôle le pot.'] }
     ],
-    mistake: 'Ouvrir à 2 BB avec 9 BB au bouton : si on te relance à tapis, tu dois payer presque tout. À 11 BB et moins, le tapis direct garde la fold equity de ton côté.',
-    retain: ['Open shove à 11 BB et moins : au bouton, la range de Lionel (39,7 %) ; ailleurs, les tables du chapitre 37.', 'Resteal : tapis à 15-25 BB contre les voleurs tardifs (44+, A9s+, ATo+, KQo…), 3-bet light au-delà.', 'Cold 4-bet : QQ+ et AK, environ 2,5 fois le 3-bet hors de position ; au club, c’est AA ou KK.', 'Compléter en petite blinde : permis au club, surtout contre une grosse blinde passive.', 'Payer un 3-bet : la case verte, en position ; pas sous 40 BB.'],
+    mistake: 'Ouvrir à 2 BB avec 9 BB au bouton : si on te relance à tapis, tu dois payer presque tout. Sous 15 BB, le tapis direct garde la fold equity de ton côté.',
+    retain: ['Open shove sous 15 BB : au bouton à 11 BB et moins, la range de Lionel (39,7 %) ; sinon, les tables du chapitre 37.', 'Resteal : tapis sous 40 BB contre les voleurs tardifs (44+, A9s+, ATo+, KQo…) ; à 40 BB et plus, un 3-bet, souvent light.', 'Cold 4-bet : QQ+ et AK, environ 2,5 fois le 3-bet hors de position ; au club, c’est AA ou KK.', 'Compléter en petite blinde : permis au club, surtout contre une grosse blinde passive.', 'Payer un 3-bet : la case verte, en position ; pas sous 40 BB.'],
     quiz: [
       { q: 'Tu as 9 BB au bouton, tout le monde s’est couché, tu as K9o. Que fais-tu ?', o: ['Ouvrir à 2 BB', 'Tapis', 'Limper', 'Se coucher'], a: 1, why: 'K9o est dans la range de tapis de Lionel au bouton.' },
       { q: 'Le resteal, c’est…', o: ['ouvrir à tapis', 'relancer pour reprendre le pot d’un voleur', 'limper derrière un limper', 'payer un 3-bet'], a: 1, why: 'Tu « re-voles » le voleur.' },
@@ -4324,7 +4324,7 @@
         lead: 'Mélanger mains fortes et mains moyennes, sans vrais bluffs : la bonne réponse contre ceux qui paient trop.',
         fig: [{ t: 'cards', items: [{ c: 'vert', k: 'Contre une calling station', t: 'Fusionnée', p: 'Mise petit avec top paire, paire moyenne correcte et mieux ; checke tes mains sans valeur au lieu de bluffer.' }, { c: 'orange', k: 'Contre un joueur qui se couche beaucoup', t: 'Polarisée', p: 'Très fortes et bluffs ; les mains moyennes checkent.' }] }] },
       { ask: 'Et la block bet ?', h: 'La block bet (mise bloquante)',
-        lead: 'Hors de position avec une main moyenne, mise 20 à 30 % du pot : tu fixes le prix au lieu de subir une grosse mise.',
+        lead: 'Hors de position avec une main moyenne, mise 20 à 33 % du pot : tu fixes le prix au lieu de subir une grosse mise.',
         p: ['Beaucoup de joueurs du club paient ta petite mise avec pire, et relancent rarement en bluff : tu gagnes un peu de valeur et tu évites la grosse mise.', 'Le risque : un joueur agressif qui la lit comme faible et relance. Contre lui, préfère le check-call. Garde-la pour les mains moyennes : grosse main, mise plus gros ; rien, checke ou bluffe vraiment.'] },
       { ask: 'Miser puis se coucher, c’est pas contradictoire ?', h: 'Mise puis couche (bet-fold)',
         lead: 'Tu bats les mains qui paient, pas celles qui relancent.',
@@ -4351,8 +4351,8 @@
         retain: 'Ne change pas ton jeu après un cooler ou un bad beat (chapitre 47).' }
     ],
     mistake: "Faire un hero call contre un joueur passif qui mise gros à la river : il bluffe très peu. Le « héros » finit souvent par payer la valeur.",
-    retain: ["Valeur fine : mise petit (25 à 40 %) si tu bats plus de la moitié des mains qui paient.","Range fusionnée contre les stations, polarisée contre ceux qui se couchent.","Block bet : 20 à 30 % hors position avec une main moyenne, pour fixer le prix.","Mise puis couche face à la relance d’un joueur passif.","Hero call seulement avec une vraie lecture ; hero fold face au nit qui relance la river.","Induire contre les agressifs ; cooler et bad beat ne sont pas des erreurs."],
-    quiz: [{"q":"Valeur fine : tu mises si…","o":["tu as les nuts","tu bats plus de la moitié des mains qui paient","l’adversaire est un nit","tu as un tirage"],"a":1,"why":"Contre un nit qui ne paie qu’avec mieux, checke."},{"q":"Contre une calling station à la river, ta range de mise est…","o":["polarisée, avec beaucoup de bluffs","fusionnée : valeur et mains moyennes, sans bluffs","vide","composée de bluffs seulement"],"a":1,"why":"Elle paie avec pire et ne se couche pas."},{"q":"Tu mises top paire à la river, un récréatif passif relance. Tu…","o":["relances","te couches le plus souvent","paies toujours","fais tapis"],"a":1,"why":"C’est le plan mise puis couche : sa relance est presque toujours deux paires ou mieux."},{"q":"Pot de 12 BB, il fait tapis pour 12 BB. Pour un hero call, il doit bluffer plus de…","o":["10 %","33 %","50 %","75 %"],"a":1,"why":"12 ÷ (12 + 12 + 12) = 33 %."},{"q":"KK perd contre AA à tapis avant le flop. C’est…","o":["une erreur","un cooler","un bad beat","un hero call"],"a":1,"why":"Deux très grosses mains : la perte était inévitable. Le bad beat, c’est quand KK gagne."},{"q":"La block bet se fait…","o":["en position avec une grosse main","hors de position avec une main moyenne, 20 à 30 % du pot","avec rien","toujours à tapis"],"a":1,"why":"Tu fixes le prix au lieu de subir une grosse mise."},{"q":"Contre un joueur passif, induire un bluff en checkant ta grosse main…","o":["marche très bien","ne marche pas : il checkera derrière","est obligatoire","se fait à tapis"],"a":1,"why":"Contre un passif, mise toi-même."},{"q":"Hero fold : un nit qui n’a jamais relancé te relance la river. Avec top paire bon kicker…","o":["tu paies","tu te couches","tu relances","tu fais tapis"],"a":1,"why":"Tu lis la valeur."}]
+    retain: ["Valeur fine : mise petit (25 à 40 %) si tu bats plus de la moitié des mains qui paient.","Range fusionnée contre les stations, polarisée contre ceux qui se couchent.","Block bet : 20 à 33 % hors position avec une main moyenne, pour fixer le prix.","Mise puis couche face à la relance d’un joueur passif.","Hero call seulement avec une vraie lecture ; hero fold face au nit qui relance la river.","Induire contre les agressifs ; cooler et bad beat ne sont pas des erreurs."],
+    quiz: [{"q":"Valeur fine : tu mises si…","o":["tu as les nuts","tu bats plus de la moitié des mains qui paient","l’adversaire est un nit","tu as un tirage"],"a":1,"why":"Contre un nit qui ne paie qu’avec mieux, checke."},{"q":"Contre une calling station à la river, ta range de mise est…","o":["polarisée, avec beaucoup de bluffs","fusionnée : valeur et mains moyennes, sans bluffs","vide","composée de bluffs seulement"],"a":1,"why":"Elle paie avec pire et ne se couche pas."},{"q":"Tu mises top paire à la river, un récréatif passif relance. Tu…","o":["relances","te couches le plus souvent","paies toujours","fais tapis"],"a":1,"why":"C’est le plan mise puis couche : sa relance est presque toujours deux paires ou mieux."},{"q":"Pot de 12 BB, il fait tapis pour 12 BB. Pour un hero call, il doit bluffer plus de…","o":["10 %","33 %","50 %","75 %"],"a":1,"why":"12 ÷ (12 + 12 + 12) = 33 %."},{"q":"KK perd contre AA à tapis avant le flop. C’est…","o":["une erreur","un cooler","un bad beat","un hero call"],"a":1,"why":"Deux très grosses mains : la perte était inévitable. Le bad beat, c’est quand KK gagne."},{"q":"La block bet se fait…","o":["en position avec une grosse main","hors de position avec une main moyenne, 20 à 33 % du pot","avec rien","toujours à tapis"],"a":1,"why":"Tu fixes le prix au lieu de subir une grosse mise."},{"q":"Contre un joueur passif, induire un bluff en checkant ta grosse main…","o":["marche très bien","ne marche pas : il checkera derrière","est obligatoire","se fait à tapis"],"a":1,"why":"Contre un passif, mise toi-même."},{"q":"Hero fold : un nit qui n’a jamais relancé te relance la river. Avec top paire bon kicker…","o":["tu paies","tu te couches","tu relances","tu fais tapis"],"a":1,"why":"Tu lis la valeur."}]
   };
 
   L[12].podcast = [
@@ -4386,7 +4386,7 @@
    ],
    [
     "Y",
-    "Un joueur ouvre au bouton pour voler. Toi, en grosse blinde, tu lui reprends le pot. Avec quinze à vingt-cinq blindes, ça se fait à tapis : par exemple quatre-quatre et mieux, as-neuf assortis, as-dix, roi-dame. Plus profond, c’est un trois-bet light."
+    "Un joueur ouvre au bouton pour voler. Toi, en grosse blinde, tu lui reprends le pot. Au club, sous quarante blindes, ça se fait à tapis : par exemple quatre-quatre et mieux, as-neuf assortis, as-dix, roi-dame. À quarante blindes et plus, c’est un trois-bet light."
    ],
    [
     "J",

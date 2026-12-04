@@ -47,7 +47,7 @@
     var h = D.hist.filter(function (x) { return x.tn.type !== 'libre'; }), n = h.length;
     var early = h.filter(function (x) { return x.r.place / x.tn.n > 0.6; }).length, deepRun = h.filter(function (x) { return x.r.place <= 3; }).length, wins = h.filter(function (x) { return x.r.place === 1; }).length;
     var tips = [];
-    if (n >= 3 && early / n >= 0.5) tips.push({ txt: 'Tu sors souvent tôt (' + early + ' fois sur ' + n + ' dans la première moitié des éliminés) : revois les ouvertures et la gestion des tapis de 25 à 40 BB.', ch: [5, 35] });
+    if (n >= 3 && early / n >= 0.5) tips.push({ txt: 'Tu sors souvent tôt (' + early + ' fois sur ' + n + ' dans la première moitié des éliminés) : revois les ouvertures et la gestion des tapis de 20 à 40 BB.', ch: [5, 35] });
     if (deepRun >= 2 && wins === 0) tips.push({ txt: 'Tu vas souvent au podium (' + deepRun + ' fois) sans gagner : le heads-up et la table finale sont ta marge.', ch: [42, 41] });
     if (n >= 3 && h.filter(function (x) { var lv = parseInt(String(x.r.koLevel || '').replace(/\D+/g, ' ').trim().split(' ')[0], 10); return lv >= 6 && x.r.place > 3; }).length / n >= 0.4) tips.push({ txt: 'Beaucoup de sorties en milieu de tournoi, tapis courts : travaille le tapis ou fold et payer un tapis.', ch: [36, 37] });
     if (D.nemesis && D.nemesis.n >= 2) tips.push({ txt: D.nemesis.name + ' t’a sorti ' + D.nemesis.n + ' fois : crée-lui une fiche dans Adversaires et note comment il joue.', href: '#analyser?adv' });

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.83.0';
+  var VERSION = '2.84.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -200,7 +200,7 @@
       if (s.type === 'vs3bet') RS.v3pos = !s.pos || PA.POS.slice(0, 8).indexOf(s.pos) < 0 || ({ early: ['UTG', 'UTG+1', 'MP'], ip: ['BTN'], bvb: ['SB'], oop: ['LJ', 'HJ', 'CO'] }[s.scen] || []).indexOf(s.pos) < 0;
       if (s.type === 'def' && s.pos === 'BB') { RS.type = 'bbdef'; RS.vp = s.vp || 'std'; RS.sz = s.sz || 2.5; }
       if (s.bvb) { RS.type = 'bvb'; RS.bnode = s.type === 'open' ? 'sb' : (s.type === 'iso' ? 'limp' : (s.type === 'def' ? 'raise' : 'shove')); RS.bband = PA.bvbBand(s.bb); RS.hero = ctx.hand; return; }
-      var dk = PA.depthKey(s.bb); RS.depth = dk; if (s.type === 'iso') RS.depth = s.bb <= 20 ? 'push' : 'deep'; if (s.type === 'squeeze') RS.depth = s.bb <= 30 ? 'mid' : 'deep'; if (dk === 'push') RS.bb = PA.nearestPush(s.bb); RS.hero = ctx.hand;
+      var dk = PA.depthKey(s.bb); RS.depth = dk; var clubR = PA.isClub(PA.player().profile); if (s.type === 'iso') RS.depth = s.bb <= (clubR ? 39 : 20) ? 'push' : 'deep'; if (s.type === 'squeeze') RS.depth = s.bb <= (clubR ? 39 : 30) ? 'mid' : 'deep'; if (dk === 'push') RS.bb = PA.nearestPush(s.bb); RS.hero = ctx.hand;
     } else RS.hero = null;
   }
   function rsSit() {
@@ -295,11 +295,11 @@
       s = rsSit(); cm = PA.chart(prof, s);
     } else if (RS.type === 'iso' || RS.type === 'squeeze') {
       if (RS.depth === 'mid' && RS.type === 'iso') RS.depth = 'push'; if (RS.depth === 'push' && RS.type === 'squeeze') RS.depth = 'mid';
-      out += '<div class="seg">' + (RS.type === 'iso' ? [['deep', 'Plus de 20 BB'], ['push', '12 à 20 BB (iso-tapis)']] : [['deep', 'Plus de 30 BB'], ['mid', '20 à 30 BB (squeeze à tapis)']]).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      out += '<div class="seg">' + (PA.isClub(PA.player().profile) ? (RS.type === 'iso' ? [['deep', '40 BB et +'], ['push', 'Moins de 40 BB (iso-tapis)']] : [['deep', '40 BB et +'], ['mid', 'Moins de 40 BB (squeeze à tapis)']]) : (RS.type === 'iso' ? [['deep', 'Plus de 20 BB'], ['push', '12 à 20 BB (iso-tapis)']] : [['deep', 'Plus de 30 BB'], ['mid', '20 à 30 BB (squeeze à tapis)']])).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     } else if (RS.type === 'bbdef' || (RS.type === 'def' && RS.pos === 'SB')) {
       // défense des blindes : seulement à 40 BB et plus pour le moment
       RS.depth = 'deep'; s = rsSit(); cm = PA.chart(prof, s);
-      out += '<div class="small muted">Défense des blindes : 40 BB et plus. Sous 40 BB, le club ne défend pas les blindes pour le moment.</div>';
+      out += '<div class="small muted">Défense des blindes : 40 BB et plus. Sous 40 BB, règle du club : pas de call ni de petit 3-bet, tapis avec les grosses mains ou se coucher.</div>';
     } else if (RS.type !== 'vs3bet' && RS.type !== 'callshove') {
       out += '<div class="seg">' + [['deep', '40 BB et +'], ['mid', '20-40 BB'], ['push', 'Moins de 20 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     }
@@ -453,8 +453,8 @@
     if (s.hu) return s.type === 'push' ? 'en heads-up au bouton (petite blinde) à ' + PA.nearestPush(s.bb) + ' BB' : 'en heads-up en grosse blinde, face au tapis du bouton à ' + PA.nearestPush(s.bb) + ' BB';
     if (s.type === 'open') { var first = s.pos === 'UTG' ? 'premier à parler' : 'personne n’a ouvert avant toi'; return PA.depthKey(s.bb) === 'push' ? 'en ' + s.pos + ' à ' + PA.nearestPush(s.bb) + ' BB, ' + first : 'en ' + s.pos + ', ' + first; }
     if (s.type === 'def') return 'en ' + s.pos + ' face à une relance ' + s.opener + (s.pos === 'BB' && PA.depthKey(s.bb) === 'push' ? ' à ' + Math.round(s.bb) + ' BB' : '') + vsTxt(s);
-    if (s.type === 'iso') return 'en ' + s.pos + ' face au limp ' + s.opener + (s.bb <= 20 ? ' (12 à 20 BB)' : '');
-    if (s.type === 'squeeze') return 'en ' + s.pos + ' : ' + s.opener + ' ouvre, ' + s.caller + ' paie' + (s.bb <= 30 ? ' (20 à 30 BB)' : '');
+    if (s.type === 'iso') return 'en ' + s.pos + ' face au limp ' + s.opener + (s.bb <= 20 ? ' (moins de 20 BB)' : (s.bb < 40 ? ' (sous 40 BB)' : ''));
+    if (s.type === 'squeeze') return 'en ' + s.pos + ' : ' + s.opener + ' ouvre, ' + s.caller + ' paie' + (s.bb < 40 ? ' (sous 40 BB)' : '');
     if (s.type === 'vs3bet') return { ip: 'au bouton face au 3-bet des blindes', oop: 'au CO face au 3-bet du bouton', early: 'en début de table face à un 3-bet tardif', bvb: 'en petite blinde face au 3-bet de la grosse blinde' }[s.scen];
     return 'en ' + s.pos + ' face au tapis ' + s.opener + ' à ' + PA.nearestPush(s.bb) + ' BB';
   }
@@ -520,7 +520,7 @@
       yo('Le cours complet en PDF, mis en page en couleurs : les ' + (window.PA_LESSONS ? window.PA_LESSONS.CHAPTERS.length : 48) + ' chapitres, avec un encadré pour l’idée clé, l’erreur fréquente et ce qu’il faut retenir, le quiz de chaque chapitre et les grilles de ranges en annexe. Pratique à imprimer ou à lire sur tablette.') +
       (EMBED ? '<div class="card muted">Le PDF du cours sera inclus dans l’appli installée (téléphone et PC). Cette version de test en ligne ne le contient pas.</div>' :
       '<a class="btn gold" href="cours/poker-academy-cours.pdf" target="_blank" rel="noopener">Ouvrir le cours (PDF, environ 240 pages)</a>' +
-      '<a class="btn" href="cours/poker-academy-cours.pdf" download>Télécharger le cours complet (PDF)</a>' + '<h2>Les fiches à imprimer</h2><div class="small muted">À imprimer en recto verso et à garder pour le club.</div>' + '<a class="btn" href="fiches/Fiche-ouvertures-et-tailles-de-mise.pdf" target="_blank" rel="noopener">Ouvertures (range de Lionel) et tailles de mise · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-et-reponse-au-3-bet.pdf" target="_blank" rel="noopener">Défense des blindes et réponse au 3-bet · 4 pages</a>') + '<a class="btn" href="#cours-imprimable">Imprimer depuis l’appli (texte seul, sans couleurs)</a><div class="small muted">Les deux contiennent les mêmes leçons, refaites à chaque mise à jour. Le PDF est mis en page (couleurs, encadrés, quiz et grilles de ranges en annexe) ; la version texte s’imprime directement depuis l’appli, avec la fiche mémo et le lexique.</div></div>';
+      '<a class="btn" href="cours/poker-academy-cours.pdf" download>Télécharger le cours complet (PDF)</a>' + '<h2>Les fiches à imprimer</h2><div class="small muted">À imprimer en recto verso et à garder pour le club.</div>' + '<a class="btn" href="fiches/Fiche-ouvertures-et-tailles-de-mise.pdf" target="_blank" rel="noopener">Ouvertures (range de Lionel) et tailles de mise · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-grosse-blinde.pdf" target="_blank" rel="noopener">Défendre ma grosse blinde : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-bouton.pdf" target="_blank" rel="noopener">Défendre au bouton : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-et-reponse-au-3-bet.pdf" target="_blank" rel="noopener">Défense des blindes et réponse au 3-bet, en détail · 4 pages</a>') + '<a class="btn" href="#cours-imprimable">Imprimer depuis l’appli (texte seul, sans couleurs)</a><div class="small muted">Les deux contiennent les mêmes leçons, refaites à chaque mise à jour. Le PDF est mis en page (couleurs, encadrés, quiz et grilles de ranges en annexe) ; la version texte s’imprime directement depuis l’appli, avec la fiche mémo et le lexique.</div></div>';
     return shell('apprendre', body);
   }
 

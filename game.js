@@ -815,10 +815,10 @@
       map9 = { BTN: 'SB', BB: 'BB' }; p = map9[pos];
     }
     if (H.preRaises === 0 && H.limpers === 0 && p !== 'BB') return { sit: { type: 'open', pos: p, bb: eff > 40 ? 100 : (eff >= 20 ? 30 : eff) }, hand: code };
-    // un seul limper devant toi (chapitre 8) : isoler, sur-limper ou se coucher ; iso-tapis entre 12 et 20 BB
+    // un seul limper devant toi (chapitre 8) : isoler, sur-limper ou se coucher ; iso-tapis entre 12 et 20 BB (sous 40 BB au club)
     if (H.preRaises === 0 && H.limpers === 1 && H.order.length > 2 && eff >= 12) {
       var lk = Object.keys(H.inHand).map(Number).filter(function (k) { return k !== 0 && k !== H.sb && k !== H.bbSeat && !H.folded[k] && H.bets[k] >= L.bb; })[0];
-      if (lk !== undefined && map9[H.pos[lk]] && map9[H.pos[lk]] !== 'SB') return { sit: { type: 'iso', pos: p, opener: map9[H.pos[lk]], bb: eff > 20 ? 100 : 18 }, hand: code };
+      if (lk !== undefined && map9[H.pos[lk]] && map9[H.pos[lk]] !== 'SB') return { sit: { type: 'iso', pos: p, opener: map9[H.pos[lk]], bb: eff >= 40 ? 100 : (eff > 20 ? Math.min(39, Math.round(eff)) : 18) }, hand: code };
     }
     if (H.preRaises === 1 && H.opener !== null) {
       var op = map9[H.pos[H.opener]], others = 0;
@@ -826,7 +826,7 @@
       // une ouverture et un seul payeur devant toi (chapitre 14) : squeeze, payer ou se coucher
       if (H.limpers === 0 && others === 1 && eff >= 20 && H.order.length > 2 && G.players[H.opener].stack > 0) {
         var ck = Object.keys(H.inHand).map(Number).filter(function (k) { return k !== 0 && k !== H.opener && !H.folded[k] && H.bets[k] > 0 && k !== H.sb && k !== H.bbSeat; })[0];
-        if (ck !== undefined && G.players[ck].stack > 0 && map9[H.pos[ck]] && PA.POS.indexOf(map9[H.pos[ck]]) < PA.POS.indexOf(p)) return { sit: { type: 'squeeze', pos: p, opener: op, caller: map9[H.pos[ck]], bb: eff > 30 ? 100 : 25 }, hand: code };
+        if (ck !== undefined && G.players[ck].stack > 0 && map9[H.pos[ck]] && PA.POS.indexOf(map9[H.pos[ck]]) < PA.POS.indexOf(p)) return { sit: { type: 'squeeze', pos: p, opener: op, caller: map9[H.pos[ck]], bb: eff >= 40 ? 100 : (eff > 30 ? Math.min(39, Math.round(eff)) : 25) }, hand: code };
       }
       if (H.limpers > 0 || others > 0) return null;
       var tc = toCall(0), shove = G.players[H.opener].stack === 0;
@@ -836,10 +836,11 @@
         return null;
       }
       if (PA.POS.indexOf(op) < PA.POS.indexOf(p) && !shove) {
-        // défense des blindes sous 40 BB : pas de range au club pour le moment, Yo ne juge pas ce coup
-        if ((p === 'BB' || p === 'SB') && eff < 40) return null;
-        var ds = { type: 'def', pos: p, opener: op, bb: eff > 40 ? 100 : (eff > 30 ? Math.round(eff) : 30) };
-        if (p === 'BB') {
+        // sous 40 BB : règle du club, tapis ou se coucher (blindes comme cold call) ; hors range du club, Yo ne juge pas la défense des blindes
+        var clubP = PA.isClub(PA.player().profile || 'tag');
+        if ((p === 'BB' || p === 'SB') && eff < 40 && !clubP) return null;
+        var ds = { type: 'def', pos: p, opener: op, bb: eff >= 40 ? 100 : (eff >= 20 ? (eff > 30 ? Math.min(39, Math.round(eff)) : 30) : 15) };
+        if (p === 'BB' && eff >= 40) {
           // défense de grosse blinde : selon le profil de l'ouvreur, la taille de sa relance, et ton tapis sous 20 BB
           var ok = OPP[G.players[H.opener].prof] ? OPP[G.players[H.opener].prof].key : 'reg', xs = H.bets[H.opener] / L.bb;
           var vp = ok === 'nit' || ok === 'surv' ? 'serre' : (ok === 'maniac' ? 'mani' : (ok === 'lag' || ok === 'fan' ? 'large' : 'std'));
