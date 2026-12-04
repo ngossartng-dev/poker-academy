@@ -61,7 +61,7 @@
       'Pas de 3-bet light contre UTG ni contre une calling station.',
       'Ordre de parole après le flop : SB, BB, UTG, UTG+1, MP, LJ, HJ, CO, BTN. Le dernier à parler est « en position ».'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
-    return '<div class="memo-grid"><section><h2>Les tailles</h2>' + sizes + '<h2>Avant le flop</h2>' + pre + '</section>' +
+    return '<div class="memo-grid"><section><h2>Les tailles</h2>' + sizes + '<div class="small muted">Tailles du club, validées par Lionel.</div><h2>Avant le flop</h2>' + pre + '</section>' +
       '<section><h2>Les seuils</h2>' + seuils + '</section>' +
       '<section><h2>Défense minimale et bluff</h2>' + mdf + '<div class="small muted">Défense = pot ÷ (pot + mise) · bluff = mise ÷ (pot + mise)</div></section>' +
       '<section><h2>Les outs</h2>' + outs + '<div class="small muted">Règle du 4 au flop (avec deux cartes à venir), du 2 à la turn.</div></section>' +
