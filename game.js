@@ -114,6 +114,8 @@
     20000: [[100, 200], [150, 300], [200, 400], [250, 500], [300, 600], [400, 800], [500, 1000], [600, 1200], [800, 1600], [1000, 2000], [1250, 2500], [1500, 3000], [2000, 4000], [2500, 5000], [3000, 6000], [4000, 8000], [5000, 10000], [6000, 12000], [8000, 16000], [10000, 20000]],
     3000: [[10, 20], [15, 30], [20, 40], [25, 50], [30, 60], [40, 80], [50, 100], [60, 120], [80, 160], [100, 200], [125, 250], [150, 300], [200, 400], [250, 500], [300, 600], [400, 800], [500, 1000], [600, 1200], [800, 1600], [1000, 2000]]
   };
+  // structures réelles du club (vendredi : ante dès le début ; mercredi : ante après la première pause)
+  var CLUB_LV = { vendredi: [[100,200,200],[100,300,300],[200,400,400],[200,500,500],[300,600,600],[400,800,600],[500,1000,600],[600,1200,600],[1000,1500,1000],[1000,2000,1000],[1000,2500,1000],[1500,3000,1500],[2000,4000,2000],[2500,5000,2500],[3000,6000,3000],[4000,8000,4000],[5000,10000,5000],[6000,12000,6000],[8000,16000,8000],[10000,20000,10000],[12500,25000,12500],[15000,30000,15000],[20000,40000,20000],[25000,50000,25000],[30000,60000,30000],[40000,80000,40000],[50000,100000,50000]], mercredi: [[100,200,0],[100,300,0],[200,400,0],[200,500,0],[300,600,0],[400,800,600],[500,1000,600],[600,1200,600],[1000,1500,1000],[1000,2000,1000],[1000,2500,1000],[1500,3000,1500],[2000,4000,2000],[2500,5000,2500],[3000,6000,3000],[4000,8000,4000],[5000,10000,5000],[6000,12000,6000],[8000,16000,8000],[10000,20000,10000],[12500,25000,12500],[15000,30000,15000],[20000,40000,20000],[25000,50000,25000],[30000,60000,30000],[40000,80000,40000],[50000,100000,50000]] };
   var PACE = { normal: 12, semi: 8, turbo: 5 };
   var PACE_MIN = { normal: 5, semi: 3, turbo: 2 }; // les blindes montent avec le temps de jeu, comme en vrai
   function lvlMs() { return (PACE_MIN[G.opts.pace] || 3) * 60000; }
@@ -121,7 +123,7 @@
 
   /* ---------- État de partie ---------- */
   var G = null; // partie en cours
-  var SETUP = { format: 'sng', seats: 9, chips: 20000, pace: 'semi', coach: true, table: 'club', bounty: 'classique', huChips: 8000, sizing: 'club' };
+  var SETUP = { format: 'sng', seats: 9, chips: 20000, pace: 'semi', coach: true, assist: false, struct: 'std', table: 'club', bounty: 'classique', huChips: 8000, sizing: 'club' };
   var MTT_FIELD = 100, MTT_PAID = 15;
   var MTT_PAY = [25, 16, 11.5, 8.5, 6.5, 5, 4, 3.2, 2.6, 2.95, 2.95, 2.95, 2.95, 2.95, 2.95];
   var BUYIN = 10;
@@ -248,7 +250,10 @@
     var d = G.departures || []; if (!d.length) return '';
     return '<div class="small" style="text-align:center;color:var(--gold)">⚖️ Rééquilibrage des tables (' + remaining() + ' joueurs, ' + Math.ceil(remaining() / (G.opts.seats || 9)) + ' tables) : ' + d.map(function (x) { return U().esc(x); }).join(', ') + (d.length > 1 ? ' partent' : ' part') + ' à une table plus courte.</div>';
   }
-  function levelInfo() { var s = STRUCT[G.opts.chips] || STRUCT[20000], l = Math.min(G.level, s.length - 1); return { sb: s[l][0], bb: s[l][1], ante: l >= 3 ? s[l][1] : 0, n: l + 1 }; }
+  function levelInfo() {
+    var cl = CLUB_LV[G.opts.struct];
+    if (cl && G.opts.format !== 'hu') { var k = (G.opts.chips || 20000) / 20000, rd = function (x) { return Math.max(1, Math.round(x * k)); }, j = Math.min(G.level, cl.length - 1); return { sb: rd(cl[j][0]), bb: rd(cl[j][1]), ante: rd(cl[j][2]) * (cl[j][2] ? 1 : 0), n: j + 1 }; }
+    var s = STRUCT[G.opts.chips] || STRUCT[20000], l = Math.min(G.level, s.length - 1); return { sb: s[l][0], bb: s[l][1], ante: l >= 3 ? s[l][1] : 0, n: l + 1 }; }
   function nextSeat(i) { var n = G.players.length; for (var k = 1; k <= n; k++) { var j = (i + k) % n; if (G.players[j].stack > 0 || (G.hand && G.hand.inHand[j])) return j; } return i; }
   function nextAlive(i) { var n = G.players.length; for (var k = 1; k <= n; k++) { var j = (i + k) % n; if (G.players[j].stack > 0) return j; } return i; }
 
@@ -768,7 +773,7 @@
     }
     var i = H.toAct;
     if (i < 0) { if (H.street === 3) return showdown(); nextStreet(); return setTimeout(loop, 300); }
-    if (i === 0) { G.busy = false; if (G.opts.coach) coachBefore(); U().render(); return; }
+    if (i === 0) { G.busy = false; if (G.opts.coach) coachBefore(); if (G.opts.assist) assistCompute(); U().render(); return; }
     G.busy = true; U().render();
     var HH = H;
     setTimeout(function () {
@@ -888,6 +893,180 @@
     else msg += ' SPR : ' + String(Math.round(G.players[0].stack / Math.max(1, pot) * 10) / 10).replace('.', ',') + ' (tapis ÷ pot).';
     G.coachMsg = msg;
   }
+  /* ---------- Mode assisté : un conseil AVANT ta décision (la décision reste la tienne) ----------
+     Avant le flop : la réponse de ta range. Au flop à deux joueurs : le solveur. Partout : ton équité contre les ranges probables
+     des adversaires (leur range avant le flop d'après leurs statistiques, resserrée par leurs mises après le flop), comparée à la cote. */
+  function aKey(H) { return G.handNo + '|' + H.street + '|' + H.actions.length; }
+  function realPair(h, board) { var r1 = cRank(h[0]), r2 = cRank(h[1]); if (r1 === r2) return true; return board.some(function (c) { var r = cRank(c); return r === r1 || r === r2; }); }
+  function hasDraw(h, board) {
+    if (board.length >= 5) return false; var all = h.concat(board), sc = [0, 0, 0, 0];
+    all.forEach(function (c) { sc[cSuit(c)]++; });
+    for (var su = 0; su < 4; su++) if (sc[su] >= 4 && (cSuit(h[0]) === su || cSuit(h[1]) === su)) return true;
+    var R = {}; all.forEach(function (c) { R[cRank(c)] = 1; if (cRank(c) === 12) R[-1] = 1; });
+    for (var lo = -1; lo <= 8; lo++) { var n = 0, mine = false; for (var k = lo; k < lo + 5; k++) if (R[k]) { n++; if (k === cRank(h[0]) || k === cRank(h[1]) || (k === -1 && (cRank(h[0]) === 12 || cRank(h[1]) === 12))) mine = true; } if (n >= 4 && mine) return true; }
+    return false;
+  }
+  // ce que chaque adversaire a fait après le flop : il a misé/relancé (range forte + quelques bluffs) ou payé (main faite ou tirage + quelques flottes)
+  function oppFilter(k) {
+    var H = G.hand, f = [];
+    H.actions.forEach(function (r) {
+      if (r.seat !== k || r.street < 1) return;
+      var bd = H.board.slice(0, r.street === 1 ? 3 : r.street + 2);
+      if (r.type === 'raise') f.push({ bd: bd, keep: 0.15 });
+      else if (r.type === 'call' && r.amount > 0) f.push({ bd: bd, keep: 0.25 });
+    });
+    return f;
+  }
+  function equityAssist(iters) {
+    var H = G.hand, rs = [];
+    // avant le flop, seuls comptent ceux qui sont déjà entrés dans le coup (les autres n'ont pas encore parlé)
+    Object.keys(H.inHand).forEach(function (k) { k = +k; if (k !== 0 && !H.folded[k] && (H.street > 0 || H.rng[k])) rs.push({ rg: H.rng[k] || { lo: 0, hi: 1 }, f: oppFilter(k), k: k }); });
+    if (!rs.length) return null;
+    var win = 0, n = 0, base = {}; H.hole[0].concat(H.board).forEach(function (c) { base[c] = 1; });
+    for (var it = 0; it < iters; it++) {
+      var used = {}, c; for (c in base) used[c] = 1;
+      var opp = [], ok = true;
+      for (var o = 0; o < rs.length && ok; o++) {
+        var h = null;
+        for (var t = 0; t < 30 && !h; t++) {
+          var x = drawFrom(rs[o].rg, used); if (!x) break;
+          var pass = rs[o].f.every(function (ff) { return realPair(x, ff.bd) || hasDraw(x, ff.bd) || Math.random() < ff.keep; });
+          if (pass) h = x;
+        }
+        if (!h) { ok = false; break; } used[h[0]] = used[h[1]] = 1; opp.push(h);
+      }
+      if (!ok) continue;
+      var pool = []; for (c = 0; c < 52; c++) if (!used[c]) pool.push(c);
+      var b = H.board.slice(), m = pool.length; while (b.length < 5) { var y = Math.floor(Math.random() * m); b.push(pool[y]); pool[y] = pool[m - 1]; m--; }
+      var me = evalHand(H.hole[0].concat(b)), lose = false, ties = 0;
+      for (o = 0; o < opp.length; o++) { var sc = evalHand(opp[o].concat(b)); if (sc > me) { lose = true; break; } if (sc === me) ties++; }
+      if (!lose) win += 1 / (ties + 1); n++;
+    }
+    return n ? { eq: win / n, opps: rs } : null;
+  }
+  function pctS0(x) { return Math.round(x * 100) + ' %'; }
+  function assistCompute() {
+    var H = G.hand; if (!H || H.toAct !== 0 || H.done) return;
+    var key = aKey(H), A = G.assist = { key: key, range: null, sol: null, calc: null };
+    var tc = toCall(0), pot = potTotal(), nOpp = activeCount() - 1;
+    // 1. avant le flop : ta range
+    if (H.street === 0) {
+      var hs = heroSit();
+      if (hs) {
+        var prof = PA.player().profile || 'tag', ans = PA.actionFor(prof, hs.sit, hs.hand);
+        var col = ans === 'fold' ? '#8a8a93' : ans === 'call' || ans === 'limp' ? '#2f9e44' : '#e03131';
+        A.range = '<span style="color:' + col + ';font-weight:800">' + U().esc(U().actName(ans, hs.sit)) + '</span> avec <b>' + hs.hand.replace('T', '10') + '</b>' + (hs.sit.type === 'open' ? (ans === 'fold' ? ' : pas dans ta range ' : ' : dans ta range ') + (OPOS[hs.sit.pos] || '') : '') + (hs.sit.bb < 40 && hs.sit.bb >= 20 ? ' (20 à 40 BB)' : hs.sit.bb < 20 ? ' (moins de 20 BB)' : '');
+      }
+    }
+    // 2. le calcul : après le flop toujours ; avant le flop seulement quand ta range ne couvre pas le coup
+    var R = H.street === 0 && A.range ? null : equityAssist(H.street === 0 ? 700 : 1200);
+    if (R) nOpp = R.opps.length;
+    if (R) {
+      var eq = R.eq, fair = 1 / (nOpp + 1), adv;
+      if (tc > 0) {
+        var need = tc / (pot + tc);
+        adv = eq >= need + 0.05 ? (eq >= Math.max(0.62, fair + 0.3) && canRaise(0) ? ['Relancer pour la valeur', '#e03131'] : ['Payer', '#2f9e44']) : eq >= need - 0.04 ? ['Limite : payer ou se coucher se valent', '#e8a33c'] : ['Se coucher', '#8a8a93'];
+        A.calc = 'Ton équité : <b>' + pctS0(eq) + '</b> contre ' + (nOpp > 1 ? 'leurs ranges' : 'sa range') + ' · il te faut <b>' + pctS0(need) + '</b> pour payer → <b style="color:' + adv[1] + '">' + adv[0] + '</b>';
+      } else {
+        adv = eq >= Math.max(0.6, fair + 0.25) ? ['Miser pour la valeur (1/2 à 2/3 du pot)', '#e03131'] : (nOpp === 1 && eq >= fair - 0.05 && H.street >= 1 ? ['Checker, ou petite mise (1/3) pour protéger', '#e8a33c'] : ['Checker', '#8a8a93']);
+        if (H.street === 0) adv = eq >= fair + 0.15 ? ['Relancer', '#e03131'] : eq >= fair ? ['Checker ou relancer petit', '#e8a33c'] : ['Checker', '#8a8a93'];
+        A.calc = 'Ton équité : <b>' + pctS0(eq) + '</b> contre ' + (nOpp > 1 ? 'leurs ranges (' + (nOpp + 1) + ' joueurs : ta part équitable ' + pctS0(fair) + ')' : 'sa range') + ' → <b style="color:' + adv[1] + '">' + adv[0] + '</b>';
+      }
+      if (H.street >= 1) A.calc = 'Ta main : <b>' + catName(evalHand(H.hole[0].concat(H.board))) + '</b>. ' + A.calc;
+      var rdesc = R.opps.map(function (o) { var p = G.players[o.k], f = o.f.length; return U().esc(p.name) + ' : ' + Math.round((o.rg.hi - o.rg.lo) * 100) + ' % des mains avant le flop' + (f ? ', resserrée par ' + (f > 1 ? 'ses ' + f + ' mises ou payes' : 'sa mise ou sa paye') + ' après le flop' : ''); });
+      A.how = rdesc.join(' · ');
+    }
+    // 3. au flop, à deux joueurs : le solveur (chargé à part)
+    if (H.street === 1 && activeCount() === 3) { if (window.PA_SOLVER3_INDEX) assistSolver3(H, key); else s3script('solver3/index.js', 's3idx', function () { if (G && G.assist && G.assist.key === key) assistSolver3(H, key); }); }
+    if (H.street === 1 && window.PA_SOLVER && window.PA_APF && window.PA_APF.nearest) {
+      if (!window.PA_SOLVER.data()) { window.PA_SOLVER.loadData(function () { if (G && G.hand === H && G.assist && G.assist.key === key) { assistSolver(H, key); } }); }
+      else assistSolver(H, key);
+    }
+  }
+  function assistSolver(H, key) {
+    var M = solSpotFor(H); if (!M) return;
+    var flop = H.board.slice(0, 3).map(cStr), hole = H.hole[0].map(cStr);
+    var map = window.PA_APF.nearest(M.sp, flop), combo = window.PA_APF.transpose(map, hole).join('');
+    var recs = H.actions.filter(function (r) { return r.street === 1; });
+    window.PA_SOLVER.query(M.id, map.flop, '', combo, function (r0) {
+      if (!r0 || !r0.nodes) return;
+      var nodes = r0.nodes, path = '', ok = true;
+      recs.forEach(function (rec) { if (!ok) return; var t = tokFor(rec, nodes, path, false); if (!t) { ok = false; return; } path = path ? path + '-' + t : t; if (!nodes[path]) ok = false; });
+      if (!ok || nodes[path] === undefined) return;
+      window.PA_SOLVER.query(M.id, map.flop, path, combo, function (r) {
+        if (!r || !G || !G.assist || G.assist.key !== key) return; var row = r.p || r.mix; if (!row) return;
+        var AN = window.PA_APF.actName, L = r.a.map(function (a, k) { return [a, row[k]]; }).sort(function (x, y) { return y[1] - x[1]; }).filter(function (x) { return x[1] >= 0.05; }).slice(0, 3);
+        var close = L.length > 1 && L[0][1] - L[1][1] < 0.15;
+        G.assist.sol = (close ? 'deux choix se valent : ' : '') + L.map(function (x, i) { return (i === 0 ? '<b>' : '') + AN(x[0]).toLowerCase() + ' ' + Math.round(x[1] * 100) + ' %' + (i === 0 ? '</b>' : ''); }).join(' · ') + (M.approx || !map.exact ? ' <span class="muted">(situation ou flop proche)</span>' : '');
+        if (!G.busy) U().render();
+      });
+    });
+  }
+  /* ---------- Solveur à trois joueurs (calculé à l'avance, au flop) ---------- */
+  var S3Q = {};
+  function s3script(rel, key, cb) {
+    if (S3Q[key]) { S3Q[key].push(cb); return; } S3Q[key] = [cb];
+    var el = document.createElement('script'); el.src = window.PA_PACK ? window.PA_PACK.url(rel) : rel;
+    el.onload = el.onerror = function () { var l = S3Q[key]; delete S3Q[key]; l.forEach(function (f) { try { f(); } catch (e) {} }); };
+    document.head.appendChild(el);
+  }
+  var S3CLS = { BB: 'bb', CO: 'co', BTN: 'btn', HJ: 'hj' };
+  function sol3SpotFor(H) {
+    var I = window.PA_SOLVER3_INDEX; if (!I) return null;
+    var live = Object.keys(H.inHand).map(Number).filter(function (k) { return !H.folded[k]; });
+    if (live.length !== 3 || live.indexOf(0) < 0 || H.preRaises !== 1 || H.limpers || H.opener === null || H.opener === undefined) return null;
+    var cls = function (k) { var c = PCLS[H.pos[k]]; return c === 'sb' ? 'bb' : c; }, approx = live.some(function (k) { return PCLS[H.pos[k]] === 'sb' || PCLS[H.pos[k]] === 'utg'; });
+    var oc = cls(H.opener); if (oc === 'utg') oc = 'hj';
+    var cc = live.filter(function (k) { return k !== H.opener; }).map(cls).sort().join(',');
+    var id = oc === 'co' && cc === 'bb,btn' ? 'co-btn-bb' : oc === 'hj' && cc === 'bb,btn' ? 'hj-btn-bb' : oc === 'hj' && cc === 'bb,co' ? 'hj-co-bb' : null;
+    var sp = id && I.spots.filter(function (x) { return x.id === id; })[0]; if (!sp) return null;
+    var me = cls(0) === 'utg' ? 'hj' : cls(0), hi = -1;
+    sp.pos.forEach(function (ps, i) { if (S3CLS[ps] === me) hi = i; });
+    if (hi < 0) return null;
+    return { sp: sp, hi: hi, approx: approx };
+  }
+  var S3N = { x: 'check', b33: 'mise 33 %', b66: 'mise 66 %', ai: 'tapis', f: 'se coucher', c: 'payer', r: 'relancer ×3' };
+  function assistSolver3(H, key) {
+    var M = sol3SpotFor(H); if (!M || !window.PA_APF) return;
+    var map = window.PA_APF.nearest(M.sp, H.board.slice(0, 3).map(cStr)), fk = M.sp.id + '|' + map.flop;
+    var go = function () {
+      var D = window.PA_SOLVER3 && window.PA_SOLVER3[fk]; if (!D || !G || !G.assist || G.assist.key !== key) return;
+      var path = '', ok = true;
+      H.actions.filter(function (r) { return r.street === 1; }).forEach(function (r) {
+        if (!ok) return; var nd = D.nodes[path]; if (!nd) { ok = false; return; }
+        var t = r.type === 'fold' ? 'f' : r.type === 'check' || (r.type === 'call' && !r.amount) ? 'x' : r.type === 'call' ? 'c' : null;
+        if (!t) { // mise ou relance
+          if (r.toCall > 0) t = r.allin && nd.a.indexOf('ai') >= 0 ? 'ai' : nd.a.indexOf('r') >= 0 ? 'r' : 'ai';
+          else { var fr = r.amount / Math.max(1, r.pot); t = r.allin || fr >= 1 ? 'ai' : fr < 0.5 ? 'b33' : 'b66'; }
+        }
+        if (nd.a.indexOf(t) < 0) { ok = false; return; }
+        path = path ? path + '-' + t : t;
+      });
+      var nd = ok && D.nodes[path]; if (!nd || nd.p !== M.hi) return;
+      var hc = window.PA_APF.transpose(map, H.hole[0].map(cStr)), R = '23456789TJQKA', SU = 'shdc';
+      hc.sort(function (a, b) { return R.indexOf(b[0]) - R.indexOf(a[0]) || SU.indexOf(a[1]) - SU.indexOf(b[1]); });
+      var cs = D.c[M.hi], want = hc.join(''), idx = -1;
+      for (var i = 0; i < cs.length; i += 4) if (cs.substr(i, 4) === want) { idx = i / 4; break; }
+      if (idx < 0) { G.assist.sol = '<span class="muted">ta main n’est pas dans la range de ce coup (pot à trois) : pas de conseil du solveur.</span>'; if (!G.busy) U().render(); return; }
+      var raw = atob(nd.s), k = nd.a.length, L = nd.a.map(function (a, j) { return [a, raw.charCodeAt(idx * k + j)]; }).sort(function (x, y) { return y[1] - x[1]; }).filter(function (x) { return x[1] >= 5; });
+      var close = L.length > 1 && L[0][1] - L[1][1] < 15;
+      G.assist.sol = '<span class="muted">pot à trois · </span>' + (close ? 'deux choix se valent : ' : '') + L.map(function (x, j) { return (j === 0 ? '<b>' : '') + S3N[x[0]] + ' ' + x[1] + ' %' + (j === 0 ? '</b>' : ''); }).join(' · ') + (M.approx || !map.exact ? ' <span class="muted">(situation ou flop proche)</span>' : '');
+      if (!G.busy) U().render();
+    };
+    if (window.PA_SOLVER3 && window.PA_SOLVER3[fk]) go(); else s3script('solver3/' + M.sp.id + '/' + map.flop + '.js', fk, go);
+  }
+
+  function assistBanner() {
+    var H = G.hand, A = G.assist; if (!G.opts.assist || !H || H.done || H.toAct !== 0 || !A || A.key !== aKey(H)) return '';
+    if (G.assistHide) return '<div style="text-align:right;margin:4px 0"><button class="btn" data-gact="assistToggle">👁 Voir le conseil</button></div>';
+    var rows = [];
+    if (A.range) rows.push('<div>🎯 <b>Ta range</b> : ' + A.range + '</div>');
+    if (A.sol) rows.push('<div>🧮 <b>Solveur</b> : ' + A.sol + '</div>');
+    if (A.calc) rows.push('<div>📊 <b>Calcul</b> : ' + A.calc + (A.how ? '<div class="small muted">' + A.how + '</div>' : '') + '</div>');
+    if (!rows.length) return '';
+    return '<div class="card stack" style="border-color:#5b8fd1;background:rgba(40,70,120,.22);gap:6px;margin:6px 0"><div class="row" style="justify-content:space-between;align-items:center"><b style="color:#9cc6ff">Mode assisté · la décision reste la tienne</b><button class="btn" style="min-height:34px;padding:0 10px" data-gact="assistToggle">👁 Masquer</button></div>' + rows.join('') + '</div>';
+  }
+
   function judgeHeroPre(type) {
     var hs = heroSit(); if (!hs) return null;
     var prof = PA.player().profile || 'tag';
@@ -1094,7 +1273,7 @@
       place: abandoned ? null : G.place, prize: abandoned ? 0 : (G.prize || 0), itm: !abandoned && (G.prize || 0) > 0, abandoned: !!abandoned, hands: s.hands - (s.autoHands || 0), dur: Math.round((G.played || 0) / 1000),
       vpip: s.hands ? Math.round(s.vpip / Math.max(1, s.hands - (s.autoHands || 0)) * 100) : 0, pfr: s.hands ? Math.round(s.pfr / Math.max(1, s.hands - (s.autoHands || 0)) * 100) : 0,
       pre: s.pre, post: s.post, sol: s.sol, kos: s.kos, bountyCash: s.bountyCash, profile: pl.profile || 'tag',
-      notes: s.notes.slice(0, 40).map(slim), postNotes: s.postNotes.slice(0, 40) };
+      notes: s.notes.slice(0, 40).map(slim), postNotes: s.postNotes.slice(0, 40), assist: !!G.opts.assist };
     T.unshift(rec); if (T.length > 60) T.length = 60;
     PA.save();
   }
@@ -1123,7 +1302,7 @@
   function leaks(nT) {
     var T = (PA.player().tourneys || []).slice(0, nT || 10), G2 = {}, nt = 0;
     T.forEach(function (t) {
-      if (!t.notes || !t.notes.length) return; nt++;
+      if (t.assist || !t.notes || !t.notes.length) return; nt++;
       t.notes.forEach(function (n) {
         var s = n.sit || {}; if (!s.type || n.kind === 'style') return;
         var bb = s.bb || 100, band = bb >= 40 ? 'deep' : (bb >= 20 ? 'mid' : 'push');
@@ -1223,12 +1402,14 @@
       (SETUP.format === 'moments' ? '<div class="small muted">Tournoi de 100 joueurs : les mains sans enjeu sont jouées automatiquement selon ta range, tu ne joues que la bulle, les tapis courts, la table finale et le heads-up.</div>' : '') +
       (SETUP.format === 'hu' ? '' : SETUP.format === 'sng' ? '<b>Jetons de départ</b>' + seg('chips', [[20000, '20 000'], [3000, '3 000']]) : '<div class="small muted">Tournoi : 20 000 jetons de départ, 15 places payées.</div>') +
       '<b>Primes</b>' + seg('bounty', [['classique', 'Classique'], ['pko', 'PKO'], ['space', 'Space KO']]) +
+      (SETUP.format === 'hu' ? '' : '<b>Structure des blindes</b>' + seg('struct', [['std', 'Standard'], ['vendredi', 'Deep du vendredi'], ['mercredi', 'Tournoi du mercredi']]) + (SETUP.struct !== 'std' ? '<div class="small muted">Les blindes et les antes du club, niveau par niveau (' + (SETUP.struct === 'vendredi' ? 'ante de grosse blinde dès le début' : 'ante de grosse blinde à partir du niveau 6') + '). La durée des niveaux suit le rythme choisi ci-dessous.</div>' : '')) +
       '<b>Rythme des blindes</b>' + seg('pace', [['normal', 'Normal (5 min)'], ['semi', 'Semi-turbo (3 min)'], ['turbo', 'Turbo (2 min)']]) + '<div class="small muted">Les blindes montent avec le temps passé à la table : toutes les 5, 3 ou 2 minutes. Le chrono s’arrête quand tu quittes la table.</div>' +
       (window.PA_CLUB || SETUP.table === 'club' || SETUP.table === 'monclub' ? '<div class="small muted">Table Club : pas de limp, comme au club (sauf en heads-up, et la petite blinde qui complète quand tout le monde s’est couché) — on relance ou on se couche.</div>' : '') +
       '<div class="small muted">Chaque adversaire mise à sa façon, selon son profil (le nit petit et honnête, le maniac énorme, le fantasque au hasard…) : touche un joueur à la table pour voir son style.</div>' +
       (window.PA_CLUB ? '<div class="small muted">Adversaires : les joueurs du club (fantasques, larges-passifs, réguliers, une station)' + (clubTable(p) === 'monclub' ? ', avec tes fiches d’adversaires' : '') + ', répartis selon le nombre de places.</div>' : '<b>Adversaires</b>' + seg('table', Object.keys(TABLES).map(function (k) { return [k, TABLES[k].name]; }))) +
       (SETUP.table === 'monclub' ? '<div class="small muted">' + ((p0().opps || []).length ? 'Tes ' + (p0().opps || []).length + ' fiches d’adversaires du club prennent place à la table, avec leur profil (les places restantes : joueurs de club habituels).' : 'Tu n’as pas encore de fiche d’adversaire : ajoute les joueurs du club dans Analyser › Adversaires, avec leur profil. En attendant, la table est celle du club.') + '</div>' : '') +
       '<b>Coach</b>' + seg('coach', [[true, 'Avec Yo'], [false, 'Sans coach (bilan à la fin)']]) +
+      '<b>Mode assisté</b>' + seg('assist', [[false, 'Non'], [true, 'Oui : un conseil avant chaque décision']]) + (SETUP.assist ? '<div class="small muted">Avant chaque décision, un bandeau te donne la réponse de ta range (avant le flop), le solveur (au flop à deux joueurs) et le calcul de ton équité contre les ranges probables de tes adversaires. La décision reste la tienne. Ces parties ne comptent pas dans « Tes 3 fuites ».</div>' : '') +
       (SETUP.format === 'hu' ? '' : '<b>Tu préfères jouer à combien ?</b>' + seg('seats', [[6, '6 max'], [8, '8 max'], [9, '9 max'], [10, '10 max']]) + '<div class="small muted">' + (SETUP.format === 'sng' ? (SETUP.seats === 6 ? '2 places payées.' : '3 places payées.') : 'Toutes les tables du tournoi ont ce nombre de places.') + ' À 6 max, les places sont LJ, HJ, CO, bouton et les blindes, comme dans ta range du club.</div>') +
 
       '<button class="btn gold block" data-gact="start">Lancer la partie</button></div>' +
@@ -1384,6 +1565,7 @@
     if (!G) { location.hash = '#partie'; return ''; }
     if (G.over) return ui.shell('entrainer', bilanView(), true);
     var H = G.hand, n = G.players.length, L = H.L;
+    if (G.opts.assist && !H.done && H.toAct === 0 && !G.busy && (!G.assist || G.assist.key !== aKey(H))) assistCompute();
     var narrow = (window.innerWidth || 1000) < 700, RX = narrow ? 40 : 44, RY = narrow ? 41 : 42;
     var theme = (window.PA.player().settings || {}).tableTheme || 'vert';
     var D = fxDiff(H, n), FXV = fxOn(), dealD = function (k, r) { return fxDelay('deal', (r * n + k) * DSTEP, 0.45); }, dealing = FXV && fxDelay('deal', 0, (2 * n) * DSTEP + 0.45) !== null;
@@ -1467,7 +1649,7 @@
       if (maxTo > H.cur && canRaise(0)) raiseBtns.push('<button class="a-three" data-gact="allin">Tapis (' + money(me.stack) + ')</button>');
       var bsz = canRaise(0) && maxTo > minTo ? betSizer(H, L, me, minTo, maxTo, pot, tc, sizes) : '';
       if (bsz && raiseBtns.length && /data-gact="allin"/.test(raiseBtns[raiseBtns.length - 1])) btns.push(['allin', 'Tapis', 'a-three', 'allin']), raiseBtns.pop(); // Tapis sur la même ligne que Se coucher / Payer
-      bottom = (G.opts.coach && G.coachMsg ? ui.yo(G.coachMsg) : '') + '<div class="actions act-main n' + btns.length + '" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + btns.map(function (b) { return '<button class="' + b[2] + '" style="color:#fff" data-gact="' + b[3] + '">' + b[1] + '</button>'; }).join('') + '</div><div class="actions act-q' + (bsz ? ' has-bsz' : '') + '" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + raiseBtns.join('') + '</div>' + bsz;
+      bottom = assistBanner() + (G.opts.coach && G.coachMsg ? ui.yo(G.coachMsg) : '') + '<div class="actions act-main n' + btns.length + '" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + btns.map(function (b) { return '<button class="' + b[2] + '" style="color:#fff" data-gact="' + b[3] + '">' + b[1] + '</button>'; }).join('') + '</div><div class="actions act-q' + (bsz ? ' has-bsz' : '') + '" style="grid-template-columns:repeat(2,minmax(0,1fr))">' + raiseBtns.join('') + '</div>' + bsz;
     } else {
       bottom = (G.opts.coach && G.coachMsg ? ui.yo(G.coachMsg) : '') + '<div class="banner muted" style="text-align:center">' + (H.inHand[0] && !H.folded[0] ? 'Au tour de ' + ui.esc(G.players[H.toAct] ? G.players[H.toAct].name : '…') + '…' : 'Tu t’es couché. La main continue…') + '</div>' + (H.folded[0] || !H.inHand[0] ? '<button class="btn block" data-gact="skip">Passer à la main suivante</button>' : '');
     }
@@ -1537,7 +1719,8 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-gact]'); if (!t) return;
     var a = t.getAttribute('data-gact'), v = t.getAttribute('data-v');
-    if (a === 'setup') { var k = t.getAttribute('data-k'); SETUP[k] = k === 'chips' || k === 'huChips' || k === 'seats' ? parseInt(v, 10) : (k === 'coach' ? v === 'true' : v); U().render(); }
+    if (a === 'setup') { var k = t.getAttribute('data-k'); SETUP[k] = k === 'chips' || k === 'huChips' || k === 'seats' ? parseInt(v, 10) : (k === 'coach' || k === 'assist' ? v === 'true' : v); U().render(); }
+    else if (a === 'assistToggle') { G.assistHide = !G.assistHide; U().render(); }
     else if (a === 'start') { newGame(Object.assign({}, SETUP)); location.hash = '#jeu'; U().render(); }
     else if (a === 'again') { newGame(Object.assign({}, G.opts)); U().render(); }
     else if (a === 'quit') { location.hash = '#partie'; }
@@ -1577,6 +1760,6 @@
     views: { partie: setupView, jeu: tableView, mestournois: tourneysView },
     leaks: leaks, leaksCard: leaksCard,
     heroRangeCtx: function () { if (!G || !G.hand) return null; var hs = heroSit(); if (G.stats) G.stats.consult++; return hs; },
-    _test: { showdown: function () { showdown(); }, solSpot: function () { var M = solSpotFor(G.hand); return M ? { id: M.id, side: M.side } : null; }, canRaise: function (i) { return canRaise(i); }, heroSit: function () { return heroSit(); }, view: function () { return tableView(); }, evalHand: evalHand, equity: equity, handCode: handCode, newGame: function (o) { newGame(o); return G; }, get: function () { return G; }, heroAct: heroAct, fastForward: fastForward, startHand: startHand, dealHand: dealHand, autoPlay: autoPlay, botDecide: botDecide, OPP: OPP, PCTB: PCTB, equityVs: equityVs }
+    _test: { showdown: function () { showdown(); }, solSpot: function () { var M = solSpotFor(G.hand); return M ? { id: M.id, side: M.side } : null; }, canRaise: function (i) { return canRaise(i); }, heroSit: function () { return heroSit(); }, view: function () { return tableView(); }, evalHand: evalHand, equity: equity, handCode: handCode, newGame: function (o) { newGame(o); return G; }, get: function () { return G; }, heroAct: heroAct, fastForward: fastForward, startHand: startHand, dealHand: dealHand, autoPlay: autoPlay, botDecide: botDecide, OPP: OPP, PCTB: PCTB, equityVs: equityVs, assist: function () { assistCompute(); return G.assist; }, s3spot: function () { var M = sol3SpotFor(G.hand); return M ? { id: M.sp.id, hi: M.hi, approx: M.approx } : null; } }
   };
 })();

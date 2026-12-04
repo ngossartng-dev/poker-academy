@@ -14,11 +14,13 @@
     return rel; // PC : le serveur de l'appli télécharge et garde le fichier ; web : servi par GitHub Pages
   }
   function list(cb) {
+    if (!window.PA_SOLVER3_INDEX && !list.s3) { list.s3 = 1; var s3 = document.createElement('script'); s3.src = 'solver3/index.js'; s3.onload = s3.onerror = function () { list(cb); }; document.head.appendChild(s3); return; }
     var out = [];
     Object.keys(window.PA_AUDIO || {}).forEach(function (n) { n = +n; out.push(window.PA.audioFile(n)); });
     function sol() {
       var D = window.PA_SOLVER_DATA;
       if (D && D.spots) D.spots.forEach(function (s) { out.push('solver/flop/' + s.id + '.js'); (s.flops || D.flops).forEach(function (f) { out.push('solver/turn/' + s.id + '/' + f + '.js'); }); });
+      var D3 = window.PA_SOLVER3_INDEX; if (D3 && D3.spots) D3.spots.forEach(function (s) { s.flops.forEach(function (f) { out.push('solver3/' + s.id + '/' + f + '.js'); }); });
       cb(out);
     }
     if (window.PA_SOLVER_DATA) sol();

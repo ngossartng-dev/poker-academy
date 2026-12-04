@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.88.0';
+  var VERSION = '3.0.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -120,6 +120,17 @@
       '<div class="small muted" style="text-align:center">Poker Academy Club · version ' + VERSION + ' · la version légère pour gérer les tournois et le championnat. L’entraînement est dans l’appli complète.</div></div>';
     return shell('home', body);
   }
+  // présentation de la v3, une fois, sur l'accueil
+  function v3card(p) {
+    if (p.seenV3) return '';
+    var L = ['<b>Mode assisté</b> : dans les tournois d’entraînement, un conseil avant chaque décision (ta range, le solveur à deux et à trois joueurs, le calcul de ton équité). C’est une option de plus : tes tournois habituels ne changent pas.',
+      '<b>Les structures du club</b> : Deep du vendredi (17 min) et Tournoi du mercredi (13 min), dans le minuteur et dans les tournois d’entraînement.',
+      '<b>Tes 3 fuites</b>, <b>Ma zone de tapis</b> et des <b>badges</b> aux examens.',
+      '<b>Nouvelles tables</b> : positions en couleur sous chaque joueur.',
+      '<b>Le cours refait</b> (51 chapitres et leurs podcasts) et <b>6 fiches</b> à imprimer en A4 ou A5.',
+      '<b>Une seule règle du club partout</b> : sous 40 BB, pas de petit 3-bet et défense des blindes plus serrée ; sous 15 BB, tapis ou rien.'];
+    return '<div class="card stack" style="border-color:var(--gold)"><div class="disp" style="font-size:22px;color:var(--gold)">Poker Academy 3.0 : quoi de neuf</div><ul style="margin:0;padding-left:20px;line-height:1.5">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="row" style="gap:8px"><a class="btn" href="#guide">Le guide</a><button class="btn gold" data-act="v3seen">J’ai compris</button></div></div>';
+  }
   function homeView() {
     var p = PA.player(), pr = PA.PROFILES[p.profile] || PA.PROFILES.tag;
     var due = PA.srsDue(p).length;
@@ -131,7 +142,7 @@
     var body = '<div class="stack">' +
       '<div class="row" style="justify-content:space-between"><div class="row">' + logo() + '<div><div class="disp" style="font-size:26px">Poker Academy</div><div class="muted">' + greet() + ', ' + esc(p.pseudo) + '</div></div></div><a class="chip me-chip" href="#moi" aria-label="Mon profil, mes réglages">' + IC.user + ' ' + pr.short + '</a></div>' +
       (window.PA_SEASON && window.PA_SEASON.current() !== 'classique' ? '<div><a class="season-tag" href="#reglages">Décor ' + window.PA_SEASON.NAMES[window.PA_SEASON.current()] + '</a></div>' : '') +
-      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#rire" style="flex:0 0 auto;gap:6px" aria-label="Animations pour rire" title="Animations pour rire">🎉</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
+      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + v3card(p) + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#rire" style="flex:0 0 auto;gap:6px" aria-label="Animations pour rire" title="Animations pour rire">🎉</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
       '<button class="big-cta" data-act="seance"><div><div class="disp">Séance du jour</div><div style="font-weight:500">20 décisions · environ 10 min</div></div>' + IC.arrow + '</button>' +
       '<div class="shortcuts"><a href="#tournoi">' + IC.clock + '<span>Tournoi du club</span></a><a href="#ranges">' + IC.grid + '<span>Ma range</span></a><a href="#podcasts">' + IC.play + '<span>Podcasts</span></a></div>' +
       '<div class="grid2">' +
@@ -1192,6 +1203,7 @@
       }
       case 'pf': { var k = t.getAttribute('data-k'); PF[k] = k === 'n' ? parseInt(v, 10) : (k === 'chrono' ? v === 'true' : v); render(); break; }
       case 'startPreflop': startDrill('preflop', { kind: PF.kind, pos: PF.pos, depth: PF.depth, n: PF.n, chrono: PF.chrono }, 'Préflop'); render(); break;
+      case 'v3seen': p.seenV3 = true; PA.save(); render(); break;
       case 'znPos': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); ZN.pos = v; render(); break;
       case 'znGo': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); render(); break;
       case 'leakDrill': { var lk = String(v).split('|'), dk = { deep: 'deep', mid: 'mid', push: 'push' }[lk[2]] || 'any';
