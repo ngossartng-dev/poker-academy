@@ -217,17 +217,36 @@
     }
     live.forEach(function (f) { if (f.stack > 0 && f.stack < L.bb && remaining() > TS) { var others = live.filter(function (o) { return o !== f && o.stack > 0; }); if (others.length) { others[Math.floor(Math.random() * others.length)].stack += f.stack; f.stack = 0; } } });
   }
+  // taille de ta table : comme en vrai, les tables restent équilibrées (10 joueurs en tables de 8 → deux tables de 5)
+  function tableTarget() {
+    var TS = G.opts.seats || 9, rem = remaining();
+    if (rem <= TS) return TS;
+    return Math.ceil(rem / Math.ceil(rem / TS));
+  }
   function refillSeats() {
     if (!G.opts.mtt) return;
+    var target = tableTarget(), seated = alive().length;
+    // trop de monde à ta table : des joueurs partent rejoindre une table plus courte
+    while (seated > target) {
+      var cand = G.players.filter(function (p, i) { return i > 0 && p.stack > 0; });
+      if (!cand.length) break;
+      var m = cand[Math.floor(Math.random() * cand.length)];
+      G.field.push({ stack: m.stack, bounty: m.bounty }); (G.departures = G.departures || []).push(m.name);
+      m.stack = 0; m.gone = true; seated--;
+    }
     G.players.forEach(function (p, i) {
-      if (i === 0 || p.stack > 0) return;
+      if (i === 0 || p.stack > 0 || seated >= target) return;
       var src = G.field.filter(function (f) { return f.stack > 0; });
       if (!src.length) return;
       var f = src[Math.floor(Math.random() * src.length)];
       p.stack = f.stack; p.bounty = f.bounty; f.stack = 0; p.prof = G.mix[Math.floor(Math.random() * G.mix.length)];
       p.name = freshName(); p.hs = null;
-      p.fresh = G.handNo + 1; (G.arrivals = G.arrivals || []).push(p.name + ' (' + PA.fmt(p.stack) + ')');
+      p.gone = false; seated++; p.fresh = G.handNo + 1; (G.arrivals = G.arrivals || []).push(p.name + ' (' + PA.fmt(p.stack) + ')');
     });
+  }
+  function moveNote() {
+    var d = G.departures || []; if (!d.length) return '';
+    return '<div class="small" style="text-align:center;color:var(--gold)">⚖️ Rééquilibrage des tables (' + remaining() + ' joueurs, ' + Math.ceil(remaining() / (G.opts.seats || 9)) + ' tables) : ' + d.map(function (x) { return U().esc(x); }).join(', ') + (d.length > 1 ? ' partent' : ' part') + ' à une table plus courte.</div>';
   }
   function levelInfo() { var s = STRUCT[G.opts.chips] || STRUCT[20000], l = Math.min(G.level, s.length - 1); return { sb: s[l][0], bb: s[l][1], ante: l >= 3 ? s[l][1] : 0, n: l + 1 }; }
   function nextSeat(i) { var n = G.players.length; for (var k = 1; k <= n; k++) { var j = (i + k) % n; if (G.players[j].stack > 0 || (G.hand && G.hand.inHand[j])) return j; } return i; }
@@ -243,7 +262,7 @@
   }
 
   function startHand() {
-    var guard = 0; G.arrivals = [];
+    var guard = 0; G.arrivals = []; G.departures = [];
     while (true) {
       if (G.handNo > 0) { simField(); refillSeats(); }
       if (G.players[0].stack <= 0 || remaining() <= 1 || alive().length <= 1 && !(G.opts.mtt && remaining() > 1)) { finish(); return; }
@@ -1331,7 +1350,7 @@
       h += '<button class="seat2' + (k === 0 ? ' hero' : '') + ((fold || out) ? ' out' : '') + (H.toAct === k && !H.done ? ' turn' : '') + '" data-gact="seat" data-v="' + k + '" style="left:' + x + '%;top:' + y + '%">';
       if (inH && !fold && k !== 0) h += '<span class="mc' + (dealing ? ' fx-dealo' : '') + '"' + (dealing ? ' style="--d1:' + (dealD(k, 0) || '-9s') + ';--d2:' + (dealD(k, 1) || '-9s') + '"' : '') + '>' + (showCards ? cardSmall(H.hole[k][0]) + cardSmall(H.hole[k][1]) : cardSmall(0, true) + cardSmall(0, true)) + '</span>';
       h += '<span class="av">' + ui.esc(nm.charAt(0).toUpperCase()) + '</span><span class="nm2">' + ui.esc(nm) + '</span><span class="ps' + (k === G.button ? ' btn-d' : '') + '">' + (H.pos[k] || '') + '</span>' +
-        '<span class="st2">' + (out ? 'Éliminé' : (H.allin[k] ? 'Tapis' : money(p.stack))) + '</span>' + (out ? '' : hudLine(p)) + (p.fresh && p.fresh >= G.handNo && k !== 0 && !out ? '<span class="new2">nouveau</span>' : '');
+        '<span class="st2">' + (out ? (p.gone ? 'Changé de table' : 'Éliminé') : (H.allin[k] ? 'Tapis' : money(p.stack))) + '</span>' + (out ? '' : hudLine(p)) + (p.fresh && p.fresh >= G.handNo && k !== 0 && !out ? '<span class="new2">nouveau</span>' : '');
       if (G.opts.bounty !== 'classique' && !out) h += '<span class="bty">' + (G.opts.bounty === 'space' && k !== 0 ? '?' : p.bounty.toFixed(0) + ' €') + '</span>';
       h += '</button>';
       if (H.bets[k]) { var bp = BETXY[n] && BETXY[n][k], bx = bp ? bp[0] : 50 + RX * 0.62 * Math.cos(a), by = bp ? bp[1] : 50 + RY * 0.6 * Math.sin(a); h += '<div class="bet2' + (FXV && fxDelay('c' + k, 0, 0.38) ? ' fx-chip' : '') + '" style="--cd:' + (fxDelay('c' + k, 0, 0.38) || '0s') + ';left:' + bx + '%;top:' + by + '%;--sx:' + x + '%;--sy:' + y + '%;--bx:' + bx + '%;--by:' + by + '%">' + chipPiles(H.bets[k], 5, 5) + money(H.bets[k]) + '</div>'; }
@@ -1357,7 +1376,7 @@
     h += '</div>';
     var hasHud = G.opts.format !== 'hu';
     var info = '<div class="small muted" style="text-align:center">' + (hasHud ? 'Main ' + G.handNo : 'Niveau ' + L.n + ' · blindes ' + PA.fmt(L.sb) + ' / ' + PA.fmt(L.bb) + (L.ante ? ' · ante ' + PA.fmt(L.ante) + ' (BB ante)' : '') + ' · main ' + G.handNo + ' · ' + alive().length + ' joueurs') + (G.stats.autoHands ? ' · ' + G.stats.autoHands + ' mains jouées automatiquement' : '') + (G.opts.bounty !== 'classique' ? ' · <b style="color:#4fe08f">primes gagnées : ' + G.stats.bountyCash.toFixed(2).replace('.', ',') + ' € (' + G.stats.kos + ' élimination' + (G.stats.kos > 1 ? 's' : '') + ')</b>' : '') + '</div>' +
-      (G.keyMsg ? U().yo(G.keyMsg) : '') + (!H.done && G.arrivals && G.arrivals.length ? '<div class="small" style="text-align:center;color:var(--gold)">🪑 Nouveau' + (G.arrivals.length > 1 ? 'x joueurs' : ' joueur') + ' à ta table, venu' + (G.arrivals.length > 1 ? 's' : '') + ' d’une autre table pour remplacer ' + (G.arrivals.length > 1 ? 'les éliminés' : 'l’éliminé') + ' : ' + G.arrivals.map(function (x) { return U().esc(x); }).join(', ') + '</div>' : '');
+      (G.keyMsg ? U().yo(G.keyMsg) : '') + (!H.done && G.arrivals && G.arrivals.length ? '<div class="small" style="text-align:center;color:var(--gold)">🪑 Nouveau' + (G.arrivals.length > 1 ? 'x joueurs' : ' joueur') + ' à ta table, venu' + (G.arrivals.length > 1 ? 's' : '') + ' d’une autre table : ' + G.arrivals.map(function (x) { return U().esc(x); }).join(', ') + '</div>' : '') + (!H.done ? moveNote() : '');
     var top = '<div class="drill-top"><button class="back" data-gact="quit">‹ Quitter</button><span class="muted small">' + ({ sng: 'Sit &amp; Go', sng9: 'Sit &amp; Go', sng6: 'Sit &amp; Go', hu: 'Heads-up', mtt: 'Tournoi', moments: 'Moments clés' }[G.opts.format] || '') + (G.opts.format === 'hu' ? '' : ' · ' + G.opts.seats + ' max') + (G.opts.bounty !== 'classique' ? (G.opts.bounty === 'pko' ? ' PKO' : ' Space KO') : '') + ' · ' + TABLES[G.opts.table].name + '</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="rbtn unit-btn" data-gact="unit" title="Afficher les tapis et les mises en BB ou en jetons">' + (inBB() ? '⇄ BB' : '⇄ Jetons') + '</button><button class="rbtn" data-act="range" aria-label="Ouvrir ma range">Ma range</button></span></div>';
     var me = G.players[0];
     var legend = '<div class="small muted hd-leg">Sous chaque joueur : <b>mains</b> · <b>V</b> = VPIP (% de mains jouées) · <b>P</b> = % payées sans relancer · <b>R</b> = % relancées avant le flop, depuis le début de la partie.</div>';
@@ -1377,7 +1396,7 @@
           return nmP + ' ' + money(x.amt) + ' entre ' + x.elig.map(who).join(', ') + ' : ' + w2 + (x.ws.length > 1 ? ' se le partagent' : ' le gagne') + (los.length ? ', contre ' + los.join(', ') : '') + '.';
         }).join('<br>') + '<div class="small muted" style="margin-top:4px">Un joueur à tapis ne peut gagner que ce qu’il a misé, multiplié par le nombre de joueurs qui l’ont suivi : le reste forme un pot secondaire entre ceux qui avaient plus de jetons.</div>';
       }
-      bottom = '<div class="banner">' + ws + (H.koMsg ? '<br><b>' + H.koMsg + '</b>' : '') + '</div>' + (G.arrivals && G.arrivals.length ? '<div class="small muted" style="text-align:center">🪑 Arrivée' + (G.arrivals.length > 1 ? 's' : '') + ' à la table (joueurs d’autres tables, pour remplacer les éliminés) : ' + G.arrivals.map(function (x) { return U().esc(x); }).join(', ') + '</div>' : '') + (G.coachMsg && G.opts.coach ? ui.yo(G.coachMsg) : '') + '<button class="btn gold block" data-gact="next">Main suivante</button>';
+      bottom = '<div class="banner">' + ws + (H.koMsg ? '<br><b>' + H.koMsg + '</b>' : '') + '</div>' + (G.arrivals && G.arrivals.length ? '<div class="small muted" style="text-align:center">🪑 Arrivée' + (G.arrivals.length > 1 ? 's' : '') + ' à la table (joueurs d’autres tables) : ' + G.arrivals.map(function (x) { return U().esc(x); }).join(', ') + '</div>' : '') + moveNote() + (G.coachMsg && G.opts.coach ? ui.yo(G.coachMsg) : '') + '<button class="btn gold block" data-gact="next">Main suivante</button>';
     } else if (H.toAct === 0) {
       var tc = toCall(0), pot = potTotal(), maxTo = me.stack + H.bets[0], minTo = H.cur + H.lastRaise;
       var btns = [];
