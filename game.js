@@ -1118,6 +1118,50 @@
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block" role="img" aria-label="Courbe de progression">' + grid + lines + '</svg>' +
       '<div class="row" style="gap:14px;flex-wrap:wrap">' + series.map(function (s) { return '<span class="small"><span style="display:inline-block;width:12px;height:3px;background:' + s.color + ';vertical-align:middle;margin-right:5px"></span>' + s.name + '</span>'; }).join('') + '</div>';
   }
+  /* ---------- Tes fuites : les erreurs relevées par Yo, regroupées sur tes derniers tournois ---------- */
+  var LK_POS = { UTG: 'sous le pistolet (UTG)', 'UTG+1': 'en UTG+1', MP: 'en MP', LJ: 'au lojack', HJ: 'au hijack', CO: 'au cut-off', BTN: 'au bouton', SB: 'en petite blinde', BB: 'en grosse blinde' };
+  function leaks(nT) {
+    var T = (PA.player().tourneys || []).slice(0, nT || 10), G2 = {}, nt = 0;
+    T.forEach(function (t) {
+      if (!t.notes || !t.notes.length) return; nt++;
+      t.notes.forEach(function (n) {
+        var s = n.sit || {}; if (!s.type || n.kind === 'style') return;
+        var bb = s.bb || 100, band = bb >= 40 ? 'deep' : (bb >= 20 ? 'mid' : 'push');
+        var inA = function (x) { return x && x !== 'fold'; }, dir = inA(n.given) && n.answer === 'fold' ? 'large' : (n.given === 'fold' && inA(n.answer) ? 'serre' : 'taille');
+        var pos = s.type === 'open' || s.type === 'push' ? s.pos : (s.type === 'def' ? s.pos : '');
+        var k = [s.type, pos || '', band, dir].join('|');
+        var g = G2[k] || (G2[k] = { type: s.type, pos: pos, band: band, dir: dir, n: 0, hands: [], last: 0 });
+        g.n++; g.last = Math.max(g.last, t.at || 0); if (g.hands.indexOf(n.code) < 0 && g.hands.length < 6) g.hands.push(n.code);
+      });
+    });
+    var L = Object.keys(G2).map(function (k) { return G2[k]; }).filter(function (g) { return g.n >= 2; }).sort(function (a, b) { return b.n - a.n || b.last - a.last; });
+    L.forEach(function (g) {
+      var where = LK_POS[g.pos] || '', zone = { deep: '', mid: ' (20 à 40 BB)', push: ' (moins de 20 BB)' }[g.band];
+      var T3 = {
+        open: { large: 'Ouvertures en trop ' + where, serre: 'Ouvertures oubliées ' + where, taille: 'Mauvaise taille d’ouverture ' + where, ch: 5, drill: 'open|' + (g.pos || 'all') },
+        push: { large: 'Tapis en trop ' + where, serre: 'Tapis oubliés ' + where, taille: 'Relance au lieu du tapis ' + where, ch: 37, drill: 'push' },
+        def: { large: 'Défense trop large ' + where, serre: 'Défense trop serrée ' + where, taille: 'Mauvaise réponse à l’ouverture ' + where, ch: g.pos === 'BB' || g.pos === 'SB' ? 7 : 15, drill: 'def' },
+        vs3bet: { large: 'Trop de payes face au 3-bet', serre: 'Trop de folds face au 3-bet', taille: 'Mauvaise réponse au 3-bet (payer ou 4-bet)', ch: 10, drill: 'vs3bet' },
+        squeeze: { large: 'Squeeze ou call en trop', serre: 'Squeezes oubliés', taille: 'Mauvaise taille de squeeze', ch: 14, drill: 'squeeze' },
+        iso: { large: 'Isolements en trop', serre: 'Isolements oubliés', taille: 'Mauvaise taille d’isolement', ch: 8, drill: 'iso' },
+        callshove: { large: 'Tapis payés trop large', serre: 'Tapis jetés à tort', taille: 'Mauvaise réponse au tapis', ch: 37, drill: 'callshove' }
+      }[g.type] || { large: 'Coups joués en trop', serre: 'Coups oubliés', taille: 'Mauvaise taille', ch: 5, drill: 'mix' };
+      g.label = T3[g.dir] + zone; g.ch = T3.ch; g.drill = T3.drill + (T3.drill.indexOf('|') >= 0 || ['def', 'vs3bet', 'mix'].indexOf(T3.drill) >= 0 ? (T3.drill.indexOf('|') >= 0 ? '' : '|all') + '|' + g.band : '');
+    });
+    return { list: L.slice(0, 3), tourneys: nt };
+  }
+  function leaksCard(full) {
+    var R = leaks(10), ui = U();
+    if (!R.tourneys) return full ? ui.yo('Joue quelques tournois avec Yo : ses remarques avant le flop seront regroupées ici en « tes 3 fuites ».') : '';
+    if (!R.list.length) return '<div class="card stack"><b>🔎 Tes fuites</b><div class="small">Aucune erreur ne revient au moins deux fois sur tes ' + R.tourneys + ' derniers tournois avec Yo. Continue comme ça.</div></div>';
+    return '<div class="card stack"><b>🔎 Tes 3 fuites</b><div class="small muted">Les erreurs relevées par Yo qui reviennent le plus, sur tes ' + R.tourneys + ' derniers tournois.</div>' +
+      R.list.map(function (g, i) {
+        return '<div class="stack" style="gap:6px;border-top:1px solid var(--line);padding-top:8px"><div><b>' + (i + 1) + '. ' + ui.esc(g.label) + '</b> <span class="chip">' + g.n + ' fois</span></div>' +
+          '<div class="small muted">Mains : ' + g.hands.map(function (h) { return ui.esc(h.replace('T', '10')); }).join(', ') + '</div>' +
+          '<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="#lecon-' + g.ch + '">Relire le chapitre ' + g.ch + '</a><button class="btn gold" data-act="leakDrill" data-v="' + g.drill + '">S’entraîner dessus (20 mains)</button></div></div>';
+      }).join('') + '</div>';
+  }
+
   function tourneysView() {
     var ui = U(), p = PA.player(), T = (p.tourneys || []), qid = /[?&]id=(\d+)/.exec(location.hash);
     if (qid) {
@@ -1139,6 +1183,7 @@
     var avg = function (L, f) { var v = L.map(f).filter(function (x) { return x !== null && x !== undefined; }); return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
     var preP = function (t) { return pctS(t.pre.ok, t.pre.n); }, solP = function (t) { return t.sol && t.sol.n >= 2 ? pctS(t.sol.ok, t.sol.n) : null; }, itm = function (t) { return t.itm ? 100 : 0; };
     var kpi = function (lbl, v, pv, suf) { var d = v !== null && pv !== null ? v - pv : null; return '<div class="card"><div class="muted small">' + lbl + '</div><div class="disp" style="font-size:32px">' + (v === null ? '—' : v + (suf || ' %')) + '</div>' + (d !== null ? '<div class="small" style="color:' + (d >= 0 ? '#4fe08f' : '#ff8080') + '">' + (d >= 0 ? '+' : '') + d + ' pts vs les 10 d’avant</div>' : '<div class="small muted">sur les ' + last.length + ' derniers</div>') + '</div>'; };
+    out += leaksCard(false);
     out += '<div class="muted">' + done.length + ' tournoi' + (done.length > 1 ? 's' : '') + ' terminé' + (done.length > 1 ? 's' : '') + (T.length > done.length ? ' · ' + (T.length - done.length) + ' arrêté(s) en cours de route' : '') + '. Les chiffres portent sur les 10 derniers.</div>' +
       '<div class="grid2">' + kpi('Places payées', avg(last, itm), prev.length ? avg(prev, itm) : null) + kpi('Classement moyen', avg(last, relPlace), prev.length ? avg(prev, relPlace) : null, ' / 100') +
       kpi('Avant le flop : conforme à ta range', avg(last, preP), prev.length ? avg(prev, preP) : null) + kpi('Après le flop : conforme au solveur', avg(last, solP), prev.length ? avg(prev, solP) : null) + '</div>';
@@ -1530,6 +1575,7 @@
 
   window.PA_GAME = { dealSound: function (a, b) { dealSound(a, b); },
     views: { partie: setupView, jeu: tableView, mestournois: tourneysView },
+    leaks: leaks, leaksCard: leaksCard,
     heroRangeCtx: function () { if (!G || !G.hand) return null; var hs = heroSit(); if (G.stats) G.stats.consult++; return hs; },
     _test: { showdown: function () { showdown(); }, solSpot: function () { var M = solSpotFor(G.hand); return M ? { id: M.id, side: M.side } : null; }, canRaise: function (i) { return canRaise(i); }, heroSit: function () { return heroSit(); }, view: function () { return tableView(); }, evalHand: evalHand, equity: equity, handCode: handCode, newGame: function (o) { newGame(o); return G; }, get: function () { return G; }, heroAct: heroAct, fastForward: fastForward, startHand: startHand, dealHand: dealHand, autoPlay: autoPlay, botDecide: botDecide, OPP: OPP, PCTB: PCTB, equityVs: equityVs }
   };

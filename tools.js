@@ -179,8 +179,10 @@
   }
   function leakLines() {
     var H = window.PA_HH, out = [];
+    // d'abord les fuites relevées par Yo dans tes tournois d'entraînement
+    try { if (window.PA_GAME && window.PA_GAME.leaks) window.PA_GAME.leaks(10).list.forEach(function (g) { out.push(g.label + ' (' + g.n + ' fois avec Yo, chapitre ' + g.ch + ').'); }); } catch (e) {}
     if (H) {
-      H.leaksFor().filter(function (l) { return l.n >= 2; }).slice(0, 3).forEach(function (l) { out.push(l.txt + ' (' + l.n + ' fois dans tes mains).'); });
+      H.leaksFor().filter(function (l) { return l.n >= 2; }).slice(0, 3).forEach(function (l) { if (out.length < 3) out.push(l.txt + ' (' + l.n + ' fois dans tes mains).'); });
       var S = H.statsAll();
       if (out.length < 3 && S && S.stealO >= 15 && S.steal / S.stealO < 0.25) out.push('Tu voles trop peu en CO, au bouton et en SB quand personne n’est entré : ouvre ta range de vol.');
       if (out.length < 3 && S && S.n >= 100 && (S.v - S.r) / S.n > 0.06) out.push('Tu paies plus que tu ne relances : entre plutôt en relançant.');
