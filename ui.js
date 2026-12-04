@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '2.84.0';
+  var VERSION = '2.85.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -212,7 +212,7 @@
     if (t === 'bvb') { var bn = RS.bnode || 'sb', bv = { deep: 40, mid: 20, push: 10 }[RS.bband || 'deep']; return { type: { sb: 'open', limp: 'iso', raise: 'def', shove: 'callshove' }[bn], pos: bn === 'sb' ? 'SB' : 'BB', opener: bn === 'sb' ? undefined : 'SB', bb: bv, bvb: true }; }
     if (t === 'open') return { type: 'open', pos: RS.pos, bb: bb };
     if (t === 'def') return { type: 'def', pos: RS.pos, opener: RS.opener, bb: bb };
-    if (t === 'bbdef') { var bs = { type: 'def', pos: 'BB', opener: RS.opener, bb: RS.depth === 'push' ? 15 : bb }; if (RS.vp && RS.vp !== 'std') bs.vp = RS.vp; if (RS.sz && RS.sz !== 2.5) bs.sz = RS.sz; return bs; }
+    if (t === 'bbdef') { var bs = { type: 'def', pos: 'BB', opener: RS.opener, bb: RS.depth === 'push' ? 15 : bb }; if (RS.depth !== 'mid') { if (RS.vp && RS.vp !== 'std') bs.vp = RS.vp; if (RS.sz && RS.sz !== 2.5) bs.sz = RS.sz; } return bs; }
     if (t === 'vs3bet') return { type: 'vs3bet', scen: RS.scen, bb: 100 };
     if (t === 'iso') return { type: 'iso', pos: RS.pos, opener: RS.opener, bb: RS.depth === 'deep' ? 100 : 18 };
     if (t === 'squeeze') return { type: 'squeeze', pos: RS.pos, opener: RS.opener, caller: RS.caller || 'CO', bb: RS.depth === 'deep' ? 100 : 25 };
@@ -297,9 +297,10 @@
       if (RS.depth === 'mid' && RS.type === 'iso') RS.depth = 'push'; if (RS.depth === 'push' && RS.type === 'squeeze') RS.depth = 'mid';
       out += '<div class="seg">' + (PA.isClub(PA.player().profile) ? (RS.type === 'iso' ? [['deep', '40 BB et +'], ['push', 'Moins de 40 BB (iso-tapis)']] : [['deep', '40 BB et +'], ['mid', 'Moins de 40 BB (squeeze à tapis)']]) : (RS.type === 'iso' ? [['deep', 'Plus de 20 BB'], ['push', '12 à 20 BB (iso-tapis)']] : [['deep', 'Plus de 30 BB'], ['mid', '20 à 30 BB (squeeze à tapis)']])).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     } else if (RS.type === 'bbdef' || (RS.type === 'def' && RS.pos === 'SB')) {
-      // défense des blindes : seulement à 40 BB et plus pour le moment
-      RS.depth = 'deep'; s = rsSit(); cm = PA.chart(prof, s);
-      out += '<div class="small muted">Défense des blindes : 40 BB et plus. Sous 40 BB, règle du club : pas de call ni de petit 3-bet, tapis avec les grosses mains ou se coucher.</div>';
+      // défense des blindes : 40 BB et plus, ou 20-40 BB (défense serrée du club)
+      if (RS.depth !== 'mid') RS.depth = 'deep'; s = rsSit(); cm = PA.chart(prof, s);
+      out += '<div class="seg">' + [['deep', '40 BB et +'], ['mid', '20-40 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      out += '<div class="small muted">' + (RS.depth === 'mid' ? 'De 20 à 40 BB, règle du club : pas de petit 3-bet (tapis avec les grosses mains), payer avec la meilleure moitié de la défense normale. Sous 20 BB : tapis ou se coucher.' : 'Défense des blindes à 40 BB et plus. Choisis « 20-40 BB » pour la défense plus serrée du club.') + '</div>';
     } else if (RS.type !== 'vs3bet' && RS.type !== 'callshove') {
       out += '<div class="seg">' + [['deep', '40 BB et +'], ['mid', '20-40 BB'], ['push', 'Moins de 20 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     }

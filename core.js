@@ -347,12 +347,16 @@
           callL = src.call.concat(src.raise).filter(function (h) { return !rset[h]; }).sort(byDef); callL = callL.slice(0, Math.round(src.call.length * (bp === 'lag' ? 0.8 : 0.7)));
         }
         if (isClub(profileId) && dk !== 'deep') {
-          // règle du club sous 40 BB : tapis (resteal) ou se coucher, jamais de call ; la range de tapis dépend de l'ouvreur
-          // (20 à 40 BB : la ligne de l'ouvreur dans le tableau des 3-bets à tapis ; moins de 20 BB : le resteal du chapitre 36)
-          callL = [];
-          var ok3 = ['UTG', 'UTG+1', 'MP', 'LJ'].indexOf(s.opener) >= 0 ? 'MP' : s.opener;
-          if (dk === 'push') raiseL = expand(RESTEAL[restealGroup(s.opener)] || RESTEAL.CO);
-          else if (P.mid3b[ok3] && P.mid3b[ok3].length) raiseL = P.mid3b[ok3];
+          // règle du club sous 40 BB : la sur-relance se fait à tapis, selon l'ouvreur (ligne de l'ouvreur dans le tableau des 3-bets à tapis) ;
+          // en blinde, on paie encore mais plus serré : la meilleure moitié des mains payées à 40 BB et plus ; moins de 20 BB : resteal ou se coucher
+          var ok3 = ['UTG', 'UTG+1', 'MP', 'LJ'].indexOf(s.opener) >= 0 ? 'MP' : s.opener, blind = s.pos === 'BB' || s.pos === 'SB';
+          if (dk === 'push') { raiseL = expand(RESTEAL[restealGroup(s.opener)] || RESTEAL.CO); callL = []; }
+          else {
+            if (P.mid3b[ok3] && P.mid3b[ok3].length) raiseL = P.mid3b[ok3];
+            var rs3 = toSet(raiseL);
+            if (blind) { callL = src.call.concat(src.raise).filter(function (h) { return !rs3[h]; }).sort(function (a, b) { return ORDER_IDX[a] - ORDER_IDX[b]; }); callL = callL.slice(0, Math.round(callL.length * 0.5)); }
+            else callL = callL.filter(function (h) { return !rs3[h]; });
+          }
         }
         callL.forEach(function (h) { out[h] = 'call'; });
         raiseL.forEach(function (h) { out[h] = (dk === 'push' && (s.pos === 'BB' || isClub(profileId))) || (dk === 'mid' && (s.bb <= 30 || isClub(profileId))) ? 'allin' : 'raise'; }); // 20-30 BB : 3-bet à tapis ; 31-40 BB : 3-bet normal (chapitre 15)
@@ -581,10 +585,12 @@
     if (q.sit.bvb) return bvbJudge(q, given);
     // 15 à 19 BB : ouvrir à 2 BB puis tapis ou fold est aussi le plan du cours (chapitre 36) ; sous 15 BB, tapis ou rien
     if (q.sit.type === 'open' && q.sit.bb >= 15 && q.sit.bb < 20 && q.answer === 'allin' && given === 'raise') return { ok: true, note: 'Entre 15 et 20 BB, ouvrir à 2 BB puis tapis ou fold est aussi une bonne ligne (chapitre 36).' };
-    // règle du club sous 40 BB : ni call ni petite relance (blindes, cold call, squeeze, isolement)
+    // règle du club sous 40 BB : la sur-relance (3-bet, squeeze, isolement) se fait à tapis ; en blinde, on paie plus serré
     var ct = q.sit.type;
-    if (isClub(profileId) && q.sit.bb < 40 && (ct === 'def' || ct === 'squeeze' || (ct === 'iso' && q.sit.pos !== 'BB')) && (given === 'call' || given === 'raise'))
-      return { ok: false, kind: 'error', note: 'Règle du club : sous 40 BB, pas de call ni de petite relance' + (ct === 'def' ? ' (blindes comme cold call)' : '') + ' : tapis ou se coucher.' };
+    if (isClub(profileId) && q.sit.bb < 40 && (ct === 'def' || ct === 'squeeze' || (ct === 'iso' && q.sit.pos !== 'BB')) && given === 'raise')
+      return { ok: false, kind: 'error', note: 'Règle du club : sous 40 BB, la sur-relance se fait à tapis (pas de petit 3-bet).' };
+    if (isClub(profileId) && q.sit.bb < 40 && ct === 'def' && (q.sit.pos === 'BB' || q.sit.pos === 'SB') && given === 'call' && q.answer === 'fold')
+      return { ok: false, kind: 'error', note: 'Règle du club : sous 40 BB, la défense des blindes se resserre. On ne paie que la meilleure moitié des mains de la défense normale' + (q.sit.bb < 20 ? ', et sous 20 BB plus du tout : tapis ou se coucher.' : '.') };
     var others = BASE_PROFILES.map(function (id) { return { id: id, a: actionFor(id, q.sit, q.hand) }; });
     var same = others.filter(function (o) { return o.a === given; });
     if (same.length) return { ok: false, kind: 'style', profiles: same.map(function (o) { return o.id; }) };
@@ -612,7 +618,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 6, 6: 4, 7: 5, 8: 7, 9: 4, 10: 3, 11: 4, 12: 5, 13: 3, 14: 4, 15: 4, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 7, 36: 4, 37: 5, 39: 4, 40: 3, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
+  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 7, 6: 4, 7: 6, 8: 7, 9: 4, 10: 3, 11: 4, 12: 5, 13: 3, 14: 4, 15: 5, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 8, 36: 5, 37: 5, 39: 4, 40: 4, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,
