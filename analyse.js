@@ -881,6 +881,7 @@
     var ui = U(), db = loadDB(), p = window.PA.player(), prof = p.profile || 'perso';
     var body = '<div class="stack"><h1>Analyser</h1>';
     body += '<a class="card row" href="#bankroll" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>Bankroll</b><span class="small muted"> · résultats, ROI, variance</span></span><span style="color:var(--gold)">›</span></a>';
+    body += '<a class="card row" href="#review" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>🔎 Review de tournoi</b><span class="small muted"> · les fichiers de plusieurs membres, main par main</span></span><span style="color:var(--gold)">›</span></a>';
     body += '<a class="card row" href="#mestournois" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>📈 Mes tournois d’entraînement</b><span class="small muted"> · les parties jouées dans l’appli</span></span><span style="color:var(--gold)">›</span></a>';
     if (!db.hands.length) {
       if (AV.tab === 'club') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Analyser</button>' + clubTab(db) + '</div>');
@@ -1253,6 +1254,6 @@
 
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-hfile') === 'mains' && t.files && t.files[0]) { var r = new FileReader(); r.onload = function () { importHands(String(r.result)); U().render(); }; r.readAsText(t.files[0]); } });
   if (window.PA_STORE) window.PA_STORE.whenReady(function () { setTimeout(function () { if (U() && U().render && window.PA.player()) U().render(); }, 0); });
-  window.PA_HH = { homeBilan: homeBilan, addAppHands: addAppHands, appHand: appHand, moves: moves, flopInfo: flopInfo, parseFile: parseFile, parseHand: parseHand, preflopInfo: preflopInfo, compare: compare, importTexts: importTexts, loadDB: loadDB, saveDB: saveDB, stats: stats, leaks: leaks, pctOf: pctOf, positions: positions, handCode: handCode, ACT_FR: ACT_FR,
+  window.PA_HH = { compact: compact, parseSummary: parseSummary, homeBilan: homeBilan, addAppHands: addAppHands, appHand: appHand, moves: moves, flopInfo: flopInfo, parseFile: parseFile, parseHand: parseHand, preflopInfo: preflopInfo, compare: compare, importTexts: importTexts, loadDB: loadDB, saveDB: saveDB, stats: stats, leaks: leaks, pctOf: pctOf, positions: positions, handCode: handCode, ACT_FR: ACT_FR,
     view: view, opps: opps, OPP: OPP, leaksFor: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? leaks(stats(db.hands, p.profile || 'perso')) : []; }, statsAll: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? stats(db.hands, p.profile || 'perso') : null; }, clear: function () { if (window.PA_STORE) window.PA_STORE.del(key()); try { localStorage.removeItem(key()); } catch (e) {} } };
 })();

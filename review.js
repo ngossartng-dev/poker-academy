@@ -1,0 +1,275 @@
+/* Poker Academy v3.4 — Review de tournoi du club : on assemble les fichiers Winamax de plusieurs membres
+   (même tournoi privé), main par main, pour voir les cartes de chacun, comparer chaque décision avant le flop
+   à la range du club, les coups à deux après le flop au solveur, et comparer les joueurs entre eux. */
+(function () {
+  var PA = window.PA;
+  function HH() { return window.PA_HH; }
+  function U() { return window.PA_UI; }
+  var RV = { tid: null, tab: 'joueurs', who: null, open: null, nick: false, msg: null, filt: 'cles', pc: null, pf: {} };
+  var CACHE = { key: null, M: null };
+
+  /* ---------- Stockage : les fichiers bruts, par tournoi ---------- */
+  function skey() { var p = PA.player(); return 'pa2rev_' + (p ? p.id : 'x'); }
+  function load() { var S = window.PA_STORE, v = S ? S.get(skey()) : null; if (!v) { try { v = JSON.parse(localStorage.getItem(skey()) || 'null'); } catch (e) { v = null; } } return v || { tours: {} }; }
+  function save(d) { CACHE.key = null; if (window.PA_STORE) return window.PA_STORE.set(skey(), d); try { localStorage.setItem(skey(), JSON.stringify(d)); return true; } catch (e) { return false; } }
+  function summaries(text) {
+    var out = []; String(text).split(/(?=Winamax Poker - Tournament summary)/).forEach(function (b) { var s = HH().parseSummary(b); if (s) { var pl = /Player : (.+)/.exec(b); s.player = pl ? pl[1].trim() : ''; out.push(s); } }); return out;
+  }
+  function addTexts(texts) {
+    var d = load(), got = [], last = null;
+    texts.forEach(function (t) {
+      var S = summaries(t);
+      if (S.length) {
+        S.forEach(function (s) { var T = d.tours[s.id] || (d.tours[s.id] = { tid: s.id, name: s.name, date: s.start, files: {}, sums: {} }); var L = T.sums[s.player] || (T.sums[s.player] = []); if (!L.some(function (x) { return x.place === s.place && x.dur === s.dur; })) L.push({ place: s.place, players: s.players, won: s.won, dur: s.dur }); last = s.id; });
+        got.push('le résumé de ' + S[0].player); return;
+      }
+      var hs = HH().parseFile(t); if (!hs.length) return;
+      var tid = hs[0].tid || hs[0].tour, hero = hs[0].hero;
+      var T = d.tours[tid] || (d.tours[tid] = { tid: tid, name: hs[0].tour, date: hs[0].date, files: {}, sums: {} });
+      if (!T.date || hs[0].date < T.date) T.date = hs[0].date; T.name = hs[0].tour;
+      T.files[hero] = t; last = tid; got.push(hs.length + ' mains de ' + hero);
+    });
+    if (!got.length) { RV.msg = 'Je n’ai trouvé ni mains ni résumé Winamax dans ce fichier.'; return; }
+    var ok = save(d); RV.tid = last; RV.open = null; RV.who = null;
+    RV.msg = ok === false ? 'Mémoire pleine : retire un ancien tournoi.' : 'Ajouté : ' + got.join(', ') + '.';
+  }
+
+  /* ---------- Modèle : mains fusionnées + un relevé par joueur ---------- */
+  function cardsOf(s) { return s ? s.split(' ') : null; }
+  function build(T, prof) {
+    var ck = T.tid + '|' + Object.keys(T.files).sort().join(',') + '|' + Object.keys(T.files).map(function (k) { return T.files[k].length; }).join(',') + '|' + prof;
+    if (CACHE.key === ck) return CACHE.M;
+    var byId = {}, hands = [], sharers = Object.keys(T.files);
+    sharers.forEach(function (who) {
+      HH().parseFile(T.files[who]).forEach(function (h) {
+        var b = byId[h.id];
+        if (!b) { b = byId[h.id] = { h: h, cards: {}, from: {} }; hands.push(b); }
+        b.cards[h.hero] = h.cards; b.from[h.hero] = 1;
+        Object.keys(h.shown).forEach(function (n) { if (!b.cards[n]) b.cards[n] = h.shown[n]; });
+      });
+    });
+    hands.sort(function (a, b) { return a.h.date < b.h.date ? -1 : a.h.date > b.h.date ? 1 : 0; });
+    var P = {};
+    hands.forEach(function (b, i) {
+      var h = b.h; b.i = i + 1; b.rec = {};
+      var pot = 0; Object.keys(h.total).forEach(function (n) { pot += h.total[n]; }); b.pot = pot / h.bb;
+      b.allin = h.acts.some(function (a) { return a.allin; });
+      h.seats.forEach(function (s) {
+        var c = b.cards[s.name], v = {}, k; for (k in h) v[k] = h[k];
+        v.hero = s.name; v.cards = c || null; v.hand = c ? HH().handCode(cardsOf(c)[0], cardsOf(c)[1]) : null;
+        var r; try { r = HH().compact(v); } catch (e) { return; }
+        r.i = b.i; r.full = !!b.from[s.name];
+        if (r.h) { try { r.cmp = HH().compare(prof, { hand: r.h }, { pos: r.p, ctx: r.cx, act: r.a, openerPos: r.op, bbStack: r.st }); } catch (e) {} }
+        b.rec[s.name] = r;
+        var Q = P[s.name] || (P[s.name] = { name: s.name, recs: [], shared: sharers.indexOf(s.name) >= 0, seen: 0 });
+        Q.recs.push(r); if (c) Q.seen++;
+      });
+    });
+    Object.keys(P).forEach(function (n) {
+      var Q = P[n], S = HH().stats(Q.recs, prof), cmp = 0, ok = 0;
+      Object.keys(S.byPos).forEach(function (p) { cmp += S.byPos[p].cmp; ok += S.byPos[p].ok; });
+      Q.S = S; Q.n = Q.recs.length; Q.net = S.net; Q.vpip = Q.n ? S.v / Q.n * 100 : 0; Q.pfr = Q.n ? S.r / Q.n * 100 : 0; Q.b3 = S.b3o ? S.b3 / S.b3o * 100 : null;
+      Q.conf = Q.shared && cmp ? ok / cmp * 100 : null; Q.cmp = cmp; Q.err = Q.shared ? S.dev.length : null;
+      var sm = T.sums[n]; if (sm && sm.length) { var best = sm.slice().sort(function (a, b) { return a.place - b.place; })[0]; Q.place = best.place; Q.players = best.players; Q.entries = sm.length; Q.won = sm.reduce(function (t, x) { return t + (x.won || 0); }, 0); }
+      Q.last = Q.recs.length ? Q.recs[Q.recs.length - 1].i : 0;
+    });
+    CACHE.key = ck; CACHE.M = { hands: hands, P: P, sharers: sharers };
+    return CACHE.M;
+  }
+  // après le flop, contre le solveur (coups à deux, joueurs qui ont partagé leur fichier)
+  function solverFor(T, Q) {
+    var SV = window.PA_SOLVER; if (!SV || !Q.shared) return null;
+    var list = Q.recs.filter(function (x) { return x.fl; }); if (!list.length) return { n: 0 };
+    var k = T.tid + '|' + Q.name + '|' + list.length;
+    if (RV.pf[k]) return RV.pf[k];
+    var R = SV.review(list, function () { U().render(); }); if (!R) return { wait: true }; if (R.err) return null;
+    var done = R.filter(function (r) { return !r.skip; });
+    RV.pf[k] = { n: done.length, ok: done.filter(function (r) { return r.v === 'ok'; }).length, err: done.filter(function (r) { return r.v === 'err'; }).length, R: R };
+    return RV.pf[k];
+  }
+
+  /* ---------- Affichage ---------- */
+  var SUIT = { s: ['♠', 0], h: ['♥', 1], d: ['♦', 1], c: ['♣', 0] };
+  function cardsHtml(c) { if (!c) return '<span class="muted">? ?</span>'; return c.split(' ').map(function (x) { var su = SUIT[x[1]] || ['?', 0]; return '<span style="display:inline-block;background:#fff;color:' + (su[1] ? '#d62828' : '#111') + ';border-radius:4px;padding:0 3px;margin-right:2px;font-weight:700">' + (x[0] === 'T' ? '10' : x[0]) + su[0] + '</span>'; }).join(''); }
+  function bbs(x) { var r = Math.round(x * 10) / 10; return String(r).replace('.', ',') + ' BB'; }
+  function sgn(x) { var r = Math.round(x * 10) / 10; return (r > 0 ? '+' : '') + String(r).replace('.', ',') + ' BB'; }
+  function nameMap(M) {
+    var me = (HH().loadDB() || {}).hero, map = {}, n = 1;
+    Object.keys(M.P).sort().forEach(function (k) { map[k] = !RV.nick || k === me ? k : 'Joueur ' + (n++); });
+    return map;
+  }
+  var VFR = { ok: ['Conforme', '#4fe08f'], tight: ['Trop serré', '#ffd43b'], loose: ['Trop large', '#ff8080'], other: ['Autre action', '#a9a9b3'] };
+  var WANT = { fold: 'se coucher', raise: 'relancer', limp: 'limper', allin: 'tapis', call: 'payer', fourbet: 'sur-relancer', check: 'checker' };
+  var AFR = { fold: 'se couche', check: 'checke', call: 'paie', bet: 'mise', raise: 'relance' };
+  var STR = { pre: 'Avant le flop', flop: 'Flop', turn: 'Turn', river: 'River' };
+
+  function handView(b, map) {
+    var h = b.h, out = '<div class="stack" style="gap:6px">';
+    out += '<div class="small muted">Niveau ' + (h.level || '?') + ' · blindes ' + h.sb + '/' + h.bb + (h.ante ? ' (ante ' + h.ante + ')' : '') + ' · ' + (h.table || '').replace(/^.*#/, 'table #') + ' · ' + h.date.slice(11, 16) + '</div>';
+    out += '<table class="tbl" style="font-size:14px"><tr><th>Joueur</th><th>Cartes</th><th>Tapis</th><th>Résultat</th></tr>' + h.seats.map(function (s) {
+      var r = b.rec[s.name], net = r ? r.net : 0, c = b.cards[s.name];
+      return '<tr><td><b>' + U().esc(map[s.name] || s.name) + '</b> <span class="small muted">' + (h.pos[s.name] || '') + '</span></td><td>' + cardsHtml(c) + '</td><td>' + bbs(s.stack / h.bb) + '</td><td style="color:' + (net > 0 ? '#4fe08f' : net < 0 ? '#ff8080' : '#a9a9b3') + '">' + (net ? sgn(net) : '–') + '</td></tr>';
+    }).join('') + '</table>';
+    var st = null, lines = [], bd = h.board || [];
+    h.acts.forEach(function (a) {
+      if (a.blind) return;
+      if (a.s !== st) { st = a.s; var cards = st === 'flop' ? bd.slice(0, 3) : st === 'turn' ? bd.slice(0, 4) : st === 'river' ? bd.slice(0, 5) : []; lines.push('<div style="margin-top:4px"><b style="color:var(--gold)">' + (STR[st] || st) + '</b> ' + (cards.length ? cardsHtml(cards.join(' ')) : '') + '</div>'); }
+      var amt = a.a === 'raise' ? ' à ' + bbs((a.to || a.amt) / h.bb) : (a.a === 'bet' || a.a === 'call') ? ' ' + bbs(a.amt / h.bb) : '';
+      lines.push('<div class="small">' + U().esc(map[a.p] || a.p) + ' <span class="muted">(' + (h.pos[a.p] || '') + ')</span> ' + (AFR[a.a] || a.a) + amt + (a.allin ? ' <b>— tapis</b>' : '') + '</div>');
+    });
+    out += '<div>' + lines.join('') + '</div>';
+    var V = Object.keys(b.rec).filter(function (n) { return b.rec[n].cmp; }).map(function (n) {
+      var r = b.rec[n], c = r.cmp, vf = VFR[c.verdict] || VFR.other;
+      return '<div class="small">' + U().esc(map[n] || n) + ' avec <b>' + r.h + '</b> en ' + r.p + ' (' + bbs(r.st).replace(' BB', ' BB de tapis') + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (c.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[c.want] || c.want)) + '.</div>';
+    });
+    if (V.length) out += '<div class="card stack" style="gap:4px;background:var(--panel2)"><b class="small">Avant le flop, face à la range du club</b>' + V.join('') + '</div>';
+    return out + '</div>';
+  }
+
+  function listView(T) {
+    var d = load(), ui = U(), keys = Object.keys(d.tours).sort(function (a, b) { return (d.tours[a].date || '') < (d.tours[b].date || '') ? 1 : -1; });
+    var out = ui.yo('Chaque membre récupère son fichier Winamax du tournoi (Analyser › Review de tournoi › « Partager mon fichier ») et te l’envoie. Ajoute ici tous les fichiers reçus : je les assemble main par main pour voir les cartes de chacun, comparer chaque décision à la range du club et comparer les joueurs. Tout reste sur ton appareil.');
+    out += importCard();
+    if (keys.length) out += '<div class="card stack"><b>Tes tournois</b>' + keys.map(function (k) {
+      var t = d.tours[k], n = Object.keys(t.files).length;
+      return '<button class="btn" data-rv="tour" data-v="' + ui.esc(k) + '" style="justify-content:space-between;text-align:left"><span><b>' + ui.esc(t.name) + '</b><div class="small muted">' + (t.date || '').slice(0, 10).split('-').reverse().join('/') + ' · ' + n + ' fichier' + (n > 1 ? 's' : '') + ' : ' + ui.esc(Object.keys(t.files).join(', ')) + '</div></span><span style="color:var(--gold)">›</span></button>';
+    }).join('') + '</div>';
+    return out;
+  }
+  function importCard() {
+    var pc = window.PA_HH && /^127\.0\.0\.1$/.test(location.hostname);
+    var h = '<div class="card stack"><b>Ajouter des fichiers</b><div class="small muted">Le fichier des mains (.txt) de chaque joueur, et si possible son fichier « summary » (pour les places). Tu peux en choisir plusieurs d’un coup.</div>' +
+      '<label class="btn gold" style="cursor:pointer">Choisir des fichiers<input type="file" id="rvFiles" accept=".txt,text/plain" multiple style="display:none"></label>';
+    if (pc) h += '<button class="btn" data-rv="pclist">Prendre un de mes tournois sur ce PC</button>';
+    if (RV.pc && RV.pc.length) h += '<div class="stack" style="gap:4px">' + RV.pc.map(function (f, i) { return '<button class="btn" data-rv="pcget" data-v="' + i + '" style="text-align:left;min-height:40px"><span class="small">' + U().esc(f.label) + '</span></button>'; }).join('') + '</div>';
+    if (RV.msg) h += '<div class="small">' + RV.msg + '</div>';
+    return h + '</div>';
+  }
+
+  function tourView(T, prof) {
+    var ui = U(), M = build(T, prof), map = nameMap(M), me = (HH().loadDB() || {}).hero;
+    var out = '<button class="back" data-rv="back">‹ Mes tournois</button><h2 style="margin:0">' + ui.esc(T.name) + '</h2><div class="small muted">' + (T.date || '').slice(0, 10).split('-').reverse().join('/') + ' · ' + M.hands.length + ' mains · fichiers de ' + ui.esc(M.sharers.map(function (n) { return map[n]; }).join(', ')) + '</div>';
+    if (M.sharers.length < 2) out += ui.yo('Pour l’instant, seul le fichier de ' + ui.esc(map[M.sharers[0]] || M.sharers[0]) + ' est là : on ne voit les cartes des autres qu’à l’abattage. Ajoute les fichiers des autres membres pour tout voir.');
+    out += '<div class="seg">' + [['joueurs', 'Joueurs'], ['mains', 'Mains'], ['ajout', 'Ajouter / partager']].map(function (t) { return '<button class="' + (RV.tab === t[0] ? 'on' : '') + '" data-rv="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (RV.tab === 'joueurs') out += playersTab(T, M, map);
+    else if (RV.tab === 'mains') out += handsTab(M, map);
+    else out += importCard() + shareCard(T, me) + '<button class="btn" data-rv="nick">' + (RV.nick ? 'Afficher les vrais pseudos' : 'Remplacer les pseudos par « Joueur 1, 2… »') + '</button><button class="btn" data-rv="del" style="border-color:#e03131;color:#ff8080">Retirer ce tournoi de l’appli</button>';
+    return out;
+  }
+  function shareCard(T, me) {
+    var mine = me && T.files[me];
+    return '<div class="card stack"><b>Partager mon fichier</b><div class="small muted">' + (mine ? 'Envoie ton fichier de ce tournoi aux autres membres pour qu’ils fassent la même review.' : 'Ton fichier de ce tournoi n’est pas encore ici.') + '</div>' + (mine ? '<button class="btn gold" data-rv="share">Partager mon fichier</button>' : '') + '<button class="btn" data-rv="copy">Copier le bilan (texte)</button></div>';
+  }
+  function playersTab(T, M, map) {
+    var ui = U(), L = Object.keys(M.P).map(function (k) { return M.P[k]; });
+    L.sort(function (a, b) { return (a.place || 99) - (b.place || 99) || b.last - a.last; });
+    var out = '<div class="card stack"><b>Comparaison des joueurs</b><div style="overflow-x:auto"><table class="tbl" style="font-size:13px"><tr><th>Joueur</th><th>Place</th><th>Mains</th><th>VPIP/<br>PFR</th><th>3-bet</th><th>BB</th><th>Conf.</th><th>Écarts</th></tr>' + L.map(function (Q) {
+      return '<tr data-rv="who" data-v="' + ui.esc(Q.name) + '" style="cursor:pointer"><td style="white-space:nowrap"><b style="color:var(--gold)">›</b> ' + ui.esc(map[Q.name]) + (Q.shared ? ' <span title="fichier partagé">📄</span>' : '') + '</td><td>' + (Q.place ? Q.place + '<sup>e</sup>' + (Q.entries > 1 ? '<div class="small muted">' + Q.entries + ' entrées</div>' : '') : '–') + '</td><td>' + Q.n + '</td><td>' + Math.round(Q.vpip) + '/' + Math.round(Q.pfr) + '</td><td>' + (Q.b3 === null ? '–' : Math.round(Q.b3)) + '</td><td style="color:' + (Q.net >= 0 ? '#4fe08f' : '#ff8080') + ';white-space:nowrap">' + sgn(Q.net).replace(' BB', '') + '</td><td>' + (Q.conf === null ? '<span class="small muted">' + (Q.seen ? Q.seen + ' vue' + (Q.seen > 1 ? 's' : '') : '–') + '</span>' : '<b>' + Math.round(Q.conf) + '%</b>') + '</td><td>' + (Q.err === null ? '–' : Q.err) + '</td></tr>';
+    }).join('') + '</table></div><div class="small muted">📄 : joueur qui a partagé son fichier (toutes ses cartes sont connues). VPIP/PFR et 3-bet en %. BB : jetons gagnés ou perdus, en grosses blindes. « Conf. » : décisions avant le flop identiques à la range du club (pour les autres joueurs, seules les mains vues à l’abattage sont connues). « Écarts » : décisions différentes de la range. Touche un joueur pour son détail.</div></div>';
+    var best = L.filter(function (Q) { return Q.conf !== null && Q.cmp >= 10; }).sort(function (a, b) { return b.conf - a.conf; })[0];
+    if (best) out = ui.yo('Le plus discipliné ce soir : <b>' + ui.esc(map[best.name]) + '</b>, avec ' + Math.round(best.conf) + ' % de décisions conformes à la range du club avant le flop.') + out;
+    if (RV.who && M.P[RV.who]) out += playerCard(T, M.P[RV.who], map, M);
+    return out;
+  }
+  function playerCard(T, Q, map, M) {
+    var ui = U(), out = '<div class="card stack" style="border-color:var(--gold)"><b style="color:var(--gold)">' + ui.esc(map[Q.name]) + '</b>';
+    if (!Q.shared) out += '<div class="small muted">Fichier non partagé : ' + Q.seen + ' main' + (Q.seen > 1 ? 's' : '') + ' vue' + (Q.seen > 1 ? 's' : '') + ' à l’abattage. VPIP, PFR et jetons viennent des actions visibles par tous.</div>';
+    else {
+      var L = HH().leaks(Q.S).filter(function (l) { return l.n >= 1; }).slice(0, 3);
+      out += '<div class="small">Décisions avant le flop comparées : <b>' + Q.cmp + '</b> · conformes : <b>' + (Q.conf === null ? '–' : Math.round(Q.conf) + ' %') + '</b> · écarts : <b>' + Q.err + '</b></div>';
+      out += L.length ? '<div class="stack" style="gap:2px"><b class="small">Ses écarts qui reviennent</b>' + L.map(function (l) { return '<div class="small">' + ui.esc(l.txt.replace(/^Tu te couches/, 'Se couche').replace(/^Tu joues/, 'Joue')) + ' (' + l.n + ' fois : ' + l.ex.join(', ') + ')</div>'; }).join('') + '</div>' : '<div class="small" style="color:#4fe08f">Aucun écart avec la range du club avant le flop.</div>';
+      var sv = solverFor(T, Q);
+      if (sv && sv.wait) out += '<div class="small muted">Chargement du solveur…</div>';
+      else if (sv && sv.n) out += '<div class="small">Après le flop, coups à deux comparés au solveur : <b>' + sv.n + '</b> · comme le solveur : <b>' + Math.round(sv.ok / sv.n * 100) + ' %</b> · erreurs nettes : <b>' + sv.err + '</b></div>';
+      else if (sv) out += '<div class="small muted">Pas de coup à deux après le flop comparable au solveur.</div>';
+    }
+    out += '<button class="btn" data-rv="whohands" data-v="' + ui.esc(Q.name) + '">Voir ses mains</button>';
+    return out + '</div>';
+  }
+  function handsTab(M, map) {
+    var ui = U(), who = RV.who;
+    var F = [['cles', 'Coups clés'], ['erreurs', 'Écarts avant le flop'], ['tout', 'Toutes']];
+    var out = '<div class="seg">' + F.map(function (f) { return '<button class="' + (RV.filt === f[0] ? 'on' : '') + '" data-rv="filt" data-v="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    out += '<div class="seg"><button class="' + (!who ? 'on' : '') + '" data-rv="whof" data-v="">Tous les joueurs</button>' + Object.keys(M.P).sort().map(function (n) { return '<button class="' + (who === n ? 'on' : '') + '" data-rv="whof" data-v="' + ui.esc(n) + '">' + ui.esc(map[n]) + '</button>'; }).join('') + '</div>';
+    var L = M.hands.filter(function (b) {
+      if (who && !b.rec[who]) return false;
+      var rs = who ? [b.rec[who]] : Object.keys(b.rec).map(function (n) { return b.rec[n]; });
+      var dev = rs.some(function (r) { return r && r.cmp && (r.cmp.verdict === 'tight' || r.cmp.verdict === 'loose'); });
+      if (RV.filt === 'erreurs') return dev;
+      if (RV.filt === 'cles') return b.pot >= 15 || b.allin || dev;
+      return who ? (b.rec[who].v || b.rec[who].net) : true;
+    });
+    if (!L.length) return out + ui.yo('Aucune main avec ce filtre.');
+    return out + '<div class="small muted">' + L.length + ' main' + (L.length > 1 ? 's' : '') + '. Touche une main pour la revoir.</div>' + L.map(function (b) {
+      var h = b.h, ks = Object.keys(b.rec), winner = ks.filter(function (n) { return b.rec[n].net > 0; })[0];
+      var dev = ks.filter(function (n) { var c = b.rec[n].cmp; return c && (c.verdict === 'tight' || c.verdict === 'loose'); });
+      var head = '<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><span><b>Main ' + b.i + '</b> <span class="small muted">· pot ' + bbs(b.pot) + (b.allin ? ' · tapis' : '') + '</span></span><span class="small">' + (winner ? ui.esc(map[winner]) + ' gagne' : '') + (dev.length ? ' <span class="chip" style="border-color:#ffd43b;color:#ffd43b">' + dev.length + ' écart' + (dev.length > 1 ? 's' : '') + '</span>' : '') + '</span></div>';
+      var known = ks.filter(function (n) { return b.cards[n] && (b.rec[n].v || b.h.shown[n]); }).map(function (n) { return '<span class="small">' + ui.esc(map[n]) + ' ' + cardsHtml(b.cards[n]) + '</span>'; }).join(' · ');
+      return '<div class="card stack" style="gap:6px"><div data-rv="open" data-v="' + b.i + '" style="cursor:pointer">' + head + (known ? '<div>' + known + '</div>' : '') + (h.board && h.board.length ? '<div class="small muted">Tableau ' + cardsHtml(h.board.join(' ')) + '</div>' : '') + '</div>' + (RV.open === b.i ? handView(b, map) : '') + '</div>';
+    }).join('');
+  }
+  function bilanText(T, M, map) {
+    var L = Object.keys(M.P).map(function (k) { return M.P[k]; }).sort(function (a, b) { return (a.place || 99) - (b.place || 99) || b.last - a.last; });
+    return '🏆 ' + T.name + ' — ' + (T.date || '').slice(0, 10).split('-').reverse().join('/') + ' — ' + M.hands.length + ' mains\n' + L.map(function (Q) {
+      return '• ' + map[Q.name] + (Q.place ? ' (' + Q.place + 'e)' : '') + ' : ' + Q.n + ' mains, VPIP ' + Math.round(Q.vpip) + ' %, ' + sgn(Q.net) + (Q.conf !== null ? ', ' + Math.round(Q.conf) + ' % conforme à la range du club' : '');
+    }).join('\n') + '\n(Review de tournoi — Poker Academy)';
+  }
+  function view() {
+    var ui = U();
+    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('analyser', '<div class="stack"><h1>Review de tournoi</h1><p class="muted">Chargement…</p></div>'); }
+    var p = PA.player(), prof = (p && p.profile) || 'perso', d = load(), T = RV.tid && d.tours[RV.tid];
+    var body = '<div class="stack"><a class="back" href="#analyser">‹ Analyser</a><h1>Review de tournoi</h1>' + (T ? tourView(T, prof) : listView()) + '</div>';
+    return ui.shell('analyser', body);
+  }
+
+  /* ---------- Actions ---------- */
+  function readList(list) {
+    var files = Array.prototype.filter.call(list, function (f) { return /\.txt$/i.test(f.name); }); if (!files.length) return;
+    var texts = [], left = files.length;
+    files.forEach(function (f) { var r = new FileReader(); r.onload = function () { texts.push(String(r.result)); done(); }; r.onerror = done; r.readAsText(f, 'utf-8'); });
+    function done() { if (--left > 0) return; addTexts(texts); RV.tab = 'joueurs'; U().render(); }
+  }
+  function share(T, me) {
+    var txt = T.files[me], name = (T.name || 'tournoi').replace(/[^\w-]+/g, '_') + '_' + me.replace(/[^\w-]+/g, '_') + '.txt';
+    var sums = T.sums[me]; // le résumé est recomposé à partir des places connues
+    if (window.PAAndroid && window.PAAndroid.shareFile) { window.PAAndroid.shareFile(btoa(unescape(encodeURIComponent(txt))), name, 'text/plain'); return; }
+    try { var f = new File([txt], name, { type: 'text/plain' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: T.name }).catch(function () {}); return; } } catch (e) {}
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    void sums;
+  }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'rvFiles' && e.target.files) readList(e.target.files); });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-rv]') : null; if (!t) return;
+    var a = t.getAttribute('data-rv'), v = t.getAttribute('data-v'), d = load(), T = RV.tid && d.tours[RV.tid];
+    if (a === 'tour') { RV.tid = v; RV.tab = 'joueurs'; RV.who = null; RV.open = null; RV.msg = null; }
+    else if (a === 'back') { RV.tid = null; RV.msg = null; }
+    else if (a === 'tab') { RV.tab = v; }
+    else if (a === 'who') { RV.who = RV.who === v ? null : v; }
+    else if (a === 'whohands') { RV.who = v; RV.tab = 'mains'; RV.filt = 'tout'; RV.open = null; window.scrollTo(0, 0); }
+    else if (a === 'whof') { RV.who = v || null; RV.open = null; }
+    else if (a === 'filt') { RV.filt = v; RV.open = null; }
+    else if (a === 'open') { RV.open = RV.open === +v ? null : +v; }
+    else if (a === 'nick') { RV.nick = !RV.nick; }
+    else if (a === 'del') { if (T) { delete d.tours[RV.tid]; save(d); RV.tid = null; } }
+    else if (a === 'share') { var me = (HH().loadDB() || {}).hero; if (T && T.files[me]) share(T, me); return; }
+    else if (a === 'copy') { if (T) { var M = build(T, (PA.player() || {}).profile || 'perso'), txt = bilanText(T, M, nameMap(M)); try { navigator.clipboard.writeText(txt); RV.msg = 'Bilan copié : colle-le dans Messenger.'; } catch (er) { RV.msg = txt; } RV.tab = 'ajout'; } }
+    else if (a === 'pclist') {
+      fetch('/api/winamax', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (L) {
+        var fs = (L.files || []).filter(function (f) { return /\.txt$/i.test(f.p) && !/summary/i.test(f.p) && /\d{8}_/.test(f.p); }).sort(function (x, y) { return (y.m || 0) - (x.m || 0); }).slice(0, 10);
+        RV.pc = fs.map(function (f) { var nm = f.p.split(/[\\/]/).pop(); var mm = /^(\d{4})(\d\d)(\d\d)_(.*?)_\d+__/.exec(nm); return { p: f.p, label: mm ? mm[3] + '/' + mm[2] + ' · ' + mm[4].replace(/_/g, ' ') : nm }; });
+        RV.msg = RV.pc.length ? null : 'Aucun fichier de tournoi trouvé sur ce PC.'; U().render();
+      }).catch(function () { RV.msg = 'Le dossier Winamax n’est pas lisible ici.'; U().render(); });
+      return;
+    }
+    else if (a === 'pcget') {
+      var f = RV.pc && RV.pc[+v]; if (!f) return;
+      var sp = f.p.replace(/\.txt$/i, '_summary.txt');
+      Promise.all([f.p, sp].map(function (p) { return fetch('/api/winamax/file?p=' + encodeURIComponent(p), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; }); }))
+        .then(function (T2) { addTexts(T2.filter(Boolean)); RV.pc = null; RV.tab = 'joueurs'; U().render(); });
+      return;
+    }
+    else return;
+    U().render();
+  });
+  window.PA_REVIEW = { view: view, _add: addTexts, _build: build, _load: load };
+})();
