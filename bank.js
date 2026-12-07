@@ -1,4 +1,4 @@
-/* Poker Academy v2.0 — Bankroll : journal des tournois, résultats, repères et simulateur de variance */
+/* Poker Academy v3.2 — Bankroll : journal des tournois (format, re-entries), solde en buy-ins, conseil monter/redescendre, repères du club et simulateur de variance */
 (function () {
   'use strict';
   var PA = window.PA;
@@ -10,6 +10,26 @@
   function bank() { var p = PA.player(); p.bank = p.bank || { start: 0, log: [] }; return p.bank; }
   var B = { tab: 'journal', edit: null, form: null, src: 'all', sim: { kind: 'mtt', field: 100, roi: 20, n: 200, br: 100, res: null }, msg: null };
   var WHERE = [['winamax', 'Winamax'], ['club', 'Club'], ['live', 'Live']];
+  var KINDS = [['mtt', 'Tournoi'], ['sng', 'Sit & Go'], ['pko', 'PKO']];
+  // repères du club (chapitre 4), en buy-ins : Sit & Go 50, PKO 100, live 100, tournoi multi-tables 100 (200 = confort)
+  function kindOf(x) { return x.kind || 'mtt'; }
+  function target(x) { return kindOf(x) === 'sng' ? 50 : 100; }
+  // état de la bankroll : buy-in moyen sur les 30 derniers tournois (re-entries comprises), solde en buy-ins, conseil
+  function status(b) {
+    var all = totals(b.log), br = num(b.start) + all.profit, last = b.log.slice(-30);
+    if (!(br > 0) || !last.length) return { br: br, abi: 0 };
+    var cost = 0, tg = 0;
+    last.forEach(function (x) { var c = num(x.bi) * Math.max(1, num(x.ent || 1)); cost += c; tg += target(x) * c; });
+    var abi = cost / last.length, T = cost ? Math.round(tg / cost) : 100, f = T / 100, nb = abi ? br / abi : 0;
+    var up = Math.round(150 * f), down = Math.round(80 * f), st;
+    if (!abi) st = null;
+    else if (nb < down) st = { c: 'rouge', t: 'Redescends d’un niveau', p: 'Tu as ' + Math.round(nb) + ' buy-ins, sous ta limite de ' + down + '. Joue des tournois à ' + eur0(br / T) + ' maximum jusqu’à ce que ça remonte.' };
+    else if (br >= up * abi * 2) st = { c: 'vert', t: 'Tu peux monter', p: 'Tu as ' + Math.round(nb) + ' buy-ins : assez pour des tournois jusqu’à ' + eur0(br / up) + ' (' + up + ' buy-ins du niveau supérieur). Monte à froid, jamais pour te refaire.' };
+    else st = { c: 'or', t: 'Tu es au bon niveau', p: 'Tu as ' + Math.round(nb) + ' buy-ins. Tu redescends sous ' + down + ' (' + eur0(down * abi) + '), tu montes à ' + up + ' buy-ins du niveau supérieur.' };
+    return { br: br, abi: abi, nb: nb, T: T, st: st };
+  }
+  function eur0(x) { return Math.floor(x) + ' €'; }
+  var STC = { rouge: '#ff8080', vert: '#4fe08f', or: 'var(--gold)' };
 
   function totals(log) {
     var T = { n: 0, cost: 0, won: 0, itm: 0 };
@@ -37,7 +57,7 @@
     var form = '';
     if (B.form) {
       var f = B.form;
-      form = '<div class="card stack"><b>' + (f.id ? 'Modifier le résultat' : 'Ajouter un tournoi') + '</b>' + seg('fwhere', WHERE, f.where) +
+      form = '<div class="card stack"><b>' + (f.id ? 'Modifier le résultat' : 'Ajouter un tournoi') + '</b>' + seg('fwhere', WHERE, f.where) + seg('fkind', KINDS, f.kind || 'mtt') +
         field('Date', 'bD', f.d, 150) + field('Nom du tournoi', 'bN', f.name, 180) + field('Buy-in (€)', 'bBI', f.bi, 100, 'decimal') + field('Nombre d’entrées', 'bE', f.ent, 100, 'numeric') +
         field('Gains (€)', 'bW', f.won, 100, 'decimal') + field('Place', 'bP', f.place, 100, 'numeric') + field('Joueurs', 'bF', f.field, 100, 'numeric') +
         '<label class="stack" style="gap:4px"><span class="small muted">Note</span><textarea id="bNote" rows="2" style="background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;font:inherit">' + ui.esc(f.note || '') + '</textarea></label>' +
@@ -49,6 +69,7 @@
     }).join('');
     var sumN = window.PA_HH ? Object.keys(window.PA_HH.loadDB().sum || {}).length : 0;
     return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>Ma bankroll</b><span class="disp" style="font-size:28px;color:' + (br >= num(b.start) ? '#4fe08f' : '#ff8080') + '">' + eur(br) + '</span></div>' +
+      (function () { var S = status(b); return S.abi ? '<div class="small muted">Buy-in moyen (30 derniers, re-entries comprises) : <b>' + eur(S.abi) + '</b> · soit <b>' + Math.round(S.nb) + ' buy-ins</b> de bankroll</div>' + (S.st ? '<div style="border-left:4px solid ' + STC[S.st.c] + ';padding:6px 10px;background:var(--panel2);border-radius:8px"><b style="color:' + STC[S.st.c] + '">' + S.st.t + '</b><div class="small">' + S.st.p + '</div></div>' : '') : ''; })() +
       field('Capital de départ réservé au poker (€)', 'bStart', b.start || '', 110, 'decimal') + '<button class="btn" data-bact="saveStart">Enregistrer le capital</button>' + curve(b.log, num(b.start)) + '</div>' +
       '<div class="seg">' + [['all', 'Tout']].concat(WHERE).map(function (o) { return '<button class="' + (B.src === o[0] ? 'on' : '') + '" data-bact="src" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<div class="grid2"><div class="card"><div class="muted small">Tournois</div><div class="disp" style="font-size:30px">' + T.n + '</div><div class="small muted">dans l’argent : ' + (T.n ? pct(T.itm / T.n * 100) : '—') + '</div></div>' +
@@ -59,11 +80,14 @@
       (T.n && T.n < 100 ? '<p class="small muted">Avec ' + T.n + ' tournois, le ROI ne veut presque rien dire : en tournoi, il en faut plusieurs centaines. Juge tes décisions (Analyser), pas ce chiffre.</p>' : '');
   }
   function reperesTab() {
-    var b = bank(), all = totals(b.log), br = num(b.start) + all.profit, avg = all.n ? all.cost / all.n : 0;
-    var lines = br > 0 ? [['Tournois multi-tables (100 à 200 buy-ins)', eur(br / 200) + ' à ' + eur(br / 100)], ['Sit & Go (50 à 100 buy-ins)', eur(br / 100) + ' à ' + eur(br / 50)]] : [];
-    var msg = !br ? 'Entre ton capital de départ dans le journal pour voir tes repères.' : (avg ? 'Ton buy-in moyen est de ' + eur(avg) + ', soit ' + Math.round(br / avg) + ' buy-ins de bankroll. ' + (br / avg >= 100 ? 'Tu es dans les clous pour les tournois.' : (br / avg >= 50 ? 'Assez pour des Sit & Go ; un peu court pour des tournois multi-tables à ce niveau.' : 'C’est court : baisse un peu le niveau des tournois, ou joue des freerolls et des tournois moins chers.')) : 'Ajoute quelques tournois pour comparer ton buy-in moyen à ta bankroll.');
-    return '<div class="card stack"><b>Repères du cours (chapitre 4)</b><div>Bankroll actuelle : <b>' + eur(br) + '</b></div>' +
-      (lines.length ? '<table class="tbl"><tr><th>Format</th><th>Buy-in conseillé</th></tr>' + lines.map(function (l) { return '<tr><td>' + l[0] + '</td><td><b>' + l[1] + '</b></td></tr>'; }).join('') + '</table>' : '') + '</div>' + U().yo(msg + ' Règles à fixer à froid : monter quand la bankroll atteint 150 buy-ins du niveau supérieur, redescendre sous 80. Les re-entries comptent comme des buy-ins.');
+    var b = bank(), S = status(b), br = S.br;
+    var R = [['Sit & Go à 9 joueurs', 50, 50], ['PKO (tournoi à primes)', 100, 100], ['Tournoi live au club', 100, 100], ['Tournoi multi-tables', 100, 200]];
+    var lines = br > 0 ? R.map(function (r) { return [r[0] + ' <span class="small muted">(' + (r[1] === r[2] ? r[1] : r[1] + ' à ' + r[2]) + ' buy-ins)</span>', r[1] === r[2] ? eur(br / r[1]) : eur(br / r[2]) + ' à ' + eur(br / r[1])]; }) : [];
+    var msg = !(br > 0) ? 'Entre ton capital de départ dans le journal pour voir tes repères.' : (S.abi ? 'Ton buy-in moyen est de ' + eur(S.abi) + ' : tu as ' + Math.round(S.nb) + ' buy-ins de bankroll. ' + (S.st ? S.st.t + '. ' : '') : 'Ajoute quelques tournois pour comparer ton buy-in moyen à ta bankroll. ');
+    return '<div class="card stack"><b>Repères du club (chapitre 4)</b><div>Bankroll actuelle : <b>' + eur(br) + '</b></div>' +
+      (lines.length ? '<table class="tbl"><tr><th>Format</th><th>Buy-in maximum</th></tr>' + lines.map(function (l) { return '<tr><td>' + l[0] + '</td><td><b>' + l[1] + '</b></td></tr>'; }).join('') + '</table>' : '') +
+      '<div class="small muted">Le buy-in moyen se calcule sur tes 30 derniers tournois, re-entries comprises. Si tu mélanges les formats, le repère suit ce que tu joues le plus (en euros).</div></div>' +
+      U().yo(msg + 'Règles à fixer à froid : monter à 150 buy-ins du niveau supérieur, redescendre sous 80 (75 et 40 en Sit & Go). Les re-entries comptent comme des buy-ins.') + '<a class="btn" href="fiches/Fiche-bankroll.pdf" target="_blank" rel="noopener">Fiche bankroll à imprimer (A5, 2 pages)</a><a class="btn" href="#lecon-4">Chapitre 4 : la bankroll</a>';
   }
 
   /* ---------- Simulateur de variance ---------- */
@@ -132,7 +156,7 @@
     Object.keys(sum).forEach(function (id) {
       if (have[id]) return; var s = sum[id], bi = 0;
       if (s.buyin) String(s.buyin).split('+').forEach(function (p) { bi += num(p.replace('€', '')); });
-      b.log.push({ id: 'b' + Date.now() + n, wid: id, where: 'winamax', d: (s.start || today()).slice(0, 10), name: s.name, bi: bi, ent: 1, won: s.won || 0, place: s.place || '', field: s.players || '', note: '' }); n++;
+      b.log.push({ id: 'b' + Date.now() + n, wid: id, where: 'winamax', kind: /\bKO\b|bounty|knock/i.test(s.name || '') ? 'pko' : (/sit|sng/i.test(s.name || '') ? 'sng' : 'mtt'), d: (s.start || today()).slice(0, 10), name: s.name, bi: bi, ent: 1, won: s.won || 0, place: s.place || '', field: s.players || '', note: '' }); n++;
     });
     b.log.sort(function (a, c) { return a.d < c.d ? -1 : (a.d > c.d ? 1 : 0); }); PA.save();
     B.msg = n ? n + ' tournoi' + (n > 1 ? 's' : '') + ' Winamax ajouté' + (n > 1 ? 's' : '') + ' depuis tes fichiers « summary ». Vérifie les re-entries : elles ne sont pas toujours dans le fichier.' : 'Tous tes résultats Winamax importés sont déjà dans le journal.';
@@ -143,20 +167,20 @@
     keepForm(); keepSim();
     if (a === 'tab') { B.tab = v; B.msg = null; }
     else if (a === 'src') B.src = v;
-    else if (a === 'new') { B.form = { where: 'club', d: today(), name: '', bi: '', ent: 1, won: 0, place: '', field: '', note: '' }; B.armDel = false; B.msg = null; }
+    else if (a === 'new') { B.form = { where: 'club', kind: 'mtt', d: today(), name: '', bi: '', ent: 1, won: 0, place: '', field: '', note: '' }; B.armDel = false; B.msg = null; }
     else if (a === 'edit') { var x = b.log.filter(function (y) { return y.id === v; })[0]; if (x) { B.form = JSON.parse(JSON.stringify(x)); B.armDel = false; window.scrollTo(0, 0); } }
     else if (a === 'cancel') B.form = null;
     else if (a === 'save') {
       var f = B.form; if (!f.d) f.d = today();
-      var rec = { id: f.id || 'b' + Date.now(), wid: f.wid, where: f.where, d: f.d, name: f.name, bi: num(f.bi), ent: Math.max(1, Math.round(num(f.ent) || 1)), won: num(f.won), place: f.place ? Math.round(num(f.place)) : '', field: f.field ? Math.round(num(f.field)) : '', note: f.note || '' };
+      var rec = { id: f.id || 'b' + Date.now(), wid: f.wid, where: f.where, kind: f.kind || 'mtt', d: f.d, name: f.name, bi: num(f.bi), ent: Math.max(1, Math.round(num(f.ent) || 1)), won: num(f.won), place: f.place ? Math.round(num(f.place)) : '', field: f.field ? Math.round(num(f.field)) : '', note: f.note || '' };
       b.log = b.log.filter(function (y) { return y.id !== rec.id; }); b.log.push(rec); b.log.sort(function (p1, p2) { return p1.d < p2.d ? -1 : (p1.d > p2.d ? 1 : 0); }); PA.save(); B.form = null;
     }
     else if (a === 'del') { if (!B.armDel) B.armDel = true; else { b.log = b.log.filter(function (y) { return y.id !== B.form.id; }); PA.save(); B.form = null; B.armDel = false; } }
     else if (a === 'saveStart') { b.start = num(g('bStart')); PA.save(); }
     else if (a === 'importW') importWinamax();
-    else if (a === 'set') { var k = t.getAttribute('data-k'); if (k === 'fwhere') B.form.where = v; else if (k === 'skind') { B.sim.kind = v; B.sim.res = null; } }
+    else if (a === 'set') { var k = t.getAttribute('data-k'); if (k === 'fwhere') B.form.where = v; else if (k === 'fkind') B.form.kind = v; else if (k === 'skind') { B.sim.kind = v; B.sim.res = null; } }
     else if (a === 'sim') B.sim.res = simulate(B.sim);
     U().render();
   });
-  window.PA_BANK = { view: view, simulate: simulate, totals: totals, payouts: payouts };
+  window.PA_BANK = { view: view, simulate: simulate, totals: totals, payouts: payouts, status: status };
 })();

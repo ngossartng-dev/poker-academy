@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.1.1';
+  var VERSION = '3.2.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -123,13 +123,13 @@
   // présentation de la v3, une fois, sur l'accueil
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
-    if (p.seenV === '3.1.1') return '';
-    var L = ['<b>Petites paires et paliers de gains</b> (3.1.1) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    if (p.seenV === '3.2') return '';
+    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.2.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
       '<b>Fiches et cours mis à jour</b> : défense au bouton, petite blinde, réponse au 3-bet (chapitres 7, 10 et 12).'];
-    return '<div class="card stack" style="border-color:var(--gold)"><div class="disp" style="font-size:22px;color:var(--gold)">Poker Academy 3.1 : quoi de neuf</div><ul style="margin:0;padding-left:20px;line-height:1.5">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="row" style="gap:8px"><a class="btn" href="#guide">Le guide</a><button class="btn gold" data-act="v3seen">J’ai compris</button></div></div>';
+    return '<div class="card stack" style="border-color:var(--gold)"><div class="disp" style="font-size:22px;color:var(--gold)">Poker Academy 3.2 : quoi de neuf</div><ul style="margin:0;padding-left:20px;line-height:1.5">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="row" style="gap:8px"><a class="btn" href="#guide">Le guide</a><button class="btn gold" data-act="v3seen">J’ai compris</button></div></div>';
   }
   function homeView() {
     var p = PA.player(), pr = PA.PROFILES[p.profile] || PA.PROFILES.tag;
@@ -566,7 +566,7 @@
       yo('Le cours complet en PDF, mis en page en couleurs : les ' + (window.PA_LESSONS ? window.PA_LESSONS.CHAPTERS.length : 48) + ' chapitres, avec un encadré pour l’idée clé, l’erreur fréquente et ce qu’il faut retenir, le quiz de chaque chapitre et les grilles de ranges en annexe. Pratique à imprimer ou à lire sur tablette.') +
       (EMBED ? '<div class="card muted">Le PDF du cours sera inclus dans l’appli installée (téléphone et PC). Cette version de test en ligne ne le contient pas.</div>' :
       '<a class="btn gold" href="cours/poker-academy-cours.pdf" target="_blank" rel="noopener">Ouvrir le cours (PDF, environ 240 pages)</a>' +
-      '<a class="btn" href="cours/poker-academy-cours.pdf" download>Télécharger le cours complet (PDF)</a>' + '<h2>Les fiches à imprimer</h2><div class="small muted">À imprimer en recto verso et à garder pour le club.</div>' + '<a class="btn" href="fiches/Fiche-ouvertures-et-tailles-de-mise.pdf" target="_blank" rel="noopener">Ouvertures (range de Lionel) et tailles de mise · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-grosse-blinde.pdf" target="_blank" rel="noopener">Défendre ma grosse blinde : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-bouton.pdf" target="_blank" rel="noopener">Défendre au bouton : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-petite-blinde.pdf" target="_blank" rel="noopener">La petite blinde : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-apres-le-flop.pdf" target="_blank" rel="noopener">Après le flop : le plan et les chiffres · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-fin-de-tournoi.pdf" target="_blank" rel="noopener">Fin de tournoi : tapis, bulle, table finale · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-et-reponse-au-3-bet.pdf" target="_blank" rel="noopener">Défense des blindes et réponse au 3-bet, en détail · 4 pages</a>') + '<a class="btn" href="#cours-imprimable">Imprimer depuis l’appli (texte seul, sans couleurs)</a><div class="small muted">Les deux contiennent les mêmes leçons, refaites à chaque mise à jour. Le PDF est mis en page (couleurs, encadrés, quiz et grilles de ranges en annexe) ; la version texte s’imprime directement depuis l’appli, avec la fiche mémo et le lexique.</div></div>';
+      '<a class="btn" href="cours/poker-academy-cours.pdf" download>Télécharger le cours complet (PDF)</a>' + '<h2>Les fiches à imprimer</h2><div class="small muted">À imprimer en recto verso et à garder pour le club.</div>' + '<a class="btn" href="fiches/Fiche-ouvertures-et-tailles-de-mise.pdf" target="_blank" rel="noopener">Ouvertures (range de Lionel) et tailles de mise · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-grosse-blinde.pdf" target="_blank" rel="noopener">Défendre ma grosse blinde : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-defense-bouton.pdf" target="_blank" rel="noopener">Défendre au bouton : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-petite-blinde.pdf" target="_blank" rel="noopener">La petite blinde : le plan · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-apres-le-flop.pdf" target="_blank" rel="noopener">Après le flop : le plan et les chiffres · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-fin-de-tournoi.pdf" target="_blank" rel="noopener">Fin de tournoi : tapis, bulle, table finale · 2 pages</a>' + '<a class="btn" href="fiches/Fiche-bankroll.pdf" target="_blank" rel="noopener">La bankroll : combien de buy-ins, monter, redescendre · 2 pages (A5)</a>' + '<a class="btn" href="fiches/Fiche-defense-et-reponse-au-3-bet.pdf" target="_blank" rel="noopener">Défense des blindes et réponse au 3-bet, en détail · 4 pages</a>') + '<a class="btn" href="#cours-imprimable">Imprimer depuis l’appli (texte seul, sans couleurs)</a><div class="small muted">Les deux contiennent les mêmes leçons, refaites à chaque mise à jour. Le PDF est mis en page (couleurs, encadrés, quiz et grilles de ranges en annexe) ; la version texte s’imprime directement depuis l’appli, avec la fiche mémo et le lexique.</div></div>';
     return shell('apprendre', body);
   }
 
@@ -907,7 +907,14 @@
     var pr = PA.PROFILES[prof].short;
     if (s.type === 'open') {
       if (PA.depthKey(s.bb) === 'push') return 'À ' + PA.nearestPush(s.bb) + ' BB en ' + s.pos + ', l’équilibre pousse ' + String(PA.pct(played)).replace('.', ',') + ' % des mains (antes comprises). ' + q.hand + ' bat une main au hasard ' + eq + ' % du temps.';
-      return 'En ' + s.pos + ', ton profil ' + pr + ' ouvre ' + String(PA.pct(played)).replace('.', ',') + ' % des mains. ' + q.hand + ' bat une main au hasard ' + eq + ' % du temps.' + (PA.POS.indexOf(s.pos) <= 2 ? ' Il reste beaucoup de joueurs derrière toi : on reste sélectif, mais les mains fortes s’ouvrent sans peur.' : ' Plus tu es proche du bouton, plus tu peux voler.');
+      var dnote = '';
+      if (PA.isClub(prof) && s.bb < 40) {
+        var deepC = PA.chart(prof, { type: 'open', pos: s.pos, bb: 100, eff: 100, players: s.players }), here = cm[q.hand] !== 'fold', deep = deepC[q.hand] !== 'fold';
+        var from = null; ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB'].some(function (ps) { var c2 = PA.chart(prof, { type: 'open', pos: ps, bb: s.bb, eff: s.bb, players: s.players }); if (c2[q.hand] && c2[q.hand] !== 'fold') { from = ps; return true; } return false; });
+        if (deep && !here) dnote = ' À ' + s.bb + ' BB (20 à 40 BB), chaque place joue un cran plus serré : ' + q.hand + ' s’ouvre ici à 40 BB et plus, mais à ce tapis' + (from ? ' seulement à partir du ' + ({ HJ: 'hijack', CO: 'cut-off', BTN: 'bouton', SB: 'la petite blinde' }[from] || from) : ' pas en ouverture') + '.';
+        else dnote = ' Tapis de ' + s.bb + ' BB : règle du club de 20 à 40 BB (un cran plus serré qu’à 40 BB et plus).';
+      }
+      return 'En ' + s.pos + ', ton profil ' + pr + ' ouvre ' + String(PA.pct(played)).replace('.', ',') + ' % des mains' + (PA.isClub(prof) && s.bb < 40 ? ' à ce tapis' : '') + '. ' + q.hand + ' bat une main au hasard ' + eq + ' % du temps.' + dnote + (dnote ? '' : (PA.POS.indexOf(s.pos) <= 2 ? ' Il reste beaucoup de joueurs derrière toi : on reste sélectif, mais les mains fortes s’ouvrent sans peur.' : ' Plus tu es proche du bouton, plus tu peux voler.'));
     }
     if (s.type === 'def') {
       var r = PA.HANDS.filter(function (h) { return cm[h] === 'raise' || cm[h] === 'allin'; }), c = PA.HANDS.filter(function (h) { return cm[h] === 'call'; });
@@ -1238,7 +1245,7 @@
       }
       case 'pf': { var k = t.getAttribute('data-k'); PF[k] = k === 'n' ? parseInt(v, 10) : (k === 'chrono' ? v === 'true' : v); render(); break; }
       case 'startPreflop': startDrill('preflop', { kind: PF.kind, pos: PF.pos, depth: PF.depth, n: PF.n, chrono: PF.chrono }, 'Préflop'); render(); break;
-      case 'v3seen': p.seenV3 = true; p.seenV = '3.1.1'; PA.save(); render(); break;
+      case 'v3seen': p.seenV3 = true; p.seenV = '3.2'; PA.save(); render(); break;
       case 'znPos': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); ZN.pos = v; render(); break;
       case 'znGo': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); render(); break;
       case 'leakDrill': { var lk = String(v).split('|'), dk = { deep: 'deep', mid: 'mid', push: 'push' }[lk[2]] || 'any';
@@ -1333,6 +1340,6 @@
     document.addEventListener('scroll', hide, true);
   })();
   window.PA_UI_openRange = function (ctx) { openRange(ctx); };
-  window.PA_UI = { onStorage: function () { if (window.PA_RANGEWIN) render(); else rerenderRange(); }, version: VERSION, render: render, shell: shell, yo: yo, esc: esc, actName: actName, describeSit: describeSit, handText: handText, IC: IC };
+  window.PA_UI = { onStorage: function () { if (window.PA_RANGEWIN) render(); else rerenderRange(); }, version: VERSION, render: render, shell: shell, yo: yo, esc: esc, actName: actName, describeSit: describeSit, handText: handText, IC: IC, explain: explain };
   render();
 })();

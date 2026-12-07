@@ -256,13 +256,19 @@
   };
 
   L[4] = {
-    v2: true, plan: true, minutes: 11,
+    v2: true, plan: true, minutes: 13,
     key: ['La bankroll, c’est l’argent réservé au poker. Elle doit encaisser les <b>longues séries sans gain</b>, qui sont normales en tournoi.', 'En tournoi multi-tables, on vise <b>100 à 200 buy-ins</b>, et on change de niveau selon des règles fixées à froid.'],
     sections: [
       { ask: 'Combien faut-il ?', h: 'Combien de buy-ins pour jouer serein ?',
         lead: 'Un buy-in, c’est le prix d’inscription. La bankroll se compte en nombre de buy-ins, pas en euros.',
         fig: [{ t: 'bars', title: 'Bankroll conseillée, en buy-ins', unit: '', max: 200, rows: [{ l: 'Tournoi multi-tables', s: 'MTT', v: 200, c: 'or' }, { l: 'Tournoi multi-tables', s: 'minimum', v: 100, c: 'orange' }, { l: 'Sit & Go', s: 'confort', v: 100, c: 'bleu' }, { l: 'Sit & Go', s: 'minimum', v: 50, c: 'bleu' }] },
           { t: 'cards', items: [{ c: 'or', k: 'Exemple', t: 'Tournois à 10 €', p: 'Bankroll de 1 000 à 2 000 €. À 5 €, de 500 à 1 000 €.' }, { c: 'gris', k: 'Pourquoi autant ?', t: 'Le risque de ruine', p: 'Ces repères rendent très faible la probabilité de tout perdre, même en étant un joueur gagnant.' }] }] },
+      { ask: 'Le même nombre pour tous les formats ?', h: 'Selon le format : Sit & Go, PKO, live',
+        lead: 'Plus il y a de joueurs et plus les gains se concentrent en haut, plus il faut de buy-ins.',
+        fig: [{ t: 'bars', title: 'Repères du club, en buy-ins', unit: '', max: 200, rows: [{ l: 'Sit & Go à 9 joueurs', v: 50, c: 'vert' }, { l: 'Tournoi à 45 joueurs ou plus', v: 100, c: 'bleu' }, { l: 'PKO (à primes)', v: 100, c: 'bleu' }, { l: 'Tournoi live au club', v: 100, c: 'or' }, { l: 'Tournoi multi-tables', s: 'confort', v: 200, c: 'orange' }] },
+          { t: 'cards', items: [{ c: 'vert', k: 'Sit & Go', t: '50 buy-ins', p: 'Peu de joueurs, 3 places payées : les écarts sont plus petits. Les sites donnent 30 à 50 ; le club prend 50, côté prudent.' }, { c: 'bleu', k: 'PKO', t: 'Un peu moins qu’un MTT', p: 'Les primes rapportent de l’argent avant les places payées : elles adoucissent les mauvaises séries. 100 buy-ins suffisent.' }, { c: 'or', k: 'Live', t: '100 buy-ins', p: 'On joue moins de tournois qu’en ligne, avec des tables plus faciles : 100 buy-ins sont un bon repère.' }] }],
+        p: ['<b>Le buy-in moyen.</b> Si tu joues des tournois de prix différents, fais la moyenne de ce que tu paies. Exemple : cinq tournois à 10 €, trois à 20 € et deux à 50 € font 210 € pour 10 tournois, soit un buy-in moyen de 21 €. Avec 100 buy-ins, il te faut 2 100 €.', 'Les re-entries comptent dans ce calcul : un tournoi à 10 € joué avec une re-entry te coûte 20 €.'],
+        retain: 'L’outil Bankroll (Analyser) calcule pour toi ton solde en buy-ins et ton buy-in moyen, et te prévient quand il faut monter ou redescendre.' },
       { ask: 'Les mauvaises séries sont-elles normales ?', h: 'La variance : pourquoi on peut perdre longtemps en jouant bien',
         lead: 'En tournoi, la majorité des gains vient de quelques gros résultats rares. Entre deux, il peut se passer très longtemps.',
         p: ['Dans un tournoi de 100 joueurs, environ 15 sont payés, et l’essentiel des gains va aux trois premiers. Même un bon joueur peut enchaîner 30, 50 tournois, voire plus, sans grosse place.'],
@@ -284,7 +290,7 @@
         retain: 'Le budget du mois et la règle de re-entry se décident chez toi, pas à la table.' }
     ],
     mistake: 'Monter de niveau pour se refaire après une mauvaise série, ou enchaîner les re-entries sans les avoir prévues.',
-    retain: ['MTT : 100 à 200 buy-ins ; Sit & Go : 50 à 100.', 'Les longues séries sans gain sont normales en tournoi : on juge ses décisions, pas ses résultats.', 'Règles de montée (150 buy-ins) et de descente (80 buy-ins) fixées à froid.', 'Les re-entries comptent comme des buy-ins : décide ta règle avant de t’asseoir.', 'Jouer pour se refaire, c’est le signal d’arrêter.'],
+    retain: ['MTT : 100 à 200 buy-ins ; Sit & Go : 50 ; PKO et live : 100.', 'Prix différents : compte en buy-in moyen, re-entries comprises.', 'Les longues séries sans gain sont normales en tournoi : on juge ses décisions, pas ses résultats.', 'Règles de montée (150 buy-ins) et de descente (80 buy-ins) fixées à froid.', 'Les re-entries comptent comme des buy-ins : décide ta règle avant de t’asseoir.', 'Jouer pour se refaire, c’est le signal d’arrêter.'],
     quiz: [
       { q: 'Tournois à 10 € : bankroll conseillée ?', o: ['100 €', '300 €', '1 000 à 2 000 €', '10 000 €'], a: 2, why: '100 à 200 buy-ins de 10 €.' },
       { q: '40 tournois sans place payée prouvent que…', o: ['tu joues mal', 'rien à eux seuls : la variance est forte', 'il faut monter de niveau', 'il faut arrêter'], a: 1, why: 'C’est la revue des décisions qui juge ton jeu.' },
@@ -294,7 +300,11 @@
       { q: 'Tu joues des tournois à 20 €. Quand redescendre à 10 € avec la règle des 80 buy-ins ?', o: ['Sous 800 €', 'Sous 1 600 €', 'Sous 2 000 €', 'Jamais'], a: 1, why: '80 × 20 € = 1 600 €.' },
       { q: 'Lequel est un signe d’alerte de tilt ?', o: ['Jouer pour se refaire', 'Faire une pause', 'Noter ses mains', 'Respecter son budget'], a: 0, why: 'On arrête la session.' },
       { q: 'D’où vient la majorité des gains en tournoi multi-tables ?', o: ['Des petites places payées', 'De quelques gros résultats rares', 'Des primes', 'Des re-entries'], a: 1, why: 'D’où les longues séries sans gain.' },
-      { q: 'Au club, le premier piège pour la bankroll ?', o: ['L’add-on', 'Les re-entries non prévues', 'Le prix du café', 'Les primes'], a: 1, why: 'Fixe ta règle avant de t’asseoir.' }
+      { q: 'Au club, le premier piège pour la bankroll ?', o: ['L’add-on', 'Les re-entries non prévues', 'Le prix du café', 'Les primes'], a: 1, why: 'Fixe ta règle avant de t’asseoir.' },
+      { q: 'Pourquoi un PKO demande-t-il un peu moins de buy-ins qu’un tournoi classique ?', o: ['Il y a moins de joueurs', 'Les primes rapportent avant les places payées et adoucissent les séries', 'Il coûte moins cher', 'Il n’y a pas de re-entry'], a: 1, why: 'Les primes lissent les mauvaises séries : 100 buy-ins suffisent.' },
+      { q: 'Cinq tournois à 10 €, trois à 20 €, deux à 50 € : quel est ton buy-in moyen ?', o: ['10 €', '21 €', '27 €', '50 €'], a: 1, why: '210 € pour 10 tournois = 21 €.' },
+      { q: 'Repère du club pour les Sit & Go à 9 joueurs ?', o: ['20 buy-ins', '50 buy-ins', '200 buy-ins', '500 buy-ins'], a: 1, why: 'Moins de joueurs, moins d’écarts : 50 buy-ins, côté prudent.' },
+      { q: 'Tu as 1 500 € et ton buy-in moyen est de 15 €. Combien de buy-ins as-tu ?', o: ['15', '50', '100', '150'], a: 2, why: '1 500 ÷ 15 = 100 buy-ins.' }
     ]
   };
 
@@ -978,7 +988,7 @@
     mistake: 'Se coucher en grosse blinde face à une ouverture minimum du bouton avec des mains comme K9o ou J8s : la cote est trop bonne.',
     retain: ['Équité requise en grosse blinde : (X – 1) ÷ (2X + 0,5) ; avec l’ante face à 2 BB, 18 % seulement.', 'Défends plus contre les places tardives : environ la moitié des mains contre le bouton.', '3-bet à environ 4 fois l’ouverture, avec la valeur et A5s-A2s en bluff.', 'Adapte-toi : moins contre un serré, plus contre un large, que de la valeur contre un maniaque.', 'Au club, sous 40 BB : tapis avec les grosses mains, payer avec la meilleure moitié de ta défense, se coucher sinon. Sous 20 BB : tapis ou se coucher.', 'Avant de 3-bet, ta réponse au 4-bet est décidée : rouge (QQ+, JJ, AK) paie le tapis, bleu (bluffs et mains moyennes) se couche.'],
     quiz: [{"q": "Petite blinde, le bouton ouvre, tu as K-J assortis (40 BB). Ta ligne ?", "o": ["Payer", "3-bet, puis se coucher face au 4-bet", "3-bet, puis payer son tapis", "Se coucher sans hésiter"], "a": 1, "why": "En petite blinde, on 3-bet ou on se couche ; KJs est une main bleue : elle lâche face au tapis."},
-      { q: 'Tu as 3-bet A4s depuis la grosse blinde, le bouton fait tapis (40 BB). Tu…', o: ['paies, j’ai déjà mis 8 BB', 'te couches : c’est une main bleue', 'relances', 'paies seulement si c’est assorti'], a: 1, why: 'A4s est un bluff : il a fait son travail toutes les fois où l’ouvreur s’est couché.' },
+      { q: 'Tu as 3-bet A4s depuis la grosse blinde, le bouton fait tapis (60 BB). Tu…', o: ['paies, j’ai déjà mis 8 BB', 'te couches : c’est une main bleue', 'relances', 'paies seulement si c’est assorti'], a: 1, why: 'A4s est un bluff : il a fait son travail toutes les fois où l’ouvreur s’est couché. (À 40 BB et moins, la règle du club fait tapis directement avec A4s.)' },
       { q: 'En grosse blinde, ta relance sur une ouverture s’appelle…', o: ['un 2-bet', 'un 3-bet', 'un 4-bet', 'un squeeze'], a: 1, why: 'Grosse blinde = 1re mise, ouverture = 2e, ta relance = 3e : un 3-bet. Le 4-bet, c’est sa réponse.' },
       { q: 'Ouverture à 2,5 BB, tu es en grosse blinde sans ante. Équité requise ?', o: ['18 %', '22 %', '27 %', '35 %'], a: 2, why: '(2,5 – 1) ÷ (5 + 0,5) = 27 %.' },
       { q: 'Ouverture à 2 BB, avec l’ante de grosse blinde. Équité requise ?', o: ['18 %', '22 %', '27 %', '31 %'], a: 0, why: 'Tu paies 1 pour un pot de 5,5 : 18 %.' },
@@ -1724,11 +1734,15 @@
     ['J', 'Salut Yo ! Aujourd’hui, la bankroll. Pas le sujet le plus drôle…'],
     ['Y', 'Salut ! Pas le plus drôle, mais c’est lui qui te permet de jouer longtemps. La bankroll, c’est l’argent que tu réserves au poker. Et on la compte en buy-ins, pas en euros.'],
     ['J', 'Un buy-in, c’est le prix d’inscription ?'],
-    ['Y', 'Oui. En tournoi multi-tables, on vise cent à deux cents buy-ins. En Sit and Go, cinquante à cent. Exemple : tu joues des tournois à dix euros, il te faut entre mille et deux mille euros.'],
+    ['Y', 'Oui. En tournoi multi-tables, on vise cent à deux cents buy-ins. En Sit and Go à neuf joueurs, cinquante. Exemple : tu joues des tournois à dix euros, il te faut entre mille et deux mille euros.'],
     ['J', 'C’est énorme ! Pourquoi autant ?'],
     ['Y', 'À cause de la variance. Dans un tournoi de cent joueurs, environ quinze sont payés, et l’essentiel des gains va aux trois premiers. La plupart des soirées, tu repars sans rien, même en jouant bien. Et de temps en temps, un gros résultat rembourse des dizaines d’inscriptions.'],
     ['J', 'Donc je peux enchaîner les tournois sans rien gagner, même en jouant bien ?'],
     ['Y', 'Trente, cinquante tournois, voire plus. C’est normal. Une série sans gain ne prouve pas que tu joues mal. C’est la revue de tes décisions qui le dit, pas le résultat. On en parle au chapitre quarante-huit.'],
+    ['J', 'Et pour les PKO, les tournois à primes ?'],
+    ['Y', 'Un peu moins qu’un tournoi classique : cent buy-ins. Les primes te rapportent de l’argent avant les places payées, ça adoucit les mauvaises séries. Pareil pour le live au club : cent buy-ins, c’est un bon repère.'],
+    ['J', 'Et si je joue des tournois à cinq, dix et vingt euros ?'],
+    ['Y', 'Tu comptes en buy-in moyen. Tu fais la moyenne de ce que tu paies, re-entries comprises. Cinq tournois à dix euros, trois à vingt et deux à cinquante, ça fait deux cent dix euros pour dix tournois : vingt et un euros de moyenne. L’outil Bankroll, dans Analyser, fait ce calcul pour toi et te dit quand monter ou redescendre.'],
     ['J', 'Et quand est-ce que je monte de niveau ?'],
     ['Y', 'Avec des règles fixées à froid, avant de jouer. Pour monter : cent cinquante buy-ins du niveau supérieur. Pour passer aux tournois à vingt euros, attends d’avoir trois mille euros.'],
     ['J', 'Et pour redescendre ?'],
@@ -3573,7 +3587,7 @@
     quiz: [
       { q: 'Avec une ouverture à 2 BB et une ante de grosse blinde, le vol est rentable dès que tout le monde se couche environ…', o: ['25 % du temps', '44 % du temps', '60 % du temps', '80 % du temps'], a: 1, why: '2 ÷ (2 + 2,5) = 44 %.' },
       { q: 'Combien y a-t-il au milieu avant ton ouverture, avec l’ante de grosse blinde ?', o: ['1,5 BB', '2 BB', '2,5 BB', '3 BB'], a: 2, why: '0,5 + 1 + 1 d’ante = 2,5 BB.' },
-      { q: 'Range du club à 40 BB : quelle part de mains ouvres-tu au cut-off ?', o: ['22 %', '28 %', '35 %', '43 %'], a: 2, why: 'La ligne magenta : 35,1 %.' },
+      { q: 'Range du club à 50 BB : quelle part de mains ouvres-tu au cut-off ?', o: ['22 %', '28 %', '35 %', '43 %'], a: 2, why: 'La ligne magenta : 35,1 % (au-dessus de 40 BB). De 20 à 40 BB, le cut-off joue un cran plus serré : 28,2 %.' },
       { q: 'Depuis la petite blinde, ouverture à 3 BB : ton vol est rentable si la grosse blinde se couche…', o: ['une fois sur quatre', 'une fois sur deux', 'deux fois sur trois', 'toujours'], a: 1, why: 'Tu risques 2,5 BB de plus pour gagner 2,5 BB.' },
       { q: 'Contre une calling station en grosse blinde, tu…', o: ['voles encore plus', 'voles moins et mises gros pour la valeur', 'limpes', 'ouvres tapis'], a: 1, why: 'Elle ne se couche pas : le vol ne marche pas, la valeur oui.' },
       { q: 'Tu ouvres en petite blinde, la grosse blinde te 3-bet à 9 BB. Tu as KJs (100 BB, TAG). Que fais-tu ?', o: ['Je me couche', 'Je paie', 'Je fais tapis', 'Je 4-bet'], a: 1, why: 'Assortie, qui joue bien après le flop : on paie.' },

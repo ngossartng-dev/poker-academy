@@ -63,7 +63,8 @@
       var scen = EARLY[ST.pos] ? 'early' : (ST.pos === 'BTN' ? 'ip' : ST.pos === 'SB' ? 'bvb' : 'oop');
       var o = openSize();
       if (deep()) {
-        var v3 = PA.chart(p, { type: 'vs3bet', scen: scen, bb: 100 });
+        // profil du club : grille calculée selon qui relance et la profondeur (70 BB et plus / 40 à 70 BB)
+        var v3 = PA.isClub(p) ? PA.chart(p, { type: 'vs3bet', pos: ST.pos, opener: tb, scen: scen, bb: ST.stack, eff: ST.stack }) : PA.chart(p, { type: 'vs3bet', scen: scen, bb: 100 });
         var b3 = threeSize(tb === 'SB' || tb === 'BB'), b4 = fourSize(b3), jam = b4 >= ST.stack;
         var five = fiveRange(scen).concat(b4 >= ST.stack ? ['JJ', 'TT', 'AQs', 'AQo'] : []), need = needJam(b4);
         H.forEach(function (h) {
