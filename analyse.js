@@ -490,18 +490,67 @@
   setTimeout(function () { autoSync(true); }, 1500);
   window.addEventListener('hashchange', function () { if (/^#analyser/.test(location.hash)) autoSync(false); });
   /* ---------- Écran Analyser ---------- */
-  var AV = { tab: 'resume', per: 'all', busy: false, msg: null, open: null, armClear: false };
+  var AV = { tab: 'resume', per: 'cur', busy: false, msg: null, open: null, armClear: false };
   var TARGET = { nit: [10, 13, 8, 11], tag: [16, 20, 13, 17], equilibre: [20, 24, 16, 20], lag: [26, 32, 21, 27], perso: [16, 20, 13, 17] };
   var SUITS = { s: ['♠', 0], h: ['♥', 1], d: ['♦', 1], c: ['♣', 0] };
   function U() { return window.PA_UI; }
   function cardsTxt(c) { if (!c) return ''; return c.split(' ').map(function (x) { var su = SUITS[x[1]] || ['?', 0]; return (x[0] === 'T' ? '10' : x[0]) + '<span style="color:' + (su[1] ? '#ff5a5a' : '#fff') + '">' + su[0] + '</span>'; }).join(' '); }
   function boardTxt(line) { return line.replace(/\b([2-9TJQKA][shdc])\b/g, function (m) { return cardsTxt(m); }); }
+  /* ---------- Mois par mois : le mois choisi filtre toutes les statistiques (rien n'est effacé) ---------- */
+  function ymNow() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function ymPrev(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m < 1) { m = 12; y--; } return y + '-' + ('0' + m).slice(-2); }
+  function ymLabel(ym, cap) { var t = MOIS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); return cap ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
+  function deM(ym) { return /^[aeiouéèêâ]/.test(MOIS[+ym.slice(5, 7) - 1]) ? 'd’' + ymLabel(ym) : 'de ' + ymLabel(ym); }
+  function perYM() { return AV.per === 'cur' ? ymNow() : AV.per === 'prev' ? ymPrev(ymNow()) : (/^\d{4}-\d{2}$/.test(AV.per) ? AV.per : null); }
+  function srcHands(db) { var src = AV.src || 'all'; return db.hands.filter(function (x) { return src === 'all' || (src === 'club' ? x.src === 'club' : src === 'app' ? x.src === 'app' : (x.src !== 'club' && x.src !== 'app')); }); }
+  function inMonth(H, ym) { return H.filter(function (x) { return (x.d || '').slice(0, 7) === ym; }); }
+  function monthsOf(H) { var o = {}; H.forEach(function (x) { var m = (x.d || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) o[m] = 1; }); return Object.keys(o).sort().reverse(); }
   function filtered(db) {
-    var src = AV.src || 'all', H = db.hands.filter(function (x) { return src === 'all' || (src === 'club' ? x.src === 'club' : src === 'app' ? x.src === 'app' : (x.src !== 'club' && x.src !== 'app')); });
-    if (AV.per === 'all' || !H.length) return H;
-    var days = AV.per === '7' ? 7 : 30, last = H[H.length - 1].d.slice(0, 10);
-    var lim = new Date(new Date(last + 'T00:00:00Z').getTime() - days * 86400000).toISOString().slice(0, 10);
-    return H.filter(function (x) { return x.d.slice(0, 10) > lim; });
+    var H = srcHands(db), ym = perYM();
+    return ym ? inMonth(H, ym) : H;
+  }
+  function confOf(S) { var c = 0, o = 0; Object.keys(S.byPos).forEach(function (p) { c += S.byPos[p].cmp; o += S.byPos[p].ok; }); return c ? o / c * 100 : null; }
+  function itmOf(S, sum) { var n = 0, w = 0; Object.keys(S.tours).forEach(function (k) { var t = S.tours[k], sm = t.ti && sum[t.ti]; if (sm && sm.place) { n++; if (sm.won > 0) w++; } }); return { n: n, w: w }; }
+  function monthNums(H, prof, sum) {
+    var S = stats(H, prof), it = itmOf(S, sum || {});
+    return { S: S, n: H.length, t: Object.keys(S.tours).length, vpip: H.length ? S.v / H.length * 100 : null, pfr: H.length ? S.r / H.length * 100 : null, b3: S.b3o ? S.b3 / S.b3o * 100 : null, conf: confOf(S), bb100: H.length ? S.net / H.length * 100 : null, itm: it };
+  }
+  // Bilan du mois : le mois choisi comparé au mois d'avant
+  function bilanCard(db, ym, prof) {
+    var ui = U(), all = srcHands(db), sum = db.sum || {}, A = inMonth(all, ym), B = inMonth(all, ymPrev(ym));
+    if (!A.length) return ui.yo('Pas encore de mains en ' + ymLabel(ym) + '. ' + (B.length ? 'Choisis « Mois dernier » pour voir ' + ymLabel(ymPrev(ym)) + '.' : 'Choisis « Tout » pour voir toutes tes mains.'));
+    var a = monthNums(A, prof, sum), b = B.length ? monthNums(B, prof, sum) : null, tg = TARGET[prof] || TARGET.tag;
+    function f1(v) { return v === null ? '–' : (Math.round(v * 10) / 10).toString().replace('.', ','); }
+    function arrow(va, vb, good) { // good : 1 plus haut = mieux, -1 plus bas = mieux, 0 neutre, 'vpip' : vers la cible
+      if (va === null || vb === null) return '';
+      var d = va - vb; if (Math.abs(d) < 0.5) return ' <span class="small muted">=</span>';
+      var better = good === 'vpip' ? (Math.abs(va - (tg[0] + tg[1]) / 2) < Math.abs(vb - (tg[0] + tg[1]) / 2)) : good === 1 ? d > 0 : good === -1 ? d < 0 : null;
+      var col = better === null ? '#a9a9b3' : better ? '#4fe08f' : '#ff8080';
+      return ' <span class="small" style="color:' + col + '">' + (d > 0 ? '▲ +' : '▼ ') + f1(d) + '</span>';
+    }
+    var R = [['Mains', a.n, b && b.n, 0, ''], ['Tournois', a.t, b && b.t, 0, ''], ['VPIP', a.vpip, b && b.vpip, 'vpip', ' %'], ['PFR', a.pfr, b && b.pfr, 0, ' %'], ['3-bet', a.b3, b && b.b3, 0, ' %'], ['Conforme à ta range', a.conf, b && b.conf, 1, ' %'], ['BB/100', a.bb100, b && b.bb100, 1, '']];
+    var rows = R.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + (r[1] === null ? '–' : (r[4] ? f1(r[1]) : (r[0] === 'BB/100' && r[1] > 0 ? '+' : '') + f1(r[1])) + r[4]) + '</b>' + (b ? arrow(r[1], r[2], r[3]) : '') + '</td><td class="muted">' + (b && r[2] !== null && r[2] !== undefined ? f1(r[2]) + r[4] : '–') + '</td></tr>'; }).join('');
+    if (a.itm.n) rows += '<tr><td>Places payées</td><td><b>' + a.itm.w + ' / ' + a.itm.n + '</b></td><td class="muted">' + (b && b.itm.n ? b.itm.w + ' / ' + b.itm.n : '–') + '</td></tr>';
+    var La = leaks(a.S).filter(function (l) { return l.n >= 2; }).slice(0, 3), Lb = b ? leaks(b.S) : [];
+    var lk = La.length ? '<div class="stack" style="gap:4px"><b>Tes 3 fuites du mois</b>' + La.map(function (l) {
+      var o = Lb.filter(function (x) { return x.k === l.k; })[0], tag;
+      if (!b) tag = ''; else if (!o) tag = '<span class="chip" style="border-color:#ff8080;color:#ff8080">nouvelle</span>';
+      else tag = l.rate > o.rate * 1.15 ? '<span class="chip" style="border-color:#ff8080;color:#ff8080">en hausse</span>' : l.rate < o.rate * 0.85 ? '<span class="chip" style="border-color:#4fe08f;color:#4fe08f">en baisse</span>' : '<span class="chip">stable</span>';
+      return '<div class="small">' + ui.esc(l.txt) + ' (' + l.n + ' fois) ' + tag + '</div>';
+    }).join('') + '</div>' : '<div class="small muted">Pas de fuite qui revient ce mois-ci.</div>';
+    var msg = 'Ton bilan ' + deM(ym) + ' : ' + a.n + ' mains, ' + a.t + ' tournoi' + (a.t > 1 ? 's' : '') + '.';
+    if (b && a.conf !== null && b.conf !== null) { var d = Math.round(a.conf - b.conf); msg += ' Décisions conformes à ta range : ' + Math.round(a.conf) + ' % (' + (d >= 0 ? '+' : '') + d + ' point' + (Math.abs(d) > 1 ? 's' : '') + ' par rapport à ' + MOIS[+ymPrev(ym).slice(5, 7) - 1] + ').' + (d >= 3 ? ' Tu progresses.' : d <= -3 ? ' Quelque chose a glissé : regarde tes fuites.' : ''); }
+    if (a.n < 200) msg += ' Moins de 200 mains : les chiffres bougent encore beaucoup.';
+    return ui.yo(msg) + '<div class="card stack" style="border-color:var(--gold)"><b style="color:var(--gold)">Bilan ' + deM(ym) + '</b><table class="tbl"><tr><th></th><th>' + ymLabel(ym, true) + '</th><th>' + (b ? ymLabel(ymPrev(ym), true) : 'Mois d’avant') + '</th></tr>' + rows + '</table>' + lk +
+      '<div class="small muted">Flèches vertes : mieux qu’au mois d’avant (VPIP : plus proche de ton profil). Grises : simple écart. Toutes tes anciennes mains restent gardées : choisis « Tout » pour les voir ensemble.</div></div>';
+  }
+  // Rappel sur l'accueil, les 10 premiers jours du mois : le bilan du mois passé est prêt
+  function homeBilan(p) {
+    if (!p || new Date().getDate() > 10) return '';
+    var db; try { db = loadDB(); } catch (e) { return ''; }
+    var ym = ymPrev(ymNow()); if (p.bilanSeen === ym) return '';
+    var n = inMonth(db.hands || [], ym).length; if (n < 30) return '';
+    return '<div class="card stack" style="border-color:var(--gold)"><div class="row" style="gap:10px;align-items:center"><span style="font-size:26px">📊</span><div><b>Ton bilan ' + deM(ym) + ' est prêt</b><div class="small muted">' + n + ' mains : tes chiffres comparés au mois d’avant et tes 3 fuites du mois.</div></div></div><div class="row" style="gap:8px"><a class="btn gold" href="#analyser?bilan=' + ym + '">Voir mon bilan</a><button class="btn" data-hact="bilanno" data-v="' + ym + '">Plus tard</button></div></div>';
   }
   function fmtPct(x) { return x === null ? '—' : String(x).replace('.', ',') + ' %'; }
   function fmtBB(x) { var r = Math.round(x * 10) / 10; return (r > 0 ? '+' : '') + String(r).replace('.', ',') + ' BB'; }
@@ -554,7 +603,8 @@
   function tabs() {
     var T = [['resume', 'Résumé'], ['positions', 'Par position'], ['progres', 'Progression'], ['fuites', 'Fuites'], ['postflop', 'Après le flop'], ['coups', 'Coups clés'], ['tournois', 'Tournois'], ['club', 'Club'], ['adv', 'Adversaires'], ['import', 'Importer']];
     return '<div class="seg">' + T.map(function (t) { return '<button class="' + (AV.tab === t[0] ? 'on' : '') + '" data-hact="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' || AV.tab === 'progres' ? '' : '<div class="seg">' + [['all', 'Tout'], ['30', '30 jours'], ['7', '7 jours']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
+      (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' || AV.tab === 'progres' ? '' : '<div class="seg">' + [['cur', 'Ce mois-ci'], ['prev', 'Mois dernier'], ['all', 'Tout']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
+        (AV.months && AV.months.length ? '<select data-hsel="per" aria-label="Choisir un mois" style="background:var(--panel2);color:#fff;border:1px solid ' + (/^\d{4}-\d{2}$/.test(AV.per) ? 'var(--gold)' : 'var(--line)') + ';border-radius:10px;padding:6px 8px;font:inherit"><option value="">Un autre mois…</option>' + AV.months.map(function (m) { return '<option value="' + m + '"' + (AV.per === m ? ' selected' : '') + '>' + ymLabel(m, true) + '</option>'; }).join('') + '</select>' : '') + '</div><div class="seg">' +
         [['all', 'Tout'], ['wina', 'Winamax'], ['club', 'Club'], ['app', 'Appli']].map(function (t) { return '<button class="' + ((AV.src || 'all') === t[0] ? 'on' : '') + '" data-hact="src" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>');
   }
 
@@ -637,7 +687,8 @@
       var H = by[m], S = stats(H, prof), cmp = 0, ok = 0, tours = {};
       Object.keys(S.byPos).forEach(function (p) { cmp += S.byPos[p].cmp; ok += S.byPos[p].ok; });
       H.forEach(function (x) { tours[x.ti || x.t] = 1; });
-      return { m: m, n: H.length, t: Object.keys(tours).length, bb100: S.net / H.length * 100, adj: (S.net + S.evAdj) / H.length * 100, vpip: S.v / H.length * 100, pfr: S.r / H.length * 100, conf: cmp ? ok / cmp * 100 : null, cmp: cmp, small: H.length < 200 };
+      var it = itmOf(S, loadDB().sum || {});
+      return { m: m, it: it, b3: S.b3o ? S.b3 / S.b3o * 100 : null, n: H.length, t: Object.keys(tours).length, bb100: S.net / H.length * 100, adj: (S.net + S.evAdj) / H.length * 100, vpip: S.v / H.length * 100, pfr: S.r / H.length * 100, conf: cmp ? ok / cmp * 100 : null, cmp: cmp, small: H.length < 200 };
     });
     function lab(m) { var p = m.split('-'); return ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][+p[1] - 1] + ' ' + p[0].slice(2); }
     function num(v, d) { return (v >= 0 && d ? '+' : '') + (Math.round(v * 10) / 10).toString().replace('.', ','); }
@@ -657,9 +708,9 @@
     } else msg = 'Ta progression apparaîtra ici mois après mois, dès que tu auras des mains sur au moins deux mois.';
     if (last.small) msg += ' Attention : moins de 200 mains ce mois-ci, les chiffres bougent beaucoup.';
     return ui.yo(msg) + (svg ? '<div class="card stack"><b>Décisions conformes à ta range</b>' + svg + '<div class="small muted">Points gris : moins de 200 mains dans le mois.</div></div>' : '') +
-      '<div class="card stack"><b>Mois par mois</b><div style="overflow-x:auto"><table class="tbl" style="font-size:15px"><tr><th>Mois</th><th>Mains</th><th>BB/100</th><th>Corrigé</th><th>Conf.</th></tr>' +
-      rows.slice().reverse().map(function (r) { return '<tr' + (r.small ? ' style="opacity:.6"' : '') + '><td style="white-space:nowrap">' + lab(r.m) + '<div class="small muted">' + r.t + ' tournoi' + (r.t > 1 ? 's' : '') + ' · ' + Math.round(r.vpip) + '/' + Math.round(r.pfr) + '</div></td><td>' + r.n + '</td><td style="color:' + (r.bb100 >= 0 ? '#4fe08f' : '#ff8080') + '">' + num(r.bb100, 1) + '</td><td>' + num(r.adj, 1) + '</td><td>' + (r.conf === null ? '–' : Math.round(r.conf) + ' %') + '</td></tr>'; }).join('') +
-      '</table></div><div class="small muted">Sous chaque mois : nombre de tournois et VPIP/PFR. BB/100 : résultat en BB pour 100 mains. « Corrigé » : le même résultat en remplaçant tes tapis par leur espérance (ce que tu aurais gagné en moyenne). « Conf. » : décisions avant le flop conformes à ta range.</div></div>';
+      '<div class="card stack"><b>Mois par mois</b><div style="overflow-x:auto"><table class="tbl" style="font-size:15px"><tr><th>Mois</th><th>Mains</th><th>BB/100</th><th>Corrigé</th><th>Conf.</th><th>3-bet</th><th>Payé</th></tr>' +
+      rows.slice().reverse().map(function (r) { return '<tr data-hact="pmonth" data-v="' + r.m + '" style="cursor:pointer' + (r.small ? ';opacity:.6' : '') + '"><td style="white-space:nowrap"><b style="color:var(--gold)">›</b> ' + lab(r.m) + '<div class="small muted">' + r.t + ' tournoi' + (r.t > 1 ? 's' : '') + ' · ' + Math.round(r.vpip) + '/' + Math.round(r.pfr) + '</div></td><td>' + r.n + '</td><td style="color:' + (r.bb100 >= 0 ? '#4fe08f' : '#ff8080') + '">' + num(r.bb100, 1) + '</td><td>' + num(r.adj, 1) + '</td><td>' + (r.conf === null ? '–' : Math.round(r.conf) + ' %') + '</td><td>' + (r.b3 === null ? '–' : Math.round(r.b3) + ' %') + '</td><td>' + (r.it.n ? r.it.w + '/' + r.it.n : '–') + '</td></tr>'; }).join('') +
+      '</table></div><div class="small muted">Sous chaque mois : nombre de tournois et VPIP/PFR. BB/100 : résultat en BB pour 100 mains. « Corrigé » : le même résultat en remplaçant tes tapis par leur espérance (ce que tu aurais gagné en moyenne). « Conf. » : décisions avant le flop conformes à ta range. « 3-bet » : part des ouvertures adverses que tu sur-relances. « Payé » : tournois dans l’argent sur ceux dont la place est connue. Touche un mois pour ouvrir son bilan et toutes ses statistiques.</div></div>';
   }
   function positionsTab(S) {
     var order = ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
@@ -825,7 +876,8 @@
   }
   function view() {
     if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { U().render(); }); return U().shell('analyser', '<div class="stack"><h1>Analyser</h1><p class="muted">Chargement de tes mains…</p></div>'); }
-    var qm = /[?&](club|adv)\b/.exec(location.hash); if (qm && AV._q !== location.hash) { AV.tab = qm[1]; } if (/[?&]app\b/.test(location.hash) && AV._q !== location.hash) { AV.src = 'app'; AV.tab = 'resume'; } AV._q = location.hash;
+    var qm = /[?&](club|adv)\b/.exec(location.hash); if (qm && AV._q !== location.hash) { AV.tab = qm[1]; } if (/[?&]app\b/.test(location.hash) && AV._q !== location.hash) { AV.src = 'app'; AV.tab = 'resume'; } var qb = /[?&]bilan=(\d{4}-\d{2})/.exec(location.hash); if (qb && AV._q !== location.hash) { AV.per = qb[1] === ymNow() ? 'cur' : qb[1] === ymPrev(ymNow()) ? 'prev' : qb[1]; AV.tab = 'resume'; AV.src = 'all'; var pb = window.PA.player(); if (pb) { pb.bilanSeen = qb[1]; window.PA.save(); } }
+    AV._q = location.hash;
     var ui = U(), db = loadDB(), p = window.PA.player(), prof = p.profile || 'perso';
     var body = '<div class="stack"><h1>Analyser</h1>';
     body += '<a class="card row" href="#bankroll" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>Bankroll</b><span class="small muted"> · résultats, ROI, variance</span></span><span style="color:var(--gold)">›</span></a>';
@@ -838,10 +890,12 @@
         '<button class="btn gold" data-hact="tab" data-v="club">Noter une main du club</button><button class="btn" data-hact="tab" data-v="adv">Carnet des adversaires du club</button>';
       return ui.shell('analyser', body + '</div>');
     }
+    AV.months = monthsOf(srcHands(db));
     var H = filtered(db), S = stats(H, prof);
     var nc = db.hands.filter(function (x) { return x.src === 'club'; }).length, na = db.hands.filter(function (x) { return x.src === 'app'; }).length;
     body += '<div class="muted small">' + (db.hands.length - nc - na) + ' mains Winamax' + (db.hero ? ' (<b>' + ui.esc(db.hero) + '</b>)' : '') + ' · ' + nc + ' mains du club · ' + na + ' mains jouées dans l’appli</div>' + tabs();
-    if (AV.tab === 'resume') body += (AV.src === 'app' ? '' : importInfo(db)) + resume(H, S, prof);
+    if (AV.tab === 'resume') body += (AV.src === 'app' ? '' : importInfo(db)) + (perYM() ? bilanCard(db, perYM(), prof) : '') + (H.length ? resume(H, S, prof) : '');
+    else if (perYM() && !H.length && AV.tab !== 'progres' && AV.tab !== 'club' && AV.tab !== 'adv' && AV.tab !== 'import') body += ui.yo('Pas de mains en ' + ymLabel(perYM()) + ' avec ce filtre. Choisis un autre mois ou « Tout ».');
     else if (AV.tab === 'positions') body += positionsTab(S);
     else if (AV.tab === 'progres') body += progresTab(db.hands, prof);
     else if (AV.tab === 'fuites') { AV.S = S; body += fuitesTab(S); }
@@ -1153,12 +1207,14 @@
   }
   window.PA_HH_RESET = function () { CF.pos = null; CF.r1 = null; CF.r2 = null; CF.suited = false; CF.st = 40; CF.cx = 'unopened'; CF.op = null; CF.a = null; CF.res = 'pre'; CF.amt = ''; };
   window.PA_HH_VOICE = function (t) { var g = parseVoice(t); return { got: g, cf: JSON.parse(JSON.stringify(CF)) }; };
-  document.addEventListener('change', function (e) { if (e.target && (e.target.id === 'hhDir' || e.target.id === 'hhFiles')) readFiles(e.target.files); });
+  document.addEventListener('change', function (e) { if (e.target && (e.target.id === 'hhDir' || e.target.id === 'hhFiles')) readFiles(e.target.files); if (e.target && e.target.getAttribute && e.target.getAttribute('data-hsel') === 'per' && e.target.value) { var m = e.target.value; AV.per = m === ymNow() ? 'cur' : m === ymPrev(ymNow()) ? 'prev' : m; U().render(); } });
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-hact]') : null; if (!t) return;
     var a = t.getAttribute('data-hact'), v = t.getAttribute('data-v');
     if (a === 'tab') { AV.tab = v; AV.armClear = false; AV.tour = null; }
     else if (a === 'per') AV.per = v;
+    else if (a === 'pmonth') { AV.per = v === ymNow() ? 'cur' : v === ymPrev(ymNow()) ? 'prev' : v; AV.tab = 'resume'; window.scrollTo(0, 0); }
+    else if (a === 'bilanno') { var pn = window.PA.player(); if (pn) { pn.bilanSeen = v; window.PA.save(); } }
     else if (a === 'open') AV.open = AV.open === v ? null : v;
     else if (a === 'tour') { AV.tour = v; AV.open = null; AV.xmsg = null; window.scrollTo(0, 0); }
     else if (a === 'tourback') { AV.tour = null; AV.xmsg = null; }
@@ -1197,6 +1253,6 @@
 
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-hfile') === 'mains' && t.files && t.files[0]) { var r = new FileReader(); r.onload = function () { importHands(String(r.result)); U().render(); }; r.readAsText(t.files[0]); } });
   if (window.PA_STORE) window.PA_STORE.whenReady(function () { setTimeout(function () { if (U() && U().render && window.PA.player()) U().render(); }, 0); });
-  window.PA_HH = { addAppHands: addAppHands, appHand: appHand, moves: moves, flopInfo: flopInfo, parseFile: parseFile, parseHand: parseHand, preflopInfo: preflopInfo, compare: compare, importTexts: importTexts, loadDB: loadDB, saveDB: saveDB, stats: stats, leaks: leaks, pctOf: pctOf, positions: positions, handCode: handCode, ACT_FR: ACT_FR,
+  window.PA_HH = { homeBilan: homeBilan, addAppHands: addAppHands, appHand: appHand, moves: moves, flopInfo: flopInfo, parseFile: parseFile, parseHand: parseHand, preflopInfo: preflopInfo, compare: compare, importTexts: importTexts, loadDB: loadDB, saveDB: saveDB, stats: stats, leaks: leaks, pctOf: pctOf, positions: positions, handCode: handCode, ACT_FR: ACT_FR,
     view: view, opps: opps, OPP: OPP, leaksFor: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? leaks(stats(db.hands, p.profile || 'perso')) : []; }, statsAll: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? stats(db.hands, p.profile || 'perso') : null; }, clear: function () { if (window.PA_STORE) window.PA_STORE.del(key()); try { localStorage.removeItem(key()); } catch (e) {} } };
 })();
