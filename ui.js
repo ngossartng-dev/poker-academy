@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.1.0';
+  var VERSION = '3.1.1';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -123,8 +123,8 @@
   // présentation de la v3, une fois, sur l'accueil
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
-    if (p.seenV === '3.1') return '';
-    var L = ['<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    if (p.seenV === '3.1.1') return '';
+    var L = ['<b>Petites paires et paliers de gains</b> (3.1.1) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
@@ -413,7 +413,7 @@
         '<div><i style="background:' + PC.call.bg + '"></i><span><b>Vert</b> : tu ouvres, et si on te relance tu paies. <small>' + pc3(cnt3.call) + '</small></span></div>' +
         '<div><i style="background:' + PC.fold.bg + '"></i><span><b>Bleu</b> : tu ouvres, et si on te relance tu te couches. <small>' + pc3(cnt3.fold) + '</small></span></div>' +
         '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches sans ouvrir.</span></div></div>';
-      if (cv3) out += '<div class="small muted">Réponse au 3-bet calculée à partir des ouvertures de Lionel (' + PA.preDepth(s) + ' BB de tapis). Petites paires (2-2 à 5-5) : on se couche face au 3-bet.</div>';
+      if (cv3) out += '<div class="small muted">Réponse au 3-bet calculée à partir des ouvertures de Lionel (' + PA.preDepth(s) + ' BB de tapis). Petites paires (2-2 à 5-5) face au 3-bet : on paie à 70 BB et plus (pour le brelan), on se couche de 40 à 70 BB et près d’un palier de gains.</div>';
       else if (s.pos === 'BTN' || s.pos === 'CO') out += '<div class="small muted">Contre une grosse blinde qui 3-bet large, 9-9 à 7-7, AJs, KQs, AQo, A5s et A4s passent à tapis (4-bet). Fiche « Défense et réponse au 3-bet », chapitre 10.</div>';
       if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
     } else if (s.type === 'def' && s.pos !== 'BB' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb && !RS.edit && PA.clubPlan(prof, s)) {
@@ -1238,7 +1238,7 @@
       }
       case 'pf': { var k = t.getAttribute('data-k'); PF[k] = k === 'n' ? parseInt(v, 10) : (k === 'chrono' ? v === 'true' : v); render(); break; }
       case 'startPreflop': startDrill('preflop', { kind: PF.kind, pos: PF.pos, depth: PF.depth, n: PF.n, chrono: PF.chrono }, 'Préflop'); render(); break;
-      case 'v3seen': p.seenV3 = true; p.seenV = '3.1'; PA.save(); render(); break;
+      case 'v3seen': p.seenV3 = true; p.seenV = '3.1.1'; PA.save(); render(); break;
       case 'znPos': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); ZN.pos = v; render(); break;
       case 'znGo': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); render(); break;
       case 'leakDrill': { var lk = String(v).split('|'), dk = { deep: 'deep', mid: 'mid', push: 'push' }[lk[2]] || 'any';

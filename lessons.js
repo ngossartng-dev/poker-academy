@@ -1021,12 +1021,12 @@
         fig: [{ t: 'cards', items: [
           { c: 'rouge', k: '4-bet, puis tapis', t: 'Rouge', p: 'AA, KK, QQ, JJ, 1010, AKs, AKo.' },
           { c: 'vert', k: 'Payer', t: 'Vert', p: '99 à 66, AQs, AJs, A10s à A3s, KQs, KJs, K10s à K8s, QJs, Q10s, Q9s, J10s, J9s, 109s, 98s, AQo.' },
-          { c: 'bleu', k: 'Se coucher', t: 'Bleu', p: 'Le reste de ton ouverture : 2-2 à 5-5, AJo, KQo, KJo (dominées hors de position), les petites assorties.' }] },
+          { c: 'bleu', k: 'Se coucher', t: 'Bleu', p: 'Le reste de ton ouverture : AJo, KQo, KJo (dominées hors de position), les petites assorties. 2-2 à 5-5 : payer à 70 BB et plus (pour le brelan), se coucher de 40 à 70 BB.' }] },
           { t: 'ex', rows: [
             { sit: 'Tu ouvres au bouton, la grosse blinde te 3-bet', hand: '98s', steps: ['Case bleue', 'Tu as ouvert pour voler, pas pour un gros pot'], ans: 'Se coucher', c: 'gris' },
             { sit: 'Tu ouvres au CO, le bouton te 3-bet', hand: 'KJs', steps: ['Case verte', 'Assortie, joue bien après le flop'], ans: 'Payer', c: 'vert' },
             { sit: 'Tu ouvres au MP, le CO te 3-bet', hand: 'QQ', steps: ['Case rouge', 'Domine sa range de valeur et ses bluffs'], ans: '4-bet, puis tapis', c: 'rouge' }] }],
-        after: ['Ces grilles sont calculées à partir des ouvertures de Lionel. Pour une autre place ou un autre auteur du 3-bet : Ma range › Ouvrir, « Si le 3-bet vient de ». Les petites paires (2-2 à 5-5) se couchent toujours face à un 3-bet ; JJ et mieux, et AK, ne se couchent jamais face au 4-bet. En petite blinde contre la grosse blinde, voir le chapitre 6.'],
+        after: ['Ces grilles sont calculées à partir des ouvertures de Lionel. Pour une autre place ou un autre auteur du 3-bet : Ma range › Ouvrir, « Si le 3-bet vient de ». Les petites paires (2-2 à 5-5) paient un 3-bet à 70 BB et plus, pour toucher un brelan qui gagne gros, et se couchent de 40 à 70 BB, où il ne reste pas assez derrière ; près d’un palier de gains, avec un tapis moyen, elles se jettent toujours (chapitre ICM) ; JJ et mieux, et AK, ne se couchent jamais face au 4-bet. En petite blinde contre la grosse blinde, voir le chapitre 6.'],
         warn: 'Payer un 3-bet hors de position avec AJo ou KQo : dominées par sa range de valeur, elles perdent de gros pots.' },
       { ask: 'Et au bouton, quand la grosse blinde me 3-bet ?', h: 'Au bouton, face au 3-bet de la grosse blinde',
         lead: 'À 100 BB, ton 4-bet fait 2,2 fois son 3-bet ; de 40 à 70 BB, ton 4-bet est un tapis ; sous 40 BB, c’est elle qui fait tapis, et tu paies ou tu te couches.',
@@ -1044,7 +1044,7 @@
         fig: [{ t: 'cards', items: [{ c: 'or', k: 'Chapitre 11', t: 'Linéaire, polarisé, light', p: 'Comment construire ta range de 3-bet, et le calcul du bluff.' }, { c: 'or', k: 'Chapitre 12', t: 'Tapis direct, resteal, cold 4-bet', p: 'Les coups avant le flop avec un tapis moyen.' }, { c: 'or', k: 'Chapitre 15', t: 'Cold call, 4-bet, 5-bet', p: 'Payer à froid, et la guerre des sur-relances.' }] }] }
     ],
     mistake: 'Payer un 3-bet hors de position avec AJo ou KQo : dominées par sa range de valeur, elles perdent de gros pots.',
-    retain: ['3-bet = valeur + bluffs à bloqueurs ; les mains moyennes jouables se paient.', 'Taille : 3 fois en position, 4 fois hors de position (6 BB et 8 BB au club).', 'Face au 3-bet : la réponse dépend de qui relance (Ma range › Ouvrir) ; rouge 4-bet puis tapis (JJ+, AK toujours), violet 4-bet de bluff, vert payer, bleu se coucher (2-2 à 5-5 toujours).', 'En position, on paie plus : on réalise mieux son équité.'],
+    retain: ['3-bet = valeur + bluffs à bloqueurs ; les mains moyennes jouables se paient.', 'Taille : 3 fois en position, 4 fois hors de position (6 BB et 8 BB au club).', 'Face au 3-bet : la réponse dépend de qui relance (Ma range › Ouvrir) ; rouge 4-bet puis tapis (JJ+, AK toujours), violet 4-bet de bluff, vert payer, bleu se coucher (2-2 à 5-5 à 70 BB et plus : payer).', 'En position, on paie plus : on réalise mieux son équité.'],
     quiz: [
       { q: 'Taille de 3-bet en position face à une ouverture à 2,5 BB ?', o: ['5 BB', '7,5 BB', '10 BB', '12 BB'], a: 1, why: '3 fois l’ouverture.' },
       { q: 'Range du club : tu as ouvert au bouton, la grosse blinde te 3-bet. Avec 98s, tu…', o: ['paies', 'te couches', '4-bet', 'fais tapis'], a: 1, why: 'Case bleue.' },
@@ -1965,7 +1965,7 @@
     ['J', 'Je relance encore avec quoi ?'],
     ['Y', 'Les cases rouges. Face à la grosse blinde : as-as à valet-valet, et as-roi. Tu relances encore, et s’il fait tapis, tu paies. Les cases violettes, quelques rois assortis, c’est un quatre-bet de bluff : s’il fait tapis, tu te couches.'],
     ['J', 'Et je paie avec quoi ?'],
-    ['Y', 'Les cases vertes. Au bouton face à la grosse blinde : dix-dix à six-six, les as assortis, roi-dame assorti, et as-dame, as-valet, as-dix dépareillés, parce que tu as la position. Tout le reste est bleu : tu te couches. Et deux-deux à cinq-cinq se couchent toujours face à un trois-bet.'],
+    ['Y', 'Les cases vertes. Au bouton face à la grosse blinde : dix-dix à six-six, les as assortis, roi-dame assorti, et as-dame, as-valet, as-dix dépareillés, parce que tu as la position. Tout le reste est bleu : tu te couches. Et les petites paires, deux-deux à cinq-cinq : avec plus de soixante-dix blindes, tu paies le trois-bet pour toucher un brelan ; avec moins, tu te couches. Et près d’un palier de gains, avec un tapis moyen, tu les jettes.'],
     ['J', 'Même as-valet ?'],
     ['Y', 'Au bouton face à la grosse blinde, oui, tu as la position. Mais hors de position, quand un joueur placé derrière toi te sur-relance, as-valet dépareillé se couche. C’est l’erreur qui coûte le plus cher : il a souvent as-dame, as-roi. Tu touches ton as, il a un meilleur kicker. Et tu perds un gros pot.'],
     ['J', 'Pourquoi la position compte autant ?'],
@@ -4606,7 +4606,7 @@
       { ask: 'Et payer un tapis ?', h: 'Payer un tapis : là où l’ICM frappe le plus',
         lead: 'En tapis moyen, tu ne gardes qu’environ la moitié de tes payes habituelles, les plus fortes.',
         fig: [{ t: 'bars', title: 'Payes en grosse blinde : hors bulle → bulle, tapis moyen', max: 70, rows: [{ l: '10 BB contre la SB', s: '59 % →', v: 33, c: 'rouge' }, { l: '15 BB contre le bouton', s: '28 % →', v: 15, c: 'rouge' }] }],
-        p: ['À 10 BB contre la petite blinde, tu jettes les rois et dames faibles (K4s, Q7s, K8o, Q9o…), les as faibles dépareillés (A5o à A2o), les connecteurs (87s, T9o, JTo). À 15 BB contre le bouton : A7s à A2s, A9o à A4o, K9s, K8s, KTo, QJo, JTs, et les petites paires 44 à 22.', 'Exception : en gros tapis face à un petit tapis, tu paies presque comme d’habitude (85 % de tes payes) : le perdre ne te met pas en danger.'],
+        p: ['À 10 BB contre la petite blinde, tu jettes les rois et dames faibles (K4s, Q7s, K8o, Q9o…), les as faibles dépareillés (A5o à A2o), les connecteurs (87s, T9o, JTo). À 15 BB contre le bouton : A7s à A2s, A9o à A4o, K9s, K8s, KTo, QJo, JTs, et les petites paires 44 à 22.', 'Exception : en gros tapis face à un petit tapis, tu paies presque comme d’habitude (85 % de tes payes) : le perdre ne te met pas en danger. Mais jamais avec 2-2 à 5-5, et jamais contre un autre gros tapis.'],
         warn: 'Payer un tapis à la bulle, en tapis moyen, avec une main qui serait un call en temps normal (A5o, K9s, 44) : tu risques ta place payée pour quelques jetons.' },
       { ask: 'Et si on me 3-bet ?', h: 'Face au 3-bet',
         lead: 'En tapis moyen : 4-bet QQ+ et AK seulement, paie JJ, 1010, AQs. C’est presque tout.',
@@ -4620,7 +4620,14 @@
         p: ['Pousse comme d’habitude, voire un peu plus large : à la bulle, on te paie moins. Paie un peu moins large (environ les trois quarts de tes payes) : d’autres petits tapis risquent de sauter avant toi.'] },
       { ask: 'Et une fois dans l’argent ?', h: 'Après la bulle',
         lead: 'La pression retombe : reprends ta range normale, puis resserre à l’approche de chaque gros palier.',
-        p: ['Surtout à la table finale (chapitre 41). Au club, beaucoup de joueurs se crispent à l’approche des places payées sans savoir pourquoi : vole leurs blindes. Ceux qui paient tout restent des cibles pour la valeur, pas pour le bluff.', 'Dans Ma range, le bouton « 🫧 Bulle » montre la range resserrée et les mains qui changent.'] }
+        p: ['Surtout à la table finale (chapitre 41). Au club, beaucoup de joueurs se crispent à l’approche des places payées sans savoir pourquoi : vole leurs blindes. Ceux qui paient tout restent des cibles pour la valeur, pas pour le bluff.', 'Dans Ma range, le bouton « 🫧 Bulle » montre la range resserrée et les mains qui changent.'] },
+      { ask: 'Et les petites paires ?', h: 'Les petites paires près d’un palier',
+        lead: 'En temps normal, 2-2 à 5-5 ne se jettent presque jamais. Près d’un palier de gains, avec un tapis moyen, elles se jettent.',
+        p: ['Pourquoi : une petite paire gagne surtout quand elle touche un brelan, une fois sur huit. Près des places payées, les tapis sont plus courts : il ne reste pas assez de jetons derrière pour que ce brelan rapporte. Et à tapis, elle gagne à peine une fois sur deux contre AK, alors qu’à la bulle il faut souvent 55 à 70 % de chances pour payer un tapis (la prime de risque). Dara O’Kearney, spécialiste de l’ICM, conseille de retirer les paires sous 6-6 de sa range près de l’argent.', 'Un palier, ce n’est pas que l’entrée dans les places payées : à la table finale, chaque élimination fait monter tout le monde d’un cran. L’appli le repère, et Yo te le dit au moment du coup.'],
+        cards: [{ c: 'rouge', k: 'Tapis moyen', t: 'Tu les jettes', p: 'Ni ouverture, ni paye, ni paye d’un 3-bet : sortir maintenant coûte trop cher.' },
+          { c: 'vert', k: 'Gros tapis', t: 'Tu les ouvres en fin de table', p: 'Pour mettre la pression sur les tapis moyens. Mais tu ne paies pas le tapis d’un autre gros tapis avec.' },
+          { c: 'orange', k: 'Petit tapis', t: 'Tapis en premier, oui ; payer un tapis, non', p: 'En premier, les autres se couchent souvent. Payer le tapis d’un autre avec 2-2 à 5-5 te fait sortir trop souvent.' }],
+        warn: 'Payer un 3-bet avec 3-3 à la bulle avec un tapis moyen « pour toucher un brelan » : il ne reste pas assez de jetons derrière, et tu risques ta place payée.' }
     ],
     mistake: "Payer un tapis à la bulle, en tapis moyen, avec une main qui serait un « call » en temps normal (A5o, K9s, 44) : tu risques ta place payée pour quelques jetons.",
     retain: ["Tapis moyen : il te faut 1,5 à 2 fois plus d’avantage pour risquer ton tapis.","On resserre d’abord les payes de tapis, les défenses et les réponses au 3-bet ; peu les ouvertures en fin de table.","Mains jetées en premier : petites paires, as faibles, assorties moyennes, dépareillées comme KJ, QJ, AT ; plus de 3-bet de bluff.","Gros tapis : ouvre plus large en fin de table contre les tapis moyens. Petit tapis : continue de pousser, paie un peu moins.","Dans Ma range, le bouton « 🫧 Bulle » montre la range resserrée et les mains qui changent."],

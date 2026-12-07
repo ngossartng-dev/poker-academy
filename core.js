@@ -201,6 +201,7 @@
      Petit tapis : il joue tapis ou fold, pousse encore et paie un peu moins large. */
   var LADDER = ['nit', 'tag', 'equilibre', 'lag'];
   var SPEC = toSet(expand('22-66,A2s-A9s,K2s-K9s,Q2s-Q9s,J2s-J9s,T2s-T8s,92s-98s,82s-87s,72s-76s,62s-65s,52s-54s,42s-43s,32s,A2o-A9o,K2o-KTo,Q2o-QTo,J2o-JTo,T2o-T9o,92o-98o,82o-87o,72o-76o,62o-65o,52o-54o,42o-43o,32o'));
+  var SMALLP = toSet(['22', '33', '44', '55']);
   var VALUE3 = toSet(expand('JJ+,AKs,AKo,AQs')), VALUE3D = toSet(expand('99+,AKs,AKo,AQs,AQo,AJs,KQs'));
   function baseProfile(profileId) {
     if (LADDER.indexOf(profileId) >= 0) return profileId;
@@ -217,6 +218,7 @@
         if (early || s.pos === 'CO') { var t = chart(step(profileId, -1), s0); HANDS.forEach(function (x) { if (out[x] !== 'fold' && t[x] === 'fold') out[x] = 'fold'; }); }
         HANDS.forEach(function (x) { if (out[x] !== 'fold' && SPEC[x] && early && !/^(77|88|99|A[TJQK]s|K[QJT]s|QJs)$/.test(x)) out[x] = 'fold'; });
         if (s.pos === 'BTN' || s.pos === 'SB') HANDS.forEach(function (x) { if (out[x] !== 'fold' && /o$/.test(x) && SPEC[x] && !/^A[5-9]o$/.test(x)) out[x] = 'fold'; });
+        HANDS.forEach(function (x) { if (SMALLP[x] && out[x] !== 'fold') out[x] = 'fold'; }); // tapis moyen près d'un palier : 2-2 à 5-5 se jettent
       } else if (k === 'gros' && late) { var w = chart(step(profileId, 1), s0); HANDS.forEach(function (x) { if (out[x] === 'fold' && w[x] !== 'fold') out[x] = w[x]; }); }
     } else if (s.type === 'def') {
       if (k === 'moyen') {
@@ -232,7 +234,7 @@
       }
     } else if (s.type === 'callshove') {
       var calls = HANDS.filter(function (x) { return out[x] === 'call'; }), keep = keepTop(calls, k === 'moyen' ? 0.55 : k === 'gros' ? 0.85 : 0.75);
-      calls.forEach(function (x) { if (!keep[x]) out[x] = 'fold'; });
+      calls.forEach(function (x) { if (!keep[x] || SMALLP[x]) out[x] = 'fold'; }); // près d'un palier, on ne paie pas un tapis avec 2-2 à 5-5 (prime de risque)
     } else if (s.type === 'vs3bet') {
       if (k === 'moyen') HANDS.forEach(function (x) { if (out[x] === 'fourbet' && !/^(AA|KK|QQ|AKs|AKo)$/.test(x)) out[x] = /^(JJ|TT|AQs)$/.test(x) ? 'call' : 'fold'; else if (out[x] === 'call' && !/^(JJ|TT|99|AQs|AJs|KQs|AQo)$/.test(x)) out[x] = 'fold'; });
       else if (k === 'court') HANDS.forEach(function (x) { if (out[x] === 'fourbet') out[x] = 'allin'; else if (out[x] === 'call') out[x] = /^(JJ|TT|AQs|AQo)$/.test(x) ? 'allin' : 'fold'; });
@@ -657,7 +659,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 7, 6: 4, 7: 7, 8: 7, 9: 4, 10: 4, 11: 4, 12: 5, 13: 3, 14: 4, 15: 5, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 8, 36: 5, 37: 5, 39: 4, 40: 4, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
+  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 7, 6: 4, 7: 7, 8: 7, 9: 4, 10: 5, 11: 4, 12: 5, 13: 3, 14: 4, 15: 5, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 8, 36: 5, 37: 5, 39: 4, 40: 4, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,

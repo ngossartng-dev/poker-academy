@@ -795,7 +795,16 @@
 
   /* ---------- Coach ---------- */
   // à l'approche des places payées, Yo juge avec la range « bulle » correspondant à ton tapis
-  function atBubble() { var rem = remaining(), paid = paidPlaces(); return rem > paid && rem <= paid + (G.opts.mtt ? 4 : 1) && G.opts.format !== 'hu'; }
+  // pression ICM : la bulle des places payées, puis chaque palier où une élimination fait monter tout le monde d'un cran
+  // (tournoi : à partir de 10 joueurs ; Sit & Go : dans l'argent jusqu'au face-à-face)
+  function icmSpot() {
+    if (G.opts.format === 'hu') return null;
+    var rem = remaining(), paid = paidPlaces();
+    if (rem > paid && rem <= paid + (G.opts.mtt ? 4 : 1)) return 'bulle';
+    if (rem > 2 && (G.opts.mtt ? rem <= 10 : rem <= paid)) return 'palier';
+    return null;
+  }
+  function atBubble() { return !!icmSpot(); }
   function heroStackKind() {
     var me = G.players[0], L = G.hand.L, tot = (G.players.length + (G.field ? G.field.length : 0)) * G.opts.chips, avg = tot / Math.max(1, remaining());
     var mine = me.stack + (G.hand.bets[0] || 0);
@@ -804,7 +813,7 @@
   }
   function heroSit() {
     var r = heroSit0();
-    if (r && atBubble()) r.sit.bubble = heroStackKind();
+    if (r && atBubble()) { r.sit.bubble = heroStackKind(); r.sit.icm = icmSpot(); }
     // tapis réel : le profil du club choisit sa grille calculée à 40 BB (40 à 70 BB) ou à 100 BB
     if (r && r.sit && (r.sit.type === 'def' || r.sit.type === 'vs3bet')) { var H = G.hand; r.sit.eff = Math.round((G.players[0].stack + (H.bets[0] || 0)) / H.L.bb); }
     return r;
@@ -950,6 +959,8 @@
   // profondeur du coup et règle du club appliquée par la grille (affichée sous le conseil de la range)
   function depthRule(sit) {
     var H = G.hand, e = Math.round((G.players[0].stack + (H.bets[0] || 0)) / H.L.bb);
+    if (sit.bubble) return 'Tapis : ' + e + ' BB · ' + (sit.icm === 'palier' ? 'palier de gains proche' : 'bulle des places payées') + ', ton tapis est ' + ({ gros: 'gros (tu couvres les autres)', moyen: 'moyen', court: 'court' }[sit.bubble]) + ' : ' +
+      ({ moyen: 'tu resserres, et 2-2 à 5-5 se jettent (sortir maintenant coûte trop cher).', gros: 'tu mets la pression en fin de table, mais tu ne paies pas le tapis d’un autre gros tapis avec une petite paire.', court: 'tapis ou se coucher ; faire tapis en premier reste possible, payer un tapis avec 2-2 à 5-5, non.' }[sit.bubble]);
     var bl = sit.pos === 'SB' || sit.pos === 'BB';
     if (e >= 40) return 'Tapis : ' + e + ' BB · jeu normal' + (PA.clubPlan(PA.player().profile, sit) ? ' (grille calculée à ' + PA.preDepth(sit) + ' BB).' : '.');
     if (e >= 20) return 'Tapis : ' + e + ' BB · règle du club de 20 à 40 BB : ' + (sit.type === 'open' ? 'ouverture à 2 BB, un cran plus serrée.' : 'la sur-relance se fait à tapis' + (bl ? ', et en blinde on ne paie que la meilleure moitié de la défense.' : ', et les payes deviennent rares.'));
