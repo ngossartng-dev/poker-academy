@@ -70,7 +70,7 @@
       }
       if ((r = /^(.+?) shows \[(\S\S) (\S\S)\]/.exec(L))) { h.shown[r[1]] = r[2] + ' ' + r[3]; continue; }
       if ((r = /^(.+?) collected ([\d.,€]+) from/.exec(L))) { h.won[r[1]] = (h.won[r[1]] || 0) + num(r[2]); continue; }
-      if (street === 'sum' && (r = /^Seat \d+: (.+?)(?: \((?:button|small blind|big blind)\))*(?: showed \[.*?\])? won ([\d.,€]+)/.exec(L))) { if (!h.won[r[1]]) h.won[r[1]] = num(r[2]); continue; }
+      if (street === 'sum' && (r = /^Seat \d+: (.+?)(?: \((?:button|small blind|big blind)\))*(?: showed \[.*?\](?: and)?)? won ([\d.,€]+)/.exec(L))) { if (!h.won[r[1]]) h.won[r[1]] = num(r[2]); continue; }
     }
     if (!h.hero || !h.bb || !h.seats.length) return null;
     computeInvest(h);

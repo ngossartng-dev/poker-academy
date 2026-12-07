@@ -1,4 +1,4 @@
-/* Poker Academy v3.4 — Review de tournoi du club : on assemble les fichiers Winamax de plusieurs membres
+/* Poker Academy v3.5 — Review de tournoi du club (avec replayer à la table) : on assemble les fichiers Winamax de plusieurs membres
    (même tournoi privé), main par main, pour voir les cartes de chacun, comparer chaque décision avant le flop
    à la range du club, les coups à deux après le flop au solveur, et comparer les joueurs entre eux. */
 (function () {
@@ -205,7 +205,7 @@
       var dev = ks.filter(function (n) { var c = b.rec[n].cmp; return c && (c.verdict === 'tight' || c.verdict === 'loose'); });
       var head = '<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><span><b>Main ' + b.i + '</b> <span class="small muted">· pot ' + bbs(b.pot) + (b.allin ? ' · tapis' : '') + '</span></span><span class="small">' + (winner ? ui.esc(map[winner]) + ' gagne' : '') + (dev.length ? ' <span class="chip" style="border-color:#ffd43b;color:#ffd43b">' + dev.length + ' écart' + (dev.length > 1 ? 's' : '') + '</span>' : '') + '</span></div>';
       var known = ks.filter(function (n) { return b.cards[n] && (b.rec[n].v || b.h.shown[n]); }).map(function (n) { return '<span class="small">' + ui.esc(map[n]) + ' ' + cardsHtml(b.cards[n]) + '</span>'; }).join(' · ');
-      return '<div class="card stack" style="gap:6px"><div data-rv="open" data-v="' + b.i + '" style="cursor:pointer">' + head + (known ? '<div>' + known + '</div>' : '') + (h.board && h.board.length ? '<div class="small muted">Tableau ' + cardsHtml(h.board.join(' ')) + '</div>' : '') + '</div>' + (RV.open === b.i ? handView(b, map) : '') + '</div>';
+      return '<div class="card stack" style="gap:6px"><div data-rv="open" data-v="' + b.i + '" style="cursor:pointer">' + head + (known ? '<div>' + known + '</div>' : '') + (h.board && h.board.length ? '<div class="small muted">Tableau ' + cardsHtml(h.board.join(' ')) + '</div>' : '') + '</div>' + '<button class="btn gold" data-rv="play" data-v="' + b.i + '" style="min-height:40px">▶ Revoir à la table</button>' + (RV.open === b.i ? handView(b, map) : '') + '</div>';
     }).join('');
   }
   function bilanText(T, M, map) {
@@ -214,10 +214,93 @@
       return '• ' + map[Q.name] + (Q.place ? ' (' + Q.place + 'e)' : '') + ' : ' + Q.n + ' mains, VPIP ' + Math.round(Q.vpip) + ' %, ' + sgn(Q.net) + (Q.conf !== null ? ', ' + Math.round(Q.conf) + ' % conforme à la range du club' : '');
     }).join('\n') + '\n(Review de tournoi — Poker Academy)';
   }
+  /* ---------- Replayer : la main rejouée à la table, action par action ---------- */
+  function timeline(b, map) {
+    var h = b.h, S = {}, order = h.seats.map(function (x) { return x.name; }), pot = 0, steps = [], street = 'pre', cur = {};
+    h.seats.forEach(function (x) { var an = h.invest[x.name] || 0; S[x.name] = { stack: x.stack - an, bet: 0, fold: false, allin: false, shown: false }; pot += an; });
+    function nb(st) { return st === 'flop' ? 3 : st === 'turn' ? 4 : st === 'river' || st === 'sd' || st === 'end' ? 5 : 0; }
+    function snap(txt, who, st, extra) { var c = {}; order.forEach(function (n) { var q = S[n]; c[n] = { stack: q.stack, bet: q.bet, fold: q.fold, allin: q.allin, shown: q.shown }; }); steps.push({ S: c, pot: pot, board: (h.board || []).slice(0, Math.min(nb(st), (h.board || []).length)), txt: txt, who: who || null, st: st, win: extra || null }); }
+    function collect() { order.forEach(function (n) { pot += S[n].bet; S[n].bet = 0; }); cur = {}; }
+    h.acts.filter(function (a) { return a.blind; }).forEach(function (a) { var q = S[a.p]; var add = Math.min(a.to, q.stack); q.stack -= add; q.bet += add; cur[a.p] = add; if (!q.stack) q.allin = true; });
+    snap('Antes et blindes posées' + (h.ante ? ' (ante ' + h.ante + ', blindes ' + h.sb + '/' + h.bb + ')' : ' (blindes ' + h.sb + '/' + h.bb + ')') + '. Les cartes sont distribuées.', null, 'pre');
+    var VB = { fold: 'se couche', check: 'checke', call: 'paie', bet: 'mise', raise: 'relance à' };
+    h.acts.forEach(function (a) {
+      if (a.blind) return;
+      if (a.s !== street) { collect(); street = a.s; snap((STR[street] || street) + '.', null, street); }
+      var q = S[a.p], add = 0;
+      if (a.a === 'fold') q.fold = true;
+      else if (a.a === 'call' || a.a === 'bet') add = a.amt;
+      else if (a.a === 'raise') add = (a.to || 0) - (cur[a.p] || 0);
+      add = Math.max(0, Math.min(add, q.stack)); q.stack -= add; q.bet += add; cur[a.p] = (cur[a.p] || 0) + add;
+      if (a.allin || (q.stack === 0 && add > 0)) q.allin = true;
+      var amt = a.a === 'raise' ? ' ' + PA.fmt(cur[a.p]) : (a.a === 'bet' || a.a === 'call') ? ' ' + PA.fmt(a.amt) : '';
+      snap((map[a.p] || a.p) + ' (' + (h.pos[a.p] || '') + ') ' + VB[a.a] + amt + (a.allin ? ' — tapis !' : '') + (amt ? ' <span class="muted">(' + bbs((a.a === 'raise' ? cur[a.p] : a.amt) / h.bb) + ')</span>' : ''), a.p, street);
+    });
+    collect();
+    var bd = (h.board || []).length, shown = nb(street);
+    ['flop', 'turn', 'river'].forEach(function (st) { if (nb(st) > shown && nb(st) <= bd) { shown = nb(st); snap((STR[st] || st) + ' (tout le monde est à tapis).', null, st); } });
+    if (h.sd) { Object.keys(h.shown).forEach(function (n) { if (S[n]) S[n].shown = true; }); snap('Abattage : ' + Object.keys(h.shown).map(function (n) { return (map[n] || n) + ' montre ' + cardsTxtPlain(h.shown[n]); }).join(', ') + '.', null, 'sd'); }
+    var W = Object.keys(h.won); W.forEach(function (n) { if (S[n]) S[n].stack += h.won[n]; }); var potEnd = pot; pot = 0;
+    snap(W.map(function (n) { return '<b>' + U().esc(map[n] || n) + '</b> gagne ' + PA.fmt(h.won[n]) + ' <span class="muted">(' + bbs(h.won[n] / h.bb) + ')</span>'; }).join(' · ') + (potEnd ? '' : ''), null, h.sd ? 'sd' : (street || 'pre'), W);
+    return steps;
+  }
+  function cardsTxtPlain(c) { return c ? c.replace(/T/g, '10').replace(/s\b/g, '♠').replace(/h\b/g, '♥').replace(/d\b/g, '♦').replace(/c\b/g, '♣') : ''; }
+  function pcs(c, back) {
+    if (back) return '<div class="pcs back"></div>';
+    var su = SUIT[c[1]] || ['?', 0];
+    return '<div class="pcs' + (su[1] ? ' red' : '') + '"><span>' + (c[0] === 'T' ? '10' : c[0]) + '</span><span>' + su[0] + '</span></div>';
+  }
+  function pcm(c) { var su = SUIT[c[1]] || ['?', 0]; return '<div class="pcm' + (su[1] ? ' red' : '') + '"><span class="r">' + (c[0] === 'T' ? '10' : c[0]) + '</span><span class="s">' + su[0] + '</span></div>'; }
+  function replayer(T, M, map) {
+    var ui = U(), P = RV.play, b = M.hands[P.i - 1]; if (!b) { RV.play = null; return ''; }
+    var h = b.h, steps = P.steps || (P.steps = timeline(b, map)), k = Math.max(0, Math.min(P.k, steps.length - 1)), st = steps[k];
+    var me = (HH().loadDB() || {}).hero, view = P.view || (b.cards[me] && b.rec[me] ? me : (M.sharers[0] || h.seats[0].name));
+    var nmax = Math.max(h.max || 6, h.seats.length), mySeat = (h.seats.filter(function (x) { return x.name === view; })[0] || h.seats[0]).seat;
+    var narrow = (window.innerWidth || 1000) < 700, RX = narrow ? 40 : 44, RY = narrow ? 41 : 42;
+    var out = '<div class="felt2 t-' + (((PA.player() || {}).settings || {}).tableTheme || 'vert') + '"><div class="rail"></div>';
+    h.seats.forEach(function (x) {
+      var idx = ((x.seat - mySeat) % nmax + nmax) % nmax, a = (90 + idx * 360 / nmax) * Math.PI / 180, px = 50 + RX * Math.cos(a), py = 50 + RY * Math.sin(a);
+      var q = st.S[x.name], c = b.cards[x.name], isMe = x.name === view, showC = c && (P.all || isMe || q.shown || (st.win && h.shown[x.name]));
+      var winner = st.win && st.win.indexOf(x.name) >= 0;
+      out += '<div class="seat2' + (isMe ? ' hero' : '') + (q.fold ? ' out' : '') + (st.who === x.name || winner ? ' turn' : '') + '" style="left:' + px + '%;top:' + py + '%">';
+      if (!isMe && !q.fold) out += '<span class="mc">' + (showC ? c.split(' ').map(function (z) { return pcs(z); }).join('') : pcs('', true) + pcs('', true)) + '</span>';
+      else if (!isMe && q.fold && showC && P.all) out += '<span class="mc" style="opacity:.5">' + c.split(' ').map(function (z) { return pcs(z); }).join('') + '</span>';
+      out += '<span class="av">' + ui.esc((map[x.name] || x.name).charAt(0).toUpperCase()) + '</span><span class="nm2">' + ui.esc(map[x.name] || x.name) + '</span><span class="ps' + (h.pos[x.name] === 'BTN' ? ' btn-d' : '') + '">' + (h.pos[x.name] || '') + '</span><span class="st2">' + (q.allin && !st.win ? 'Tapis' : PA.fmt(q.stack)) + ' <span style="opacity:.7">· ' + String(Math.round(q.stack / h.bb * 10) / 10).replace('.', ',') + ' BB</span></span></div>';
+      if (q.bet) out += '<div class="bet2" style="left:' + (50 + RX * 0.62 * Math.cos(a)) + '%;top:' + (idx === 0 ? 61 : 50 + RY * 0.58 * Math.sin(a)) + '%">' + PA.fmt(q.bet) + '</div>';
+    });
+    if (st.pot) out += '<div class="pot2">Pot ' + PA.fmt(st.pot) + ' <small>' + bbs(st.pot / h.bb) + '</small></div>';
+    out += '<div class="board2">' + [0, 1, 2, 3, 4].map(function (i) { return st.board[i] ? pcm(st.board[i]) : '<div class="slot"></div>'; }).join('') + '</div>';
+    var vq = st.S[view], vc = b.cards[view];
+    if (vc && !vq.fold) out += '<div class="mine2">' + vc.split(' ').map(pcm).join('') + '</div>';
+    out += '</div>';
+    var ctr = '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' +
+      '<button class="btn" data-rv="pk" data-v="0" title="Début" style="min-width:48px">⏮</button><button class="btn" data-rv="pk" data-v="' + (k - 1) + '" title="Action précédente" style="min-width:48px">◀</button>' +
+      '<button class="btn gold" data-rv="pauto" style="min-width:64px">' + (P.auto ? '❚❚' : '▶') + '</button>' +
+      '<button class="btn" data-rv="pk" data-v="' + (k + 1) + '" title="Action suivante" style="min-width:48px">▶▏</button><button class="btn" data-rv="pk" data-v="' + (steps.length - 1) + '" title="Fin" style="min-width:48px">⏭</button></div>';
+    var pr = '<div style="height:4px;background:var(--line);border-radius:2px"><div style="height:4px;width:' + Math.round(k / Math.max(1, steps.length - 1) * 100) + '%;background:var(--gold);border-radius:2px"></div></div>';
+    var info = '<div class="card" style="text-align:center;min-height:48px">' + st.txt + '</div>';
+    var opts = '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap"><button class="btn" data-rv="pspeed" style="min-height:38px">Vitesse ×' + (P.speed || 1) + '</button><button class="btn" data-rv="pall" style="min-height:38px">' + (P.all ? '🂠 Comme à la table' : '🃏 Montrer toutes les cartes connues') + '</button></div>';
+    var who = '<div class="seg">' + h.seats.filter(function (x) { return b.cards[x.name]; }).map(function (x) { return '<button class="' + (x.name === view ? 'on' : '') + '" data-rv="pview" data-v="' + ui.esc(x.name) + '">Vu par ' + ui.esc(map[x.name] || x.name) + '</button>'; }).join('') + '</div>';
+    var nav = '<div class="row" style="justify-content:space-between;gap:6px"><button class="btn" data-rv="phand" data-v="' + (P.i - 1) + '"' + (P.i <= 1 ? ' disabled' : '') + '>‹ Main précédente</button><button class="btn" data-rv="phand" data-v="' + (P.i + 1) + '"' + (P.i >= M.hands.length ? ' disabled' : '') + '>Main suivante ›</button></div>';
+    var head = '<div class="row" style="justify-content:space-between;align-items:center"><button class="back" data-rv="pclose">‹ Retour</button><span class="small muted">Main ' + b.i + ' / ' + M.hands.length + ' · niveau ' + (h.level || '?') + ' · ' + h.sb + '/' + h.bb + (h.ante ? ' (' + h.ante + ')' : '') + ' · ' + h.date.slice(11, 16) + '</span></div>';
+    var verdicts = k === steps.length - 1 ? Object.keys(b.rec).filter(function (n) { return b.rec[n].cmp; }).map(function (n) { var r = b.rec[n], vf = VFR[r.cmp.verdict] || VFR.other; return '<div class="small">' + ui.esc(map[n] || n) + ' (' + r.h + ', ' + r.p + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (r.cmp.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[r.cmp.want] || r.cmp.want)) + '</div>'; }).join('') : '';
+    return '<div class="stack">' + head + out + pr + info + ctr + opts + (who.indexOf('<button') >= 0 ? who : '') + (verdicts ? '<div class="card stack" style="gap:4px"><b class="small">Avant le flop, face à la range du club</b>' + verdicts + '</div>' : '') + nav + '</div>';
+  }
+  var TICK = null;
+  function tick() {
+    clearTimeout(TICK); TICK = null;
+    if (!RV.play || !RV.play.auto || !/^#review/.test(location.hash)) return;
+    TICK = setTimeout(function () {
+      if (!RV.play || !RV.play.auto) return;
+      var n = (RV.play.steps || []).length; if (RV.play.k >= n - 1) { RV.play.auto = false; U().render(); return; }
+      RV.play.k++; U().render(); tick();
+    }, 1300 / (RV.play.speed || 1));
+  }
   function view() {
     var ui = U();
     if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('analyser', '<div class="stack"><h1>Review de tournoi</h1><p class="muted">Chargement…</p></div>'); }
     var p = PA.player(), prof = (p && p.profile) || 'perso', d = load(), T = RV.tid && d.tours[RV.tid];
+    if (T && RV.play) { var M0 = build(T, prof); var html = replayer(T, M0, nameMap(M0)); if (html) { setTimeout(tick, 0); return ui.shell('analyser', html); } }
     var body = '<div class="stack"><a class="back" href="#analyser">‹ Analyser</a><h1>Review de tournoi</h1>' + (T ? tourView(T, prof) : listView()) + '</div>';
     return ui.shell('analyser', body);
   }
@@ -241,6 +324,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-rv]') : null; if (!t) return;
     var a = t.getAttribute('data-rv'), v = t.getAttribute('data-v'), d = load(), T = RV.tid && d.tours[RV.tid];
+    if (a !== 'pk' && a !== 'pauto' && a !== 'pspeed' && a !== 'pall' && a !== 'pview' && RV.play && a !== 'phand' && a !== 'pclose') RV.play = null;
     if (a === 'tour') { RV.tid = v; RV.tab = 'joueurs'; RV.who = null; RV.open = null; RV.msg = null; }
     else if (a === 'back') { RV.tid = null; RV.msg = null; }
     else if (a === 'tab') { RV.tab = v; }
@@ -250,6 +334,14 @@
     else if (a === 'filt') { RV.filt = v; RV.open = null; }
     else if (a === 'open') { RV.open = RV.open === +v ? null : +v; }
     else if (a === 'nick') { RV.nick = !RV.nick; }
+    else if (a === 'play') { RV.play = { i: +v, k: 0, auto: true, speed: 1, all: true }; window.scrollTo(0, 0); }
+    else if (a === 'pclose') { RV.open = RV.play ? RV.play.i : RV.open; RV.play = null; }
+    else if (a === 'pk') { if (RV.play) { RV.play.k = Math.max(0, Math.min(+v, (RV.play.steps || []).length - 1)); RV.play.auto = false; } }
+    else if (a === 'pauto') { if (RV.play) { if (RV.play.k >= (RV.play.steps || []).length - 1) RV.play.k = 0; RV.play.auto = !RV.play.auto; } }
+    else if (a === 'pspeed') { if (RV.play) RV.play.speed = { 1: 2, 2: 0.5, 0.5: 1 }[RV.play.speed || 1]; }
+    else if (a === 'pall') { if (RV.play) RV.play.all = !RV.play.all; }
+    else if (a === 'pview') { if (RV.play) RV.play.view = v; }
+    else if (a === 'phand') { var M1 = build(T, (PA.player() || {}).profile || 'perso'); if (+v >= 1 && +v <= M1.hands.length) RV.play = { i: +v, k: 0, auto: true, speed: RV.play ? RV.play.speed : 1, all: RV.play ? RV.play.all : true, view: RV.play ? RV.play.view : null }; }
     else if (a === 'del') { if (T) { delete d.tours[RV.tid]; save(d); RV.tid = null; } }
     else if (a === 'share') { var me = (HH().loadDB() || {}).hero; if (T && T.files[me]) share(T, me); return; }
     else if (a === 'copy') { if (T) { var M = build(T, (PA.player() || {}).profile || 'perso'), txt = bilanText(T, M, nameMap(M)); try { navigator.clipboard.writeText(txt); RV.msg = 'Bilan copié : colle-le dans Messenger.'; } catch (er) { RV.msg = txt; } RV.tab = 'ajout'; } }
