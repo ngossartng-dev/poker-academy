@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.2.0';
+  var VERSION = '3.2.1';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -124,7 +124,7 @@
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
     if (p.seenV === '3.2') return '';
-    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.2.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.2.1) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
@@ -142,7 +142,7 @@
     var body = '<div class="stack">' +
       '<div class="row" style="justify-content:space-between"><div class="row">' + logo() + '<div><div class="disp" style="font-size:26px">Poker Academy</div><div class="muted">' + greet() + ', ' + esc(p.pseudo) + '</div></div></div><a class="chip me-chip" href="#moi" aria-label="Mon profil, mes réglages">' + IC.user + ' ' + pr.short + '</a></div>' +
       (window.PA_SEASON && window.PA_SEASON.current() !== 'classique' ? '<div><a class="season-tag" href="#reglages">Décor ' + window.PA_SEASON.NAMES[window.PA_SEASON.current()] + '</a></div>' : '') +
-      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + v3card(p) + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#rire" style="flex:0 0 auto;gap:6px" aria-label="Animations pour rire" title="Animations pour rire">🎉</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
+      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#rire" style="flex:0 0 auto;gap:6px" aria-label="Animations pour rire" title="Animations pour rire">🎉</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
       '<button class="big-cta" data-act="seance"><div><div class="disp">Séance du jour</div><div style="font-weight:500">20 décisions · environ 10 min</div></div>' + IC.arrow + '</button>' +
       '<div class="shortcuts"><a href="#tournoi">' + IC.clock + '<span>Tournoi du club</span></a><a href="#ranges">' + IC.grid + '<span>Ma range</span></a><a href="#podcasts">' + IC.play + '<span>Podcasts</span></a></div>' +
       '<div class="grid2">' +
