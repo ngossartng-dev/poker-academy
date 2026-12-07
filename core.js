@@ -103,6 +103,25 @@
     rows(CLUB_S, 's'); rows(CLUB_O, 'o');
     return out;
   }
+  // groupe d'ouverture des grilles calculées : UTG à LJ ouvrent la même range au club
+  function preGroup(pos) { return ['UTG', 'UTG+1', 'MP', 'LJ'].indexOf(pos) >= 0 ? 'UTG' : pos; }
+  // tapis effectif de 40 à 70 BB : grille calculée à 40 BB ; au-delà, celle à 100 BB
+  function preDepth(s) { return s.eff && s.eff < 70 ? 40 : 100; }
+  // réponse au 3-bet calculée : ouvreur (pos) et auteur du 3-bet (opener) connus, sinon la situation type (scen)
+  function preV3Key(s) {
+    var O, Dd;
+    if (s.pos && s.opener && s.scen !== 'bvb') { O = preGroup(s.pos); Dd = s.opener === 'BB' ? 'BB' : (s.opener === 'SB' ? 'SB' : 'BTN'); }
+    else { var m = { ip: ['BTN', 'SB'], oop: ['CO', 'BTN'], early: ['UTG', 'BTN'] }[s.scen || 'ip']; if (!m) return null; O = m[0]; Dd = m[1]; }
+    if (O === 'BTN' && Dd === 'BTN') return null;
+    return O + '|' + Dd + '|' + preDepth(s);
+  }
+  // plan par main pour l'affichage (grilles et fiches) : null hors du profil du club ou sans grille calculée
+  function clubPlan(profileId, s) {
+    var CP = window.PA_CLUBPRE; if (!CP || !isClub(profileId)) return null;
+    if (s.type === 'def' && s.pos !== 'BB') { var dp = ['UTG+1', 'MP', 'LJ'].indexOf(s.pos) >= 0 ? 'MP' : s.pos; return CP.def[dp + '|' + preGroup(s.opener) + '|' + preDepth(s)] || null; }
+    if (s.type === 'vs3bet') { var k = preV3Key(s); return k ? CP.v3[k] || null : null; }
+    return null;
+  }
   // face à un 3-bet : orange = 4-bet ou tapis, vert = payer, le reste se couche (TT en orange, 99 en vert : variante la plus courante)
   var CLUB_4B = ['AA', 'KK', 'QQ', 'JJ', 'TT', 'AKs', 'AQs', 'AKo'], CLUB_CALL = ['99', 'AJs', 'ATs', 'KQs', 'KJs', 'KTs', 'QJs', 'QTs', 'JTs', 'AQo'];
   (function () {
@@ -119,7 +138,20 @@
       var row = t.vsOpen.deep[pos], late = ['HJ', 'CO', 'BTN', 'SB'].indexOf(pos) >= 0; vso[pos] = {};
       Object.keys(row).forEach(function (o) { vso[pos][o] = late && EARLY.indexOf(o) >= 0 && row.LJ ? row.LJ : row[o]; });
     });
-    D.profiles.club = { open: { deep: deep, mid: mid }, bb: { deep: bbd }, vsOpen: { deep: vso }, mid3b: t.mid3b, vs3bet: { ip: v, oop: v, early: v, bvb: t.vs3bet.bvb } };
+    // défense hors grosse blinde : grilles calculées à partir des ouvertures de Lionel (clubpre.js, 05/12/2026), à 100 BB et à 40 BB
+    var CP = window.PA_CLUBPRE, vso40 = {};
+    if (CP) ['UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB'].forEach(function (pos) {
+      var pi = POS.indexOf(pos), dp = ['UTG+1', 'MP', 'LJ'].indexOf(pos) >= 0 ? 'MP' : pos;
+      POS.slice(0, pi).forEach(function (o) {
+        var og = preGroup(o); if (dp === 'MP' && og !== 'UTG') return;
+        [[100, vso], [40, vso40]].forEach(function (x) {
+          var g = CP.def[dp + '|' + og + '|' + x[0]]; if (!g) return;
+          var c = [], r = []; Object.keys(g).forEach(function (h) { (g[h] === 'c' ? c : r).push(h); });
+          x[1][pos] = x[1][pos] || {}; x[1][pos][o] = { raise: r, call: c };
+        });
+      });
+    });
+    D.profiles.club = { open: { deep: deep, mid: mid }, bb: { deep: bbd }, vsOpen: { deep: vso, d40: vso40 }, mid3b: t.mid3b, vs3bet: { ip: v, oop: v, early: v, bvb: t.vs3bet.bvb } };
   })();
   // la base du profil Perso : la range du club, sauf pour un profil Perso créé avant (il reste sur TAG tant qu'on ne le refait pas)
   function persoBase() { var p = player(); if (!p) return 'club'; if (p.persoBase) return p.persoBase === 'club' ? 'club' : 'tag'; return (p.perso && Object.keys(p.perso).length) || p.persoFrom ? 'tag' : 'club'; }
@@ -331,6 +363,8 @@
       var src;
       if (s.pos === 'BB') src = P.bb.deep[s.opener];
       else src = (P.vsOpen.deep[s.pos] || {})[s.opener];
+      // profil du club : grille calculée à 40 BB entre 20 et 70 BB de tapis
+      if (s.pos !== 'BB' && isClub(profileId) && P.vsOpen.d40 && (dk !== 'deep' || (s.eff && s.eff < 70)) && (P.vsOpen.d40[s.pos] || {})[s.opener]) src = P.vsOpen.d40[s.pos][s.opener];
       if (src) {
         var callL = src.call, raiseL = src.raise;
         if (dk === 'mid') {
@@ -354,8 +388,9 @@
           else {
             if (P.mid3b[ok3] && P.mid3b[ok3].length) raiseL = P.mid3b[ok3];
             var rs3 = toSet(raiseL);
-            if (blind) { callL = src.call.concat(src.raise).filter(function (h) { return !rs3[h]; }).sort(function (a, b) { return ORDER_IDX[a] - ORDER_IDX[b]; }); callL = callL.slice(0, Math.round(callL.length * 0.5)); }
-            else callL = callL.filter(function (h) { return !rs3[h]; });
+            if (s.pos === 'SB') callL = []; // petite blinde : 3-bet ou se coucher (règle du club)
+            else if (blind) { callL = src.call.concat(src.raise).filter(function (h) { return !rs3[h]; }).sort(function (a, b) { return ORDER_IDX[a] - ORDER_IDX[b]; }); callL = callL.slice(0, Math.round(callL.length * 0.5)); }
+            else { callL = callL.filter(function (h) { return !rs3[h]; }).sort(function (a, b) { return ORDER_IDX[a] - ORDER_IDX[b]; }); callL = callL.slice(0, Math.round(callL.length * 0.6)); } // le cold call devient rare
           }
         }
         callL.forEach(function (h) { out[h] = 'call'; });
@@ -363,8 +398,12 @@
       }
     } else if (s.type === 'vs3bet') {
       var v = s.scen === 'bvb' ? (P.vs3bet.bvb || bvbChart(profileId, P)) : P.vs3bet[s.scen || 'ip'];
-      v.call.forEach(function (h) { out[h] = 'call'; });
-      v.fourbet.forEach(function (h) { out[h] = 'fourbet'; });
+      var pl = s.scen !== 'bvb' ? clubPlan(profileId, s) : null;
+      if (pl) Object.keys(pl).forEach(function (h) { if (pl[h] === 'c') out[h] = 'call'; else if (pl[h] === '4f' || pl[h] === '4c') out[h] = 'fourbet'; });
+      else {
+        v.call.forEach(function (h) { out[h] = 'call'; });
+        v.fourbet.forEach(function (h) { out[h] = 'fourbet'; });
+      }
     } else if (s.type === 'callshove') {
       var c = D.pushfold[String(nearestPush(s.bb))].call[shoveKey(s.pos, s.opener)] || [];
       c.forEach(function (h) { out[h] = 'call'; });
@@ -618,12 +657,12 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 7, 6: 4, 7: 6, 8: 7, 9: 4, 10: 3, 11: 4, 12: 5, 13: 3, 14: 4, 15: 5, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 8, 36: 5, 37: 5, 39: 4, 40: 4, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
+  var AREV = { 1: 2, 2: 4, 3: 4, 4: 3, 5: 7, 6: 4, 7: 7, 8: 7, 9: 4, 10: 4, 11: 4, 12: 5, 13: 3, 14: 4, 15: 5, 16: 3, 17: 2, 18: 3, 19: 2, 20: 5, 21: 4, 22: 3, 23: 4, 24: 4, 25: 4, 26: 4, 27: 4, 28: 3, 29: 3, 30: 4, 31: 4, 32: 3, 33: 3, 34: 3, 35: 8, 36: 5, 37: 5, 39: 4, 40: 4, 41: 2, 43: 2, 45: 2, 46: 2, 47: 2, 48: 2, 49: 2, 50: 2, 51: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,
     combos: combos, pct: pct, load: load, save: save, player: player, newPlayer: newPlayer, wipeAll: wipeAll, wipeTraining: wipeTraining,
-    chart: chart, actionFor: actionFor, isClub: isClub, firstOpenPos: firstOpenPos, validOpeners: validOpeners, shoveSituations: shoveSituations,
+    chart: chart, actionFor: actionFor, isClub: isClub, clubPlan: clubPlan, preDepth: preDepth, firstOpenPos: firstOpenPos, validOpeners: validOpeners, shoveSituations: shoveSituations,
     depthKey: depthKey, nearestPush: nearestPush, sitKey: sitKey, NOTIONS: NOTIONS, notionOf: notionOf, notionState: notionState,
     bubbleChart: bubbleChart, isoGroup: isoGroup, sqzGroup: sqzGroup, BUBBLE_NAME: BUBBLE_NAME, expand: expand, level: level, updateNotion: updateNotion, srsMiss: srsMiss, srsHit: srsHit, srsDue: srsDue, makeQuestion: makeQuestion,
     randomSituation: randomSituation, choicesFor: choicesFor, judge: judge, difficulty: difficulty, blindsFor: blindsFor, fmt: fmt, openBB: openBB, clubOpen: clubOpen, CLUB_STEP: CLUB_STEP, CLUB_MID_STEP: CLUB_MID_STEP, persoBase: persoBase, VS_PROF: VS_PROF, vsOn: vsOn, noVs: noVs,

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.0.0';
+  var VERSION = '3.1.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -121,15 +121,15 @@
     return shell('home', body);
   }
   // présentation de la v3, une fois, sur l'accueil
+  // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
-    if (p.seenV3) return '';
-    var L = ['<b>Mode assisté</b> : dans les tournois d’entraînement, un conseil avant chaque décision (ta range, le solveur à deux et à trois joueurs, le calcul de ton équité). C’est une option de plus : tes tournois habituels ne changent pas.',
-      '<b>Les structures du club</b> : Deep du vendredi (17 min) et Tournoi du mercredi (13 min), dans le minuteur et dans les tournois d’entraînement.',
-      '<b>Tes 3 fuites</b>, <b>Ma zone de tapis</b> et des <b>badges</b> aux examens.',
-      '<b>Nouvelles tables</b> : positions en couleur sous chaque joueur.',
-      '<b>Le cours refait</b> (51 chapitres et leurs podcasts) et <b>6 fiches</b> à imprimer en A4 ou A5.',
-      '<b>Une seule règle du club partout</b> : sous 40 BB, pas de petit 3-bet et défense des blindes plus serrée ; sous 15 BB, tapis ou rien.'];
-    return '<div class="card stack" style="border-color:var(--gold)"><div class="disp" style="font-size:22px;color:var(--gold)">Poker Academy 3.0 : quoi de neuf</div><ul style="margin:0;padding-left:20px;line-height:1.5">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="row" style="gap:8px"><a class="btn" href="#guide">Le guide</a><button class="btn gold" data-act="v3seen">J’ai compris</button></div></div>';
+    if (p.seenV === '3.1') return '';
+    var L = ['<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+      '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
+      '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
+      '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
+      '<b>Fiches et cours mis à jour</b> : défense au bouton, petite blinde, réponse au 3-bet (chapitres 7, 10 et 12).'];
+    return '<div class="card stack" style="border-color:var(--gold)"><div class="disp" style="font-size:22px;color:var(--gold)">Poker Academy 3.1 : quoi de neuf</div><ul style="margin:0;padding-left:20px;line-height:1.5">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><div class="row" style="gap:8px"><a class="btn" href="#guide">Le guide</a><button class="btn gold" data-act="v3seen">J’ai compris</button></div></div>';
   }
   function homeView() {
     var p = PA.player(), pr = PA.PROFILES[p.profile] || PA.PROFILES.tag;
@@ -211,22 +211,24 @@
       if (s.type === 'vs3bet') RS.v3pos = !s.pos || PA.POS.slice(0, 8).indexOf(s.pos) < 0 || ({ early: ['UTG', 'UTG+1', 'MP'], ip: ['BTN'], bvb: ['SB'], oop: ['LJ', 'HJ', 'CO'] }[s.scen] || []).indexOf(s.pos) < 0;
       if (s.type === 'def' && s.pos === 'BB') { RS.type = 'bbdef'; RS.vp = s.vp || 'std'; RS.sz = s.sz || 2.5; }
       if (s.bvb) { RS.type = 'bvb'; RS.bnode = s.type === 'open' ? 'sb' : (s.type === 'iso' ? 'limp' : (s.type === 'def' ? 'raise' : 'shove')); RS.bband = PA.bvbBand(s.bb); RS.hero = ctx.hand; return; }
-      var dk = PA.depthKey(s.bb); RS.depth = dk; var clubR = PA.isClub(PA.player().profile); if (s.type === 'iso') RS.depth = s.bb <= (clubR ? 39 : 20) ? 'push' : 'deep'; if (s.type === 'squeeze') RS.depth = s.bb <= (clubR ? 39 : 30) ? 'mid' : 'deep'; if (dk === 'push') RS.bb = PA.nearestPush(s.bb); RS.hero = ctx.hand;
+      var dk = PA.depthKey(s.bb); RS.depth = dk === 'deep' && s.eff && s.eff < 70 && PA.isClub(PA.player().profile) ? 'd40' : dk;
+      if (s.type === 'vs3bet' && s.opener) RS.v3by = s.opener === 'BB' || s.opener === 'SB' ? s.opener : 'ip'; var clubR = PA.isClub(PA.player().profile); if (s.type === 'iso') RS.depth = s.bb <= (clubR ? 39 : 20) ? 'push' : 'deep'; if (s.type === 'squeeze') RS.depth = s.bb <= (clubR ? 39 : 30) ? 'mid' : 'deep'; if (dk === 'push') RS.bb = PA.nearestPush(s.bb); RS.hero = ctx.hand;
     } else RS.hero = null;
   }
   function rsSit() {
-    var r = rsSit0(); if (RS.bubble) r.bubble = RS.bubble; return r;
+    var r = rsSit0(); if (RS.bubble) r.bubble = RS.bubble; if (RS.depth === 'd40' && r.bb >= 40) r.eff = 50; return r;
   }
   function rsSit0() {
-    var bb = RS.depth === 'deep' ? 100 : (RS.depth === 'mid' ? 30 : RS.bb);
+    var dd = RS.depth === 'd40' ? 'deep' : RS.depth;
+    var bb = dd === 'deep' ? 100 : (dd === 'mid' ? 30 : RS.bb);
     var t = RS.type;
     if (t === 'bvb') { var bn = RS.bnode || 'sb', bv = { deep: 40, mid: 20, push: 10 }[RS.bband || 'deep']; return { type: { sb: 'open', limp: 'iso', raise: 'def', shove: 'callshove' }[bn], pos: bn === 'sb' ? 'SB' : 'BB', opener: bn === 'sb' ? undefined : 'SB', bb: bv, bvb: true }; }
     if (t === 'open') return { type: 'open', pos: RS.pos, bb: bb };
     if (t === 'def') return { type: 'def', pos: RS.pos, opener: RS.opener, bb: bb };
-    if (t === 'bbdef') { var bs = { type: 'def', pos: 'BB', opener: RS.opener, bb: RS.depth === 'push' ? 15 : bb }; if (RS.depth !== 'mid') { if (RS.vp && RS.vp !== 'std') bs.vp = RS.vp; if (RS.sz && RS.sz !== 2.5) bs.sz = RS.sz; } return bs; }
+    if (t === 'bbdef') { var bs = { type: 'def', pos: 'BB', opener: RS.opener, bb: dd === 'push' ? 15 : bb }; if (dd !== 'mid') { if (RS.vp && RS.vp !== 'std') bs.vp = RS.vp; if (RS.sz && RS.sz !== 2.5) bs.sz = RS.sz; } return bs; }
     if (t === 'vs3bet') return { type: 'vs3bet', scen: RS.scen, bb: 100 };
-    if (t === 'iso') return { type: 'iso', pos: RS.pos, opener: RS.opener, bb: RS.depth === 'deep' ? 100 : 18 };
-    if (t === 'squeeze') return { type: 'squeeze', pos: RS.pos, opener: RS.opener, caller: RS.caller || 'CO', bb: RS.depth === 'deep' ? 100 : 25 };
+    if (t === 'iso') return { type: 'iso', pos: RS.pos, opener: RS.opener, bb: dd === 'deep' ? 100 : 18 };
+    if (t === 'squeeze') return { type: 'squeeze', pos: RS.pos, opener: RS.opener, caller: RS.caller || 'CO', bb: dd === 'deep' ? 100 : 25 };
     return { type: 'callshove', pos: RS.pos, opener: RS.opener, bb: RS.bb };
   }
   function rangeGrid(map, type, hero, editable, diff, prop) {
@@ -294,7 +296,7 @@
     }
     if (RS.type === 'def' && RS.pos === 'BB') RS.type = 'bbdef';
     // « Face à un 3-bet » est maintenant dans « Ouvrir » : les couleurs disent la suite si on te relance
-    if (RS.type === 'vs3bet') { RS.type = 'open'; RS.depth = 'deep'; if (PA.POS.slice(0, 8).indexOf(RS.pos) < 0 || RS.v3pos) RS.pos = { ip: 'BTN', oop: 'CO', early: 'UTG', bvb: 'SB' }[RS.scen] || 'BTN'; RS.v3pos = false; }
+    if (RS.type === 'vs3bet') { RS.type = 'open'; RS.depth = RS.depth === 'd40' ? 'd40' : 'deep'; if (PA.POS.slice(0, 8).indexOf(RS.pos) < 0 || RS.v3pos) RS.pos = { ip: 'BTN', oop: 'CO', early: 'UTG', bvb: 'SB' }[RS.scen] || 'BTN'; RS.v3pos = false; }
     var s = rsSit(), cm = PA.chart(prof, s);
     out += '<div class="seg">' + [['open', 'Ouvrir'], ['bbdef', 'Défendre ma BB'], ['def', 'Face à une relance'], ['iso', 'Face à un limper'], ['squeeze', 'Squeeze'], ['callshove', 'Payer un tapis']].concat(window.PA_LESSONS && window.PA_LESSONS.get(51) ? [['bvb', 'Blinde contre blinde']] : []).map(function (t) { return '<button class="' + (RS.type === t[0] ? 'on' : '') + '" data-act="rsType" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (RS.type === 'bvb') {
@@ -309,11 +311,17 @@
       out += '<div class="seg">' + (PA.isClub(PA.player().profile) ? (RS.type === 'iso' ? [['deep', '40 BB et +'], ['push', 'Moins de 40 BB (iso-tapis)']] : [['deep', '40 BB et +'], ['mid', 'Moins de 40 BB (squeeze à tapis)']]) : (RS.type === 'iso' ? [['deep', 'Plus de 20 BB'], ['push', '12 à 20 BB (iso-tapis)']] : [['deep', 'Plus de 30 BB'], ['mid', '20 à 30 BB (squeeze à tapis)']])).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     } else if (RS.type === 'bbdef' || (RS.type === 'def' && RS.pos === 'SB')) {
       // défense des blindes : 40 BB et plus, ou 20-40 BB (défense serrée du club)
-      if (RS.depth !== 'mid') RS.depth = 'deep'; s = rsSit(); cm = PA.chart(prof, s);
-      out += '<div class="seg">' + [['deep', '40 BB et +'], ['mid', '20-40 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      var cl40 = PA.isClub(PA.player().profile) && RS.type === 'def';
+      if (RS.depth !== 'mid' && !(cl40 && RS.depth === 'd40')) RS.depth = 'deep'; s = rsSit(); cm = PA.chart(prof, s);
+      out += '<div class="seg">' + (cl40 ? [['deep', '70 BB et +'], ['d40', '40-70 BB'], ['mid', '20-40 BB']] : [['deep', '40 BB et +'], ['mid', '20-40 BB']]).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
       out += '<div class="small muted">' + (RS.depth === 'mid' ? 'De 20 à 40 BB, règle du club : pas de petit 3-bet (tapis avec les grosses mains), payer avec la meilleure moitié de la défense normale. Sous 20 BB : tapis ou se coucher.' : 'Défense des blindes à 40 BB et plus. Choisis « 20-40 BB » pour la défense plus serrée du club.') + '</div>';
+    } else if (RS.type === 'vs3bet' && PA.isClub(PA.player().profile)) {
+      if (RS.depth !== 'd40') RS.depth = 'deep';
+      out += '<div class="seg">' + [['deep', '70 BB et +'], ['d40', '40-70 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     } else if (RS.type !== 'vs3bet' && RS.type !== 'callshove') {
-      out += '<div class="seg">' + [['deep', '40 BB et +'], ['mid', '20-40 BB'], ['push', 'Moins de 20 BB']].map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+      var cl40b = PA.isClub(PA.player().profile) && (RS.type === 'def' || RS.type === 'open');
+      if (RS.depth === 'd40' && !cl40b) RS.depth = 'deep';
+      out += '<div class="seg">' + (cl40b ? [['deep', '70 BB et +'], ['d40', '40-70 BB'], ['mid', '20-40 BB'], ['push', 'Moins de 20 BB']] : [['deep', '40 BB et +'], ['mid', '20-40 BB'], ['push', 'Moins de 20 BB']]).map(function (t) { return '<button class="' + (RS.depth === t[0] ? 'on' : '') + '" data-act="rsDepth" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     }
     if ((RS.depth === 'push' && RS.type === 'open') || RS.type === 'callshove') out += '<div class="seg">' + PA.PUSH_DEPTHS.map(function (d) { return '<button class="' + (RS.bb === d ? 'on' : '') + '" data-act="rsBB" data-v="' + d + '">' + d + ' BB</button>'; }).join('') + '</div>';
     if (RS.type === 'open') {
@@ -384,15 +392,41 @@
     var plan3 = null;
     if (s.type === 'open' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb) {
       var sc3 = ['UTG', 'UTG+1', 'MP'].indexOf(s.pos) >= 0 ? 'early' : (s.pos === 'BTN' ? 'ip' : (s.pos === 'SB' ? 'bvb' : 'oop')), v3 = PA.chart(prof, { type: 'vs3bet', scen: sc3, bb: 100 });
-      var PC = { four: { bg: '#c62828', fg: '#ffffff', lbl: 'ouvrir, puis 4-bet ou tapis si on te relance' }, call: { bg: '#63e083', fg: '#06280f', lbl: 'ouvrir, puis payer si on te relance' }, fold: { bg: '#a9d2f7', fg: '#0a2340', lbl: 'ouvrir, puis te coucher si on te relance' } };
-      var cnt3 = { four: [], call: [], fold: [] }; plan3 = {};
-      PA.HANDS.forEach(function (h) { if (cm[h] !== 'raise') { plan3[h] = cm[h]; return; } var k = v3[h] === 'fourbet' || v3[h] === 'allin' ? 'four' : (v3[h] === 'call' ? 'call' : 'fold'); plan3[h] = PC[k]; cnt3[k].push(h); });
+      // profil du club : réponse au 3-bet calculée, selon qui relance (un joueur placé derrière toi, la petite ou la grosse blinde)
+      var by3 = null, cv3 = null;
+      if (s.pos !== 'SB' && PA.isClub(prof)) {
+        var bys = s.pos === 'BTN' ? [['SB', 'la petite blinde'], ['BB', 'la grosse blinde']] : [['ip', 'un joueur derrière toi'], ['SB', 'la petite blinde'], ['BB', 'la grosse blinde']];
+        by3 = bys.some(function (b) { return b[0] === RS.v3by; }) ? RS.v3by : bys[0][0];
+        cv3 = PA.clubPlan(prof, { type: 'vs3bet', pos: s.pos, opener: by3 === 'ip' ? 'BTN' : by3, eff: s.eff, bb: 100 });
+        if (cv3) out += '<div class="small muted">Si le 3-bet vient de :</div><div class="seg">' + bys.map(function (b) { return '<button class="' + (by3 === b[0] ? 'on' : '') + '" data-act="rsV3by" data-v="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';
+      }
+      var PC = { four: { bg: '#c62828', fg: '#ffffff', lbl: 'ouvrir, puis ' + (cv3 && s.eff ? 'tapis (4-bet)' : '4-bet, et payer son tapis') + ' si on te relance' }, fourb: { bg: '#b98ce8', fg: '#22093a', lbl: 'ouvrir, puis 4-bet, et te coucher face à son tapis' }, call: { bg: '#63e083', fg: '#06280f', lbl: 'ouvrir, puis payer si on te relance' }, fold: { bg: '#a9d2f7', fg: '#0a2340', lbl: 'ouvrir, puis te coucher si on te relance' } };
+      var cnt3 = { four: [], fourb: [], call: [], fold: [] }; plan3 = {};
+      PA.HANDS.forEach(function (h) {
+        if (cm[h] !== 'raise') { plan3[h] = cm[h]; return; }
+        var k = cv3 ? ({ '4c': 'four', '4f': 'fourb', c: 'call' }[cv3[h]] || 'fold') : (v3[h] === 'fourbet' || v3[h] === 'allin' ? 'four' : (v3[h] === 'call' ? 'call' : 'fold'));
+        plan3[h] = PC[k]; cnt3[k].push(h);
+      });
       var pc3 = function (l) { return String(PA.pct(l)).replace('.', ',') + ' %'; };
-      out += '<div class="legend3"><div><i style="background:' + PC.four.bg + '"></i><span><b>Rouge</b> : tu ouvres, et si on te relance tu sur-relances (4-bet) ou tu fais tapis. <small>' + pc3(cnt3.four) + '</small></span></div>' +
+      out += '<div class="legend3"><div><i style="background:' + PC.four.bg + '"></i><span><b>Rouge</b> : tu ouvres, et si on te relance ' + (cv3 ? (s.eff ? 'tu fais tapis (4-bet)' : 'tu sur-relances (4-bet) et tu paies son tapis') : 'tu sur-relances (4-bet) ou tu fais tapis') + '. <small>' + pc3(cnt3.four) + '</small></span></div>' +
+        (cnt3.fourb.length ? '<div><i style="background:' + PC.fourb.bg + '"></i><span><b>Violet</b> : tu ouvres, tu sur-relances (4-bet), et face à son tapis tu te couches. <small>' + pc3(cnt3.fourb) + '</small></span></div>' : '') +
         '<div><i style="background:' + PC.call.bg + '"></i><span><b>Vert</b> : tu ouvres, et si on te relance tu paies. <small>' + pc3(cnt3.call) + '</small></span></div>' +
         '<div><i style="background:' + PC.fold.bg + '"></i><span><b>Bleu</b> : tu ouvres, et si on te relance tu te couches. <small>' + pc3(cnt3.fold) + '</small></span></div>' +
         '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches sans ouvrir.</span></div></div>';
-      if (s.pos === 'BTN' || s.pos === 'CO') out += '<div class="small muted">Contre une grosse blinde qui 3-bet large, 9-9 à 7-7, AJs, KQs, AQo, A5s et A4s passent à tapis (4-bet). Fiche « Défense et réponse au 3-bet », chapitre 10.</div>';
+      if (cv3) out += '<div class="small muted">Réponse au 3-bet calculée à partir des ouvertures de Lionel (' + PA.preDepth(s) + ' BB de tapis). Petites paires (2-2 à 5-5) : on se couche face au 3-bet.</div>';
+      else if (s.pos === 'BTN' || s.pos === 'CO') out += '<div class="small muted">Contre une grosse blinde qui 3-bet large, 9-9 à 7-7, AJs, KQs, AQo, A5s et A4s passent à tapis (4-bet). Fiche « Défense et réponse au 3-bet », chapitre 10.</div>';
+      if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
+    } else if (s.type === 'def' && s.pos !== 'BB' && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb && !RS.edit && PA.clubPlan(prof, s)) {
+      // défense hors grosse blinde du club : plan calculé à partir des ouvertures de Lionel
+      var cdp = PA.clubPlan(prof, s), PD = { rj: { bg: '#c62828', fg: '#ffffff', lbl: '3-bet, puis tapis ou payer face au 4-bet' }, rf: { bg: '#a9d2f7', fg: '#0a2340', lbl: '3-bet, puis se coucher face au 4-bet' }, c: { bg: '#63e083', fg: '#06280f', lbl: 'payer l’ouverture' } };
+      var cntD = { rj: [], rf: [], c: [] }; plan3 = {};
+      PA.HANDS.forEach(function (h) { var k = cdp[h]; if (PD[k]) { plan3[h] = PD[k]; cntD[k].push(h); } else plan3[h] = 'fold'; });
+      var pcD = function (l) { return String(PA.pct(l)).replace('.', ',') + ' %'; };
+      out += '<div class="legend3"><div><i style="background:' + PD.rj.bg + '"></i><span><b>Rouge</b> : 3-bet, et face à son 4-bet ' + (PA.preDepth(s) === 40 ? 'tu paies son tapis' : 'tu fais tapis ou tu paies') + '. <small>' + pcD(cntD.rj) + '</small></span></div>' +
+        '<div><i style="background:' + PD.rf.bg + '"></i><span><b>Bleu</b> : 3-bet, et face à son 4-bet tu te couches. <small>' + pcD(cntD.rf) + '</small></span></div>' +
+        '<div><i style="background:' + PD.c.bg + '"></i><span><b>Vert</b> : tu paies l’ouverture. <small>' + pcD(cntD.c) + '</small></span></div>' +
+        '<div><i style="background:' + CSSVAR['a-fold'] + '"></i><span><b>Gris</b> : tu te couches.</span></div></div>' +
+        '<div class="small muted">Grille calculée à partir des ouvertures de Lionel (' + PA.preDepth(s) + ' BB de tapis' + (s.pos === 'SB' ? ' ; en petite blinde, 3-bet ou se coucher' : '') + '). Ton 3-bet : 3 × l’ouverture en position, 4 × depuis les blindes.</div>';
       if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
     } else if (s.type === 'def' && (s.pos === 'BB' || s.pos === 'SB') && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb && !RS.edit) {
       var REDB = ['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AKo'], DOTB = ['TT', '99', '88', '77', 'AQs', 'AQo'];
@@ -1176,6 +1210,7 @@
       case 'rsBubble': RS.bubble = v || null; rerenderRange(); break;
       case 'rsVp': RS.vp = v; rerenderRange(); break;
       case 'rsSz': RS.sz = +v; rerenderRange(); break;
+      case 'rsV3by': RS.v3by = v; rerenderRange(); break;
       case 'rsScen': RS.scen = v; rerenderRange(); break;
       case 'rsShove': var m = v.split(' vs shove '); RS.pos = m[0]; RS.opener = m[1]; rerenderRange(); break;
       case 'rsProf': RS.profile = v; RS.edit = false; render(); break;
@@ -1203,7 +1238,7 @@
       }
       case 'pf': { var k = t.getAttribute('data-k'); PF[k] = k === 'n' ? parseInt(v, 10) : (k === 'chrono' ? v === 'true' : v); render(); break; }
       case 'startPreflop': startDrill('preflop', { kind: PF.kind, pos: PF.pos, depth: PF.depth, n: PF.n, chrono: PF.chrono }, 'Préflop'); render(); break;
-      case 'v3seen': p.seenV3 = true; PA.save(); render(); break;
+      case 'v3seen': p.seenV3 = true; p.seenV = '3.1'; PA.save(); render(); break;
       case 'znPos': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); ZN.pos = v; render(); break;
       case 'znGo': ['zStack', 'zSb', 'zBb'].forEach(function (id) { var el = document.getElementById(id); if (el) ZN[{ zStack: 'stack', zSb: 'sb', zBb: 'bb' }[id]] = el.value; }); render(); break;
       case 'leakDrill': { var lk = String(v).split('|'), dk = { deep: 'deep', mid: 'mid', push: 'push' }[lk[2]] || 'any';
