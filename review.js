@@ -123,9 +123,12 @@
       return '<div class="small">' + U().esc(map[n] || n) + ' avec <b>' + r.h + '</b> en ' + r.p + ' (' + bbs(r.st).replace(' BB', ' BB de tapis') + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (c.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[c.want] || c.want)) + '.</div>';
     });
     if (V.length) out += '<div class="card stack" style="gap:4px;background:var(--panel2)"><b class="small">Avant le flop, face à la range du club</b>' + V.join('') + '</div>';
+    var me0 = (HH().loadDB() || {}).hero, mc = b.cards[me0] || (M0hero(b));
+    if (mc && h.board && h.board.length >= 3 && window.PA_ARBRES) out += '<a class="btn" href="#arbres?main=' + mc.replace(' ', '') + '&flop=' + h.board.slice(0, 3).join('') + '">🌳 Construire l’arbre de cette main</a>';
     return out + '</div>';
   }
 
+  function M0hero(b) { var ks = Object.keys(b.from || {}); return ks.length === 1 ? b.cards[ks[0]] : null; }
   function listView(T) {
     var d = load(), ui = U(), keys = Object.keys(d.tours).sort(function (a, b) { return (d.tours[a].date || '') < (d.tours[b].date || '') ? 1 : -1; });
     var out = ui.yo('Chaque membre récupère son fichier Winamax du tournoi (Analyser › Review de tournoi › « Partager mon fichier ») et te l’envoie. Ajoute ici tous les fichiers reçus : je les assemble main par main pour voir les cartes de chacun, comparer chaque décision à la range du club et comparer les joueurs. Tout reste sur ton appareil.');
