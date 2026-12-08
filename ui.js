@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.6.0';
+  var VERSION = '3.7.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -124,7 +124,7 @@
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
     if (p.seenV === '3.2') return '';
-    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.6.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.7.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
@@ -583,7 +583,7 @@
       '<button class="big-cta" data-act="seance"><div><div class="disp">Séance du jour</div><div style="font-weight:500">20 décisions choisies pour toi</div></div>' + IC.arrow + '</button>' +
       (window.PA_WEEK ? (function () { var W = window.PA_WEEK.get(p), nd = Object.keys(W.done).filter(function (k) { return W.done[k]; }).length; return '<a class="tile wk-tile" href="#semaine"><b>Mon plan de la semaine</b><span>15 min par jour sur tes points faibles : ' + W.focus.slice(0, 2).map(function (k) { return (PA.NOTIONS[k] || k).toLowerCase(); }).join(', ') + '… · ' + nd + '/7 jours faits</span></a>'; })() : '') +
       '<div class="grid4">' +
-      (window.PA_MESFUITES ? '<a class="tile" href="#mesfuites" style="border-color:var(--gold)"><b>🎯 Mes vraies mains</b><span>16 coups de tes tournois, arrêtés à ta décision : tes fuites à corriger.</span></a>' : '') +
+      '<a class="tile" href="#mesfuites" style="border-color:var(--gold)"><b>🎯 Mes vraies mains</b><span>Tes propres coups de tournoi, arrêtés à ta décision : tes fuites à corriger.</span></a>' +
       '<a class="tile" href="#avantflop"><b>Avant le flop</b><span>Ouvrir, défendre, 3-bet, squeeze, tapis ou fold, payer un tapis, cartes.</span></a>' +
       '<a class="tile" href="#apresflophub"><b>Après le flop</b><span>Cas concrets, décisions flop-turn-river, paires et as forts, face au solveur.</span></a>' +
       '<a class="tile" href="#calculs"><b>Calculs</b><span>Calcul rapide, outs et cote, bulle et ICM, PKO, calculateurs d’équité.</span></a>' +
@@ -690,7 +690,7 @@
   }
   function situationsView() {
     var body = '<div class="stack"><button class="back" data-act="nav" data-v="entrainer">‹ S’entraîner</button><h1>Situations</h1><div class="grid4">' +
-      (window.PA_MESFUITES ? '<a class="tile" href="#mesfuites" style="border-color:var(--gold)"><b>🎯 Mes vraies mains</b><span>Tes coups des tournois du 27/10 et du 07/12, arrêtés à ta décision : que fallait-il faire ?</span></a>' : '') +
+      '<a class="tile" href="#mesfuites" style="border-color:var(--gold)"><b>🎯 Mes vraies mains</b><span>Tes propres coups de tournoi, arrêtés à ta décision : que fallait-il faire ?</span></a>' +
       '<button class="tile" data-act="startSit" data-v="push"><b>Tapis ou fold</b><span>Moins de 20 BB, tout le monde s’est couché jusqu’à toi.</span></button>' +
       '<button class="tile" data-act="startSit" data-v="callshove"><b>Payer un tapis</b><span>Un adversaire pousse : payer ou se coucher ?</span></button>' +
       '<button class="tile" data-act="startSit" data-v="hu"><b>Tapis ou fold en heads-up</b><span>Un contre un, moins de 15 BB : pousser au bouton, payer en grosse blinde.</span></button>' +

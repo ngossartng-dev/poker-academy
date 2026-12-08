@@ -290,51 +290,147 @@
     var verdicts = k === steps.length - 1 ? Object.keys(b.rec).filter(function (n) { return b.rec[n].cmp; }).map(function (n) { var r = b.rec[n], vf = VFR[r.cmp.verdict] || VFR.other; return '<div class="small">' + ui.esc(map[n] || n) + ' (' + r.h + ', ' + r.p + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (r.cmp.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[r.cmp.want] || r.cmp.want)) + '</div>'; }).join('') : '';
     return '<div class="stack">' + head + out + pr + info + ctr + opts + (who.indexOf('<button') >= 0 ? who : '') + (verdicts ? '<div class="card stack" style="gap:4px"><b class="small">Avant le flop, face à la range du club</b>' + verdicts + '</div>' : '') + nav + '</div>';
   }
-  /* ---------- « Mes vraies mains » : exercices tirés de tes tournois ---------- */
-  var MF = { i: -1, ans: null, k: null, score: [], cache: {} };
-  function mfHand(key) {
+  /* ---------- « Mes vraies mains » : une série automatique tirée des mains de chacun (Review de tournoi)
+     + des séries perso commentées (fichier « Mes vraies mains – pseudo », jamais dans le code de l'appli) ---------- */
+  var MF = { src: null, i: -1, ans: null, k: null, score: [], cache: {}, packs: null, pcTried: false, msg: null };
+  function pkey() { var p = PA.player(); return 'pa2perso_' + (p ? p.id : 'x'); }
+  function loadPacks() { var S = window.PA_STORE, v = S ? S.get(pkey()) : null; return v || []; }
+  function savePacks(L) { if (window.PA_STORE) window.PA_STORE.set(pkey(), L); }
+  function myName() { return (HH().loadDB() || {}).hero || null; }
+  function isPack(o) { return o && o.type === 'pa-mesfuites' && o.ex && o.hands; }
+  function allPacks() {
+    var L = loadPacks().slice(), me = myName();
+    (MF.packs || []).forEach(function (pk) { if (isPack(pk) && (!pk.pseudo || !me || pk.pseudo === me) && !L.some(function (x) { return x.id === pk.id && x.maj >= pk.maj; })) { L = L.filter(function (x) { return x.id !== pk.id; }); L.push(pk); } });
+    return L;
+  }
+  function pcPacks() {
+    if (MF.pcTried || !/^127\.0\.0\.1$/.test(location.hostname)) return; MF.pcTried = true;
+    fetch('/api/perso', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.packs && j.packs.length) { MF.packs = j.packs; U().render(); } }).catch(function () {});
+  }
+  function handFromText(key, t, hero) {
     if (MF.cache[key]) return MF.cache[key];
-    var D = window.PA_MESFUITES, t = D && D.hands[key]; if (!t) return null;
     var h = HH().parseFile(t)[0]; if (!h) return null;
     var b = { h: h, cards: {}, from: {}, rec: {}, i: 0 }; b.cards[h.hero] = h.cards; b.from[h.hero] = 1;
     Object.keys(h.shown).forEach(function (n) { if (!b.cards[n]) b.cards[n] = h.shown[n]; });
-    var map = {}; h.seats.forEach(function (x) { map[x.name] = x.name; });
+    return (MF.cache[key] = withSteps(b, hero || h.hero));
+  }
+  function withSteps(b, hero) {
+    var map = {}; b.h.seats.forEach(function (x) { map[x.name] = x.name; });
     var steps = timeline(b, map), seen = -1, dec = [];
-    steps.forEach(function (st, i) { if (st.who === h.hero) { seen++; dec[seen] = i; } });
-    return (MF.cache[key] = { b: b, map: map, steps: steps, dec: dec });
+    steps.forEach(function (st, i) { if (st.who === hero) { seen++; dec[seen] = i; } });
+    return { b: b, map: map, steps: steps, dec: dec, hero: hero };
+  }
+  var CODE = { fold: 'Se coucher', call: 'Payer', limp: 'Payer', check: 'Checker', raise: 'Relancer', fourbet: 'Relancer', allin: 'Tapis' };
+  function cat(cards, board) {
+    var R = window.PA_RIVER; if (!R || !cards || !board || board.length < 3) return -1;
+    try { return Math.floor(R.eval7(cards.split(' ').concat(board).map(function (c) { return R.cid(c); })) / 371293); } catch (e) { return -1; }
+  }
+  // série automatique : les écarts repérés dans les tournois de la Review où le joueur a son fichier
+  function autoSeries(prof) {
+    var d = load(), me = myName(), out = [];
+    Object.keys(d.tours).forEach(function (tid) {
+      var T = d.tours[tid], who = me && T.files[me] ? me : (Object.keys(T.files).length === 1 ? Object.keys(T.files)[0] : null); if (!who) return;
+      var M = build(T, prof), lab = (T.name || '') + ' ' + (T.date || '').slice(0, 10).split('-').reverse().slice(0, 2).join('/');
+      M.hands.forEach(function (b) {
+        if (!b.from[who]) return; var r = b.rec[who]; if (!r) return;
+        var h = b.h, mine = h.acts.filter(function (a) { return !a.blind && a.p === who; }); if (!mine.length) return;
+        var key = tid + '|' + h.id, HS = null; function H() { return HS || (HS = MF.cache[key] || (MF.cache[key] = withSteps(b, who))); }
+        var stBB = Math.round(r.st * 10) / 10, posTxt = r.p, hand = r.h;
+        // 1. avant le flop : écart avec la range du club
+        if (r.cmp && r.cmp.verdict !== 'ok' && r.cmp.want) {
+          var want = CODE[r.cmp.want] || 'Relancer', did = CODE[mine[0].a === 'raise' && mine[0].allin ? 'allin' : mine[0].a] || 'Payer';
+          if (want !== did) {
+            var opts = r.cx === 'unopened' ? ['Se coucher', 'Relancer', 'Tapis'] : ['Se coucher', 'Payer', 'Relancer', 'Tapis'];
+            if (opts.indexOf(want) < 0) opts.push(want); if (opts.indexOf(did) < 0) opts.push(did);
+            var th = stBB < 20 && r.p === 'BB' && did === 'Payer' ? 'Sous 20 BB en grosse blinde' : did === 'Se coucher' ? 'Main jetée à tort' : want === 'Se coucher' ? 'Main jouée en trop' : 'Autre action avant le flop';
+            var why = 'Avec ' + hand + ' en ' + posTxt + ' à ' + String(stBB).replace('.', ',') + ' BB, la range du club dit : ' + want.toLowerCase() + '.' + (th === 'Sous 20 BB en grosse blinde' ? ' Sous 20 BB, en grosse blinde, on ne défend pas en payant : tapis (re-shove) ou se coucher.' : want === 'Se coucher' ? ' Cette main est hors de la range ici : la jouer coûte des jetons à long terme.' : did === 'Se coucher' ? ' Cette main fait partie de la range ici : en la jetant, tu laisses passer un coup rentable.' : ' Avec cette main, l’action du club n’est pas celle que tu as choisie : ' + did.toLowerCase() + '.');
+            out.push({ src: lab, H: H, n: 0, th: th, q: 'Tu as ' + hand + ' en ' + posTxt + ', ' + String(stBB).replace('.', ',') + ' BB. Que fais-tu ?', o: opts.map(function (t) { return { t: t, v: t === want ? 'bon' : 'non' }; }), why: why });
+          }
+        }
+        // 2. sous 25 BB : sur-relance qui n'est pas un tapis
+        var pre = h.acts.filter(function (a) { return a.s === 'pre' && !a.blind; }), nr = 0, opener = null;
+        pre.forEach(function (a, ix) {
+          if (a.a !== 'raise') return; nr++;
+          if (nr === 1) opener = a.p;
+          if (nr === 2 && a.p === who && !a.allin && r.st < 25) {
+            var n0 = mine.indexOf(a);
+            out.push({ src: lab, H: H, n: n0, th: 'Sous 25 BB : 3-bet = tapis', q: (opener || 'Un joueur') + ' ouvre. Tu as ' + hand + ' et ' + String(stBB).replace('.', ',') + ' BB. Que fais-tu ?', o: [{ t: 'Payer', v: 'non' }, { t: 'Sur-relancer petit', v: 'non' }, { t: 'Tapis', v: 'bon' }, { t: 'Se coucher', v: 'non' }], why: 'Sous 25 BB, une sur-relance engage déjà une grosse part de ton tapis : on fait tapis directement. Il ne peut plus te faire lâcher, et toi tu ne joues pas un flop hors de position avec peu de jetons.' });
+          }
+        });
+        var pfa = null; pre.forEach(function (a) { if (a.a === 'raise') pfa = a.p; });
+        // 3. après le flop : donk au flop, check d'une main énorme avec un tapis court, monstre jeté
+        var Hs = null;
+        mine.forEach(function (a, n) {
+          if (a.s === 'pre') return;
+          var bd = (h.board || []).slice(0, a.s === 'flop' ? 3 : a.s === 'turn' ? 4 : 5), c = b.cards[who], k = cat(c, bd);
+          if (a.s === 'flop' && a.a === 'bet' && pfa && pfa !== who) {
+            var before = h.acts.filter(function (x) { return x.s === 'flop' && h.acts.indexOf(x) < h.acts.indexOf(a); });
+            if (!before.some(function (x) { return x.p === pfa; }) && k < 4)
+              out.push({ src: lab, H: H, n: n, th: 'Donk bet au flop', q: 'Tu as payé avant le flop et tu parles en premier au flop. Que fais-tu ?', o: [{ t: 'Check (puis payer ou check-raise)', v: 'bon' }, { t: 'Miser', v: 'non' }, { t: 'Tapis', v: 'non' }], why: 'Quand tu as payé la relance, le relanceur a en moyenne la main la plus forte et il mise souvent : on checke par défaut. Tu payes avec tes mains moyennes et tu fais check-raise avec tes mains très fortes et tes gros tirages.' });
+          }
+          if ((a.a === 'check') && (a.s === 'turn' || a.s === 'flop') && k >= 4) {
+            Hs = Hs || H(); var si = Hs.dec[n], st0 = si > 0 ? Hs.steps[si - 1] : null;
+            if (st0 && st0.S[who] && st0.S[who].stack <= st0.pot * 1.1)
+              out.push({ src: lab, H: H, n: n, th: 'Main énorme, tapis court', q: 'Ta main est presque imbattable et ton tapis est plus petit que le pot. Que fais-tu ?', o: [{ t: 'Check', v: 'non' }, { t: 'Miser un tiers du pot', v: 'ok' }, { t: 'Tapis', v: 'bon' }], why: 'Quand ton tapis est plus petit que le pot et que ta main est très forte, tu mets tout tout de suite : tu te fais payer par ses mains moyennes et tu ne lui laisses pas de carte gratuite pour te dépasser.' });
+          }
+          if (a.a === 'fold' && k >= 3 && (k >= 4 || (c && c[0] === c[3]))) {
+            out.push({ src: lab, H: H, n: n, th: 'Ne pas jeter un monstre', q: 'On te relance ou on te mise dessus. Tu as ' + (k >= 4 ? 'une main très forte' : 'un brelan servi (paire en main)') + '. Que fais-tu ?', o: [{ t: 'Se coucher', v: 'non' }, { t: 'Payer', v: 'bon' }, { t: 'Relancer', v: 'ok' }], why: 'Une main de cette force se couche très rarement : compte les mains qui te battent vraiment sur ce tableau, elles sont presque toujours bien moins nombreuses que celles qui te paient ou qui bluffent.' });
+          }
+        });
+      });
+    });
+    return out;
+  }
+  function packSeries(pk) {
+    return pk.ex.map(function (e) { return { src: pk.titre || ('Série de ' + (pk.pseudo || '')), H: function () { return handFromText(pk.id + '|' + e.k, pk.hands[e.k], pk.pseudo); }, n: e.n, th: e.th, q: e.q, o: e.o, why: e.why }; });
+  }
+  function curSeries(prof) {
+    if (MF.src === 'auto') return autoSeries(prof);
+    var pk = allPacks().filter(function (x) { return x.id === MF.src; })[0]; return pk ? packSeries(pk) : [];
+  }
+  function importPack(text) {
+    var o; try { o = JSON.parse(text); } catch (e) { o = null; }
+    if (!isPack(o)) { MF.msg = 'Ce fichier n’est pas une série « Mes vraies mains ».'; return; }
+    var L = loadPacks().filter(function (x) { return x.id !== o.id; }); L.push(o); savePacks(L); MF.msg = 'Série ajoutée : ' + (o.titre || o.id) + ' (' + o.ex.length + ' coups).';
   }
   function mfView() {
-    var ui = U(), D = window.PA_MESFUITES; if (!D) return ui.shell('entrainer', '<div class="stack"><p>Exercices indisponibles.</p></div>');
-    var E = D.ex, top = '<button class="back" data-act="nav" data-v="entrainer">‹ S’entraîner</button><h1>Mes vraies mains</h1>';
-    if (MF.i < 0) {
-      var th = {}; E.forEach(function (e) { th[e.th] = (th[e.th] || 0) + 1; });
-      var last = MF.score.length ? '<div class="small">Dernière série : <b>' + MF.score.filter(function (x) { return x === 'bon'; }).length + ' / ' + E.length + '</b> bonnes réponses.</div>' : '';
-      return ui.shell('entrainer', '<div class="stack">' + top + ui.yo(E.length + ' coups tirés de tes deux tournois (ETUDE VIROISE du 07/12 et St-Lô PC Freeroll B du 27/10), arrêtés au moment de ta décision. Tu choisis, je te dis ce qu’il fallait faire et pourquoi, puis tu peux voir la suite de la main.') +
-        '<div class="card stack"><b>Ce qu’on travaille</b>' + Object.keys(th).map(function (t) { return '<div class="small">• ' + ui.esc(t) + (th[t] > 1 ? ' (' + th[t] + ')' : '') + '</div>'; }).join('') + last + '</div><button class="btn gold" data-rv="mfgo" data-v="0">Commencer</button></div>');
+    var ui = U(), p = PA.player(), prof = (p && p.profile) || 'perso';
+    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Mes vraies mains</h1><p class="muted">Chargement…</p></div>'); }
+    pcPacks();
+    var top = '<button class="back" data-rv="mfhome">‹ ' + (MF.src ? 'Mes vraies mains' : 'S’entraîner') + '</button><h1>Mes vraies mains</h1>';
+    if (!MF.src) {
+      var A = autoSeries(prof), P = allPacks();
+      var h = '<div class="stack">' + top.replace('data-rv="mfhome"', 'data-act="nav" data-v="entrainer"') + ui.yo('Tes propres coups, arrêtés au moment de ta décision : tu choisis, je te dis ce qu’il fallait faire et pourquoi, puis tu vois la suite de la main.');
+      h += '<div class="card stack"><b>Série automatique</b><div class="small muted">' + (A.length ? A.length + ' coup' + (A.length > 1 ? 's' : '') + ' repéré' + (A.length > 1 ? 's' : '') + ' dans tes tournois de la Review : écarts avec la range du club, défense sous 20 BB, 3-bet sous 25 BB, donk bet, main énorme non jouée, monstre jeté.' : 'Ajoute tes fichiers de tournoi Winamax dans Analyser › Review de tournoi : je repère automatiquement tes coups à retravailler.') + '</div>' + (A.length ? '<button class="btn gold" data-rv="mfsrc" data-v="auto">Commencer (' + A.length + ')</button>' : '<a class="btn" href="#review">Aller à la Review de tournoi</a>') + '</div>';
+      P.forEach(function (pk) { h += '<div class="card stack" style="border-color:var(--gold)"><b>' + ui.esc(pk.titre || 'Ma série commentée') + '</b><div class="small muted">' + pk.ex.length + ' coups commentés' + (pk.maj ? ' · mise à jour du ' + pk.maj.split('-').reverse().join('/') : '') + '</div><button class="btn gold" data-rv="mfsrc" data-v="' + ui.esc(pk.id) + '">Commencer</button></div>'; });
+      h += '<div class="card stack"><b>Série commentée perso</b><div class="small muted">Si on t’a préparé un fichier « Mes vraies mains » (analyse détaillée de tes tournois), ajoute-le ici. Sur PC, il est lu tout seul dans Mon Drive › Poker Academy › Perso.</div><label class="btn" style="cursor:pointer">Importer un fichier<input type="file" id="mfFile" accept=".json,application/json" style="display:none"></label>' + (MF.msg ? '<div class="small">' + ui.esc(MF.msg) + '</div>' : '') + '</div>';
+      return ui.shell('entrainer', h + '</div>');
     }
+    var E = curSeries(prof);
+    if (MF.i < 0) { MF.i = 0; MF.ans = null; MF.k = null; MF.score = []; }
+    if (!E.length) { MF.src = null; return mfView(); }
     if (MF.i >= E.length) {
       var ok = MF.score.filter(function (x) { return x === 'bon'; }).length, mid = MF.score.filter(function (x) { return x === 'ok'; }).length;
       var bad = E.filter(function (e, i) { return MF.score[i] === 'non'; }).map(function (e) { return e.th; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
       return ui.shell('entrainer', '<div class="stack">' + top + '<div class="card stack" style="text-align:center"><div style="font-size:42px;color:var(--gold);font-weight:800">' + ok + ' / ' + E.length + '</div><div class="small muted">bonnes réponses' + (mid ? ', plus ' + mid + ' acceptable' + (mid > 1 ? 's' : '') : '') + '</div></div>' +
-        (bad.length ? ui.yo('À retravailler : ' + bad.join(', ') + '.') : ui.yo('Parfait : tu as corrigé toutes tes fuites de ces deux tournois.')) + '<button class="btn gold" data-rv="mfgo" data-v="0">Recommencer</button><button class="btn" data-act="nav" data-v="entrainer">Retour</button></div>');
+        (bad.length ? ui.yo('À retravailler : ' + bad.join(', ') + '.') : ui.yo('Parfait : toutes ces fuites sont corrigées.')) + '<button class="btn gold" data-rv="mfgo">Recommencer</button><button class="btn" data-rv="mfhome">Retour</button></div>');
     }
-    var e = E[MF.i], H = mfHand(e.k); if (!H) { MF.i++; return mfView(); }
+    var e = E[MF.i], H = e.H(); if (!H || H.dec[e.n] === undefined) { MF.i++; return mfView(); }
     var di = H.dec[e.n], at = MF.k === null ? Math.max(0, di - 1) : MF.k, st = H.steps[at], h = H.b.h;
-    var head = '<div class="row" style="justify-content:space-between;align-items:center"><span class="chip">' + ui.esc(e.th) + '</span><span class="small muted">' + (MF.i + 1) + ' / ' + E.length + ' · ' + (e.k.indexOf('stlo') === 0 ? 'St-Lô 27/10' : 'ETUDE VIROISE 07/12') + ' · ' + h.sb + '/' + h.bb + '</span></div>';
-    var felt = feltHtml(H.b, H.map, st, h.hero, MF.ans !== null);
-    var out = '<div class="stack">' + top + head + felt + '<div class="card" style="text-align:center;min-height:40px">' + st.txt + '</div>';
+    var head = '<div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span class="chip">' + ui.esc(e.th) + '</span><span class="small muted">' + (MF.i + 1) + ' / ' + E.length + ' · ' + ui.esc(e.src) + ' · ' + h.sb + '/' + h.bb + '</span></div>';
+    var out = '<div class="stack">' + top + head + feltHtml(H.b, H.map, st, H.hero, MF.ans !== null) + '<div class="card" style="text-align:center;min-height:40px">' + st.txt + '</div>';
     if (MF.ans === null) {
       out += '<div class="card stack"><b>' + ui.esc(e.q) + '</b>' + e.o.map(function (o, j) { return '<button class="btn" data-rv="mfans" data-v="' + j + '" style="justify-content:flex-start">' + ui.esc(o.t) + '</button>'; }).join('') + '</div>';
     } else {
       var me = e.o[MF.ans], best = e.o.filter(function (o) { return o.v === 'bon'; })[0], col = me.v === 'bon' ? '#4fe08f' : me.v === 'ok' ? '#ffd43b' : '#ff8080';
-      out += '<div class="card stack" style="border-color:' + col + '"><b style="color:' + col + '">' + (me.v === 'bon' ? 'Bonne réponse' : me.v === 'ok' ? 'Acceptable' : 'Pas ici') + ' : ' + ui.esc(me.t) + '</b>' + (me.v !== 'bon' ? '<div class="small">Le mieux : <b>' + ui.esc(best.t) + '</b></div>' : '') + '<div>' + e.why + '</div></div>';
-      var real = H.steps[di];
-      out += '<div class="small muted" style="text-align:center">Ce que tu as joué : ' + real.txt + '</div>';
+      out += '<div class="card stack" style="border-color:' + col + '"><b style="color:' + col + '">' + (me.v === 'bon' ? 'Bonne réponse' : me.v === 'ok' ? 'Acceptable' : 'Pas ici') + ' : ' + ui.esc(me.t) + '</b>' + (me.v !== 'bon' && best ? '<div class="small">Le mieux : <b>' + ui.esc(best.t) + '</b></div>' : '') + '<div>' + e.why + '</div></div>';
+      out += '<div class="small muted" style="text-align:center">Ce que tu as joué : ' + H.steps[di].txt + '</div>';
       out += '<div class="row" style="justify-content:center;gap:6px"><button class="btn" data-rv="mfk" data-v="' + (at - 1) + '"' + (at <= 0 ? ' disabled' : '') + '>◀</button><span class="small muted" style="align-self:center">' + (MF.k === null ? 'Voir la suite de la main' : 'Action ' + (at + 1) + ' / ' + H.steps.length) + '</span><button class="btn" data-rv="mfk" data-v="' + (at + 1) + '"' + (at >= H.steps.length - 1 ? ' disabled' : '') + '>▶</button></div>';
       out += '<button class="btn gold" data-rv="mfnext">' + (MF.i + 1 < E.length ? 'Exercice suivant' : 'Voir mon score') + '</button>';
     }
     return ui.shell('entrainer', out + '</div>');
   }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'mfFile' && e.target.files && e.target.files[0]) { var r = new FileReader(); r.onload = function () { importPack(String(r.result)); U().render(); }; r.readAsText(e.target.files[0], 'utf-8'); } });
   var TICK = null;
   function tick() {
     clearTimeout(TICK); TICK = null;
@@ -383,9 +479,11 @@
     else if (a === 'filt') { RV.filt = v; RV.open = null; }
     else if (a === 'open') { RV.open = RV.open === +v ? null : +v; }
     else if (a === 'nick') { RV.nick = !RV.nick; }
+    else if (a === 'mfsrc') { MF.src = v; MF.i = -1; MF.cache = {}; window.scrollTo(0, 0); }
+    else if (a === 'mfhome') { if (!MF.src) { location.hash = '#entrainer'; return; } MF.src = null; MF.i = -1; MF.msg = null; }
     else if (a === 'mfgo') { MF.i = 0; MF.ans = null; MF.k = null; MF.score = []; window.scrollTo(0, 0); }
-    else if (a === 'mfans') { if (MF.ans === null) { MF.ans = +v; MF.score[MF.i] = window.PA_MESFUITES.ex[MF.i].o[+v].v; } }
-    else if (a === 'mfk') { var Hk = mfHand(window.PA_MESFUITES.ex[MF.i].k); MF.k = Math.max(0, Math.min(+v, Hk.steps.length - 1)); }
+    else if (a === 'mfans') { if (MF.ans === null) { var E0 = curSeries((PA.player() || {}).profile || 'perso'); MF.ans = +v; MF.score[MF.i] = E0[MF.i].o[+v].v; } }
+    else if (a === 'mfk') { var E1 = curSeries((PA.player() || {}).profile || 'perso'), Hk = E1[MF.i].H(); MF.k = Math.max(0, Math.min(+v, Hk.steps.length - 1)); }
     else if (a === 'mfnext') { MF.i++; MF.ans = null; MF.k = null; window.scrollTo(0, 0); }
     else if (a === 'play') { RV.play = { i: +v, k: 0, auto: true, speed: 1, all: true }; window.scrollTo(0, 0); }
     else if (a === 'pclose') { RV.open = RV.play ? RV.play.i : RV.open; RV.play = null; }
