@@ -251,20 +251,18 @@
     return '<div class="pcs' + (su[1] ? ' red' : '') + '"><span>' + (c[0] === 'T' ? '10' : c[0]) + '</span><span>' + su[0] + '</span></div>';
   }
   function pcm(c) { var su = SUIT[c[1]] || ['?', 0]; return '<div class="pcm' + (su[1] ? ' red' : '') + '"><span class="r">' + (c[0] === 'T' ? '10' : c[0]) + '</span><span class="s">' + su[0] + '</span></div>'; }
-  function replayer(T, M, map) {
-    var ui = U(), P = RV.play, b = M.hands[P.i - 1]; if (!b) { RV.play = null; return ''; }
-    var h = b.h, steps = P.steps || (P.steps = timeline(b, map)), k = Math.max(0, Math.min(P.k, steps.length - 1)), st = steps[k];
-    var me = (HH().loadDB() || {}).hero, view = P.view || (b.cards[me] && b.rec[me] ? me : (M.sharers[0] || h.seats[0].name));
+  function feltHtml(b, map, st, view, all) {
+    var ui = U(), h = b.h;
     var nmax = Math.max(h.max || 6, h.seats.length), mySeat = (h.seats.filter(function (x) { return x.name === view; })[0] || h.seats[0]).seat;
     var narrow = (window.innerWidth || 1000) < 700, RX = narrow ? 40 : 44, RY = narrow ? 41 : 42;
     var out = '<div class="felt2 t-' + (((PA.player() || {}).settings || {}).tableTheme || 'vert') + '"><div class="rail"></div>';
     h.seats.forEach(function (x) {
       var idx = ((x.seat - mySeat) % nmax + nmax) % nmax, a = (90 + idx * 360 / nmax) * Math.PI / 180, px = 50 + RX * Math.cos(a), py = 50 + RY * Math.sin(a);
-      var q = st.S[x.name], c = b.cards[x.name], isMe = x.name === view, showC = c && (P.all || isMe || q.shown || (st.win && h.shown[x.name]));
+      var q = st.S[x.name], c = b.cards[x.name], isMe = x.name === view, showC = c && (all || isMe || q.shown || (st.win && h.shown[x.name]));
       var winner = st.win && st.win.indexOf(x.name) >= 0;
       out += '<div class="seat2' + (isMe ? ' hero' : '') + (q.fold ? ' out' : '') + (st.who === x.name || winner ? ' turn' : '') + '" style="left:' + px + '%;top:' + py + '%">';
       if (!isMe && !q.fold) out += '<span class="mc">' + (showC ? c.split(' ').map(function (z) { return pcs(z); }).join('') : pcs('', true) + pcs('', true)) + '</span>';
-      else if (!isMe && q.fold && showC && P.all) out += '<span class="mc" style="opacity:.5">' + c.split(' ').map(function (z) { return pcs(z); }).join('') + '</span>';
+      else if (!isMe && q.fold && showC && all) out += '<span class="mc" style="opacity:.5">' + c.split(' ').map(function (z) { return pcs(z); }).join('') + '</span>';
       out += '<span class="av">' + ui.esc((map[x.name] || x.name).charAt(0).toUpperCase()) + '</span><span class="nm2">' + ui.esc(map[x.name] || x.name) + '</span><span class="ps' + (h.pos[x.name] === 'BTN' ? ' btn-d' : '') + '">' + (h.pos[x.name] || '') + '</span><span class="st2">' + (q.allin && !st.win ? 'Tapis' : PA.fmt(q.stack)) + ' <span style="opacity:.7">· ' + String(Math.round(q.stack / h.bb * 10) / 10).replace('.', ',') + ' BB</span></span></div>';
       if (q.bet) out += '<div class="bet2" style="left:' + (50 + RX * 0.62 * Math.cos(a)) + '%;top:' + (idx === 0 ? 61 : 50 + RY * 0.58 * Math.sin(a)) + '%">' + PA.fmt(q.bet) + '</div>';
     });
@@ -272,7 +270,13 @@
     out += '<div class="board2">' + [0, 1, 2, 3, 4].map(function (i) { return st.board[i] ? pcm(st.board[i]) : '<div class="slot"></div>'; }).join('') + '</div>';
     var vq = st.S[view], vc = b.cards[view];
     if (vc && !vq.fold) out += '<div class="mine2">' + vc.split(' ').map(pcm).join('') + '</div>';
-    out += '</div>';
+    return out + '</div>';
+  }
+  function replayer(T, M, map) {
+    var ui = U(), P = RV.play, b = M.hands[P.i - 1]; if (!b) { RV.play = null; return ''; }
+    var h = b.h, steps = P.steps || (P.steps = timeline(b, map)), k = Math.max(0, Math.min(P.k, steps.length - 1)), st = steps[k];
+    var me = (HH().loadDB() || {}).hero, view = P.view || (b.cards[me] && b.rec[me] ? me : (M.sharers[0] || h.seats[0].name));
+    var out = feltHtml(b, map, st, view, P.all);
     var ctr = '<div class="row" style="justify-content:center;gap:6px;flex-wrap:wrap">' +
       '<button class="btn" data-rv="pk" data-v="0" title="Début" style="min-width:48px">⏮</button><button class="btn" data-rv="pk" data-v="' + (k - 1) + '" title="Action précédente" style="min-width:48px">◀</button>' +
       '<button class="btn gold" data-rv="pauto" style="min-width:64px">' + (P.auto ? '❚❚' : '▶') + '</button>' +
@@ -285,6 +289,51 @@
     var head = '<div class="row" style="justify-content:space-between;align-items:center"><button class="back" data-rv="pclose">‹ Retour</button><span class="small muted">Main ' + b.i + ' / ' + M.hands.length + ' · niveau ' + (h.level || '?') + ' · ' + h.sb + '/' + h.bb + (h.ante ? ' (' + h.ante + ')' : '') + ' · ' + h.date.slice(11, 16) + '</span></div>';
     var verdicts = k === steps.length - 1 ? Object.keys(b.rec).filter(function (n) { return b.rec[n].cmp; }).map(function (n) { var r = b.rec[n], vf = VFR[r.cmp.verdict] || VFR.other; return '<div class="small">' + ui.esc(map[n] || n) + ' (' + r.h + ', ' + r.p + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (r.cmp.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[r.cmp.want] || r.cmp.want)) + '</div>'; }).join('') : '';
     return '<div class="stack">' + head + out + pr + info + ctr + opts + (who.indexOf('<button') >= 0 ? who : '') + (verdicts ? '<div class="card stack" style="gap:4px"><b class="small">Avant le flop, face à la range du club</b>' + verdicts + '</div>' : '') + nav + '</div>';
+  }
+  /* ---------- « Mes vraies mains » : exercices tirés de tes tournois ---------- */
+  var MF = { i: -1, ans: null, k: null, score: [], cache: {} };
+  function mfHand(key) {
+    if (MF.cache[key]) return MF.cache[key];
+    var D = window.PA_MESFUITES, t = D && D.hands[key]; if (!t) return null;
+    var h = HH().parseFile(t)[0]; if (!h) return null;
+    var b = { h: h, cards: {}, from: {}, rec: {}, i: 0 }; b.cards[h.hero] = h.cards; b.from[h.hero] = 1;
+    Object.keys(h.shown).forEach(function (n) { if (!b.cards[n]) b.cards[n] = h.shown[n]; });
+    var map = {}; h.seats.forEach(function (x) { map[x.name] = x.name; });
+    var steps = timeline(b, map), seen = -1, dec = [];
+    steps.forEach(function (st, i) { if (st.who === h.hero) { seen++; dec[seen] = i; } });
+    return (MF.cache[key] = { b: b, map: map, steps: steps, dec: dec });
+  }
+  function mfView() {
+    var ui = U(), D = window.PA_MESFUITES; if (!D) return ui.shell('entrainer', '<div class="stack"><p>Exercices indisponibles.</p></div>');
+    var E = D.ex, top = '<button class="back" data-act="nav" data-v="entrainer">‹ S’entraîner</button><h1>Mes vraies mains</h1>';
+    if (MF.i < 0) {
+      var th = {}; E.forEach(function (e) { th[e.th] = (th[e.th] || 0) + 1; });
+      var last = MF.score.length ? '<div class="small">Dernière série : <b>' + MF.score.filter(function (x) { return x === 'bon'; }).length + ' / ' + E.length + '</b> bonnes réponses.</div>' : '';
+      return ui.shell('entrainer', '<div class="stack">' + top + ui.yo(E.length + ' coups tirés de tes deux tournois (ETUDE VIROISE du 07/12 et St-Lô PC Freeroll B du 27/10), arrêtés au moment de ta décision. Tu choisis, je te dis ce qu’il fallait faire et pourquoi, puis tu peux voir la suite de la main.') +
+        '<div class="card stack"><b>Ce qu’on travaille</b>' + Object.keys(th).map(function (t) { return '<div class="small">• ' + ui.esc(t) + (th[t] > 1 ? ' (' + th[t] + ')' : '') + '</div>'; }).join('') + last + '</div><button class="btn gold" data-rv="mfgo" data-v="0">Commencer</button></div>');
+    }
+    if (MF.i >= E.length) {
+      var ok = MF.score.filter(function (x) { return x === 'bon'; }).length, mid = MF.score.filter(function (x) { return x === 'ok'; }).length;
+      var bad = E.filter(function (e, i) { return MF.score[i] === 'non'; }).map(function (e) { return e.th; }).filter(function (t, i, a) { return a.indexOf(t) === i; });
+      return ui.shell('entrainer', '<div class="stack">' + top + '<div class="card stack" style="text-align:center"><div style="font-size:42px;color:var(--gold);font-weight:800">' + ok + ' / ' + E.length + '</div><div class="small muted">bonnes réponses' + (mid ? ', plus ' + mid + ' acceptable' + (mid > 1 ? 's' : '') : '') + '</div></div>' +
+        (bad.length ? ui.yo('À retravailler : ' + bad.join(', ') + '.') : ui.yo('Parfait : tu as corrigé toutes tes fuites de ces deux tournois.')) + '<button class="btn gold" data-rv="mfgo" data-v="0">Recommencer</button><button class="btn" data-act="nav" data-v="entrainer">Retour</button></div>');
+    }
+    var e = E[MF.i], H = mfHand(e.k); if (!H) { MF.i++; return mfView(); }
+    var di = H.dec[e.n], at = MF.k === null ? Math.max(0, di - 1) : MF.k, st = H.steps[at], h = H.b.h;
+    var head = '<div class="row" style="justify-content:space-between;align-items:center"><span class="chip">' + ui.esc(e.th) + '</span><span class="small muted">' + (MF.i + 1) + ' / ' + E.length + ' · ' + (e.k.indexOf('stlo') === 0 ? 'St-Lô 27/10' : 'ETUDE VIROISE 07/12') + ' · ' + h.sb + '/' + h.bb + '</span></div>';
+    var felt = feltHtml(H.b, H.map, st, h.hero, MF.ans !== null);
+    var out = '<div class="stack">' + top + head + felt + '<div class="card" style="text-align:center;min-height:40px">' + st.txt + '</div>';
+    if (MF.ans === null) {
+      out += '<div class="card stack"><b>' + ui.esc(e.q) + '</b>' + e.o.map(function (o, j) { return '<button class="btn" data-rv="mfans" data-v="' + j + '" style="justify-content:flex-start">' + ui.esc(o.t) + '</button>'; }).join('') + '</div>';
+    } else {
+      var me = e.o[MF.ans], best = e.o.filter(function (o) { return o.v === 'bon'; })[0], col = me.v === 'bon' ? '#4fe08f' : me.v === 'ok' ? '#ffd43b' : '#ff8080';
+      out += '<div class="card stack" style="border-color:' + col + '"><b style="color:' + col + '">' + (me.v === 'bon' ? 'Bonne réponse' : me.v === 'ok' ? 'Acceptable' : 'Pas ici') + ' : ' + ui.esc(me.t) + '</b>' + (me.v !== 'bon' ? '<div class="small">Le mieux : <b>' + ui.esc(best.t) + '</b></div>' : '') + '<div>' + e.why + '</div></div>';
+      var real = H.steps[di];
+      out += '<div class="small muted" style="text-align:center">Ce que tu as joué : ' + real.txt + '</div>';
+      out += '<div class="row" style="justify-content:center;gap:6px"><button class="btn" data-rv="mfk" data-v="' + (at - 1) + '"' + (at <= 0 ? ' disabled' : '') + '>◀</button><span class="small muted" style="align-self:center">' + (MF.k === null ? 'Voir la suite de la main' : 'Action ' + (at + 1) + ' / ' + H.steps.length) + '</span><button class="btn" data-rv="mfk" data-v="' + (at + 1) + '"' + (at >= H.steps.length - 1 ? ' disabled' : '') + '>▶</button></div>';
+      out += '<button class="btn gold" data-rv="mfnext">' + (MF.i + 1 < E.length ? 'Exercice suivant' : 'Voir mon score') + '</button>';
+    }
+    return ui.shell('entrainer', out + '</div>');
   }
   var TICK = null;
   function tick() {
@@ -324,7 +373,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-rv]') : null; if (!t) return;
     var a = t.getAttribute('data-rv'), v = t.getAttribute('data-v'), d = load(), T = RV.tid && d.tours[RV.tid];
-    if (a !== 'pk' && a !== 'pauto' && a !== 'pspeed' && a !== 'pall' && a !== 'pview' && RV.play && a !== 'phand' && a !== 'pclose') RV.play = null;
+    if (a.indexOf('mf') !== 0 && a !== 'pk' && a !== 'pauto' && a !== 'pspeed' && a !== 'pall' && a !== 'pview' && RV.play && a !== 'phand' && a !== 'pclose') RV.play = null;
     if (a === 'tour') { RV.tid = v; RV.tab = 'joueurs'; RV.who = null; RV.open = null; RV.msg = null; }
     else if (a === 'back') { RV.tid = null; RV.msg = null; }
     else if (a === 'tab') { RV.tab = v; }
@@ -334,6 +383,10 @@
     else if (a === 'filt') { RV.filt = v; RV.open = null; }
     else if (a === 'open') { RV.open = RV.open === +v ? null : +v; }
     else if (a === 'nick') { RV.nick = !RV.nick; }
+    else if (a === 'mfgo') { MF.i = 0; MF.ans = null; MF.k = null; MF.score = []; window.scrollTo(0, 0); }
+    else if (a === 'mfans') { if (MF.ans === null) { MF.ans = +v; MF.score[MF.i] = window.PA_MESFUITES.ex[MF.i].o[+v].v; } }
+    else if (a === 'mfk') { var Hk = mfHand(window.PA_MESFUITES.ex[MF.i].k); MF.k = Math.max(0, Math.min(+v, Hk.steps.length - 1)); }
+    else if (a === 'mfnext') { MF.i++; MF.ans = null; MF.k = null; window.scrollTo(0, 0); }
     else if (a === 'play') { RV.play = { i: +v, k: 0, auto: true, speed: 1, all: true }; window.scrollTo(0, 0); }
     else if (a === 'pclose') { RV.open = RV.play ? RV.play.i : RV.open; RV.play = null; }
     else if (a === 'pk') { if (RV.play) { RV.play.k = Math.max(0, Math.min(+v, (RV.play.steps || []).length - 1)); RV.play.auto = false; } }
@@ -363,5 +416,5 @@
     else return;
     U().render();
   });
-  window.PA_REVIEW = { view: view, _add: addTexts, _build: build, _load: load };
+  window.PA_REVIEW = { mesfuites: function () { return mfView(); }, view: view, _add: addTexts, _build: build, _load: load };
 })();
