@@ -245,7 +245,7 @@
   function treeHtml(T, editable) {
     var ui = U(); A.cur = T;
     var h = '<div class="card stack" style="gap:6px"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><span><span class="small muted">Ta main</span><br>' + T.hand.map(function (c) { return cardHtml(c, true); }).join('') + '</span><span><span class="small muted">Flop</span><br>' + T.flop.map(function (c) { return cardHtml(c, true); }).join('') + '</span></div><div class="small">' + ui.esc(T.ctx || '') + '</div><div class="small muted">Tu as : ' + CATFR[eff(T.hand, T.flop)] + '.</div></div>';
-    h += '<div class="small muted">Touche une famille de turns pour voir ce que tu fais à la river.' + (editable ? ' Change une action avec sa liste : l’arbre est à toi.' : '') + '</div>';
+    h += '<div class="small muted">Touche une famille de turns (la première est déjà ouverte) pour voir ce que tu fais à la river.' + (editable ? ' Change une action avec sa liste : l’arbre est à toi.' : '') + '</div>';
     T.turn.forEach(function (g, i) {
       var open = A.open === i;
       h += '<div class="card stack" style="gap:6px;border-color:' + FAM[g.f][1] + '"><div data-ar="open" data-v="' + i + '" style="cursor:pointer" class="stack"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">' + famChip(g.f, g.what) + '<span class="small muted">' + g.cards.length + ' carte' + (g.cards.length > 1 ? 's' : '') + (g.river ? (open ? ' ▲' : ' ▼') : '') + '</span></div><div>' + cardsList(g.cards) + '</div></div>' +
@@ -277,7 +277,7 @@
     var sel = A.hand.concat(A.flop);
     var h = '<div class="card stack"><b>' + (A.pick === 'hand' ? 'Choisis tes 2 cartes' : 'Choisis les 3 cartes du flop') + '</b><div class="row" style="gap:10px;flex-wrap:wrap"><span class="small">Main : ' + (A.hand.map(function (c) { return cardHtml(c); }).join('') || '–') + '</span><span class="small">Flop : ' + (A.flop.map(function (c) { return cardHtml(c); }).join('') || '–') + '</span></div>';
     h += '<div style="display:grid;grid-template-columns:repeat(13,1fr);gap:3px">' + SUITS.map(function (s) { return RK.split('').reverse().map(function (r) { var c = r + s, on = sel.indexOf(c) >= 0, red = s === 'h' || s === 'd'; return '<button data-ar="card" data-v="' + c + '" style="padding:6px 0;border-radius:6px;border:1px solid ' + (on ? 'var(--gold)' : 'var(--line)') + ';background:' + (on ? 'var(--gold)' : '#fff') + ';color:' + (on ? '#111' : red ? '#d62828' : '#111') + ';font-weight:800;font-size:13px">' + (r === 'T' ? '10' : r) + SYM[s] + '</button>'; }).join(''); }).join('') + '</div>';
-    h += '<div class="row" style="gap:6px"><button class="btn" data-ar="clear">Effacer</button>' + (A.hand.length === 2 && A.flop.length === 3 ? '<button class="btn gold" data-ar="build">Construire l’arbre</button>' : '') + '</div></div>';
+    h += '<div class="row" style="gap:6px"><button class="btn" data-ar="clear">Effacer</button><span class="small muted" style="align-self:center">L’arbre se construit dès la 5e carte.</span></div></div>';
     return h;
   }
   /* ---------- Exercice ---------- */
@@ -307,7 +307,7 @@
     var ui = U();
     if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Arbres de décision</h1><p class="muted">Chargement…</p></div>'); }
     var q = /[?&]main=([2-9TJQKA][shdc][2-9TJQKA][shdc])&flop=((?:[2-9TJQKA][shdc]){3})/.exec(location.hash);
-    if (q && A._q !== location.hash) { A._q = location.hash; A.hand = [q[1].slice(0, 2), q[1].slice(2)]; A.flop = [q[2].slice(0, 2), q[2].slice(2, 4), q[2].slice(4)]; A.tree = buildTree(A.hand, A.flop, A.prof); A.tab = 'mien'; A.open = null; }
+    if (q && A._q !== location.hash) { A._q = location.hash; A.hand = [q[1].slice(0, 2), q[1].slice(2)]; A.flop = [q[2].slice(0, 2), q[2].slice(2, 4), q[2].slice(4)]; A.tree = buildTree(A.hand, A.flop, A.prof); A.tab = 'mien'; A.open = 0; }
     var mine = loadMine();
     var tabs = [['v1', 'Exemple A♥6♥'], ['v2', 'Exemple J♥7♥'], ['mien', 'Mon arbre'], ['ex', 'Exercice']];
     var h = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Arbres de décision</h1>';
@@ -322,7 +322,7 @@
         h += profSel() + picker();
         if (mine.length) h += '<div class="card stack"><b>Mes arbres enregistrés</b>' + mine.map(function (t, i) { return '<div class="row" style="justify-content:space-between;gap:6px"><button class="btn" data-ar="load" data-v="' + i + '" style="justify-content:flex-start;flex:1">' + t.hand.map(function (c) { return cardHtml(c); }).join('') + ' sur ' + t.flop.map(function (c) { return cardHtml(c); }).join('') + '</button><button class="btn" data-ar="del" data-v="' + i + '" style="min-width:44px">✕</button></div>'; }).join('') + '</div>';
       } else {
-        h += profSel() + treeHtml(A.tree, true);
+        h += profSel() + '<div id="arTree" style="scroll-margin-top:12px"></div>' + treeHtml(A.tree, true);
         h += '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn gold" data-ar="save">Enregistrer cet arbre</button><button class="btn" data-ar="new">Nouvel arbre</button></div>' + (A.msg ? '<div class="small">' + ui.esc(A.msg) + '</div>' : '');
         h += '<div class="small muted">Actions par défaut : toi hors de position, tu as payé sa mise au flop ; deux cas à la turn : il mise, ou il checke derrière. Elles suivent les règles de la vidéo et du club (top paire : payer sur une carte blanche, se coucher sur une carte gênante ; deux paires : check-raise ; brelan par le tableau : miser en premier). Change-les selon ton adversaire.</div>';
       }
@@ -330,7 +330,7 @@
       h += ui.yo('Une turn tombe : range-la dans sa famille, puis choisis ton action. Les arbres utilisés : les deux exemples et tes arbres enregistrés.');
       h += exHtml();
     }
-    return ui.shell('entrainer', h + '</div>');
+    return ui.shell('entrainer', h + '<div style="height:96px"></div></div>');
   }
   document.addEventListener('change', function (e) {
     var p = e.target && e.target.getAttribute && e.target.getAttribute('data-arsel'); if (p === null || p === undefined || !A.tree) return;
@@ -344,26 +344,28 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('[data-ar]') : null; if (!t) return;
     var a = t.getAttribute('data-ar'), v = t.getAttribute('data-v');
-    if (a === 'tab') { A.tab = v; A.open = null; }
+    if (a === 'tab') { A.tab = v; A.open = 0; }
     else if (a === 'open') { A.open = A.open === +v ? null : +v; }
     else if (a === 'card') {
       var i = A.hand.indexOf(v), j = A.flop.indexOf(v);
       if (i >= 0) A.hand.splice(i, 1); else if (j >= 0) A.flop.splice(j, 1);
       else if (A.hand.length < 2) A.hand.push(v); else if (A.flop.length < 3) A.flop.push(v);
       A.pick = A.hand.length < 2 ? 'hand' : 'flop';
+      if (A.hand.length === 2 && A.flop.length === 3) { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof); A.open = 0; A.msg = null; A._top = true; }
     }
     else if (a === 'clear') { A.hand = []; A.flop = []; A.pick = 'hand'; }
-    else if (a === 'build') { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof); A.open = null; A.msg = null; }
+    else if (a === 'build') { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof); A.open = 0; A.msg = null; A._top = true; }
     else if (a === 'prof') { A.prof = v; if (A.tree) { A.tree = buildTree(A.tree.hand, A.tree.flop, v); A.msg = 'Arbre recalculé pour un adversaire ' + PROF[v][0].toLowerCase() + ' (tes changements manuels sont remplacés).'; } }
     else if (a === 'new') { A.tree = null; A.hand = []; A.flop = []; A.pick = 'hand'; A.msg = null; }
     else if (a === 'save') { var L = loadMine(); var T = JSON.parse(JSON.stringify(A.tree)); T.title = 'Mon arbre : ' + T.hand.map(pretty).join('') + ' sur ' + T.flop.map(pretty).join(' '); L = L.filter(function (x) { return x.hand.join() + x.flop.join() !== T.hand.join() + T.flop.join(); }); L.unshift(T); saveMine(L.slice(0, 30)); A.msg = 'Arbre enregistré : il sert aussi dans l’exercice.'; }
-    else if (a === 'load') { A.tree = loadMine()[+v]; A.prof = A.tree.prof || 'std'; A.open = null; }
+    else if (a === 'load') { A.tree = loadMine()[+v]; A.prof = A.tree.prof || 'std'; A.open = 0; A._top = true; }
     else if (a === 'del') { var L2 = loadMine(); L2.splice(+v, 1); saveMine(L2); }
     else if (a === 'exf') { A.ex.ansF = v; A.ex.step = 'act'; }
     else if (a === 'exa') { A.ex.ansA = v; A.ex.step = 'done'; A.ex.n++; if (v === A.ex.g.act) A.ex.ok++; }
     else if (a === 'exnext') { newEx(); }
     else return;
     U().render();
+    if (A._top) { A._top = false; setTimeout(function () { var el = document.getElementById('arTree'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); }
   });
   window.PA_ARBRES = { view: view, build: buildTree, classify: classify, _v1: video1, _v2: video2 };
 })();

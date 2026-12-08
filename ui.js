@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.9.0';
+  var VERSION = '3.9.1';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -124,7 +124,7 @@
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
     if (p.seenV === '3.2') return '';
-    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.9.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.9.1) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
