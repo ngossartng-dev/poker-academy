@@ -264,7 +264,7 @@
     var ui = window.PA_UI;
     if (!Q || Q.i >= NQ && !Q.fin) Q = { i: 0, ok: 0, q: newQ(), fin: false };
     var q = Q.q; restore(q);
-    var head = '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Situations</button><h1>Plan de jeu</h1>';
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="avantflop">‹ Avant le flop</button><h1>Plan de jeu</h1>';
     if (Q.fin) {
       return ui.shell('entrainer', head + ui.yo(Q.ok + (Q.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + NQ + '. ' + (Q.ok >= 8 ? 'Ton plan de jeu est solide.' : Q.ok >= 5 ? 'C’est en bonne voie : revois les mains où tu as hésité dans Ma range › Plan de jeu.' : 'Ouvre Ma range › Plan de jeu et regarde le résumé écrit de chaque situation, puis recommence.')) +
         '<button class="btn gold block" data-pq="again">Recommencer</button><button class="btn block" data-act="range">Ouvrir Ma range</button></div>');

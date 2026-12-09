@@ -414,17 +414,17 @@
   function quizView() {
     var ui = U();
     if (!DATA) { load(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Après le flop</h1><p class="muted">Chargement des solutions…</p></div>'); }
-    if (DATA.err) return ui.shell('entrainer', '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Situations</button><h1>Après le flop</h1>' + ui.yo('Les solutions ne sont pas incluses dans cette version : elles sont dans l’appli installée (PC et Android).') + '</div>');
+    if (DATA.err) return ui.shell('entrainer', '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Après le flop</h1>' + ui.yo('Les solutions ne sont pas incluses dans cette version : elles sont dans l’appli installée (PC et Android).') + '</div>');
     var mode = /paires/.test(location.hash) ? 'paires' : /revoir/.test(location.hash) ? 'revoir' : '';
     if (!QZ || QZ.mode !== mode) startQuiz(mode);
-    if (QZ.q && QZ.q.empty) { QZ = null; return ui.shell('entrainer', '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Situations</button><h1>Coups à revoir</h1>' + ui.yo('Aucun coup à revoir : tu n’as pas encore raté de coup dans « Après le flop », ou tu les as tous rejoués correctement.') + '<a class="btn gold" href="#apresflop">Faire une série « Après le flop »</a></div>', true); }
+    if (QZ.q && QZ.q.empty) { QZ = null; return ui.shell('entrainer', '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Coups à revoir</h1>' + ui.yo('Aucun coup à revoir : tu n’as pas encore raté de coup dans « Après le flop », ou tu les as tous rejoués correctement.') + '<a class="btn gold" href="#apresflop">Faire une série « Après le flop »</a></div>', true); }
     if (QZ.mode === 'revoir' && QZ.k === 0 && !QZ.q && !QZ.sized) { QZ.n = Math.min(10, missCount()) || 10; QZ.sized = true; }
     if (QZ.k >= QZ.n) {
       var pct = Math.round((QZ.ok + QZ.mix * 0.5) / QZ.n * 100);
       if (!QZ.saved) { var p = PA.player(); p.sessions.unshift({ at: Date.now(), label: QZ.mode === 'revoir' ? 'Après le flop : coups à revoir' : QZ.mode === 'paires' ? 'Après le flop : paires et as forts' : 'Après le flop', n: QZ.n, ok: QZ.ok, style: QZ.mix, err: QZ.n - QZ.ok - QZ.mix, consult: 0 }); PA.save(); QZ.saved = true; }
       return ui.shell('entrainer', '<div class="stack"><h1>Bilan</h1>' + ui.yo(pct >= 80 ? 'Très bien : tes décisions ressemblent à celles du solveur.' : pct >= 55 ? 'Pas mal. Regarde dans l’explorateur les familles de mains où tu t’écartes.' : 'Le jeu après le flop demande du temps : refais une série, et ouvre l’explorateur sur les coups ratés.') +
         '<div class="grid2"><div class="card"><div class="muted small">Comme le solveur</div><div class="disp" style="font-size:40px">' + QZ.ok + ' / ' + QZ.n + '</div></div><div class="card"><div class="muted small">Jouable (mixte) · erreur</div><div class="disp" style="font-size:40px">' + QZ.mix + ' · ' + (QZ.n - QZ.ok - QZ.mix) + '</div></div></div>' +
-        '<div class="row"><button class="btn gold" data-sact="again" style="flex:1">Encore 10 coups</button><button class="btn" data-act="nav" data-v="situations">Terminer</button></div></div>', true);
+        '<div class="row"><button class="btn gold" data-sact="again" style="flex:1">Encore 10 coups</button><button class="btn" data-act="nav" data-v="apresflophub">Terminer</button></div></div>', true);
     }
     if (!QZ.q) {
       if (!QZ.busy) { QZ.busy = true; setTimeout(function () { QZ.busy = false; if (QZ && !QZ.q) { QZ.q = newQuestion(function () { ui.render(); }); if (QZ.q) ui.render(); } }, 20); }
@@ -433,6 +433,7 @@
     var q = QZ.q, S = sol(q.spot, q.flop), n = qNode(q), board = q.flop + (q.tl ? q.tl.card : '') + (q.rv ? q.rv.card : '');
     var me = whoName(q.spot, n.p), stackNow = q.rv ? RIV[riverKey(S, q.tl, q.rv.tend, q.rv.card)].R : S.stack;
     var out = '<div class="stack" style="max-width:640px;margin:0 auto"><div class="row" style="justify-content:space-between"><button class="back" data-sact="quit">‹ Arrêter</button><span class="small muted">' + (QZ.k + 1) + ' / ' + QZ.n + (q.rv ? ' · river' : q.tl ? ' · turn' : ' · flop') + '</span></div>' +
+      (QZ.mode === 'revoir' ? '' : '<div class="seg"><a class="' + (QZ.mode === 'paires' ? '' : 'on') + '" href="#apresflop" style="text-decoration:none">Toutes les mains</a><a class="' + (QZ.mode === 'paires' ? 'on' : '') + '" href="#apresflop?paires" style="text-decoration:none">Paires et as forts</a></div>') +
       '<div class="card stack"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="chip">' + me + '</span><span class="chip" style="border-color:#555;color:#c9c9cf">Pot ' + f1(n.pot) + ' BB · tapis ' + f1(stackNow) + ' BB</span></div>' +
       '<div class="small muted">' + situationText(q, n) + '</div>' + boardCards(board) +
       '<div class="row" style="gap:10px;align-items:center"><span class="small muted">Ta main</span>' + bigCard(q.hand.substr(0, 2)) + bigCard(q.hand.substr(2, 2)) + '<span class="small">' + category(q.hand, board) + '</span></div></div>';
@@ -490,7 +491,7 @@
     else if (a === 'ans') { if (!QZ.ans) judge(v); }
     else if (a === 'next') { QZ.k++; QZ.ans = null; QZ.q = null; }
     else if (a === 'again') startQuiz(QZ.mode);
-    else if (a === 'quit') { QZ = null; location.hash = '#situations'; }
+    else if (a === 'quit') { QZ = null; location.hash = '#apresflophub'; }
     else if (a === 'explore') {
       var q = QZ.q, Sq = sol(q.spot, q.flop); EX.spot = q.spot; EX.flop = q.flop; EX.hand = classOf(q.hand); EX.rv = null;
       if (q.tl) { EX.tl = q.tl; EX.path = Sq.nodes['x'] ? 'x' : ''; EX.tpath = q.rv ? q.rv.tend : q.path; if (q.rv) EX.rv = { tend: q.rv.tend, card: q.rv.card, rpath: q.path }; }

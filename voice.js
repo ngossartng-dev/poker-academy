@@ -33,7 +33,7 @@
     ['lecons', 'Les leçons', 'cours chapitres lecons'], ['podcasts', 'Les podcasts', 'podcast ecouter audio'],
     ['examens', 'Les examens', 'examen quiz test'], ['lexique', 'Le lexique', 'lexique definitions termes vocabulaire'],
     ['memo', 'La fiche mémo', 'fiche memo tailles seuils outs'], ['ranges', 'Ma range', 'range ouverture defense mains tableau'],
-    ['situations', 'Situations', 'icm bulle pko outs cote exercices'], ['calcul', 'Calcul rapide', 'calcul cote pot equite outs'],
+    ['avantflop', 'Avant le flop', 'isoler limper squeeze tapis fold heads-up blindes 3-bet exercices'], ['calculs', 'Calculs', 'icm bulle pko outs cote exercices'], ['calcul', 'Calcul rapide', 'calcul cote pot equite outs'],
     ['choix3b', '3-bet, squeeze ou pas ?', '3-bet squeeze relance exercice'], ['cas', 'Cas concrets', 'cas concrets solveur flop turn river'],
     ['solveur', 'Le solveur', 'solveur gto flop turn river'], ['apf', 'Après le flop : que faire ?', 'apres le flop postflop c-bet'],
     ['partie', 'Jouer une partie', 'partie sit go tournoi heads-up jeu table'], ['testmenu', 'Test de profil', 'test profil'],

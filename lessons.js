@@ -1114,7 +1114,7 @@
   };
 
   L[8] = {
-    v2: true, plan: true, minutes: 14, range: { type: 'iso', pos: 'BTN', opener: 'UTG+1', bb: 100 }, links: [{ href: '#ranges', label: 'Ma range › Face à un limper (selon ta position)' }, { href: '#situations', label: 'Exercices : Isoler un limper' }],
+    v2: true, plan: true, minutes: 14, range: { type: 'iso', pos: 'BTN', opener: 'UTG+1', bb: 100 }, links: [{ href: '#ranges', label: 'Ma range › Face à un limper (selon ta position)' }, { href: '#avantflop', label: 'S’entraîner › Avant le flop : Isoler un limper' }],
     key: ['Face à un ou plusieurs limpers : on <b>relance pour isoler</b> avec les mains fortes, on <b>suit</b> avec les mains spéculatives, et on <b>se couche</b> avec le reste.', 'La taille d’isolement monte d’<b>une grosse blinde par limper</b>. Au club, le limp est interdit à table pleine : ce chapitre sert en ligne et dans les autres clubs.'],
     sections: [
       { ask: 'Pourquoi les limpers sont-ils une bonne nouvelle ?', h: 'Pourquoi un limper est une bonne nouvelle',
@@ -3427,7 +3427,7 @@
   ];
 
   L[42] = {
-    v2: true, plan: true, minutes: 19, links: [{ href: '#partie', label: 'Jouer un heads-up' }, { href: '#situations', label: 'S’entraîner : tapis ou fold en heads-up' }],
+    v2: true, plan: true, minutes: 19, links: [{ href: '#partie', label: 'Jouer un heads-up' }, { href: '#avantflop', label: 'S’entraîner › Avant le flop : tapis ou fold en heads-up' }],
     key: ['À deux, presque toutes les mains ont de la valeur : <b>le bouton joue 75 à 85 % de ses mains, la grosse blinde en défend 60 à 70 %</b>.', 'Une top paire, même faible, est une grosse main ; <b>celui qui mise souvent ramasse les pots que l’autre rate deux fois sur trois</b>.', 'Sous 15 BB : tapis ou fold avec les tables petite blinde contre grosse blinde.'],
     sections: [
       { ask: 'Qu’est-ce qui change quand on n’est plus que deux ?', h: 'Ce qui change à deux',
@@ -3780,7 +3780,7 @@
   };
 
   L[14] = {
-    v2: true, plan: true, minutes: 17, range: { type: 'squeeze', pos: 'BB', opener: 'CO', caller: 'BTN', bb: 100 }, links: [{ href: '#ranges', label: 'Ma range › Squeeze (selon ta position)' }, { href: '#situations', label: 'Exercices : Squeezer' }, { href: '#choix3b', label: 'S’entraîner : 3-bet, squeeze ou pas ?' }],
+    v2: true, plan: true, minutes: 17, range: { type: 'squeeze', pos: 'BB', opener: 'CO', caller: 'BTN', bb: 100 }, links: [{ href: '#ranges', label: 'Ma range › Squeeze (selon ta position)' }, { href: '#avantflop', label: 'S’entraîner › Avant le flop : Squeezer' }, { href: '#choix3b', label: 'S’entraîner : 3-bet, squeeze ou pas ?' }],
     key: ['Le squeeze, c’est sur-relancer après une ouverture <b>et</b> au moins un call. L’argent mort et la range limitée du payeur le rendent très rentable.', 'On squeeze surtout depuis les blindes et le bouton, contre un ouvreur large et un payeur qui se couche. Sous 40 BB, le squeeze devient un tapis.'],
     sections: [
       { ask: 'Pourquoi le squeeze marche si bien ?', h: 'Trois raisons pour lesquelles le squeeze marche',
@@ -4234,7 +4234,7 @@
   ];
 
   L[12] = {
-    v2: true, plan: true, minutes: 16, links: [{ href: '#ranges', label: 'Ma range › Moins de 20 BB : les tables de tapis' }, { href: '#choix3b', label: 'S’entraîner : 3-bet, squeeze ou pas ?' }, { href: '#situations', label: 'S’entraîner : tapis ou fold' }],
+    v2: true, plan: true, minutes: 16, links: [{ href: '#ranges', label: 'Ma range › Moins de 20 BB : les tables de tapis' }, { href: '#choix3b', label: 'S’entraîner : 3-bet, squeeze ou pas ?' }, { href: '#avantflop', label: 'S’entraîner › Avant le flop : tapis ou fold' }],
     key: ['Avec un petit tapis, on <b>ouvre à tapis</b> (open shove) et on <b>relance à tapis</b> sur les voleurs (resteal). Avec un tapis profond, le <b>cold 4-bet</b> se garde pour les très grosses mains.', 'Compléter en petite blinde, sur-limper, ouvrir au minimum ou payer un 3-bet : des coups simples, rentables seulement à la bonne place et avec les bonnes mains.'],
     sections: [
       { ask: 'C’est quoi un open shove ?', h: 'L’open shove : ouvrir directement à tapis',
@@ -4594,7 +4594,7 @@
   ];
 
   L[39] = {
-    v2: true, plan: true, minutes: 17, range: { type: 'callshove', pos: 'BB', opener: 'SB', bb: 10, bubble: 'moyen' }, sit: 'bulle', links: [{ href: '#ranges', label: 'Ma range › 🫧 Bulle (tapis moyen, gros ou petit)' }, { href: '#situations', label: 'Exercices : Jouer la bulle' }, { href: '#lecon-38', label: 'Chapitre 38 : L’ICM complet' }],
+    v2: true, plan: true, minutes: 17, range: { type: 'callshove', pos: 'BB', opener: 'SB', bb: 10, bubble: 'moyen' }, sit: 'bulle', links: [{ href: '#ranges', label: 'Ma range › 🫧 Bulle (tapis moyen, gros ou petit)' }, { href: '#calculs', label: 'S’entraîner › Calculs : Jouer la bulle' }, { href: '#lecon-38', label: 'Chapitre 38 : L’ICM complet' }],
     key: ['À la bulle, perdre ton tapis te coûte bien plus que doubler ne te rapporte : c’est ce qui oblige à resserrer. Et tout dépend de ton tapis : <b>le moyen resserre fort, le gros attaque, le petit pousse</b>.', 'On resserre surtout ce qui fait risquer son tapis : <b>payer un tapis, défendre, répondre à un 3-bet</b>. On resserre peu ses ouvertures en fin de table.'],
     sections: [
       { ask: 'Pourquoi la bulle change tout ?', h: 'Les jetons ne valent plus des euros',

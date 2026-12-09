@@ -57,7 +57,7 @@
   function view() {
     var ui = window.PA_UI; stopTimer();
     if (!Q) Q = newSeries();
-    var head = '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Situations</button><h1>Calcul rapide</h1>';
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="calculs">‹ Calculs</button><h1>Calcul rapide</h1>';
     if (Q.i >= Q.list.length) return ui.shell('entrainer', head + ui.yo(Q.ok + (Q.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + Q.list.length + (Q.fast ? ', dont ' + Q.fast + ' en moins de 8 secondes' : '') + '. ' + (Q.ok >= 8 ? 'Ces calculs deviennent des réflexes : c’est ce qu’il faut à la table.' : 'Refais une série : à la table, tu n’as que quelques secondes. Les formules sont au chapitre 16 et au chapitre 18.')) + '<button class="btn gold block" data-calc="again">Nouvelle série</button><a class="btn block" href="#memo">La fiche mémo (toutes les formules)</a></div>');
     var q = Q.list[Q.i], out = head + (Q.i === 0 && Q.ans === null ? '<div class="small muted">' + N + ' questions, ' + LIMIT + ' secondes chacune. Cote du pot, défense minimale, bluff, outs, grosse blinde, 3-bet light, tapis.</div>' : '') +
       '<div class="small muted">Question ' + (Q.i + 1) + ' sur ' + Q.list.length + ' · ' + Q.ok + ' bonne' + (Q.ok > 1 ? 's' : '') + ' réponse' + (Q.ok > 1 ? 's' : '') + '</div>' +

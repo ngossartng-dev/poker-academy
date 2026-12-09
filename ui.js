@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.9.1';
+  var VERSION = '3.10.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -124,7 +124,7 @@
   // présentation de la nouvelle version, une fois, sur l'accueil
   function v3card(p) {
     if (p.seenV === '3.2') return '';
-    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.9.1) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
+    var L = ['<b>Bankroll</b> (3.2) : Analyser › Bankroll te donne ton buy-in moyen, ta bankroll en buy-ins et te dit quand monter ou redescendre ; chaque tournoi a son format (Tournoi, Sit & Go, PKO). Chapitre 4 complété, nouvelle fiche A5.','<b>Petites paires et paliers de gains</b> (3.10.0) : face à un 3-bet, 2-2 à 5-5 paient à 70 BB et plus et se couchent en dessous ; près d’un palier (bulle, table finale), avec un tapis moyen, elles se jettent. Yo et le mode assisté le signalent (chapitre 39).','<b>Nouvelles grilles de défense</b>, calculées à partir des ouvertures de Lionel : au hijack, au cut-off, au bouton et en petite blinde face à une ouverture (Ma range › Face à une relance), et la réponse au 3-bet selon qui relance (Ma range › Ouvrir).',
       '<b>Deux profondeurs</b> : 70 BB et plus, ou 40 à 70 BB. Yo et le mode assisté prennent la grille de ton tapis réel et affichent la règle du club utilisée.',
       '<b>Solveur à plusieurs</b> : 12 situations à trois joueurs (9 à 40 BB, 3 à 100 BB) et 2 à quatre, calculées avec ces grilles.',
       '<b>Une coupe</b> à la fin des tournois d’entraînement : 🏆 victoire, 🥈 🥉 podium, 🏅 top 10.',
@@ -588,7 +588,7 @@
       '<a class="tile" href="#apresflophub"><b>Après le flop</b><span>Cas concrets, décisions flop-turn-river, paires et as forts, face au solveur.</span></a>' +
       '<a class="tile" href="#calculs"><b>Calculs</b><span>Calcul rapide, outs et cote, bulle et ICM, PKO, calculateurs d’équité.</span></a>' +
       '<a class="tile" href="#partie"><b>Jouer une partie</b><span>Sit &amp; Go, tournoi de 100 joueurs, moments clés, PKO, avec ou sans Yo.</span></a></div>' +
-      '<button class="btn block" data-act="testMenu">Test de profil : 30, 60 ou 90 mains pour trouver ton style</button></div>';
+      '</div>';
     return shell('entrainer', body);
   }
   function hubView(title, items) {
@@ -602,6 +602,8 @@
       lnkT('preflop', 'Préflop', 'Ouvrir, défendre, 3-bet. Par position et profondeur.'),
       lnkT('cartes', 'Cartes', 'Je joue ou je jette ? 20 cartes rapides' + (window.PA_CARDS && window.PA_CARDS.due() ? ' (' + window.PA_CARDS.due() + ' à revoir)' : '') + '.'),
       lnkT('choix3b', '3-bet, squeeze ou pas ?', 'Valeur, bluff, payer ou se coucher, selon qui ouvre et qui paie.'),
+      sitT('iso', 'Isoler un limper', 'Un joueur limpe devant toi : isoler, sur-limper ou se coucher, selon ta position.'),
+      sitT('squeeze', 'Squeezer', 'Une relance et un payeur devant toi : squeeze, payer ou se coucher, selon ta position.'),
       sitT('vs3bet', 'Face au 3-bet', 'Tu as ouvert, on te relance.'),
       lnkT('planquiz', 'Plan de jeu', 'Ouvrir, 3-bet ou payer… puis la suite si on te sur-relance.'),
       sitT('push', 'Tapis ou fold', 'Moins de 20 BB, tout le monde s’est couché jusqu’à toi.'),
@@ -617,11 +619,7 @@
       lnkT('turnriver', 'Turn et river', 'Deuxième mise ou check selon la carte, puis valeur, mise de blocage ou bluff à la river.'),
       lnkT('lecture', 'Lire la range adverse', 'Il ouvre, il paie, il relance : colorie les mains qu’il peut avoir, l’appli corrige.'),
       lnkT('cas', 'Cas concrets', 'A4 assorti en pot 3-bet, AK raté, top paire en grosse blinde… : que fait le solveur ?'),
-      lnkT('apresflop', 'Flop, turn, river', 'Miser, checker, payer, relancer : tes décisions comparées au solveur.'),
-      lnkT('apresflop?paires', 'Paires et as forts', 'Brelans, overpaires, tops paires, AK, AQ, AJ : quelle taille, quelle décision ?'),
-      lnkT('yo', 'Pose ta question à Yo', 'Raconte le coup avec tes mots, ou à la voix : check ou quelle taille, et pourquoi.'),
-      lnkT('apf', 'Après le flop : que faire ?', 'Ta position, le flop, ta main : la réponse du solveur.'),
-      lnkT('solveur', 'Solveur (mode avancé)', 'Tous les coups calculés, flop par flop, jusqu’à la river.')]);
+      lnkT('apresflop', 'Flop, turn, river', 'Miser, checker, payer, relancer : tes décisions comparées au solveur. Toutes les mains, ou seulement paires et as forts.')]);
   }
   function calculsView() {
     return hubView('Calculs', [
@@ -687,33 +685,6 @@
       '<b>Nombre de mains</b>' + seg('n', [[20, '20'], [50, '50'], [100, '100']]) +
       '<b>Chrono</b>' + seg('chrono', [[false, 'Sans'], [true, '8 secondes']]) +
       '<button class="btn gold block" data-act="startPreflop">Commencer</button></div></div>';
-    return shell('entrainer', body);
-  }
-  function situationsView() {
-    var body = '<div class="stack"><button class="back" data-act="nav" data-v="entrainer">‹ S’entraîner</button><h1>Situations</h1><div class="grid4">' +
-      '<a class="tile" href="#mesfuites" style="border-color:var(--gold)"><b>🎯 Mes vraies mains</b><span>Tes propres coups de tournoi, arrêtés à ta décision : que fallait-il faire ?</span></a>' +
-      '<button class="tile" data-act="startSit" data-v="push"><b>Tapis ou fold</b><span>Moins de 20 BB, tout le monde s’est couché jusqu’à toi.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="callshove"><b>Payer un tapis</b><span>Un adversaire pousse : payer ou se coucher ?</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="hu"><b>Tapis ou fold en heads-up</b><span>Un contre un, moins de 15 BB : pousser au bouton, payer en grosse blinde.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="iso"><b>Isoler un limper</b><span>Un joueur limpe devant toi : isoler, sur-limper ou se coucher, selon ta position.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="bvb"><b>Bataille des blindes</b><span>Petite blinde contre grosse blinde, limp autorisé : compléter, relancer, tapis, et les réponses de la grosse blinde.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="squeeze"><b>Squeezer</b><span>Une relance et un payeur devant toi : squeeze, payer ou se coucher, selon ta position.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="vs3bet"><b>Face au 3-bet</b><span>Tu as ouvert, on te relance.</span></button>' +
-      '<a class="tile" href="#taille"><b>Quelle taille au flop ?</b><span>Check, petit, la moitié ou gros : les tailles du club selon le board, ta main et le nombre d’adversaires.</span></a>' +
-      '<a class="tile" href="#facemise"><b>Face à une mise</b><span>On te mise dessus au flop : te coucher, payer ou relancer selon la taille, ta main et le board.</span></a>' +
-      '<a class="tile" href="#lecture"><b>Lire la range adverse</b><span>D’après ce qu’il a fait avant le flop, colorie les mains qu’il peut avoir.</span></a>' +
-      '<a class="tile" href="#turnriver"><b>Turn et river</b><span>Continuer ou ralentir selon la carte, puis valeur forte, valeur fine, mise de blocage ou bluff.</span></a>' +
-      '<a class="tile" href="#cas"><b>Cas concrets après le flop</b><span>A4 assorti en pot 3-bet, AK raté, top paire en grosse blinde… : que fait le solveur ?</span></a>' +
-      '<a class="tile" href="#calcul"><b>Calcul rapide</b><span>Cote du pot, défense minimale, bluff, outs : 20 secondes par question.</span></a>' +
-      '<a class="tile" href="#choix3b"><b>3-bet, squeeze ou pas ?</b><span>Valeur, bluff, payer ou se coucher, selon qui ouvre, qui paie et ton tapis.</span></a>' +
-      '<a class="tile" href="#planquiz"><b>Plan de jeu</b><span>Ouvrir, 3-bet ou payer… puis la suite si on te sur-relance : tapis, payer ou 3-bet fold ?</span></a>' +
-      '<button class="tile" data-act="startSit" data-v="bulle"><b>Jouer la bulle</b><span>Ouvrir, défendre, payer un tapis à l’approche des places payées, selon ton tapis.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="icm"><b>Bulle et ICM</b><span>Payer un tapis à la bulle ou en table finale : jetons contre euros.</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="pko"><b>PKO et Space KO</b><span>La prime change la cote : payer ou se coucher ?</span></button>' +
-      '<button class="tile" data-act="startSit" data-v="outs"><b>Outs et cote</b><span>Compter ses outs à la turn et comparer à la cote.</span></button>' +
-      '<a class="tile" href="#apresflop"><b>Après le flop</b><span>Miser, checker, payer, relancer : tes décisions au flop, à la turn et à la river comparées au solveur.</span></a>' +
-      '<a class="tile" href="#apresflop?paires"><b>Paires et as forts après le flop</b><span>Brelans, overpaires, tops paires, paires sous le tableau, AK, AQ, AJ : quelle taille, quelle décision ?</span></a>' +
-      '</div></div>';
     return shell('entrainer', body);
   }
   function testMenuView() {
@@ -1160,7 +1131,7 @@
     if (!ui.welcomed) { app.innerHTML = welcomeView(); return; }
     var GV = (window.PA_GAME && window.PA_GAME.views) || {}, LV = (window.PA_LEARN && window.PA_LEARN.views) || {};
     if (/^lecon-\d+$/.test(r) && window.PA_LEARN) { app.innerHTML = window.PA_LEARN.lesson(parseInt(r.slice(6), 10)); top(); return; }
-    var views = { lecons: LV.lecons, podcasts: LV.podcasts, examens: LV.examens, 'cours-imprimable': LV['cours-imprimable'], partie: GV.partie, jeu: GV.jeu, mestournois: GV.mestournois, home: homeView, apprendre: apprendreView, ranges: rangesView, cours: coursView, entrainer: entrainerView, preflop: preflopView, situations: situationsView, testmenu: testMenuView, drill: drillView, analyser: analyserView, moi: moiView, reglages: reglagesView, merci: merciView, outils: function () { return window.PA_TOOLS ? window.PA_TOOLS.view() : homeView(); }, fiche: function () { return window.PA_TOOLS ? window.PA_TOOLS.fiche() : homeView(); }, bankroll: function () { return window.PA_BANK ? window.PA_BANK.view() : homeView(); }, review: function () { return window.PA_REVIEW ? window.PA_REVIEW.view() : homeView(); }, arbres: function () { return window.PA_ARBRES ? window.PA_ARBRES.view() : homeView(); }, mesfuites: function () { return window.PA_REVIEW ? window.PA_REVIEW.mesfuites() : homeView(); }, cartes: function () { return window.PA_CARDS ? window.PA_CARDS.view() : homeView(); }, solveur: function () { return window.PA_SOLVER ? window.PA_SOLVER.explorer() : homeView(); }, planquiz: function () { return window.PA_PLAN ? window.PA_PLAN.quiz() : homeView(); }, cas: function () { return window.PA_CASES ? window.PA_CASES.view() : homeView(); }, choix3b: function () { return window.PA_CHOIX ? window.PA_CHOIX.view() : homeView(); }, taille: function () { return window.PA_TAILLE ? window.PA_TAILLE.view() : homeView(); }, facemise: function () { return window.PA_TAILLE ? window.PA_TAILLE.faceView() : homeView(); }, turnriver: function () { return window.PA_TAILLE ? window.PA_TAILLE.trView() : homeView(); }, lecture: function () { return window.PA_LECTURE ? window.PA_LECTURE.view() : homeView(); }, mainsclub: function () { return window.PA_MAINSCLUB ? window.PA_MAINSCLUB.view() : homeView(); }, calcul: function () { return window.PA_CALC ? window.PA_CALC.view() : homeView(); }, coach: function () { return window.PA_COACH ? window.PA_COACH.compose() : homeView(); }, memo: function () { return window.PA_MEMO ? window.PA_MEMO.view() : homeView(); }, lexique: function () { return window.PA_LEX ? window.PA_LEX.view() : homeView(); }, apf: function () { return window.PA_APF ? window.PA_APF.view() : homeView(); }, yo: function () { return window.PA_YO ? window.PA_YO.view() : homeView(); }, rire: function () { return window.PA_FX ? window.PA_FX.view() : homeView(); }, 'plan-imprimable': function () { return window.PA_PLAN ? window.PA_PLAN.sheet() : homeView(); }, apresflop: function () { return window.PA_SOLVER ? window.PA_SOLVER.quiz() : homeView(); }, sauvegarde: function () { return window.PA_SYNC ? window.PA_SYNC.view() : homeView(); }, maj: function () { return window.PA_SYNC ? window.PA_SYNC.majView() : homeView(); }, minuteur: function () { return window.PA_TIMER ? window.PA_TIMER.view() : homeView(); }, club: clubView, zone: zoneView, avantflop: avantFlopView, apresflophub: apresFlopHubView, calculs: calculsView, classement: function () { return window.PA_LEAGUE ? window.PA_LEAGUE.view() : homeView(); }, recherche: function () { return window.PA_VOICE ? window.PA_VOICE.search() : homeView(); }, tournoi: function () { return window.PA_TIMER ? window.PA_TIMER.tournoi() : homeView(); }, ecran: function () { return window.PA_TIMER ? window.PA_TIMER.ecran() : homeView(); }, semaine: function () { return window.PA_WEEK ? window.PA_WEEK.view() : homeView(); }, guide: function () { return window.PA_GUIDE ? window.PA_GUIDE.view() : homeView(); } };
+    var views = { lecons: LV.lecons, podcasts: LV.podcasts, examens: LV.examens, 'cours-imprimable': LV['cours-imprimable'], partie: GV.partie, jeu: GV.jeu, mestournois: GV.mestournois, home: homeView, apprendre: apprendreView, ranges: rangesView, cours: coursView, entrainer: entrainerView, preflop: preflopView, situations: avantFlopView, testmenu: testMenuView, drill: drillView, analyser: analyserView, moi: moiView, reglages: reglagesView, merci: merciView, outils: function () { return window.PA_TOOLS ? window.PA_TOOLS.view() : homeView(); }, fiche: function () { return window.PA_TOOLS ? window.PA_TOOLS.fiche() : homeView(); }, bankroll: function () { return window.PA_BANK ? window.PA_BANK.view() : homeView(); }, review: function () { return window.PA_REVIEW ? window.PA_REVIEW.view() : homeView(); }, arbres: function () { return window.PA_ARBRES ? window.PA_ARBRES.view() : homeView(); }, mesfuites: function () { return window.PA_REVIEW ? window.PA_REVIEW.mesfuites() : homeView(); }, cartes: function () { return window.PA_CARDS ? window.PA_CARDS.view() : homeView(); }, solveur: function () { return window.PA_SOLVER ? window.PA_SOLVER.explorer() : homeView(); }, planquiz: function () { return window.PA_PLAN ? window.PA_PLAN.quiz() : homeView(); }, cas: function () { return window.PA_CASES ? window.PA_CASES.view() : homeView(); }, choix3b: function () { return window.PA_CHOIX ? window.PA_CHOIX.view() : homeView(); }, taille: function () { return window.PA_TAILLE ? window.PA_TAILLE.view() : homeView(); }, facemise: function () { return window.PA_TAILLE ? window.PA_TAILLE.faceView() : homeView(); }, turnriver: function () { return window.PA_TAILLE ? window.PA_TAILLE.trView() : homeView(); }, lecture: function () { return window.PA_LECTURE ? window.PA_LECTURE.view() : homeView(); }, mainsclub: function () { return window.PA_MAINSCLUB ? window.PA_MAINSCLUB.view() : homeView(); }, calcul: function () { return window.PA_CALC ? window.PA_CALC.view() : homeView(); }, coach: function () { return window.PA_COACH ? window.PA_COACH.compose() : homeView(); }, memo: function () { return window.PA_MEMO ? window.PA_MEMO.view() : homeView(); }, lexique: function () { return window.PA_LEX ? window.PA_LEX.view() : homeView(); }, apf: function () { return window.PA_APF ? window.PA_APF.view() : homeView(); }, yo: function () { return window.PA_YO ? window.PA_YO.view() : homeView(); }, rire: function () { return window.PA_FX ? window.PA_FX.view() : homeView(); }, 'plan-imprimable': function () { return window.PA_PLAN ? window.PA_PLAN.sheet() : homeView(); }, apresflop: function () { return window.PA_SOLVER ? window.PA_SOLVER.quiz() : homeView(); }, sauvegarde: function () { return window.PA_SYNC ? window.PA_SYNC.view() : homeView(); }, maj: function () { return window.PA_SYNC ? window.PA_SYNC.majView() : homeView(); }, minuteur: function () { return window.PA_TIMER ? window.PA_TIMER.view() : homeView(); }, club: clubView, zone: zoneView, avantflop: avantFlopView, apresflophub: apresFlopHubView, calculs: calculsView, classement: function () { return window.PA_LEAGUE ? window.PA_LEAGUE.view() : homeView(); }, recherche: function () { return window.PA_VOICE ? window.PA_VOICE.search() : homeView(); }, tournoi: function () { return window.PA_TIMER ? window.PA_TIMER.tournoi() : homeView(); }, ecran: function () { return window.PA_TIMER ? window.PA_TIMER.ecran() : homeView(); }, semaine: function () { return window.PA_WEEK ? window.PA_WEEK.view() : homeView(); }, guide: function () { return window.PA_GUIDE ? window.PA_GUIDE.view() : homeView(); } };
     app.innerHTML = (views[r] || homeView)();
     if (r === 'drill') startTimer(); else clearInterval(timerH);
     if (r === 'jeu' && window.PA_GAME) { var pl = PA.player(); }
