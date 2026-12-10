@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.19.1';
+  var VERSION = '3.20.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -94,9 +94,9 @@
     var side = '<nav class="side" aria-label="Navigation principale"><div class="row" style="padding:0 8px 22px">' + logo() + '<span class="disp" style="font-size:26px">Poker<br>Academy</span></div>' +
       (CLUB ? NAV : NAV.concat([['moi', 'Moi', 'user']])).map(function (n) { return '<a href="#' + n[0] + '" class="' + (active === n[0] ? 'on' : '') + '">' + IC[n[2]] + n[1] + '</a>'; }).join('') + '</nav>';
     var nav = '<nav class="nav' + (CLUB ? '' : ' n6') + '" aria-label="Navigation principale">' + (CLUB ? NAV : NAV.concat([['moi', 'Moi', 'user']])).map(function (n) { return '<a href="#' + n[0] + '" class="' + (active === n[0] ? 'on' : '') + '">' + IC[n[2]] + (SHORT[n[1]] ? '<span class="nl">' + n[1] + '</span><span class="ns">' + SHORT[n[1]] + '</span>' : n[1]) + '</a>'; }).join('') + '</nav>';
-    var fab = '<button class="fab" data-act="range" aria-label="Ouvrir ma range (fais-le glisser pour le déplacer)"' + fabStyle() + '>' + IC.grid + 'Ma range</button>';
+    var fab = '<button class="fab" data-act="range" aria-label="Ouvrir ma range (fais-le glisser pour le déplacer)" title="Ma range"' + fabStyle() + '>' + IC.grid + '<span class="fab-l">Ma range</span></button>';
     var pm = !focus && window.PA_LEARN && window.PA_LEARN.mini ? window.PA_LEARN.mini() : '';
-    return '<div class="app' + (focus ? ' focus' : '') + '">' + side + '<main class="main">' + body + '</main></div>' + pm + (focus ? '' : nav) + (CLUB || noFab || /^#(tournoi|classement|minuteur|club|ecran|guide)/.test(location.hash) ? '' : fab) + (window.PA_FX && /^#(tournoi|classement|minuteur)/.test(location.hash) ? '<a class="fx-fab" href="#rire" aria-label="Animations pour rire" title="Animations pour rire">🎉</a>' : '');
+    return '<div class="app' + (focus ? ' focus' : '') + '">' + side + '<main class="main">' + body + '</main></div>' + pm + (focus ? '' : nav) + (CLUB || noFab || /^#(tournoi|classement|minuteur|club|ecran|guide|drill|preflop|apresflop|taille|facemise|turnriver|lecture|cas|calcul|choix3b|planquiz|partie|bulle|icm|pko|outs|test|seance|yo|review|arbres)/.test(location.hash) ? '' : fab) + (window.PA_FX && /^#(tournoi|classement|minuteur)/.test(location.hash) ? '<a class="fx-fab" href="#rire" aria-label="Animations pour rire" title="Animations pour rire">🎉</a>' : '');
   }
 
   /* ---------- Accueil ---------- */
@@ -133,10 +133,9 @@
     var last = p.last ? '<a href="#' + p.last.route + '" class="card row" style="text-decoration:none;color:#fff"><div style="width:48px;height:48px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center">' + IC.play + '</div><div class="stack" style="gap:6px;flex:1;min-width:0"><span class="muted small">' + (p.last.redo ? 'Série interrompue' : 'Reprendre') + '</span><b>' + esc(p.last.label) + '</b></div></a>' : '';
     var body = '<div class="stack">' +
       '<div class="row" style="justify-content:space-between"><div class="row">' + logo() + '<div><div class="disp" style="font-size:26px">Poker Academy</div><div class="muted">' + greet() + ', ' + esc(p.pseudo) + '</div></div></div><a class="chip me-chip" href="#moi" aria-label="Mon profil, mes réglages">' + IC.user + ' ' + pr.short + '</a></div>' +
-      (window.PA_SEASON && window.PA_SEASON.current() !== 'classique' ? '<div><a class="season-tag" href="#reglages">Décor ' + window.PA_SEASON.NAMES[window.PA_SEASON.current()] + '</a></div>' : '') +
-      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + (window.PA_HH && window.PA_HH.homeBilan ? window.PA_HH.homeBilan(p) : '') + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#rire" style="flex:0 0 auto;gap:6px" aria-label="Animations pour rire" title="Animations pour rire">🎉</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
+      (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + (window.PA_HH && window.PA_HH.homeBilan ? window.PA_HH.homeBilan(p) : '') + yo(msg) + (needTest ? testAsk() : '') + '<div class="row" style="gap:8px"><a class="btn" href="#yo" style="flex:1;justify-content:flex-start;gap:8px;border-color:var(--gold)">💬 Pose ta question à Yo' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a><a class="btn" href="#recherche" style="flex:1;justify-content:flex-start;gap:8px">🔎 Rechercher' + (window.PA_VOICE && window.PA_VOICE.ok() ? ' 🎤' : '') + '</a></div>' + last +
       '<button class="big-cta" data-act="seance"><div><div class="disp">Séance du jour</div><div style="font-weight:500">20 décisions · environ 10 min</div></div>' + IC.arrow + '</button>' +
-      '<div class="shortcuts"><a href="#tournoi">' + IC.clock + '<span>Tournoi du club</span></a><a href="#ranges">' + IC.grid + '<span>Ma range</span></a><a href="#podcasts">' + IC.play + '<span>Podcasts</span></a></div>' +
+      '<div class="shortcuts s4"><a href="#tournoi">' + IC.clock + '<span>Tournoi du club</span></a><a href="#review">' + IC.chart + '<span>Review de tournoi</span></a><a href="#mesfuites">' + IC.cards + '<span>Mes vraies mains</span></a><a href="#podcasts">' + IC.play + '<span>Podcasts</span></a></div>' +
       '<div class="grid2">' +
       tile('apprendre', 'book', 'Apprendre', 'Le cours, ma range, le solveur') + tile('entrainer', 'cards', 'S’entraîner', 'Avant et après le flop, calculs, parties') +
       tile('club', 'clock', 'Club', 'Tournoi, championnat, adversaires') + tile('analyser', 'chart', 'Analyser', 'Mes mains, bankroll') + '</div></div>';

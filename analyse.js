@@ -880,9 +880,7 @@
     AV._q = location.hash;
     var ui = U(), db = loadDB(), p = window.PA.player(), prof = p.profile || 'perso';
     var body = '<div class="stack"><h1>Analyser</h1>';
-    body += '<a class="card row" href="#bankroll" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>Bankroll</b><span class="small muted"> · résultats, ROI, variance</span></span><span style="color:var(--gold)">›</span></a>';
-    body += '<a class="card row" href="#review" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>🔎 Review de tournoi</b><span class="small muted"> · les fichiers de plusieurs membres, main par main</span></span><span style="color:var(--gold)">›</span></a>';
-    body += '<a class="card row" href="#mestournois" style="text-decoration:none;color:inherit;justify-content:space-between"><span><b>📈 Mes tournois d’entraînement</b><span class="small muted"> · les parties jouées dans l’appli</span></span><span style="color:var(--gold)">›</span></a>';
+    body += '<div class="stack">' + [['bankroll', 'Bankroll', 'Résultats, ROI, variance, buy-ins : monter ou redescendre.'], ['review', 'Review de tournoi', 'Les fichiers de plusieurs membres, rejoués main par main.'], ['mestournois', 'Mes tournois d’entraînement', 'Les parties jouées dans l’appli.']].map(function (x) { return '<a class="tile" href="#' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></a>'; }).join('') + '</div>';
     if (!db.hands.length) {
       if (AV.tab === 'club') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Analyser</button>' + clubTab(db) + '</div>');
       if (AV.tab === 'adv') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Analyser</button><h2>Adversaires du club</h2>' + carnetTab() + '</div>');
