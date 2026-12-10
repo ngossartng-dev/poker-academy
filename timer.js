@@ -1238,5 +1238,5 @@
     if (t.holder && t.holder.toLowerCase() === k) t.holder = nu;
     save();
   }
-  window.PA_TIMER = { _st: function () { return ST; }, renameLive: renameLive, tab: function (v) { TAB = v; }, getStruct: getStruct, setStruct: setStruct, getStructs: getStructs, setStructs: setStructs, view: view, tournoi: tournoiView, ecran: ecranView, payout: payout, _rulesSay: rulesSay, _reOpen: reOpen, _live: live, _levels: levels, _generate: generate };
+  window.PA_TIMER = { renameLive: renameLive, tab: function (v) { TAB = v; }, getStruct: getStruct, setStruct: setStruct, getStructs: getStructs, setStructs: setStructs, view: view, tournoi: tournoiView, ecran: ecranView, payout: payout, _rulesSay: rulesSay, _reOpen: reOpen, _live: live, _levels: levels, _generate: generate };
 })();

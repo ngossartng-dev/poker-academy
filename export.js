@@ -381,7 +381,7 @@
         if (r.bonus) d.text(M + cols[3][0] + 4, yc - 3, '+' + f1(r.bonus), 9, true, RED, 'c', cols[3][1] - 8);
         d.text(M + cols[4][0] + 4, yc - 3, r.koBy || (r.place === 1 ? 'vainqueur' : ''), 9, false, r.koBy ? INK : '0.55 0.42 0.08', null, cols[4][1] - 8);
         d.text(M + cols[5][0] + 4, yc - 3, hm(r.koAt), 8.5, false, GREY, 'c', cols[5][1] - 8);
-        d.text(M + cols[6][0] + 4, yc - 3, r.koLevel || '', 8.5, false, GREY, 'c', cols[6][1] - 8);
+        d.text(M + cols[6][0] + 4, yc - 3, String(r.koLevel || '').replace(/^niveau\s+/i, ''), 8.5, false, GREY, 'c', cols[6][1] - 8);
         d.y -= 17;
       });
       d.y -= 16;
@@ -622,6 +622,15 @@
   /* Après chaque tournoi enregistré ou corrigé : le PDF complet du championnat (classement général, semaine après semaine,
      chaque tournoi), nommé et horodaté. Sur le PC il est gardé dans Mon Drive › Poker Academy › Classement (une version par
      changement, rien n'est écrasé) ; sur téléphone, le menu de partage s'ouvre tout de suite (WhatsApp, mail…). */
+  // sur le PC : les deux images (résultat du tournoi, classement général) rangées à côté du PDF, dans Mon Drive › Poker Academy › Classement
+  function saveImgs(tn, y, lab) {
+    withFonts(function () {
+      try {
+        var base = lab.replace(/[\\/:*?"<>|]/g, '-'), files = [['Resultat-' + base + '.png', canvasPng(tnCanvas(tn))], ['Classement-general-' + y + ' - apres ' + base + '.png', canvasPng(rankCanvas(y))]];
+        files.forEach(function (f) { fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f[0], b64: b64(f[1]), open: false, dir: 'Classement' }) }).catch(function () {}); });
+      } catch (e) {}
+    });
+  }
   function afterChange(tn, what, done) {
     done = done || function () {};
     try {
@@ -633,6 +642,7 @@
       var bytes = yearPdf(y, stamp), CSY = window.PA_CLUBSYNC, viaSrv = !!(CSY && CSY.queuePdf && CSY.server && CSY.server());
       // le serveur du club range le PDF dans le Drive (Poker Academy › Classement), quel que soit l'appareil
       if (viaSrv) CSY.queuePdf(name, b64(bytes));
+      if (window.PA_SYNC && window.PA_SYNC.isPC) saveImgs(tn, y, lab);
       if (window.PA_SYNC && window.PA_SYNC.isPC) {
         if (viaSrv) { done('PDF du classement envoyé dans le Drive : ' + name); return; }
         fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, b64: b64(bytes), open: false, dir: 'Classement' }) })
