@@ -435,7 +435,7 @@
     var ui = U(), LG = window.PA_LEAGUE, pay = payout(t), pod = [alivePl()[0]].concat(t.players.filter(function (x) { return x.out; }).sort(function (a, b) { return a.place - b.place; }).slice(0, 2));
     var h = '<div class="card stack tn-fin"><div class="tn-fin-t">🏆 Fin du tournoi</div><div class="tn-pod">' + pod.map(function (x, i) { return '<div class="tp' + (i + 1) + '"><i>' + ['🥇', '🥈', '🥉'][i] + '</i><b>' + ui.esc(x.name) + '</b><span>' + (i + 1) + (i ? 'e' : 'er') + (pay[i] ? ' · ' + eur(pay[i].amt) : '') + '</span></div>'; }).join('') + '</div>';
     if (LG && t.saved && t.dirty) h += '<div class="tn-msg">Le tournoi a été corrigé depuis l’enregistrement.</div><button class="btn gold block" data-tmact="saveLeague">Mettre à jour le classement</button>';
-    if (LG) h += t.saved ? '<div class="tn-done">✓ Tournoi enregistré au classement</div><button class="btn gold block" data-tmact="shareSum">📤 Envoyer le résultat au groupe (WhatsApp…)</button>' + (window.PA_EXPORT ? '<button class="btn block" data-tmact="shareImg">🖼️ Image du classement</button>' : '')
+    if (LG) h += t.saved ? '<div class="tn-done">✓ Tournoi enregistré au classement</div><button class="btn gold block" data-tmact="shareSum">📤 Envoyer le résultat au groupe (WhatsApp…)</button>' + (window.PA_EXPORT ? '<button class="btn block" data-tmact="shareTnImg">🖼️ Image du tournoi</button><button class="btn block" data-tmact="shareImg">🖼️ Image du classement général</button>' : '')
       : '<button class="btn gold block" data-tmact="saveLeague">1. Enregistrer au classement</button><div class="small muted" style="text-align:center">Ensuite : 2. envoyer le résultat au groupe.</div>';
     return h + '<button class="btn block" data-tmact="newT">Nouveau tournoi</button></div>';
   }
@@ -894,6 +894,7 @@
       if (window.PA_EXPORT && window.PA_EXPORT.afterChange && rec.type !== 'libre') window.PA_EXPORT.afterChange(rec, wasFix ? 'fix' : 'new', function (m) { var t2 = T(); t2.msg = (t2.msg ? t2.msg + ' ' : '') + '📄 ' + m; save(); U().render(); });
     } }
     else if (a === 'shareSum') { var tz = T(); if (tz.recId && window.PA_LEAGUE) window.PA_LEAGUE.shareText(window.PA_LEAGUE.summary(tz.recId), function (m) { T().msg = m; save(); U().render(); }); return; }
+    else if (a === 'shareTnImg') { var tq = T(); if (tq.recId) window.PA_EXPORT.tournament(tq.recId, 'png', function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'shareImg') { window.PA_EXPORT.image((T().date || '').slice(0, 4) || String(new Date().getFullYear()), function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'editFromT') { EDIT = true; save(); location.hash = '#minuteur'; return; }
     else if (a === 'findMic') { FIND.listening = true; FIND.msg = ''; U().render(); window.PA_VOICE.listen('Quel joueur ?', function (txt, err) { FIND.listening = false; if (txt === null) FIND.msg = err || 'La dictée n’est pas disponible sur cet appareil.'; else if (!txt) FIND.msg = 'Je n’ai rien entendu.'; else FIND.q = txt.replace(/^(élimine|elimine|éliminer|sortir|sort)\s+/i, '').trim(); U().render(); }); return; }

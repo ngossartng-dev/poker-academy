@@ -342,11 +342,15 @@
       }
     };
     // fiche d’un tournoi : bandeau coloré, chiffres, tableau avec médailles et prime en rouge
-    d.tourney = function (tn, bare) {
+    // hauteur d'un bloc « classement général après ce tournoi »
+    d.movesH = function (mv) { return mv && mv.length ? 16 + 13 * Math.ceil(mv.length / 2) + 8 + 10 : 0; };
+    d.tourney = function (tn, bare, extra) {
       var dp = tn.type === 'deep', lib = tn.type === 'libre', bg = dp ? DARK : lib ? '0.55 0.55 0.55' : GOLD, fg = dp ? GOLD : lib ? WHITE : DARK;
       var cols = [[0, 30, 'c', '#'], [30, 130, 'l', 'Joueur'], [160, 46, 'c', 'Points'], [206, 36, 'c', 'Prime'], [242, 130, 'l', 'Éliminé par'], [372, 44, 'c', 'Heure'], [416, CW - 416, 'c', 'Niveau']];
       function thead() { d.rect(M, d.y - 15, CW, 15, '0.20 0.20 0.20'); cols.forEach(function (c) { d.text(M + c[0] + 4, d.y - 10.5, c[3].toUpperCase(), 6.8, true, '0.85 0.85 0.85', c[2], c[1] - 8); }); d.y -= 15; }
-      d.need(30 + 22 + 15 + 18 * Math.min(4, tn.rows.length));
+      // un tournoi reste sur une seule page avec son classement général quand ça tient : sinon il commence sur une page neuve
+      var full = (bare ? 0 : 54) + 15 + 17 * tn.rows.length + 16 + (extra || 0), room = PH - 54 - (M + 22);
+      d.need(Math.min(full, room));
       if (!bare) {
       d.rect(M, d.y - 30, CW, 30, bg); d.text(M + 10, d.y - 19.5, L().TYPES[tn.type].name + (dp ? '  ×1,5' : ''), 13, true, fg, null, CW - 150); d.text(M, d.y - 19.5, dfr(tn.date), 11, true, fg, 'r', CW - 10); d.y -= 30;
       var chips = [tn.n + ' joueurs'].concat(tn.manual ? ['saisi à la main'] : [], tn.re ? [tn.re + ' re-entry'] : [], tn.add ? [tn.add + ' add-on'] : [], tnLength(tn) ? ['durée ' + tnLength(tn)] : [], ['vainqueur : ' + (tn.winner || '—')], tn.holder ? ['tête mise à prix : ' + tn.holder] : []);
@@ -419,7 +423,7 @@
       var wl = D.weeks.slice().reverse(), half = Math.ceil(wl.length / 2), cw2 = CW / 2;
       for (var q = 0; q < half; q++) { doc.need(13); [wl[q], wl[q + half]].forEach(function (w, c) { if (!w) return; var x = M + c * cw2; doc.text(x, doc.y - 9, w.short, 8, true, '0.55 0.42 0.08'); doc.text(x + 28, doc.y - 9, w.games, 8, false, INK, null, cw2 - 34); }); doc.y -= 13; }
     }
-    if (D.list.length) { doc.newPage(); doc.h1('Les tournois', D.list.length + ' tournoi' + (D.list.length > 1 ? 's' : '') + ', du plus récent au plus ancien · qui a sorti qui, heure, niveau · prime en rouge'); D.list.slice().reverse().forEach(function (tn) { doc.tourney(tn); if (L().moves) doc.moves(L().moves(tn.id)); }); }
+    if (D.list.length) { doc.newPage(); doc.h1('Les tournois', D.list.length + ' tournoi' + (D.list.length > 1 ? 's' : '') + ', du plus récent au plus ancien · qui a sorti qui, heure, niveau · prime en rouge'); D.list.slice().reverse().forEach(function (tn) { var mv = L().moves ? L().moves(tn.id) : null; doc.tourney(tn, false, doc.movesH(mv)); if (mv) doc.moves(mv); }); }
     if (cyK && cyK.rows && cyK.rows.length) {
       doc.newPage(); doc.h1('La reprise du classement', 'Les points de chaque joueur au ' + dfr(cyK.date) + ', avant le premier tournoi joué avec l’appli · ils comptent dans le total');
       var rws = cyK.rows.slice().sort(function (a, b) { return b.pts - a.pts; }), cc = [[0, 40, 'c', 'Rang'], [40, 220, 'l', 'Joueur'], [260, 80, 'c', 'Points'], [340, 80, 'c', 'Tournois'], [420, CW - 420, 'c', 'Primes']];
@@ -523,6 +527,59 @@
     c.font = F(TXT, 20, 700); txt('♥', W - 60, 1340, F(TXT, 20, 700), RD, 'right'); var hw = c.measureText('♥').width; txt('Merci à tous', W - 66 - hw, 1340, F(TXT, 20, 400), '#999', 'right');
     return cv;
   }
+
+  /* ---------- Image du résultat d'un tournoi (1080 de large, la hauteur suit le nombre de joueurs) ---------- */
+  function tnCanvas(tn) {
+    var lg = L(), rows = tn.rows.slice().sort(function (a, b) { return a.place - b.place; }), rest = rows.slice(3), rh = 52;
+    var W = 1080, Hh = Math.max(1350, 830 + rest.length * rh + 120), cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
+    var c = cv.getContext('2d'), G = '#ffd23f', RD = '#e0464c', DISP = '800 {s}px "Big Shoulders Display", Impact, "Arial Narrow", sans-serif', TXT = '{w} {s}px "IBM Plex Sans", system-ui, sans-serif';
+    function F(t, sz, w) { return t.replace('{s}', sz).replace('{w}', w || 400); }
+    function txt(t, x, y, font, col, al) { c.font = font; c.fillStyle = col; c.textAlign = al || 'left'; c.fillText(t, x, y); }
+    function fitTxt(t, w, font) { c.font = font; t = String(t); while (t.length > 1 && c.measureText(t).width > w) t = t.slice(0, -2) + '…'; return t; }
+    function rr(x, y, w, h, r, col) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fillStyle = col; c.fill(); }
+    function circ(x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
+    var g = c.createRadialGradient(300, 200, 50, 540, 600, 1100); g.addColorStop(0, '#231c09'); g.addColorStop(1, '#0b0b0d'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
+    c.fillStyle = G; c.fillRect(0, 0, W, 10);
+    txt('POKER ACADEMY', 60, 74, F(DISP, 30), G);
+    [['♣', '#999'], ['♦', RD], ['♥', RD], ['♠', '#999']].forEach(function (q, i) { txt(q[0], W - 60 - i * 40, 74, F(TXT, 32, 700), q[1], 'right'); });
+    var T = lg.TYPES[tn.type] || { name: tn.type };
+    txt(String(T.name).toUpperCase(), 60, 170, F(DISP, 84), '#fff'); txt('DU ' + dfr(tn.date), 60, 252, F(DISP, 84), G);
+    rr(60, 286, W - 120, 74, 16, 'rgba(255,255,255,.06)');
+    var lab = tn.n + ' joueurs' + (tn.re ? ' · ' + tn.re + ' re-entry' : '') + (tn.add ? ' · ' + tn.add + ' add-on' : '') + (tn.type === 'deep' ? ' · points ×1,5' : '') + (tnLength(tn) ? ' · ' + tnLength(tn) : '');
+    txt(fitTxt(lab, W - 170, F(TXT, 28, 400)), 84, 334, F(TXT, 28, 400), '#ccc');
+    // podium du tournoi
+    var pw = 290, gap = 30, x0 = (W - 3 * pw - 2 * gap) / 2, base = 770, HS = [165, 120, 90], MC = [G, '#c3c6cc', '#c8814a'];
+    [1, 0, 2].forEach(function (k, j) {
+      var o = rows[k]; if (!o) return; var x = x0 + j * (pw + gap), h = HS[k];
+      var gg = c.createLinearGradient(0, base - h, 0, base); gg.addColorStop(0, k === 0 ? '#2a2210' : '#202024'); gg.addColorStop(1, '#141416'); c.fillStyle = gg; c.fillRect(x, base - h, pw, h);
+      c.fillStyle = MC[k]; c.fillRect(x, base - h, pw, 8);
+      txt(String(k + 1), x + pw / 2, base - h / 2 + 30, F(DISP, k === 0 ? 92 : 72), MC[k], 'center');
+      var cy = base - h - 62; circ(x + pw / 2, cy, 44, MC[k]); circ(x + pw / 2, cy, 36, '#111'); circ(x + pw / 2, cy, 31, MC[k]);
+      txt(['1er', '2e', '3e'][k], x + pw / 2, cy + 12, F(DISP, 34), '#111', 'center');
+      txt(fitTxt(o.name, pw - 10, F(DISP, 52)), x + pw / 2, cy - 98, F(DISP, 52), '#fff', 'center');
+      txt('+' + f1(o.total) + ' pts' + (o.prize ? ' · ' + o.prize + ' €' : ''), x + pw / 2, cy - 56, F(TXT, 28, 700), MC[k], 'center');
+    });
+    // les autres places
+    var y = 800;
+    txt('PLACE', 70, y - 6, F(TXT, 18, 700), '#888'); txt('ÉLIMINÉ PAR', 560, y - 6, F(TXT, 18, 700), '#888'); txt('POINTS', 1020, y - 6, F(TXT, 18, 700), '#888', 'right');
+    y += 8;
+    rest.forEach(function (o, i) {
+      var yy = y + i * rh, yc = yy + rh / 2;
+      if (i % 2 === 0) rr(50, yy + 3, W - 100, rh - 6, 12, 'rgba(255,255,255,.04)');
+      circ(92, yc, 21, '#26262c'); txt(String(o.place), 92, yc + 9, F(DISP, 26), '#ddd', 'center');
+      txt(fitTxt(o.name + (o.entries > 1 ? ' (' + o.entries + ' entrées)' : ''), 400, F(TXT, 28, 700)), 130, yc + 10, F(TXT, 28, 700), '#fff');
+      txt(fitTxt(o.koBy || '', 300, F(TXT, 24, 400)), 560, yc + 9, F(TXT, 24, 400), '#bbb');
+      if (o.bonus) txt('prime +' + f1(o.bonus), 890, yc + 9, F(TXT, 22, 700), RD, 'right');
+      txt(f1(o.total), 1020, yc + 12, F(DISP, 38), G, 'right');
+    });
+    var fy = Hh - 60;
+    c.fillStyle = '#2e2e35'; c.fillRect(60, fy - 22, W - 120, 2);
+    txt(fitTxt(tn.holder ? 'Tête mise à prix : ' + tn.holder : 'Championnat du club ' + tn.date.slice(0, 4), W - 300, F(TXT, 20, 400)), 60, fy + 20, F(TXT, 20, 400), '#999');
+    c.font = F(TXT, 20, 700); txt('♥', W - 60, fy + 20, F(TXT, 20, 700), RD, 'right'); var hw = c.measureText('♥').width; txt('Merci à tous', W - 66 - hw, fy + 20, F(TXT, 20, 400), '#999', 'right');
+    return cv;
+  }
+  function canvasPng(cv) { var d = cv.toDataURL('image/png'), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
+  function withFonts(go) { try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('700 30px "IBM Plex Sans"'), document.fonts.load('400 30px "IBM Plex Sans"')]).then(go, go); return; } } catch (e) {} go(); }
   function rankImage(year, done) {
     var go = function () {
       var cv = rankCanvas(year), d = cv.toDataURL('image/png'), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length);
@@ -578,6 +635,7 @@
   function year(y, fmt, done) { deliver(fmt === 'pdf' ? yearPdf(y) : yearXlsx(y), 'Championnat-' + y + '.' + fmt, done); }
   function tournament(id, fmt, done) {
     var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn) { done('Tournoi introuvable.'); return; }
+    if (fmt === 'png') { withFonts(function () { deliver(canvasPng(tnCanvas(tn)), 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.png', done); }); return; }
     deliver(fmt === 'pdf' ? tnPdf(tn) : tnXlsx(tn), slug(L().TYPES[tn.type].short + '-' + tn.date) + '.' + fmt, done);
   }
   /* Sur le PC : le PDF du championnat se refait tout seul après chaque changement (tournoi enregistré, ajouté à la main,
@@ -600,5 +658,5 @@
   }
   function autoSoon() { if (!(window.PA_SYNC && window.PA_SYNC.isPC) || window.PA_RANGEWIN) return; if (AUTO.t) clearTimeout(AUTO.t); AUTO.t = setTimeout(autoRun, 4000); }
   setTimeout(autoSoon, 6000);
-  window.PA_EXPORT = { afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx };
+  window.PA_EXPORT = { _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx };
 })();
