@@ -27,7 +27,7 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const stub = env.CLUB.get(env.CLUB.idFromName('club'));
-    if (url.pathname === '/api/roster') { try { const r = await stub.fetch('https://club/roster'); const j = await r.json(); j.codes = !!(env.ACCESS_CODE && env.ADMIN_CODE); j.names = Object.keys(env).filter(k => typeof env[k] === 'string'); return json(j); // noms seulement, jamais les valeurs } catch (e) { return json({ err: 'Le croupier ne répond pas : ' + (e && e.message || e), roster: [] }, 500); } }
+    if (url.pathname === '/api/roster') { try { const r = await stub.fetch('https://club/roster'); const j = await r.json(); j.codes = !!(env.ACCESS_CODE && env.ADMIN_CODE); return json(j); } catch (e) { return json({ err: 'Le croupier ne répond pas : ' + (e && e.message || e), roster: [] }, 500); } }
     if (!env.ACCESS_CODE || !env.ADMIN_CODE) return json({ err: 'Les codes ne sont pas encore réglés dans Cloudflare (ACCESS_CODE et ADMIN_CODE).' }, 500);
     if (url.pathname === '/api/login' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
