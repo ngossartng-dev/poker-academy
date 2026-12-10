@@ -12,4 +12,4 @@ Séparé de l'appli Poker Academy : rien dans l'appli n'est modifié.
 Codes (à régler dans Cloudflare, jamais dans le code) : `ACCESS_CODE` (joueurs) et `ADMIN_CODE` (organisateur).
 Essai local : `npm install`, fichier `.dev.vars` avec les deux codes, puis `npx wrangler dev`.
 
-Mise en ligne : Cloudflare Workers (projet poker-academy-live), à chaque envoi sur GitHub.
+Mise en ligne : Cloudflare Workers (projet poker-academy-live), à chaque envoi sur GitHub (les codes restent réglés dans Cloudflare).
