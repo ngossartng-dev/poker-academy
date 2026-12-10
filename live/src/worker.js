@@ -26,8 +26,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
-    if (!env.ACCESS_CODE || !env.ADMIN_CODE) return json({ err: 'Codes pas encore réglés dans Cloudflare (ACCESS_CODE et ADMIN_CODE).' }, 500);
     const stub = env.CLUB.get(env.CLUB.idFromName('club'));
+    if (url.pathname === '/api/roster') { try { const r = await stub.fetch('https://club/roster'); const j = await r.json(); j.codes = !!(env.ACCESS_CODE && env.ADMIN_CODE); return json(j); } catch (e) { return json({ err: 'Le croupier ne répond pas : ' + (e && e.message || e), roster: [] }, 500); } }
+    if (!env.ACCESS_CODE || !env.ADMIN_CODE) return json({ err: 'Les codes ne sont pas encore réglés dans Cloudflare (ACCESS_CODE et ADMIN_CODE).' }, 500);
     if (url.pathname === '/api/login' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
       const code = String(b.code || '').trim(), pseudo = String(b.pseudo || '').trim().toUpperCase().slice(0, 30);
@@ -39,7 +40,6 @@ export default {
       if (role === 'player' && !roster.includes(pseudo)) return json({ err: 'Ce pseudo n’est pas dans la liste du club.' }, 403);
       return json({ token: await makeToken(env, pseudo, role), pseudo, role });
     }
-    if (url.pathname === '/api/roster') { const r = await stub.fetch('https://club/roster'); return new Response(r.body, r); }
     const tok = url.searchParams.get('token') || (req.headers.get('authorization') || '').replace(/^Bearer /, '');
     const who = await readToken(env, tok);
     if (!who) return json({ err: 'Reconnecte-toi.' }, 401);

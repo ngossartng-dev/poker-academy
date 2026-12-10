@@ -102,7 +102,11 @@
       <label class="stack"><b>Ton pseudo</b><select id="lgP"><option value="">Choisis ton pseudo…</option></select></label>
       <label class="stack"><b>Code d’accès</b><input id="lgC" type="password" autocomplete="current-password" placeholder="Donné par l’organisateur"></label>
       <button class="btn gold block" data-a="login">Entrer</button><div class="small" id="lgE" style="color:#ff8a8f">${esc(S.err)}</div></div></main>`;
-    fetch('/api/roster').then(r => r.json()).then(j => { const sel = document.getElementById('lgP'); if (!sel) return; (j.roster || []).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; if (p === S.pseudo) o.selected = true; sel.appendChild(o); }); }).catch(() => {});
+    fetch('/api/roster', { cache: 'no-store' }).then(r => r.json()).then(j => {
+      const sel = document.getElementById('lgP'), er = document.getElementById('lgE'); if (!sel) return;
+      (j.roster || []).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; if (p === S.pseudo) o.selected = true; sel.appendChild(o); });
+      if (j.err) er.textContent = j.err; else if (!j.codes) er.textContent = 'Les codes d’accès ne sont pas encore réglés dans Cloudflare.'; else if (!(j.roster || []).length) er.textContent = 'La liste des joueurs est vide.';
+    }).catch(() => { const er = document.getElementById('lgE'); if (er) er.textContent = 'Impossible de joindre le croupier. Vérifie ta connexion puis recharge la page.'; });
   }
   async function doLogin() {
     const p = document.getElementById('lgP').value, c = document.getElementById('lgC').value;
