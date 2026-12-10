@@ -1,4 +1,4 @@
-/* Poker Academy v3.9 — Arbres de décision (avec la branche « il checke derrière » et le réglage selon l'adversaire) après le flop (méthode : turns rangées en familles → une action par famille
+/* Poker Academy v3.15 — Arbres de décision (en position ou hors de position, taille de mise et tapis, équité, exercice turn et river, fiche PDF ; branche « il checke derrière », réglage selon l'adversaire) après le flop (méthode : turns rangées en familles → une action par famille
    → rivers rangées en familles pour chaque action). Deux arbres d'exemple (méthode Kill Tilt, « Comment prendre une
    décision au poker ? »), un constructeur d'arbre pour n'importe quelle main, et un exercice. */
 (function () {
@@ -16,7 +16,104 @@
   var RIVER_ACTS = ['Miser gros', 'Miser petit', 'Check-call', 'Check-raise', 'Check-fold'];
   var PROF = { std: ['Standard', 'mise ses bonnes mains et une part de bluffs'], agr: ['Agressif', 'bluffe beaucoup, mise souvent les trois rues'], ser: ['Serré', 'ne mise que ses bonnes mains, se couche facilement'], sta: ['Station', 'paie tout, bluffe peu'] };
   var CB_ACTS = ['Miser gros', 'Miser petit', 'Check-call', 'Check-fold'];
-  var A = { prof: 'std', tab: 'v1', open: null, hand: [], flop: [], pick: 'hand', tree: null, name: '', ex: null, msg: null };
+  var IP_ACTS = ['Miser gros', 'Miser petit', 'Check derrière'];
+  var SIZES = [[0.33, '1/3'], [0.5, '1/2'], [0.75, '3/4'], [1, 'Pot']], DEPTHS = [100, 40, 20];
+  var ROLES = { def: ['Je défends', 'hors de position : le bouton ouvre, tu paies en grosse blinde, il mise au flop et tu paies'], ip: ['J’ai relancé', 'en position : tu ouvres au bouton, la grosse blinde paie, tu mises au flop et elle paie'] };
+  function cfgOf(c) { c = c || {}; return { role: c.role === 'ip' ? 'ip' : 'def', size: +c.size || 0.5, depth: +c.depth || 100 }; }
+  function sizeLbl(v) { var x = SIZES.filter(function (z) { return Math.abs(z[0] - v) < 0.01; })[0]; return x ? x[1] : Math.round(v * 100) + ' %'; }
+  function f1(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
+  // le pot et les tapis rue après rue : ouverture à 2,5 BB payée, puis une mise de la même taille (en part du pot) au flop et à la turn
+  function potMath(cfg) {
+    var pot0 = 5.5, st0 = Math.max(0, cfg.depth - 2.5), fb = Math.min(cfg.size * pot0, st0), potT = pot0 + 2 * fb, stT = st0 - fb;
+    var tb = Math.min(cfg.size * potT, stT), potR = potT + 2 * tb, stR = stT - tb, rb = Math.min(cfg.size * potR, stR);
+    return { pot0: pot0, st0: st0, fb: fb, potT: potT, stT: stT, tb: tb, potR: potR, stR: stR, rb: rb, needF: fb / (pot0 + 2 * fb), needT: tb ? tb / (potT + 2 * tb) : 0, needR: rb ? rb / (potR + 2 * rb) : 0, shortT: stT <= potT * 1.3, shortR: stR <= potR, allinT: stT <= 0.01, allinR: stR <= 0.01 };
+  }
+  function acts(T, street) { // listes d'actions selon le rôle et les tapis
+    var ip = T.cfg && T.cfg.role === 'ip', m = T.math || potMath(cfgOf(T.cfg)), sh = street === 'turn' ? m.shortT : m.shortR;
+    if (ip) return IP_ACTS.concat(sh ? ['Tapis'] : []);
+    if (street === 'turn') return TURN_ACTS.concat(sh ? ['Check-raise tapis', 'Tapis'] : []);
+    if (street === 'cb') return CB_ACTS.concat(m.stT <= m.potT ? ['Tapis'] : []);
+    return RIVER_ACTS.concat(sh ? ['Check-raise tapis', 'Tapis'] : []);
+  }
+  function shortMap(a, short) { if (!short) return a; if (a[0] === 'Check-raise') return ['Check-raise tapis', a[1] + ' Il te reste peu de jetons : la relance, c’est tapis.']; if (a[0] === 'Miser gros' || a[0] === 'Miser en premier') return ['Tapis', a[1] + ' Il te reste moins que le pot : mise tout.']; return a; }
+  /* ---------- En position (tu as relancé avant le flop et misé au flop, la grosse blinde a payé et checke) ---------- */
+  function overcard(card, board) { return rk(card) > Math.max.apply(null, board.map(rk)); }
+  function ipTurnAct(hand, flop, card, k, prof) {
+    var b4 = flop.concat([card]), c = eff(hand, b4), pi = pairInfo(hand, b4), d = draws(hand, b4);
+    if (k.f === 'cf') return ['Check derrière', 'Le tableau se double et rend ta main moins forte : tu contrôles le pot.'];
+    if (c >= 2) return [prof === 'agr' && k.f !== 'bad' ? 'Miser petit' : 'Miser gros', c >= 3 || k.f !== 'bad' ? 'Main forte : tu mises gros pour la valeur, il paie avec ses paires et ses tirages.' : 'Main forte sur une carte qui fait peur : tu mises quand même pour la valeur.'];
+    if (k.f === 'eq' || d.fd || d.sd === 'ouvert') return prof === 'sta' ? ['Check derrière', 'Tirage contre un joueur qui paie tout : le bluff ne marche pas, tu prends la river gratuite.'] : ['Miser gros', 'Tirage : tu mises (semi-bluff). Il peut se coucher tout de suite, et s’il paie tu as encore des outs.'];
+    if (pi.kind === 'overpair' || pi.kind === 'top') {
+      if (k.f === 'bad' && !strongPair(hand, b4)) return ['Check derrière', 'Carte gênante pour ta paire : tu contrôles le pot et tu vois la river.'];
+      return [prof === 'sta' ? 'Miser gros' : 'Miser petit', prof === 'sta' ? 'Il paie tout : ta paire est devant, mise gros.' : 'Ta paire est souvent devant : petite mise de valeur, il paie avec moins bien.'];
+    }
+    if (c === 1) return ['Check derrière', 'Paire moyenne : elle gagne souvent à l’abattage, mais ne supporte pas une relance. Tu checkes.'];
+    if (overcard(card, flop) && prof !== 'sta' && prof !== 'agr') return ['Miser gros', 'Rien, mais cette carte haute t’aide plus qu’elle ne l’aide : deuxième mise (double barrel) en bluff.'];
+    return ['Check derrière', 'Rien et une carte qui ne t’aide pas' + (prof === 'sta' ? ', contre un joueur qui paie tout' : '') + ' : tu abandonnes le bluff.'];
+  }
+  function ipRiverAct(hand, b4, card, k, prof) { // tu as misé la turn, il a payé, il checke la river
+    var b5 = b4.concat([card]), c = eff(hand, b5), pi = pairInfo(hand, b5), d = draws(hand, b4);
+    if (k.f === 'cf') return ['Check derrière', 'Le tableau se double : ta main perd de sa valeur, tu montres tes cartes sans miser.'];
+    if (c >= 2) return [k.f === 'bad' && prof !== 'sta' ? 'Miser petit' : 'Miser gros', k.f === 'bad' ? 'Carte qui fait peur : tu mises plus petit pour être payé.' : 'Main forte : grosse mise, il paie avec les mains qui ont payé la turn.'];
+    if (pi.kind === 'overpair' || pi.kind === 'top') return k.f === 'bad' || prof === 'ser' ? ['Check derrière', 'Une paire, et ' + (k.f === 'bad' ? 'une carte gênante' : 'un joueur serré qui ne paie qu’avec mieux') + ' : tu checkes.'] : [prof === 'sta' ? 'Miser gros' : 'Miser petit', 'Valeur fine : il a payé deux fois avec des mains moins bonnes que ta paire.'];
+    if (c === 1) return ['Check derrière', 'Paire moyenne : tu gagnes souvent à l’abattage, tu checkes.'];
+    if ((d.fd || d.sd) && prof !== 'sta' && prof !== 'agr') return ['Miser gros', 'Tirage raté : c’est ta seule façon de gagner. Grosse mise en bluff.'];
+    return ['Check derrière', 'Rien : ' + (prof === 'sta' ? 'il paie tout, ' : '') + 'tu abandonnes le coup.'];
+  }
+  function ipCbAct(hand, b4, card, k, prof) { // tu as checké la turn, il checke encore la river
+    var b5 = b4.concat([card]), c = eff(hand, b5), pi = pairInfo(hand, b5), d = draws(hand, b4);
+    if (c >= 2 && k.f !== 'cf') return ['Miser gros', 'Il a checké deux fois : il a rarement une grosse main. Grosse mise de valeur.'];
+    if (pi.kind === 'overpair' || pi.kind === 'top') return ['Miser petit', 'Petite mise de valeur : ses mains moyennes paient.'];
+    if (c === 1) return ['Check derrière', 'Paire moyenne : tu prends l’abattage gratuit.'];
+    if ((d.fd || d.sd) && prof === 'ser') return ['Miser petit', 'Tirage raté contre un joueur serré qui a checké deux fois : petite mise de bluff.'];
+    return ['Check derrière', 'Rien : tu checkes et tu vois.'];
+  }
+  /* ---------- Équité contre une range type ---------- */
+  function rnd(seed) { var x = seed % 2147483647; if (x <= 0) x += 2147483646; return function () { x = x * 16807 % 2147483647; return (x - 1) / 2147483646; }; }
+  function combosOf(code) { var r1 = code[0], r2 = code[1], o = []; if (code.length === 2) { for (var i = 0; i < 4; i++) for (var j = i + 1; j < 4; j++) o.push([r1 + SUITS[i], r2 + SUITS[j]]); } else SUITS.forEach(function (a) { SUITS.forEach(function (b) { if ((code[2] === 's') === (a === b)) o.push([r1 + a, r2 + b]); }); }); return o; }
+  var RCACHE = {};
+  function villainRange(cfg) {
+    var key = cfg.role + cfg.depth; if (RCACHE[key]) return RCACHE[key];
+    var out = []; try {
+      var ch = cfg.role === 'ip' ? PA.chart('tag', { type: 'def', pos: 'BB', opener: 'BTN', bb: cfg.depth }) : PA.chart('tag', { type: 'open', pos: 'BTN', bb: cfg.depth });
+      Object.keys(ch).forEach(function (h) { if (cfg.role === 'ip' ? ch[h] === 'call' : ch[h] !== 'fold') combosOf(h).forEach(function (c) { out.push(c); }); });
+    } catch (e) {}
+    return (RCACHE[key] = out);
+  }
+  // la range qu'il garde à ce moment du coup (modèle simple) : ses mains faites et ses tirages, plus une part de bluffs
+  function keepFn(kind, board) {
+    var g = rnd(31), b4 = board.slice(0, 4), bl = function (p) { return g() < p; };
+    var made = function (v, b, min) { return eff(v, b) >= (min || 1); }, top = function (v, b) { var pi = pairInfo(v, b); return eff(v, b) >= 2 || pi.kind === 'top' || pi.kind === 'overpair'; };
+    var drw = function (v, b) { var d = draws(v, b); return d.fd || d.sd; };
+    if (kind === 'defT') return function (v) { return made(v, b4) || drw(v, b4) || bl(0.3); };      // il a misé flop et turn
+    if (kind === 'defR') return function (v) { return top(v, board) || bl(0.25); };                  // troisième mise
+    if (kind === 'defCB') return function (v) { return eff(v, b4) < 2 || bl(0.3); };                 // il a checké la turn : range plafonnée
+    if (kind === 'ipT') return function (v) { return made(v, board.slice(0, 3)) || drw(v, board.slice(0, 3)) || bl(0.2); }; // il a payé le flop
+    if (kind === 'ipR') return function (v) { return made(v, b4) || drw(v, b4) || bl(0.1); };        // il a payé la turn
+    return null;
+  }
+  function equity(hand, board, range, nV, nR, seed, keep) {
+    var R = window.PA_RIVER, used = hand.concat(board), live = range.filter(function (v) { return used.indexOf(v[0]) < 0 && used.indexOf(v[1]) < 0; });
+    if (keep) { var kk = live.filter(keep); if (kk.length >= 8) live = kk; }
+    if (!live.length || !R) return null;
+    var g = rnd(seed || 7), win = 0, n = 0, dk = deck();
+    for (var i = 0; i < nV; i++) {
+      var v = live[Math.floor(g() * live.length)], rest = dk.filter(function (c) { return used.indexOf(c) < 0 && c !== v[0] && c !== v[1]; });
+      for (var j = 0; j < (board.length >= 5 ? 1 : nR); j++) {
+        var b = board.length >= 5 ? board : board.concat([rest[Math.floor(g() * rest.length)]]);
+        var e1 = ev(hand.concat(b)), e2 = ev(v.concat(b)); win += e1 > e2 ? 1 : e1 === e2 ? 0.5 : 0; n++;
+      }
+    }
+    return n ? win / n : null;
+  }
+  function addEquity(T) {
+    var cfg = cfgOf(T.cfg), rg = villainRange(cfg); if (!rg.length) return;
+    T.turn.forEach(function (g, gi) {
+      var ip = cfg.role === 'ip', cs = g.cards.slice(0, 4), s = 0, k = 0; cs.forEach(function (t, ti) { var b = T.flop.concat([t]), e = equity(T.hand, b, rg, 50, 6, 101 + gi * 13 + ti, keepFn(ip ? 'ipT' : 'defT', b)); if (e !== null) { s += e; k++; } }); g.eq = k ? s / k : null;
+      [[g.river, ip ? 'ipR' : 'defR'], [g.cb, ip ? 'ipT' : 'defCB']].forEach(function (P) { var L = P[0]; if (!L) return; var t0 = g.riverOf || g.cards[0]; L.forEach(function (r, ri) { var cc = r.cards.slice(0, 2), s2 = 0, k2 = 0; cc.forEach(function (rv, vi) { var b = T.flop.concat([t0, rv]), e = equity(T.hand, b, rg, 90, 1, 977 + ri * 7 + vi, keepFn(P[1], b)); if (e !== null) { s2 += e; k2++; } }); r.eq = k2 ? s2 / k2 : null; }); });
+    });
+  }
+  var A = { cfg: { role: 'def', size: 0.5, depth: 100 }, prof: 'std', tab: 'v1', open: null, hand: [], flop: [], pick: 'hand', tree: null, name: '', ex: null, msg: null };
 
   /* ---------- Cartes ---------- */
   function pretty(c) { return (c[0] === 'T' ? '10' : c[0]) + SYM[c[1]]; }
@@ -164,27 +261,47 @@
     return ['Check-fold', 'Sur une troisième mise sans amélioration, avec une paire moyenne ou un tirage raté, tu te couches.'];
   }
   /* ---------- Construction d'un arbre complet ---------- */
-  function buildTree(hand, flop, prof) {
-    prof = prof || 'std';
-    var used = hand.concat(flop), turns = deck().filter(function (c) { return used.indexOf(c) < 0; }), groups = {};
+  var FORD = { imp: 0, eq: 1, blank: 2, bad: 3, cf: 4 };
+  function groupRivers(hand, b4, used2, fn) {
+    var R = {};
+    deck().filter(function (c) { return used2.indexOf(c) < 0; }).forEach(function (rv) {
+      var k = classify(hand, b4, rv); var a = fn(k, rv), key = k.f + '|' + a[0];
+      var r = R[key] || (R[key] = { f: k.f, act: a[0], why: a[1], what: k.what, cards: [] }); r.cards.push(rv);
+    });
+    return Object.keys(R).map(function (k) { return R[k]; }).sort(function (a, b) { return FORD[a.f] - FORD[b.f]; });
+  }
+  function isBet(a) { return a === 'Miser gros' || a === 'Miser petit' || a === 'Tapis'; }
+  // les deux branches de la river d'une famille de turns, selon le rôle et l'action choisie à la turn
+  function riverBranches(T, g) {
+    var cfg = cfgOf(T.cfg), m = T.math || potMath(cfg), prof = T.prof || 'std', t = g.riverOf || g.cards[0], b4 = T.flop.concat([t]), used2 = T.used.concat([t]), hand = T.hand;
+    g.riverOf = t; g.river = null; g.cb = null;
+    if (cfg.role === 'ip') {
+      if (isBet(g.act)) { if (g.act !== 'Tapis' && !m.allinT) g.river = groupRivers(hand, b4, used2, function (k, rv) { return shortMap(ipRiverAct(hand, b4, rv, k, prof), m.shortR); }); }
+      else g.cb = groupRivers(hand, b4, used2, function (k, rv) { var a = ipCbAct(hand, b4, rv, k, prof); return shortMap(a, m.stT <= m.potT); });
+      return;
+    }
+    if (g.act !== 'Check-fold' && g.act !== 'Tapis' && g.act !== 'Check-raise tapis' && !m.allinT) g.river = groupRivers(hand, b4, used2, function (k, rv) { return shortMap(riverActP(hand, b4, rv, k, g.act === 'Miser en premier' ? 'Miser en premier' : g.act, prof), m.shortR); });
+    if (g.act !== 'Miser en premier' && g.act !== 'Tapis') g.cb = groupRivers(hand, b4, used2, function (k, rv) { if (k.f === 'eq') k = { f: 'blank' }; return shortMap(cbAct(hand, b4, rv, k, prof), m.stT <= m.potT); });
+  }
+  function buildTree(hand, flop, prof, cfg) {
+    prof = prof || 'std'; cfg = cfgOf(cfg || A.cfg);
+    var m = potMath(cfg), used = hand.concat(flop), turns = deck().filter(function (c) { return used.indexOf(c) < 0; }), groups = {};
     turns.forEach(function (t) {
-      var k = classify(hand, flop, t), a = turnActP(hand, flop, t, k, prof), key = k.f + '|' + a[0] + '|' + (k.f === 'imp' ? eff(hand, flop.concat([t])) : (k.what || ''));
+      var k = classify(hand, flop, t), a = cfg.role === 'ip' ? ipTurnAct(hand, flop, t, k, prof) : turnActP(hand, flop, t, k, prof);
+      a = shortMap(a, m.shortT);
+      var key = k.f + '|' + a[0] + '|' + (k.f === 'imp' ? eff(hand, flop.concat([t])) : (k.what || ''));
       var g = groups[key] || (groups[key] = { f: k.f, act: a[0], why: a[1], what: k.what, cards: [] }); g.cards.push(t);
     });
-    var order = { imp: 0, eq: 1, blank: 2, bad: 3, cf: 4 };
-    var T = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return order[a.f] - order[b.f]; });
-    T.forEach(function (g) {
-      if (g.act !== 'Miser en premier') g.cb = cbBranch(hand, flop, g.cards[0], used, prof);
-      if (g.act === 'Check-fold') return;
-      var t = g.cards[0], b4 = flop.concat([t]), used2 = used.concat([t]), R = {};
-      deck().filter(function (c) { return used2.indexOf(c) < 0; }).forEach(function (rv) {
-        var k = classify(hand, b4, rv), a = riverActP(hand, b4, rv, k, g.act, prof), key = k.f + '|' + a[0];
-        var r = R[key] || (R[key] = { f: k.f, act: a[0], why: a[1], what: k.what, cards: [] }); r.cards.push(rv);
-      });
-      g.river = Object.keys(R).map(function (k) { return R[k]; }).sort(function (a, b) { return order[a.f] - order[b.f]; });
-      g.riverOf = t;
-    });
-    return { hand: hand, flop: flop, turn: T, used: used, auto: true, prof: prof, ctx: 'Toi hors de position (grosse blinde), tu as payé sa mise au flop. Adversaire : ' + PROF[prof][0].toLowerCase() + ' (' + PROF[prof][1] + ').' };
+    var T = { hand: hand, flop: flop, used: used, auto: true, prof: prof, cfg: cfg, math: m };
+    T.turn = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return FORD[a.f] - FORD[b.f]; });
+    T.turn.forEach(function (g) { riverBranches(T, g); });
+    T.ctx = ctxOf(T);
+    addEquity(T);
+    return T;
+  }
+  function ctxOf(T) {
+    var cfg = cfgOf(T.cfg), m = T.math || potMath(cfg), P = PROF[T.prof || 'std'] || PROF.std;
+    return cfg.depth + ' BB, ' + ROLES[cfg.role][1] + ' (mise de ' + sizeLbl(cfg.size) + ' du pot à chaque rue). Pot à la turn ' + f1(m.potT) + ' BB, il reste ' + f1(m.stT) + ' BB derrière. Adversaire : ' + P[0].toLowerCase() + ' (' + P[1] + ').';
   }
   /* ---------- Les deux arbres de la vidéo ---------- */
   function byRanks(ranks, used, suit) { var o = []; ranks.split('').forEach(function (r) { SUITS.forEach(function (s) { var c = r + s; if (used.indexOf(c) < 0 && (!suit || (suit === 'h' ? s === 'h' : s !== 'h'))) o.push(c); }); }); return o; }
@@ -242,32 +359,47 @@
     if (!editable) return '<b style="color:var(--gold)">' + act + '</b>';
     return '<select data-arsel="' + path + '" style="background:var(--panel2);color:var(--gold);font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit">' + list.map(function (x) { return '<option' + (x === act ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
   }
+  function pc(x) { return Math.round(x * 100) + ' %'; }
+  function eqLine(e, need, river, act) {
+    if (e === null || e === undefined) return '';
+    var ok = need ? e >= need : null;
+    if (need && /fold/i.test(act || '') && e >= need + 0.1) return '<div class="small" style="color:#ffd43b">' + (river ? 'Tu bats ≈ ' : 'Équité ≈ ') + pc(e) + (river ? ' de ses mains' : ' contre ses mains') + ' · il te faut ' + pc(need) + ' : à discuter, payer se défend contre un joueur qui bluffe assez.</div>';
+    return '<div class="small" style="color:' + (ok === null ? '#c9c9cf' : ok ? '#4fe08f' : '#ff8080') + '">' + (river ? 'Tu bats ≈ ' : 'Équité ≈ ') + pc(e) + (river ? ' de ses mains' : ' contre ses mains') + (need ? ' · il te faut ' + pc(need) + ' pour payer' : '') + '</div>';
+  }
   function treeHtml(T, editable) {
     var ui = U(); A.cur = T;
-    var h = '<div class="card stack" style="gap:6px"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><span><span class="small muted">Ta main</span><br>' + T.hand.map(function (c) { return cardHtml(c, true); }).join('') + '</span><span><span class="small muted">Flop</span><br>' + T.flop.map(function (c) { return cardHtml(c, true); }).join('') + '</span></div><div class="small">' + ui.esc(T.ctx || '') + '</div><div class="small muted">Tu as : ' + CATFR[eff(T.hand, T.flop)] + '.</div></div>';
-    h += '<div class="small muted">Touche une famille de turns (la première est déjà ouverte) pour voir ce que tu fais à la river.' + (editable ? ' Change une action avec sa liste : l’arbre est à toi.' : '') + '</div>';
+    var cfg = cfgOf(T.cfg), ip = cfg.role === 'ip', m = T.math || potMath(cfg);
+    var h = '<div class="card stack" style="gap:6px"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><span><span class="small muted">Ta main</span><br>' + T.hand.map(function (c) { return cardHtml(c, true); }).join('') + '</span><span><span class="small muted">Flop</span><br>' + T.flop.map(function (c) { return cardHtml(c, true); }).join('') + '</span></div><div class="small">' + ui.esc(T.ctx || '') + '</div><div class="small muted">Tu as : ' + CATFR[eff(T.hand, T.flop)] + '.</div>' +
+      (T.math ? '<div class="small muted">Pot : flop ' + f1(m.pot0) + ' → turn ' + f1(m.potT) + ' → river ' + f1(m.potR) + ' BB · tapis restant à la river ' + f1(m.stR) + ' BB' + (m.shortT ? ' · <b style="color:var(--gold)">tapis court : les relances deviennent des tapis</b>' : '') + '</div>' : '') + '</div>';
+    h += '<div class="small muted">Touche une famille de turns (la première est déjà ouverte) pour voir ce que tu fais à la river.' + (editable ? ' Change une action avec sa liste : l’arbre est à toi.' : '') + (T.turn.some(function (g) { return g.eq !== undefined && g.eq !== null; }) ? ' Les équités sont calculées contre les mains avec lesquelles il ' + (ip ? 'paie tes mises' : 'mise') + ' à ce moment du coup (ses mains faites et ses tirages, plus une part de bluffs, à partir de sa range ' + (ip ? 'de défense en grosse blinde' : 'd’ouverture au bouton') + ') : c’est un modèle simple, un ordre de grandeur.' : '') + '</div>';
     T.turn.forEach(function (g, i) {
-      var open = A.open === i;
-      h += '<div class="card stack" style="gap:6px;border-color:' + FAM[g.f][1] + '"><div data-ar="open" data-v="' + i + '" style="cursor:pointer" class="stack"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">' + famChip(g.f, g.what) + '<span class="small muted">' + g.cards.length + ' carte' + (g.cards.length > 1 ? 's' : '') + (g.river ? (open ? ' ▲' : ' ▼') : '') + '</span></div><div>' + cardsList(g.cards) + '</div></div>' +
-        '<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">Turn :</span>' + actSel(g.act, TURN_ACTS, i, editable) + '</div><div class="small">' + ui.esc(g.why || '') + '</div>';
+      var open = A.open === i, hasR = g.river || g.cb;
+      h += '<div class="card stack" style="gap:6px;border-color:' + FAM[g.f][1] + '"><div data-ar="open" data-v="' + i + '" style="cursor:pointer" class="stack"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">' + famChip(g.f, g.what) + '<span class="small muted">' + g.cards.length + ' carte' + (g.cards.length > 1 ? 's' : '') + (hasR ? (open ? ' ▲' : ' ▼') : '') + '</span></div><div>' + cardsList(g.cards) + '</div></div>' +
+        '<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">' + (ip ? 'Turn (il checke) :' : 'Turn :') + '</span>' + actSel(g.act, T.math ? acts(T, 'turn') : TURN_ACTS, i, editable) + '</div><div class="small">' + ui.esc(g.why || '') + '</div>' + eqLine(g.eq, ip ? 0 : T.math ? m.needT : 0, false, g.act);
       if (open && g.river) {
         A.cur = { used: T.used.concat([g.riverOf || g.cards[0]]) };
-        h += '<div class="stack" style="gap:6px;border-left:3px solid ' + FAM[g.f][1] + ';padding-left:10px;margin-top:4px"><b class="small">S’il mise la turn (« ' + g.act + ' ») : river</b>' + g.river.map(function (r, j) {
-          return '<div class="stack" style="gap:3px;padding:6px 0;border-bottom:1px solid var(--line)"><div>' + famChip(r.f, r.what) + '</div><div>' + cardsList(r.cards) + '</div><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">River :</span>' + actSel(r.act, RIVER_ACTS, i + '.' + j, editable) + '</div><div class="small muted">' + ui.esc(r.why || '') + '</div></div>';
+        h += '<div class="stack" style="gap:6px;border-left:3px solid ' + FAM[g.f][1] + ';padding-left:10px;margin-top:4px"><b class="small">' + (ip ? 'Tu mises la turn et il paie : river (il checke)' : 'S’il mise la turn (« ' + g.act + ' ») : river') + '</b>' + g.river.map(function (r, j) {
+          return '<div class="stack" style="gap:3px;padding:6px 0;border-bottom:1px solid var(--line)"><div>' + famChip(r.f, r.what) + '</div><div>' + cardsList(r.cards) + '</div><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">River :</span>' + actSel(r.act, T.math ? acts(T, 'river') : RIVER_ACTS, i + '.' + j, editable) + '</div><div class="small muted">' + ui.esc(r.why || '') + '</div>' + eqLine(r.eq, ip ? 0 : T.math ? m.needR : 0, true, r.act) + '</div>';
         }).join('') + '</div>';
         A.cur = T;
-      } else if (open && !g.river) h += '<div class="small muted">S’il mise la turn, tu te couches : pas de river à préparer de ce côté.</div>';
-      if (open && g.act !== 'Miser en premier') {
+      } else if (open && !g.river && !ip) h += '<div class="small muted">' + (g.act === 'Tapis' || g.act === 'Check-raise tapis' ? 'Tapis à la turn : pas de river à préparer de ce côté.' : 'S’il mise la turn, tu te couches : pas de river à préparer de ce côté.') + '</div>';
+      if (open && (g.cb || (!ip && !T.math && g.act !== 'Miser en premier'))) {
         var cb = g.cb || (g.cb = cbBranch(T.hand, T.flop, g.cards[0], T.used, T.prof || A.prof));
-        A.cur = { used: T.used.concat([g.cards[0]]) };
-        h += '<div class="stack" style="gap:6px;border-left:3px dashed var(--gold);padding-left:10px;margin-top:6px"><b class="small">S’il checke derrière à la turn : river, tu parles en premier' + (T.auto ? '' : ' (proposé par l’appli)') + '</b>' + cb.map(function (r, j) {
-          return '<div class="stack" style="gap:3px;padding:6px 0;border-bottom:1px solid var(--line)"><div>' + famChip(r.f, r.what) + '</div><div>' + cardsList(r.cards) + '</div><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">River :</span>' + actSel(r.act, CB_ACTS, i + '.cb.' + j, editable) + '</div><div class="small muted">' + ui.esc(r.why || '') + '</div></div>';
+        A.cur = { used: T.used.concat([g.riverOf || g.cards[0]]) };
+        h += '<div class="stack" style="gap:6px;border-left:3px dashed var(--gold);padding-left:10px;margin-top:6px"><b class="small">' + (ip ? 'Tu checkes derrière la turn : river (il checke)' : 'S’il checke derrière à la turn : river, tu parles en premier' + (T.auto ? '' : ' (proposé par l’appli)')) + '</b>' + cb.map(function (r, j) {
+          return '<div class="stack" style="gap:3px;padding:6px 0;border-bottom:1px solid var(--line)"><div>' + famChip(r.f, r.what) + '</div><div>' + cardsList(r.cards) + '</div><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="small">River :</span>' + actSel(r.act, T.math ? acts(T, ip ? 'river' : 'cb') : CB_ACTS, i + '.cb.' + j, editable) + '</div><div class="small muted">' + ui.esc(r.why || '') + '</div>' + eqLine(r.eq, 0, true) + '</div>';
         }).join('') + '</div>';
         A.cur = T;
       }
       h += '</div>';
     });
     return h;
+  }
+  function cfgSel() {
+    var c = cfgOf(A.cfg);
+    return '<div class="card stack" style="gap:8px"><b class="small">Le coup</b><div class="seg">' + Object.keys(ROLES).map(function (k) { return '<button class="' + (c.role === k ? 'on' : '') + '" data-ar="cfg" data-k="role" data-v="' + k + '">' + ROLES[k][0] + '</button>'; }).join('') + '</div><div class="small muted">' + ROLES[c.role][1] + '.</div>' +
+      '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small">' + (c.role === 'ip' ? 'Ta mise' : 'Sa mise') + ' :</span><div class="seg">' + SIZES.map(function (z) { return '<button class="' + (Math.abs(c.size - z[0]) < 0.01 ? 'on' : '') + '" data-ar="cfg" data-k="size" data-v="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div></div>' +
+      '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="small">Tapis :</span><div class="seg">' + DEPTHS.map(function (d) { return '<button class="' + (c.depth === d ? 'on' : '') + '" data-ar="cfg" data-k="depth" data-v="' + d + '">' + d + ' BB</button>'; }).join('') + '</div></div></div>';
   }
   function profSel() {
     return '<div class="card stack" style="gap:6px"><b class="small">Ton adversaire</b><div class="seg">' + Object.keys(PROF).map(function (k) { return '<button class="' + (A.prof === k ? 'on' : '') + '" data-ar="prof" data-v="' + k + '">' + PROF[k][0] + '</button>'; }).join('') + '</div><div class="small muted">' + PROF[A.prof][1] + '. Les actions proposées s’adaptent à lui.</div></div>';
@@ -280,54 +412,145 @@
     h += '<div class="row" style="gap:6px"><button class="btn" data-ar="clear">Effacer</button><span class="small muted" style="align-self:center">L’arbre se construit dès la 5e carte.</span></div></div>';
     return h;
   }
-  /* ---------- Exercice ---------- */
-  function exTrees() { var L = [video1(), video2()]; loadMine().forEach(function (t) { L.push(t); }); return L; }
+  /* ---------- Arbres des exemples (calculés une fois, avec leurs équités) ---------- */
+  function vid(n) {
+    A.vc = A.vc || {};
+    if (!A.vc[n]) { var T = n === 1 ? video1() : video2(); T.cfg = { role: 'def', size: 0.4, depth: 100 }; T.math = potMath(cfgOf(T.cfg)); T.turn.forEach(function (g) { if (!g.cb && g.act !== 'Miser en premier') g.cb = cbBranch(T.hand, T.flop, g.cards[0], T.used, 'std'); }); try { addEquity(T); } catch (e) {} A.vc[n] = T; }
+    return A.vc[n];
+  }
+  /* ---------- Arbres tirés de tes vraies mains (Analyser) ---------- */
+  function realTrees() {
+    if (A.rt) return A.rt;
+    var out = [];
+    try {
+      var db = window.PA_HH && window.PA_HH.loadDB ? window.PA_HH.loadDB() : null, H = db && db.hands ? db.hands.slice().reverse() : [];
+      H.forEach(function (h) {
+        if (out.length >= 8 || !h.fl || h.fl.t !== 'srp' || !h.fl.c || h.fl.c.length !== 4 || !h.fl.b || h.fl.b.length !== 6) return;
+        var sq = h.fl.s || [], role = null, size = 0.5;
+        for (var k = 0; k + 1 < sq.length; k++) {
+          var mb = /^([hv])[bA](\d+)/.exec(sq[k]); if (!mb) continue;
+          if (mb[1] === 'v' && sq[k + 1] === 'hc') { role = 'def'; size = +mb[2] / 100; } else if (mb[1] === 'h' && sq[k + 1] === 'vc') { role = 'ip'; size = +mb[2] / 100; }
+          break;
+        }
+        if (!role) return;
+        var e0 = h.fl.eff || 100;
+        var sz = SIZES.reduce(function (b, z) { return Math.abs(z[0] - size) < Math.abs(b - size) ? z[0] : b; }, 0.5), dp = DEPTHS.reduce(function (b, d) { return Math.abs(d - e0) < Math.abs(b - e0) ? d : b; }, 100);
+        var hand = [h.fl.c.slice(0, 2), h.fl.c.slice(2)], flop = [h.fl.b.slice(0, 2), h.fl.b.slice(2, 4), h.fl.b.slice(4)];
+        var T = buildTree(hand, flop, 'std', { role: role, size: sz, depth: dp });
+        T.title = 'Ta vraie main du ' + String(h.d || '').split('-').reverse().slice(0, 2).join('/') + (h.t ? ' (' + h.t + ')' : ''); T.real = true; out.push(T);
+      });
+    } catch (e) {}
+    return (A.rt = out);
+  }
+  /* ---------- Exercice : la turn, puis la river ---------- */
+  function exKey() { var p = PA.player(); return 'pa2arbresEx_' + (p ? p.id : 'x'); }
+  function exStats() { var S = window.PA_STORE, v = S && S.get(exKey()); return v || { t: [0, 0], r: [0, 0] }; }
+  function exCount(street, ok) { var st = exStats(); st[street][1]++; if (ok) st[street][0]++; if (window.PA_STORE) window.PA_STORE.set(exKey(), st); }
+  function exTrees() {
+    if (A.exSrc === 'vraies') return realTrees();
+    var L = [vid(1), vid(2)]; loadMine().forEach(function (t) { L.push(t); }); return L;
+  }
   function newEx() {
-    var L = exTrees(), T = L[Math.floor(Math.random() * L.length)], gs = T.turn.filter(function (g) { return g.cards.length; });
+    var L = exTrees(); if (!L.length) { A.ex = { none: true, ok: 0, n: 0 }; return; }
+    var T = L[Math.floor(Math.random() * L.length)], gs = T.turn.filter(function (g) { return g.cards.length; });
     var g = gs[Math.floor(Math.random() * gs.length)], c = g.cards[Math.floor(Math.random() * g.cards.length)];
-    A.ex = { T: T, g: g, card: c, step: 'fam', ok: A.ex ? A.ex.ok : 0, n: A.ex ? A.ex.n : 0, ansF: null, ansA: null };
+    A.ex = { T: T, g: g, card: c, step: 'fam', ok: A.ex && !A.ex.none ? A.ex.ok : 0, n: A.ex && !A.ex.none ? A.ex.n : 0, ansF: null, ansA: null };
+  }
+  function exRiver(E) { // la river à jouer après la turn : la branche qui suit l'action de l'arbre
+    var g = E.g, ip = cfgOf(E.T.cfg).role === 'ip', br = null, kind = '';
+    if (g.river && g.river.length && (ip || !g.cb || Math.random() < 0.6)) { br = g.river; kind = 'bet'; } else if (g.cb && g.cb.length) { br = g.cb; kind = 'cb'; }
+    if (!br) return null;
+    var r = br[Math.floor(Math.random() * br.length)], used = E.T.used.concat([E.card]), cards = r.cards.filter(function (c) { return used.indexOf(c) < 0; });
+    if (!cards.length) return null;
+    return { r: r, kind: kind, card: cards[Math.floor(Math.random() * cards.length)] };
   }
   function exHtml() {
-    var ui = U(); if (!A.ex) newEx(); var E = A.ex, T = E.T;
-    var h = '<div class="card stack"><div class="small muted">' + ui.esc(T.title || 'Ton arbre') + ' · score ' + E.ok + ' / ' + E.n + '</div><div class="row" style="gap:12px;flex-wrap:wrap"><span><span class="small muted">Ta main</span><br>' + T.hand.map(function (c) { return cardHtml(c, true); }).join('') + '</span><span><span class="small muted">Flop + turn</span><br>' + T.flop.map(function (c) { return cardHtml(c, true); }).join('') + ' <span style="outline:2px solid var(--gold);border-radius:6px;display:inline-block">' + cardHtml(E.card, true) + '</span></span></div><div class="small">' + ui.esc(T.ctx || '') + '</div></div>';
+    var ui = U(); if (!A.ex) newEx(); var E = A.ex, st = exStats();
+    var src = '<div class="seg"><button class="' + (A.exSrc !== 'vraies' ? 'on' : '') + '" data-ar="exsrc" data-v="ex">Exemples et mes arbres</button><button class="' + (A.exSrc === 'vraies' ? 'on' : '') + '" data-ar="exsrc" data-v="vraies">🎯 Mes vraies mains</button></div>';
+    var tot = '<div class="small muted">Ton score total : turn ' + st.t[0] + ' / ' + st.t[1] + (st.t[1] ? ' (' + Math.round(st.t[0] / st.t[1] * 100) + ' %)' : '') + ' · river ' + st.r[0] + ' / ' + st.r[1] + (st.r[1] ? ' (' + Math.round(st.r[0] / st.r[1] * 100) + ' %)' : '') + '</div>';
+    if (E.none) return src + '<div class="card small">Aucune de tes vraies mains ne convient encore : il faut des coups importés (Analyser › Importer) où tu as payé une mise au flop, ou misé au flop et été payé, en pot simple.</div>' + tot;
+    var T = E.T, ip = cfgOf(T.cfg).role === 'ip';
+    var h = src + '<div class="card stack"><div class="small muted">' + ui.esc(T.title || 'Ton arbre') + ' · cette série ' + E.ok + ' / ' + E.n + '</div><div class="row" style="gap:12px;flex-wrap:wrap"><span><span class="small muted">Ta main</span><br>' + T.hand.map(function (c) { return cardHtml(c, true); }).join('') + '</span><span><span class="small muted">' + (E.rv && E.step !== 'done' ? 'Flop, turn, river' : 'Flop + turn') + '</span><br>' + T.flop.map(function (c) { return cardHtml(c, true); }).join('') + ' ' + (E.rv && E.step !== 'done' ? cardHtml(E.card, true) + ' ' : '') + '<span style="outline:2px solid var(--gold);border-radius:6px;display:inline-block">' + cardHtml(E.rv && E.step !== 'done' ? E.rv.card : E.card, true) + '</span></span></div><div class="small">' + ui.esc(T.ctx || '') + '</div></div>';
     if (E.step === 'fam') {
       h += '<div class="card stack"><b>Dans quelle famille range-tu cette turn ?</b>' + ['blank', 'bad', 'imp', 'eq'].map(function (f) { return '<button class="btn" data-ar="exf" data-v="' + f + '" style="justify-content:flex-start;border-color:' + FAM[f][1] + '">' + FAM[f][0] + ' <span class="small muted">· ' + FAM[f][2] + '</span></button>'; }).join('') + '</div>';
     } else if (E.step === 'act') {
       var okF = E.ansF === E.g.f || (E.g.f === 'cf' && E.ansF === 'bad');
       h += '<div class="card small" style="border-color:' + (okF ? '#4fe08f' : '#ffd43b') + '">' + (okF ? 'Bien vu : ' : 'Pour cet arbre, c’est plutôt : ') + '<b>' + FAM[E.g.f][0] + '</b>' + (E.g.what ? ' (' + E.g.what + ')' : '') + '.</div>';
-      h += '<div class="card stack"><b>Il mise. Que fais-tu à la turn ?</b>' + TURN_ACTS.map(function (a) { return '<button class="btn" data-ar="exa" data-v="' + a + '" style="justify-content:flex-start">' + a + '</button>'; }).join('') + '</div>';
-    } else {
+      h += '<div class="card stack"><b>' + (ip ? 'Il checke. Que fais-tu à la turn ?' : 'Il mise. Que fais-tu à la turn ?') + '</b>' + (T.math ? acts(T, 'turn') : TURN_ACTS).map(function (a) { return '<button class="btn" data-ar="exa" data-v="' + a + '" style="justify-content:flex-start">' + a + '</button>'; }).join('') + '</div>';
+    } else if (E.step === 'done') {
       var ok = E.ansA === E.g.act;
-      h += '<div class="card stack" style="border-color:' + (ok ? '#4fe08f' : '#ff8080') + '"><b style="color:' + (ok ? '#4fe08f' : '#ff8080') + '">' + (ok ? 'Bonne réponse' : 'Pas ici') + ' : ' + E.ansA + '</b>' + (ok ? '' : '<div class="small">L’arbre dit : <b>' + E.g.act + '</b></div>') + '<div>' + ui.esc(E.g.why || '') + '</div></div><button class="btn gold" data-ar="exnext">Turn suivante</button>';
+      h += '<div class="card stack" style="border-color:' + (ok ? '#4fe08f' : '#ff8080') + '"><b style="color:' + (ok ? '#4fe08f' : '#ff8080') + '">' + (ok ? 'Bonne réponse' : 'Pas ici') + ' : ' + E.ansA + '</b>' + (ok ? '' : '<div class="small">L’arbre dit : <b>' + E.g.act + '</b></div>') + '<div>' + ui.esc(E.g.why || '') + '</div>' + eqLine(E.g.eq, ip ? 0 : T.math ? T.math.needT : 0, false) + '</div>';
+      if (E.rvNext === undefined) E.rvNext = exRiver(E);
+      h += (E.rvNext ? '<button class="btn gold" data-ar="exriv">Jouer la river ›</button>' : '') + '<button class="btn' + (E.rvNext ? '' : ' gold') + '" data-ar="exnext">Turn suivante</button>';
+    } else if (E.step === 'river') {
+      var q = E.rv.kind === 'bet' ? (ip ? 'Tu as joué « ' + E.g.act + ' », il a payé. River : il checke. Que fais-tu ?' : 'Tu as joué « ' + E.g.act + ' » à la turn. River : il mise encore. Que fais-tu ?') : (ip ? 'Tu as checké la turn. River : il checke encore. Que fais-tu ?' : 'Il a checké derrière la turn. River : tu parles en premier. Que fais-tu ?');
+      var L = T.math ? acts(T, E.rv.kind === 'bet' || ip ? 'river' : 'cb') : (E.rv.kind === 'bet' ? RIVER_ACTS : CB_ACTS);
+      h += '<div class="card stack"><b>' + q + '</b>' + L.map(function (a) { return '<button class="btn" data-ar="exra" data-v="' + a + '" style="justify-content:flex-start">' + a + '</button>'; }).join('') + '</div>';
+    } else {
+      var r = E.rv.r, ok2 = E.ansR === r.act;
+      h += '<div class="card stack" style="border-color:' + (ok2 ? '#4fe08f' : '#ff8080') + '"><b style="color:' + (ok2 ? '#4fe08f' : '#ff8080') + '">' + (ok2 ? 'Bonne réponse' : 'Pas ici') + ' : ' + E.ansR + '</b>' + (ok2 ? '' : '<div class="small">L’arbre dit : <b>' + r.act + '</b></div>') + '<div>' + famChip(r.f, r.what) + '</div><div>' + ui.esc(r.why || '') + '</div>' + eqLine(r.eq, 0, true) + '</div><button class="btn gold" data-ar="exnext">Coup suivant</button>';
     }
-    return h;
+    return h + tot;
   }
+  /* ---------- Fiche PDF d'un arbre ---------- */
+  function treePdf(T) {
+    var X = window.PA_EXPORT, K = X.PDF, d = X.newDoc('Arbre de décision'), M = K.M, CW = K.CW, ip = cfgOf(T.cfg).role === 'ip';
+    function cardsPdf(x, y, L, used, size, maxW) {
+      maxW = maxW || CW - 30; var byR = {}, cut = false; L.forEach(function (c) { (byR[c[0]] = byR[c[0]] || []).push(c); }); var x0 = x;
+      RK.split('').reverse().forEach(function (r) { if (!byR[r] || cut) return; if (x - x0 > maxW - 30) { d.text(x, y, '…', size, true, K.GREY); cut = true; return; } var free = 4 - used.filter(function (c) { return c[0] === r; }).length;
+        if (byR[r].length >= free) { var t = r === 'T' ? '10' : r; d.text(x, y, t, size, true, K.INK); x += d.tw(t, size, true) + 5; } else byR[r].forEach(function (c) { x += d.card(x, y, c, size); }); x += 2; });
+    }
+    var FN = { blank: 'Blanches', bad: 'Gênantes', imp: 'Améliorent ta main', eq: 'Te donnent un tirage', cf: 'Contrefont ta main' }, FC = { blank: '0.45 0.45 0.5', bad: '0.80 0.20 0.20', imp: '0.10 0.55 0.30', eq: '0.20 0.45 0.80', cf: '0.85 0.50 0.10' };
+    d.newPage(); d.h1('Arbre de décision', T.title || ('Ta main sur ce flop · ' + (ip ? 'en position' : 'hors de position')));
+    d.need(30); d.text(M, d.y - 14, 'Ta main', 9, false, K.GREY); d.cards(M + 44, d.y - 14, T.hand, 14); d.text(M + 130, d.y - 14, 'Flop', 9, false, K.GREY); d.cards(M + 158, d.y - 14, T.flop, 14); d.y -= 26;
+    d.para(M, T.ctx || '', 8.5, K.GREY);
+    if (T.math) d.para(M, 'Pot : flop ' + f1(T.math.pot0) + ' > turn ' + f1(T.math.potT) + ' > river ' + f1(T.math.potR) + ' BB · tapis restant à la river ' + f1(T.math.stR) + ' BB.' + (ip ? '' : ' Pour payer sa mise à la turn, il te faut ' + pc(T.math.needT) + ' d’équité.'), 8.5, K.GREY);
+    d.y -= 6;
+    T.turn.forEach(function (g) {
+      var lines = (g.river ? g.river.length + 1 : 0) + (g.cb ? g.cb.length + 1 : 0);
+      d.need(Math.min(300, 58 + lines * 13));
+      d.rect(M, d.y - 16, CW, 16, K.PALE); d.rect(M, d.y - 16, 3, 16, FC[g.f]);
+      d.text(M + 8, d.y - 11.5, 'Turn · ' + FN[g.f] + (g.what ? ' (' + g.what + ')' : ''), 9.5, true, FC[g.f], null, CW - 170);
+      d.text(M, d.y - 11.5, (ip ? 'il checke : ' : '') + g.act, 9.5, true, K.INK, 'r', CW - 6); d.y -= 20;
+      cardsPdf(M + 8, d.y - 9, g.cards, T.used, 9.5); d.y -= 14;
+      d.para(M + 8, (g.why || '') + (g.eq !== undefined && g.eq !== null ? ' Équité environ ' + pc(g.eq) + ' contre ses mains.' : ''), 8, K.GREY, CW - 8);
+      [[g.river, ip ? 'Tu mises la turn et il paie : river (il checke)' : 'S’il mise la turn : river'], [g.cb, ip ? 'Tu checkes derrière la turn : river (il checke)' : 'S’il checke derrière la turn : river, tu parles en premier']].forEach(function (B) {
+        if (!B[0] || !B[0].length) return; d.need(14); d.text(M + 16, d.y - 9, B[1], 8.5, true, K.INK); d.y -= 13;
+        var used2 = T.used.concat([g.riverOf || g.cards[0]]);
+        B[0].forEach(function (r) { d.need(13); d.text(M + 22, d.y - 9, FN[r.f] + (r.what ? ' (' + r.what + ')' : ''), 8, false, FC[r.f], null, 150); cardsPdf(M + 176, d.y - 9, r.cards, used2, 8, CW - 176 - 95); d.text(M, d.y - 9, r.act, 8.5, true, K.INK, 'r', CW - 6); d.y -= 12; });
+      });
+      d.y -= 8;
+    });
+    d.para(M, 'Les actions sont des repères à adapter à l’adversaire. Les équités sont calculées contre un modèle simple de ses mains à ce moment du coup (mains faites, tirages et une part de bluffs) : un ordre de grandeur. Méthode d’après la vidéo « Comment prendre une décision au poker ? » (Kill Tilt).', 7.5, K.GREY);
+    return d.bytes();
+  }
+  function pdfName(T) { return 'Arbre-' + T.hand.join('') + '-sur-' + T.flop.join('') + '.pdf'; }
   /* ---------- Vue ---------- */
   function view() {
     var ui = U();
     if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Arbres de décision</h1><p class="muted">Chargement…</p></div>'); }
     var q = /[?&]main=([2-9TJQKA][shdc][2-9TJQKA][shdc])&flop=((?:[2-9TJQKA][shdc]){3})/.exec(location.hash);
-    if (q && A._q !== location.hash) { A._q = location.hash; A.hand = [q[1].slice(0, 2), q[1].slice(2)]; A.flop = [q[2].slice(0, 2), q[2].slice(2, 4), q[2].slice(4)]; A.tree = buildTree(A.hand, A.flop, A.prof); A.tab = 'mien'; A.open = 0; }
+    if (q && A._q !== location.hash) { A._q = location.hash; A.hand = [q[1].slice(0, 2), q[1].slice(2)]; A.flop = [q[2].slice(0, 2), q[2].slice(2, 4), q[2].slice(4)]; A.tree = buildTree(A.hand, A.flop, A.prof, A.cfg); A.tab = 'mien'; A.open = 0; }
     var mine = loadMine();
     var tabs = [['v1', 'Exemple A♥6♥'], ['v2', 'Exemple J♥7♥'], ['mien', 'Mon arbre'], ['ex', 'Exercice']];
     var h = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Arbres de décision</h1>';
     h += '<div class="seg">' + tabs.map(function (t) { return '<button class="' + (A.tab === t[0] ? 'on' : '') + '" data-ar="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (A.tab === 'v1' || A.tab === 'v2') {
       h += ui.yo('La méthode : avant de payer au flop, tu prépares la suite. 1. Range toutes les turns en familles (blanches, gênantes, qui améliorent ta main, qui te donnent un tirage). 2. Décide une action par famille. 3. Pour chaque action, refais la même chose avec les rivers. Tu ne te retrouves plus jamais devant une carte sans savoir quoi faire.');
-      h += treeHtml(A.tab === 'v1' ? video1() : video2(), false);
+      h += treeHtml(vid(A.tab === 'v1' ? 1 : 2), false) + '<button class="btn block" data-ar="pdf" data-v="' + A.tab + '">📄 Fiche PDF de cet arbre</button>';
       h += '<div class="small muted">D’après la vidéo « Comment prendre une décision au poker ? » (chaîne Kill Tilt). Les choix sont exploitants : ils supposent un adversaire qui mise souvent et bluffe peu à certains endroits. Adapte-les à ton adversaire.</div>';
     } else if (A.tab === 'mien') {
       if (!A.tree) {
         h += ui.yo('Choisis ta main et le flop : l’appli range les 47 turns en familles, propose une action pour chacune, puis fait la même chose pour les rivers. Tu peux changer chaque action et enregistrer ton arbre.');
-        h += profSel() + picker();
+        h += cfgSel() + profSel() + picker();
         if (mine.length) h += '<div class="card stack"><b>Mes arbres enregistrés</b>' + mine.map(function (t, i) { return '<div class="row" style="justify-content:space-between;gap:6px"><button class="btn" data-ar="load" data-v="' + i + '" style="justify-content:flex-start;flex:1">' + t.hand.map(function (c) { return cardHtml(c); }).join('') + ' sur ' + t.flop.map(function (c) { return cardHtml(c); }).join('') + '</button><button class="btn" data-ar="del" data-v="' + i + '" style="min-width:44px">✕</button></div>'; }).join('') + '</div>';
       } else {
-        h += profSel() + '<div id="arTree" style="scroll-margin-top:12px"></div>' + treeHtml(A.tree, true);
-        h += '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn gold" data-ar="save">Enregistrer cet arbre</button><button class="btn" data-ar="new">Nouvel arbre</button></div>' + (A.msg ? '<div class="small">' + ui.esc(A.msg) + '</div>' : '');
-        h += '<div class="small muted">Actions par défaut : toi hors de position, tu as payé sa mise au flop ; deux cas à la turn : il mise, ou il checke derrière. Elles suivent les règles de la vidéo et du club (top paire : payer sur une carte blanche, se coucher sur une carte gênante ; deux paires : check-raise ; brelan par le tableau : miser en premier). Change-les selon ton adversaire.</div>';
+        h += cfgSel() + profSel() + '<div id="arTree" style="scroll-margin-top:12px"></div>' + treeHtml(A.tree, true);
+        h += '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn gold" data-ar="save">Enregistrer cet arbre</button><button class="btn" data-ar="pdf" data-v="mien">📄 Fiche PDF</button><button class="btn" data-ar="new">Nouvel arbre</button></div>' + (A.msg ? '<div class="small">' + ui.esc(A.msg) + '</div>' : '');
+        h += '<div class="small muted">Actions par défaut : hors de position, tu as payé sa mise au flop, et à la turn il mise ou il checke derrière ; en position, tu as misé au flop, il a payé et il checke, et tu mises ou tu checkes derrière. Avec un tapis court, les relances deviennent des tapis. Elles suivent les règles de la vidéo et du club (top paire : payer sur une carte blanche, se coucher sur une carte gênante ; deux paires : check-raise ; brelan par le tableau : miser en premier). Change-les selon ton adversaire.</div>';
       }
     } else {
-      h += ui.yo('Une turn tombe : range-la dans sa famille, puis choisis ton action. Les arbres utilisés : les deux exemples et tes arbres enregistrés.');
+      h += ui.yo('Une turn tombe : range-la dans sa famille, puis choisis ton action. Ensuite, joue la river. Les arbres : les deux exemples et tes arbres enregistrés, ou tes vraies mains importées.');
       h += exHtml();
     }
     return ui.shell('entrainer', h + '<div style="height:96px"></div></div>');
@@ -337,7 +560,8 @@
     var parts = String(p).split('.'), g = A.tree.turn[+parts[0]];
     if (parts.length === 1) {
       g.act = e.target.value; g.why = 'Ton choix.';
-      if (g.act !== 'Check-fold' && !g.river) { var t = g.cards[0], b4 = A.tree.flop.concat([t]), used2 = A.tree.used.concat([t]), R = {}; deck().filter(function (c) { return used2.indexOf(c) < 0; }).forEach(function (rv) { var k = classify(A.tree.hand, b4, rv), a = riverActP(A.tree.hand, b4, rv, k, g.act, A.tree.prof || 'std'), key = k.f + '|' + a[0]; var r = R[key] || (R[key] = { f: k.f, act: a[0], why: a[1], what: k.what, cards: [] }); r.cards.push(rv); }); g.river = Object.keys(R).map(function (k) { return R[k]; }); g.riverOf = t; }
+      if (A.tree.math) { riverBranches(A.tree, g); try { addEquity(A.tree); } catch (e2) {} }
+      else if (g.act !== 'Check-fold' && !g.river) { var t = g.cards[0], b4 = A.tree.flop.concat([t]), used2 = A.tree.used.concat([t]); g.river = groupRivers(A.tree.hand, b4, used2, function (k, rv) { return riverActP(A.tree.hand, b4, rv, k, g.act, A.tree.prof || 'std'); }); g.riverOf = t; }
     } else if (parts[1] === 'cb') { var rc = g.cb[+parts[2]]; rc.act = e.target.value; rc.why = 'Ton choix.'; } else { var r = g.river[+parts[1]]; r.act = e.target.value; r.why = 'Ton choix.'; }
     A.msg = null; U().render();
   });
@@ -351,21 +575,26 @@
       if (i >= 0) A.hand.splice(i, 1); else if (j >= 0) A.flop.splice(j, 1);
       else if (A.hand.length < 2) A.hand.push(v); else if (A.flop.length < 3) A.flop.push(v);
       A.pick = A.hand.length < 2 ? 'hand' : 'flop';
-      if (A.hand.length === 2 && A.flop.length === 3) { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof); A.open = 0; A.msg = null; A._top = true; }
+      if (A.hand.length === 2 && A.flop.length === 3) { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof, A.cfg); A.open = 0; A.msg = null; A._top = true; }
     }
     else if (a === 'clear') { A.hand = []; A.flop = []; A.pick = 'hand'; }
-    else if (a === 'build') { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof); A.open = 0; A.msg = null; A._top = true; }
-    else if (a === 'prof') { A.prof = v; if (A.tree) { A.tree = buildTree(A.tree.hand, A.tree.flop, v); A.msg = 'Arbre recalculé pour un adversaire ' + PROF[v][0].toLowerCase() + ' (tes changements manuels sont remplacés).'; } }
+    else if (a === 'build') { A.tree = buildTree(A.hand.slice(), A.flop.slice(), A.prof, A.cfg); A.open = 0; A.msg = null; A._top = true; }
+    else if (a === 'prof') { A.prof = v; if (A.tree) { A.tree = buildTree(A.tree.hand, A.tree.flop, v, A.cfg); A.msg = 'Arbre recalculé pour un adversaire ' + PROF[v][0].toLowerCase() + ' (tes changements manuels sont remplacés).'; } }
+    else if (a === 'cfg') { var k0 = t.getAttribute('data-k'); A.cfg = cfgOf(A.cfg); A.cfg[k0] = k0 === 'role' ? v : +v; if (A.tree) { A.tree = buildTree(A.tree.hand, A.tree.flop, A.prof, A.cfg); A.open = 0; A.msg = 'Arbre recalculé (tes changements manuels sont remplacés).'; } }
+    else if (a === 'pdf') { var TT = v === 'mien' ? A.tree : vid(v === 'v1' ? 1 : 2); if (!TT || !window.PA_EXPORT || !window.PA_EXPORT.newDoc) return; try { window.PA_EXPORT.deliver(treePdf(TT), pdfName(TT), function (m) { A.msg = m; U().render(); }); } catch (e3) { A.msg = 'PDF impossible : ' + e3.message; } }
+    else if (a === 'exsrc') { A.exSrc = v; A.ex = null; }
+    else if (a === 'exriv') { A.ex.rv = A.ex.rvNext; A.ex.step = 'river'; }
+    else if (a === 'exra') { A.ex.ansR = v; A.ex.step = 'rdone'; var okR = v === A.ex.rv.r.act; A.ex.n++; if (okR) A.ex.ok++; exCount('r', okR); }
     else if (a === 'new') { A.tree = null; A.hand = []; A.flop = []; A.pick = 'hand'; A.msg = null; }
     else if (a === 'save') { var L = loadMine(); var T = JSON.parse(JSON.stringify(A.tree)); T.title = 'Mon arbre : ' + T.hand.map(pretty).join('') + ' sur ' + T.flop.map(pretty).join(' '); L = L.filter(function (x) { return x.hand.join() + x.flop.join() !== T.hand.join() + T.flop.join(); }); L.unshift(T); saveMine(L.slice(0, 30)); A.msg = 'Arbre enregistré : il sert aussi dans l’exercice.'; }
-    else if (a === 'load') { A.tree = loadMine()[+v]; A.prof = A.tree.prof || 'std'; A.open = 0; A._top = true; }
+    else if (a === 'load') { A.tree = loadMine()[+v]; A.prof = A.tree.prof || 'std'; if (A.tree.cfg) A.cfg = cfgOf(A.tree.cfg); A.open = 0; A._top = true; }
     else if (a === 'del') { var L2 = loadMine(); L2.splice(+v, 1); saveMine(L2); }
     else if (a === 'exf') { A.ex.ansF = v; A.ex.step = 'act'; }
-    else if (a === 'exa') { A.ex.ansA = v; A.ex.step = 'done'; A.ex.n++; if (v === A.ex.g.act) A.ex.ok++; }
+    else if (a === 'exa') { A.ex.ansA = v; A.ex.step = 'done'; A.ex.n++; if (v === A.ex.g.act) A.ex.ok++; exCount('t', v === A.ex.g.act); }
     else if (a === 'exnext') { newEx(); }
     else return;
     U().render();
     if (A._top) { A._top = false; setTimeout(function () { var el = document.getElementById('arTree'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30); }
   });
-  window.PA_ARBRES = { view: view, build: buildTree, classify: classify, _v1: video1, _v2: video2 };
+  window.PA_ARBRES = { _pdf: treePdf, _real: function () { A.rt = null; return realTrees(); }, view: view, build: buildTree, classify: classify, _v1: video1, _v2: video2 };
 })();
