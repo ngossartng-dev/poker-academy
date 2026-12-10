@@ -258,9 +258,9 @@
     var ui = U(), h = b.h;
     var nmax = Math.max(h.max || 6, h.seats.length), mySeat = (h.seats.filter(function (x) { return x.name === view; })[0] || h.seats[0]).seat;
     var narrow = (window.innerWidth || 1000) < 700, RX = narrow ? 40 : 44, RY = narrow ? 41 : 42;
-    var out = '<div class="felt2 t-' + (((PA.player() || {}).settings || {}).tableTheme || 'vert') + '"><div class="rail"></div>';
+    var out = '<div class="felt2 t-' + (((PA.player() || {}).settings || {}).tableTheme || 'vert') + (window.PA_T3D ? PA_T3D.cls() : '') + '"><div class="rail"></div>';
     h.seats.forEach(function (x) {
-      var idx = ((x.seat - mySeat) % nmax + nmax) % nmax, a = (90 + idx * 360 / nmax) * Math.PI / 180, px = 50 + RX * Math.cos(a), py = 50 + RY * Math.sin(a);
+      var idx = ((x.seat - mySeat) % nmax + nmax) % nmax, a = (90 + idx * 360 / nmax) * Math.PI / 180, sxy = window.PA_T3D ? PA_T3D.xy(a, narrow, RX, RY) : [50 + RX * Math.cos(a), 50 + RY * Math.sin(a)], px = sxy[0], py = sxy[1];
       var q = st.S[x.name], c = b.cards[x.name], isMe = x.name === view, showC = c && (all || isMe || q.shown || (st.win && h.shown[x.name]));
       var winner = st.win && st.win.indexOf(x.name) >= 0;
       out += '<div class="seat2' + (isMe ? ' hero' : '') + (q.fold ? ' out' : '') + (st.who === x.name || winner ? ' turn' : '') + '" style="left:' + px + '%;top:' + py + '%">';

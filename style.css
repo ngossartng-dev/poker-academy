@@ -229,10 +229,7 @@ html[data-season=hiver] body::before{background-image:url("data:image/svg+xml,%3
 html[data-season] .main{position:relative;z-index:1}html[data-season] .side{z-index:1}/* la barre du bas reste fixée (z-index 20) */
 /* tables */
 html[data-season=halloween] .felt2{--rail:#ff8a1f}
-html[data-season=halloween] .felt2.t-sombre{--felt1:#2a1d44;--felt2:#120c20;--rail:#ff8a1f;--chip:#ffb057}
 html[data-season=noel] .felt2{--rail:#e03131}
-html[data-season=noel] .felt2.t-sombre{--felt1:#173a2a;--felt2:#0a1a12;--rail:#e03131;--chip:#ffd23f}
-html[data-season=hiver] .felt2.t-sombre{--felt1:#1f3352;--felt2:#0b1424;--rail:#9cc6ff;--chip:#d6e8ff}
 /* petit bandeau de saison sur l'accueil */
 .season-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 html[data-season=halloween] .season-tag{border-color:#ff8a1f;color:#ffb057}
@@ -996,3 +993,56 @@ textarea.tn-in{width:100%;padding:8px 12px}
 .seg button{line-height:1.2}
 .shortcuts.s4{grid-template-columns:repeat(4,1fr)}
 .seg:not(:has(> :nth-child(4))){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+
+/* 3.21 : table avec profondeur (rebord éclairé, feutrine, ombres) */
+/* profondeur commune */
+.felt2{border:22px solid transparent;
+ background:
+  radial-gradient(ellipse 52% 40% at 50% 42%,rgba(255,255,255,var(--spot,.16)),transparent 72%) padding-box,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") padding-box,
+  radial-gradient(ellipse at 50% 45%,var(--felt1) 0%,var(--felt2) 70%,var(--felt3,#062915) 100%) padding-box,
+  radial-gradient(ellipse 46% 14% at 50% 3%,rgba(255,255,255,.38),transparent 70%) border-box,
+  radial-gradient(ellipse 30% 10% at 50% 99%,rgba(255,255,255,.10),transparent 70%) border-box,
+  linear-gradient(180deg,var(--r1) 0%,var(--r2) 48%,var(--r3) 100%) border-box;
+ box-shadow:
+  inset 0 0 0 2px var(--rail),
+  inset 0 14px 28px rgba(0,0,0,.6),
+  inset 0 -6px 18px rgba(0,0,0,.35),
+  inset 0 0 90px rgba(0,0,0,.45),
+  0 0 0 2px #0a0603,
+  0 0 0 4px color-mix(in srgb,var(--rail) 80%,#000),
+  0 28px 50px rgba(0,0,0,.85),
+  0 0 140px var(--glow,rgba(255,210,63,.10))}
+.felt2 .rail{inset:6.5%;border:1.5px solid color-mix(in srgb,var(--rail) 45%,transparent);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.felt2::after{color:rgba(0,0,0,.30);text-shadow:0 1px 0 rgba(255,255,255,.07);opacity:.8}
+.felt2 .board2 .slot{border:1.5px solid rgba(0,0,0,.25);background:rgba(0,0,0,.16);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.06)}
+.felt2 .pcm,.felt2 .pcs{box-shadow:0 6px 12px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.6)}
+.felt2 .mine2 .pcm{transform:translateY(-2px)}
+.seat2{box-shadow:0 10px 20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.10)}
+.felt2 .cpile{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+.pot2{box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.felt2::after{top:49%;font-size:clamp(14px,3.4vw,26px);color:rgba(0,0,0,.22);z-index:0}
+.felt2 .board2{z-index:1}
+@media(max-width:699px){.felt2{border-width:15px}}
+
+.felt2.t-vert{--felt1:#2fa063;--felt2:#11592f;--felt3:#05240f;--r1:#9a6634;--r2:#4e2d12;--r3:#1e1006;--rail:#e2b84d;--spot:.18}
+.felt2.t-noir{--felt1:#3a3a44;--felt2:#16161b;--felt3:#08080a;--r1:#3a3a40;--r2:#141417;--r3:#050506;--rail:#ffd23f;--spot:.12;--glow:rgba(255,210,63,.16)}
+.felt2.t-noir::after{color:rgba(255,210,63,.13)}
+.felt2.t-noir .rail{border-color:rgba(255,210,63,.35)}
+.felt2.t-sombre{--felt1:#1f5fa8;--felt2:#0d2f5e;--felt3:#04122a;--r1:#7a1d2a;--r2:#3d0b13;--r3:#160307;--rail:#d6aa3c;--spot:.16;--glow:rgba(80,140,255,.10)}
+
+/* 3.21 : table en 3D (image calculée en 3D, joueurs posés sur le boudin) */
+.felt2.t3d{background:none;border:0;box-shadow:none;border-radius:0}
+.felt2.t3d::before{content:'';position:absolute;inset:-8%;background:url(img/table/t3d-vert-d.webp) center/100% 100% no-repeat;pointer-events:none}
+.felt2.t3d.t-noir::before{background-image:url(img/table/t3d-noir-d.webp)}
+.felt2.t3d.t-sombre::before{background-image:url(img/table/t3d-bleu-d.webp)}
+.felt2.t3d .rail,.felt2.t3d::after{display:none}
+.felt2.t3d .board2 .slot{border:1px solid rgba(0,0,0,.25);background:rgba(0,0,0,.18);box-shadow:inset 0 2px 6px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.07)}
+.felt2.t3d .pcm{box-shadow:0 1px 0 #cfcfcf,0 2px 0 #9a9a9a,0 10px 16px rgba(0,0,0,.6)}
+.felt2.t3d .seat2{box-shadow:0 12px 22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.12)}
+.felt2.t3d .cpile{filter:drop-shadow(0 4px 3px rgba(0,0,0,.65))}
+@media(max-width:699px){
+.felt2.t3d{border-radius:0}
+.felt2.t3d::before{background-image:url(img/table/t3d-vert-m.webp)}
+.felt2.t3d.t-noir::before{background-image:url(img/table/t3d-noir-m.webp)}
+.felt2.t3d.t-sombre::before{background-image:url(img/table/t3d-bleu-m.webp)}}
