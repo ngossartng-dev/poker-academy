@@ -1,0 +1,17 @@
+# Poker Academy Live (bêta) : le code est dans le dossier live/ (ce fichier permet à Cloudflare de le trouver sans réglage)
+name = "poker-academy-live"
+main = "live/src/worker.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./live/public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "CLUB"
+class_name = "Club"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Club"]
