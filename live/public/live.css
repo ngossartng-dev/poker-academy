@@ -78,3 +78,5 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:699px){.lv-hud-g b{font-size:18px}.lv-logo span{display:none}.lv-tablewrap{padding:2% 0}}
 @media(min-width:700px){.lv-tablewrap .felt2{max-width:min(760px,calc((100vh - 300px) * 1.45))}}
+#fL,#fSs{grid-template-columns:repeat(4,1fr)!important}
+#fL button,#fSs button{padding:6px 2px;font-size:15px;min-width:0}

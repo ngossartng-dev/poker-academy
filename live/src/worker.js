@@ -132,8 +132,8 @@ export class Club {
           this._last = X;
           X.name = String(d.name || 'Tournoi du club').slice(0, 60);
           X.startAt = +d.startAt || now + 3600e3;
-          X.levelMin = [5, 7].includes(+d.levelMin) ? +d.levelMin : Math.max(2, Math.min(30, +d.levelMin || 7));
-          X.stack = Math.max(1000, +d.stack || 20000);
+          X.levelMin = Math.max(1, Math.min(60, Math.round(+d.levelMin) || 7));
+          X.stack = Math.max(500, Math.min(1000000, Math.round(+d.stack) || 20000));
           X.struct = parseStruct(d.struct) || WED.map(x => [x[0], x[1], 0]);
           X.pauseEvery = Math.max(0, +d.pauseEvery || 10); X.pauseMin = Math.max(1, +d.pauseMin || 5);
           X.lateLevels = Math.max(0, d.lateLevels === undefined ? 3 : +d.lateLevels);

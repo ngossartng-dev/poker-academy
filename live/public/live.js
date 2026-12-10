@@ -155,8 +155,8 @@
     return `<h1>${t ? 'Modifier le tournoi' : 'Créer un tournoi'}</h1><div class="card stack lv-form">
       <label><b>Nom</b><input id="fN" value="${esc(v.name)}"></label>
       <div class="row lv-gap"><label><b>Date</b><input id="fD" type="date" value="${dIn}"></label><label><b>Heure</b><input id="fH" type="time" value="${tIn}"></label></div>
-      <label><b>Durée des niveaux</b><div class="seg" id="fL">${[5, 7].map(m => `<button class="${v.levelMin === m ? 'on' : ''}" data-a="seg" data-v="${m}">${m} min</button>`).join('')}</div></label>
-      <label><b>Jetons de départ</b><input id="fS" type="number" step="1000" value="${v.stack}"></label>
+      <label><b>Durée des niveaux</b> <span class="small muted">les blindes montent toutes les…</span><div class="seg" id="fL">${[3, 5, 7, 10].map(m => `<button class="${v.levelMin === m ? 'on' : ''}" data-a="pick" data-f="fLm" data-v="${m}">${m} min</button>`).join('')}</div><span class="row lv-gap" style="align-items:center">ou <input id="fLm" type="number" min="1" max="60" value="${v.levelMin}"> minutes</span></label>
+      <label><b>Jetons de départ</b><div class="seg" id="fSs">${[10000, 20000, 30000, 50000].map(m => `<button class="${v.stack === m ? 'on' : ''}" data-a="pick" data-f="fS" data-v="${m}">${fmt(m)}</button>`).join('')}</div><span class="row lv-gap" style="align-items:center">ou <input id="fS" type="number" min="500" step="500" value="${v.stack}"> jetons</span></label>
       <label><b>Structure</b> <span class="small muted">une ligne par niveau : petite / grosse blinde (ajoute /ante si besoin) — blindes du mercredi, sans ante</span><textarea id="fT" rows="8">${esc(struct)}</textarea></label>
       <div class="row lv-gap"><label><b>Pause tous les</b><input id="fPE" type="number" value="${v.pauseEvery}"> niveaux</label><label><b>Durée de la pause</b><input id="fPM" type="number" value="${v.pauseMin}"> min</label></div>
       <div class="row lv-gap"><label><b>Inscription tardive</b><input id="fLL" type="number" value="${v.lateLevels}"> niveaux</label><label><b>Temps pour parler</b><input id="fA" type="number" value="${v.actSec}"> s (+ 60 s de réserve)</label></div>
@@ -166,8 +166,8 @@
   }
   function saveTour(id) {
     const g = x => document.getElementById(x).value;
-    const segOn = document.querySelector('#fL .on'); const [y, mo, da] = g('fD').split('-').map(Number), [hh, mi] = g('fH').split(':').map(Number);
-    const data = { name: g('fN'), startAt: new Date(y, mo - 1, da, hh, mi).getTime(), levelMin: segOn ? +segOn.dataset.v : 7, stack: +g('fS'), struct: g('fT'), pauseEvery: +g('fPE'), pauseMin: +g('fPM'), lateLevels: +g('fLL'), actSec: +g('fA'), fillTo: +g('fF'), school: document.getElementById('fE').checked };
+    const [y, mo, da] = g('fD').split('-').map(Number), [hh, mi] = g('fH').split(':').map(Number);
+    const data = { name: g('fN'), startAt: new Date(y, mo - 1, da, hh, mi).getTime(), levelMin: +g('fLm') || 7, stack: +g('fS'), struct: g('fT'), pauseEvery: +g('fPE'), pauseMin: +g('fPM'), lateLevels: +g('fLL'), actSec: +g('fA'), fillTo: +g('fF'), school: document.getElementById('fE').checked };
     send(id ? { t: 'edit', tid: id, data } : { t: 'create', data }); toast(id ? 'Tournoi modifié.' : 'Tournoi annoncé.'); go('#/');
   }
   function viewRoster() {
@@ -410,6 +410,7 @@
       case 'cancel': if (confirmBox('Annuler ce tournoi ?')) send({ t: 'cancel', tid: t }); break;
       case 'delete': if (confirmBox('Supprimer ce tournoi et toutes ses mains ?')) send({ t: 'delete', tid: t }); break;
       case 'seg': e.preventDefault(); el.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); el.classList.add('on'); break;
+      case 'pick': e.preventDefault(); el.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); el.classList.add('on'); document.getElementById(el.dataset.f).value = v; break;
       case 'saveTour': saveTour(t); break;
       case 'saveRoster': send({ t: 'roster', list: document.getElementById('rT').value.split(/\n/) }); toast('Liste enregistrée.'); break;
       case 'tab': S.tab = v; if (v === 'chat' && tour) S.unread['t:' + tour.id] = 0; render(); break;
