@@ -79,6 +79,23 @@
   var CLUB_STRUCTS2 = [{ name: 'Deep du vendredi', text: "100/200 bbante 200 17 min\n100/300 bbante 300 17 min\n200/400 bbante 400 17 min\n200/500 bbante 500 17 min\n300/600 bbante 600 17 min\npause 40\n400/800 bbante 600 17 min\n500/1000 bbante 600 17 min\n600/1200 bbante 600 17 min\n1000/1500 bbante 1000 17 min\n1000/2000 bbante 1000 17 min\n1000/2500 bbante 1000 17 min\npause 10\n1500/3000 bbante 1500 17 min\n2000/4000 bbante 2000 17 min\n2500/5000 bbante 2500 17 min\n3000/6000 bbante 3000 17 min\n4000/8000 bbante 4000 17 min\n5000/10000 bbante 5000 17 min\npause 10\n6000/12000 bbante 6000 17 min\n8000/16000 bbante 8000 17 min\n10000/20000 bbante 10000 17 min\n12500/25000 bbante 12500 17 min\n15000/30000 bbante 15000 17 min\n20000/40000 bbante 20000 17 min\n25000/50000 bbante 25000 17 min\n30000/60000 bbante 30000 17 min\n40000/80000 bbante 40000 17 min\n50000/100000 bbante 50000 17 min", mins: 17, at: 1796400000000 }, { name: 'Tournoi du mercredi', text: "100/200 13 min\n100/300 13 min\n200/400 13 min\n200/500 13 min\n300/600 13 min\npause 10\n400/800 bbante 400 13 min\n500/1000 bbante 500 13 min\n600/1200 bbante 600 13 min\n1000/1500 bbante 1000 13 min\n1000/2000 bbante 1000 13 min\n1000/2500 bbante 1000 13 min\npause 10\n1500/3000 bbante 1500 13 min\n2000/4000 bbante 2000 13 min\n2500/5000 bbante 2500 13 min\n3000/6000 bbante 3000 13 min\n4000/8000 bbante 4000 13 min\n5000/10000 bbante 5000 13 min\npause 10\n6000/12000 bbante 6000 13 min\n8000/16000 bbante 8000 13 min\n10000/20000 bbante 10000 13 min\n12500/25000 bbante 12500 13 min\n15000/30000 bbante 15000 13 min\n20000/40000 bbante 20000 13 min\n25000/50000 bbante 25000 13 min\n30000/60000 bbante 30000 13 min\n40000/80000 bbante 40000 13 min\n50000/100000 bbante 50000 13 min", mins: 13, at: 1796400000000 }];
   // 3.13 : le mercredi, l'ante (payée par la grosse blinde) est égale à la petite blinde : on corrige la structure enregistrée et celle en cours
   function wedAnte(t) { return String(t).split('\n').map(function (l) { return l.replace(/^(\s*(\d+)\s*\/\s*\d+\s+bbante\s+)\d+/, function (m0, a, sb) { return a.replace(/\d+\s*$/, '') + sb; }); }).join('\n'); }
+  /* ---------- Déplacer la pause prévue pendant le tournoi (3.14) ----------
+     Le mercredi, l'ante (grosse blinde, égale à la petite blinde) commence après la première pause : si la pause bouge,
+     l'ante suit. Le deep garde son ante dès le niveau 1. */
+  function isWed() { return /mercredi/i.test(ST.sname || '') || /mercredi/i.test((ST.t && ST.t.type) || ''); }
+  var LVRE = /^(\s*)(\d[\d\s.]*?)\s*\/\s*(\d[\d\s.]*?)(?:\s*(?:bbante|bb ante|ante|a)\s*\d[\d\s.]*?)?(\s+\d+\s*min)?\s*$/i;
+  function wedApply() {
+    if (!isWed() || !ST.text) return;
+    var lines = ST.text.split('\n'), n = 0, from = ST.wedAnteFrom || 0;
+    if (!from) { var seen = false, k = 0; lines.forEach(function (l) { if (/^\s*pause/i.test(l)) { seen = true; return; } if (LVRE.test(l)) { k++; if (seen && !from) from = k; } }); }
+    if (!from) return;
+    ST.text = lines.map(function (l) { if (/^\s*pause/i.test(l)) return l; var m = LVRE.exec(l); if (!m) return l; n++; var sb = m[2].replace(/\D/g, ''); return m[1] + sb + '/' + m[3].replace(/\D/g, '') + (n >= from ? ' bbante ' + sb : '') + (m[4] || ''); }).join('\n');
+  }
+  // index (dans levels()) de la prochaine pause prévue après le niveau en cours
+  function nextPauseIdx(s) { for (var k = s.idx + 1; k < s.L.length; k++) if (s.L[k].pause) return k; return -1; }
+  // ligne du texte correspondant à l'index k de levels()
+  function lineOf(k) { var lines = ST.text.split('\n'), c = -1; for (var i = 0; i < lines.length; i++) { var l = lines[i].trim().toLowerCase(); if (!l) continue; if (/^pause\s*(\d+)?/.test(l) || LVRE.test(lines[i])) { c++; if (c === k) return i; } } return -1; }
+  function isFirstPause(k, L) { for (var j = 0; j < k; j++) if (L[j].pause) return false; return true; }
   (function fixWedAnte() {
     try { if (localStorage.getItem(SKEY + 'WedAnte')) return; localStorage.setItem(SKEY + 'WedAnte', '1');
       var lst = myStructs(), ch = false; lst.forEach(function (x) { if (/^tournoi du mercredi$/i.test(x.name || '')) { var n = wedAnte(x.text); if (n !== x.text) { x.text = n; x.at = Date.now(); ch = true; } } });
@@ -205,7 +222,7 @@
   function markDirty(t) { if (t.saved) t.dirty = true; }
   // arrivées tardives : jusqu'à la fin de la 1re pause (réglable), une fois les tables tirées
   function firstPause(L) { for (var i = 0; i < L.length; i++) if (L[i].pause) return i; return -1; }
-  function lateOpen(s) { var c = cfg(), t = T(); if (!t.drawn || c.lateEnd === 'none' || t.lateForce) return true; s = s || live(); var fp = firstPause(s.L); return fp < 0 || s.idx <= fp; }
+  function lateOpen(s) { var c = cfg(), t = T(); if (!t.drawn || c.lateEnd === 'none' || t.lateForce) return true; s = s || live(); if (t.pzTaken) return !!(ST.brk && ST.brk.pzNo === 1); var fp = firstPause(s.L); return fp < 0 || s.idx <= fp; }
   function lateMsg() { return 'Les arrivées tardives sont fermées depuis la fin de la 1re pause. <button class="btn" data-tmact="lateForce">Inscrire quand même</button>'; }
   function alivePl() { return T().players.filter(function (x) { return !x.out; }); }
   /* ---------- Modifier les blindes du niveau en cours (toucher les blindes sur la page du tournoi) ---------- */
@@ -488,9 +505,11 @@
         '<div class="tn-links"><a class="tn-big" href="#ecran">📺 Écran télé ›</a>' + (canCast() ? '<button class="tn-big tn-vb" data-tmact="cast">📡 Diffuser sur la télé</button>' : '') + '<a class="tn-big" href="#minuteur">Minuteur ›</a><a class="tn-big" href="#guide?g=soiree">❓ Aide</a><button class="tn-big tn-vb" data-tmact="voice">' + (vOn() ? '🔊 Voix' : '🔇 Voix') + '</button>' + (RM.on ? '<button class="tn-big tn-vb" data-tmact="tab" data-v="reglages">📱 Télécommande ' + RM.code + '</button>' : '') + '</div>';
     }
     out += '</div>';
-    if (ST.brk) out += '<div class="card stack tn-brk"><b style="font-size:1.3em">☕ Pause · reprise dans <span id="tnBrk">' + mmss(Math.max(0, (ST.brk.until - Date.now()) / 1000)) + '</span></b><div class="small muted">Le niveau en cours est arrêté et reprendra où il en était. La structure ne change pas.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-tmact="brk" data-v="5">+5 min</button><button class="btn gold" data-tmact="brkEnd">▶ Reprendre maintenant</button></div></div>';
+    if (ST.brk) out += '<div class="card stack tn-brk"><b style="font-size:1.3em">☕ Pause · reprise dans <span id="tnBrk">' + mmss(Math.max(0, (ST.brk.until - Date.now()) / 1000)) + '</span></b><div class="small muted">Le niveau en cours est arrêté et reprendra où il en était. ' + (ST.brk.pzNo ? 'C’est la pause prévue, prise plus tôt : elle n’aura plus lieu plus tard.' : 'La structure ne change pas.') + '</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-tmact="brk" data-v="5">+5 min</button><button class="btn gold" data-tmact="brkEnd">▶ Reprendre maintenant</button></div></div>';
     else if (t.suspAt && !ST.since) out += '<div class="card stack tn-brk"><b>⏸ Tournoi suspendu le ' + new Date(t.suspAt).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + new Date(t.suspAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</b><div class="small muted">Tables, sorties et chrono sont gardés tels quels.</div><button class="btn gold block" data-tmact="toggle">▶ Reprendre le tournoi</button></div>';
     else if (t.drawn && alivePl().length > 1 && run) out += '<div class="row tn-pz" style="gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" data-tmact="brk" data-v="10">☕ Pause imprévue 10 min</button><button class="btn" data-tmact="brk" data-v="5">☕ 5 min</button></div>';
+    if (!ST.brk && t.drawn && alivePl().length > 1) { var pzI = nextPauseIdx(s); if (pzI > 0) { var befN = null; for (var q0 = pzI - 1; q0 >= 0; q0--) if (!s.L[q0].pause) { befN = s.L[q0].n; break; }
+      out += '<div class="card stack" style="gap:8px"><div class="small"><b>Pause prévue</b> (' + s.L[pzI].min + ' min) après le niveau ' + befN + (isWed() ? ' · le mercredi, l’ante commence après la première pause et suit son déplacement' : '') + '</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" data-tmact="pzNow">☕ La prendre maintenant</button>' + (pzI - 1 > s.idx && !s.L[pzI - 1].pause ? '<button class="btn" data-tmact="pzMove" data-v="-1">◀ Un niveau plus tôt</button>' : '') + (s.L[pzI + 1] && !s.L[pzI + 1].pause ? '<button class="btn" data-tmact="pzMove" data-v="1">Un niveau plus tard ▶</button>' : '') + '</div></div>'; } }
     var ended = stepOf(t) === 3;
     out += stepsHtml(t);
     if (ended) out += finHtml(t);
@@ -611,7 +630,7 @@
   function eur(x) { return fmt(x) + ' €'; }
   function prizeLine(t) { var P = payout(t); return P.length ? 'Dotation ' + eur(t.prize) + ' · ' + P.length + ' place' + (P.length > 1 ? 's' : '') + ' : ' + P.map(function (p) { return eur(p.amt); }).join(' / ') : ''; }
   function colorUps() { var out = [], re = /(\d[\d\s]*)\s*(?:au\s+niveau|au\s+niv\.?|@|niv\.?|niveau)\s*(\d+)/gi, m; while ((m = re.exec(cfg().colorUp || ''))) out.push({ chip: +m[1].replace(/\s/g, ''), lvl: +m[2] }); return out; }
-  function pauseNo(L, idx) { var k = 0; for (var i = 0; i <= idx; i++) if (L[i] && L[i].pause) k++; return k; }
+  function pauseNo(L, idx) { var k = (ST.t && ST.t.pzTaken) || 0; for (var i = 0; i <= idx; i++) if (L[i] && L[i].pause) k++; return k; }
   function nextPlay(L, idx) { for (var i = idx; i < L.length; i++) if (!L[i].pause) return L[i]; return null; }
   function reOpen(s) { var c = cfg(); if (!c.reEnd) return true; var l = s.L[s.idx]; if (!l) return true; var np = l.pause ? nextPlay(s.L, s.idx) : l; return !!np && np.n <= c.reEnd && !(l.pause && np.n > c.reEnd); }
   // texte à ajouter aux annonces quand on arrive sur le niveau idx (venant de prev)
@@ -630,14 +649,16 @@
   function dur(secs) { var m = Math.max(1, Math.ceil(secs / 60)); return m >= 60 ? hm(m) : m + ' min'; }
   function rulesBadges(s) {
     var c = cfg(), l = s.L[s.idx], b = [], tl = ST.t, fp = firstPause(s.L);
-    if (tl && tl.drawn && c.lateEnd !== 'none' && !tl.lateForce && fp >= 0) { if (s.idx <= fp) { var sl = secsTo(s, function (x, k) { return k === fp; }); b.push(s.idx === fp ? 'Arrivées tardives jusqu’à la fin de la pause' : 'Arrivées tardives jusqu’à la fin de la 1re pause' + (sl > 0 ? ' : encore ' + dur(sl) : '')); } else b.push('Arrivées tardives fermées'); }
+    if (tl && tl.drawn && c.lateEnd !== 'none' && !tl.lateForce && tl.pzTaken) b.push(ST.brk && ST.brk.pzNo === 1 ? 'Arrivées tardives jusqu’à la fin de la pause' : 'Arrivées tardives fermées');
+    else if (tl && tl.drawn && c.lateEnd !== 'none' && !tl.lateForce && fp >= 0) { if (s.idx <= fp) { var sl = secsTo(s, function (x, k) { return k === fp; }); b.push(s.idx === fp ? 'Arrivées tardives jusqu’à la fin de la pause' : 'Arrivées tardives jusqu’à la fin de la 1re pause' + (sl > 0 ? ' : encore ' + dur(sl) : '')); } else b.push('Arrivées tardives fermées'); }
     if (c.reEnd) {
       var se = secsTo(s, function (x) { return !x.pause && x.n === c.reEnd; });
       if (!reOpen(s)) b.push('Re-entry fermées');
       else if (se < 0) b.push('Re-entry jusqu’à la fin du niveau ' + c.reEnd);
       else b.push(l && !l.pause && l.n === c.reEnd ? 'Dernier niveau pour les re-entry : encore ' + dur(se) : 'Re-entry encore possible pendant ' + dur(se));
     }
-    if (c.addPause && l) {
+    if (c.addPause && ST.brk && ST.brk.pzNo === c.addPause) b.push('Add-on ouverts : c’est maintenant');
+    else if (c.addPause && l) {
       var pn = pauseNo(s.L, s.idx);
       if (l.pause && pn === c.addPause) b.push('Add-on ouverts : c’est maintenant');
       else if (pn < c.addPause) {
@@ -841,6 +862,27 @@
     }
     else if (a === 'brk') { var mn = +t.getAttribute('data-v') || 10; if (ST.brk) ST.brk.until += mn * 60000; else { freeze(); ST.since = null; ST.brk = { until: Date.now() + mn * 60000 }; awake(true); say('Pause de ' + mn + ' minutes.'); } T().msg = null; }
     else if (a === 'brkEnd') { endBreak(); }
+    else if (a === 'pzMove' || a === 'pzNow') {
+      var sP = live(), pk = nextPauseIdx(sP); if (pk < 0) return;
+      var first = isFirstPause(pk, sP.L), lines = ST.text.split('\n'), li = lineOf(pk);
+      if (li < 0) return;
+      freeze();
+      if (a === 'pzMove') {
+        var dir = +t.getAttribute('data-v'), tk = pk + dir; if (tk <= sP.idx || !sP.L[tk] || sP.L[tk].pause) return;
+        var lj = lineOf(tk); if (lj < 0) return; var tmpL = lines[li]; lines[li] = lines[lj]; lines[lj] = tmpL; ST.text = lines.join('\n');
+        if (first && isWed()) { ST.wedAnteFrom = 0; wedApply(); }
+        var Ln = levels(), np = nextPauseIdx({ L: Ln, idx: ST.idx }), bn = null; for (var q1 = np - 1; q1 >= 0; q1--) if (!Ln[q1].pause) { bn = Ln[q1].n; break; }
+        T().msg = 'Pause déplacée : elle aura lieu après le niveau ' + bn + '.' + (first && isWed() ? ' L’ante commence au niveau suivant.' : '');
+      } else {
+        // la pause prévue est prise tout de suite : elle sort de la structure, le niveau en cours reprendra où il en était
+        var mn = sP.L[pk].min, curN = sP.L[sP.idx] && !sP.L[sP.idx].pause ? sP.L[sP.idx].n : null;
+        var pzNo = pauseNo(sP.L, pk); lines.splice(li, 1); ST.text = lines.join('\n'); T().pzTaken = (T().pzTaken || 0) + 1;
+        if (first && isWed() && curN) { ST.wedAnteFrom = curN + 1; wedApply(); }
+        ST.since = null; ST.brk = { until: Date.now() + mn * 60000, pzNo: pzNo }; awake(true); say('Pause de ' + mn + ' minutes.' + (cfg().addPause === pzNo ? ' C’est le moment de l’add-on.' : ''));
+        T().msg = 'Pause prévue prise maintenant (' + mn + ' min). Le niveau en cours reprendra où il en était.' + (first && isWed() && curN ? ' L’ante commence au niveau ' + (curN + 1) + '.' : '');
+      }
+      ST.structAt = Date.now(); ST.smod = true; if (window.PA_CLUBSYNC) setTimeout(window.PA_CLUBSYNC.dirty, 0);
+    }
     else if (a === 'susp') { freeze(); ST.since = null; ST.brk = null; awake(false); T().suspAt = Date.now(); T().msg = 'Tournoi suspendu : tables, sorties et chrono sont gardés. Tu pourras reprendre à tout moment, même un autre jour.'; }
     else if (a === 'stopT') { STOP = STOP ? null : 'menu'; }
     else if (a === 'stopCancel') { STOP = null; }
@@ -940,7 +982,7 @@
     else if (a === 'addMinus') { if (T().add > 0) T().add--; }
     else if (a === 'reset') { bakNow(true); var inProg = T().drawn && alivePl().length > 1;
       if (inProg && typeof confirm === 'function' && !confirm('Un tournoi est en cours. Remettre seulement le chrono au niveau 1 ? Les joueurs et les tables ne bougent pas (pour arrêter le tournoi : page Tournoi › Réglages › Arrêter le tournoi).')) return;
-      if (!inProg && typeof confirm === 'function' && (T().entrants || T().re || T().add) && confirm('Remettre aussi à zéro les joueurs, re-entries et add-ons ?')) ST.t = null; ST.brk = null; ST.idx = 0; ST.rem = L.length ? L[0].min * 60 : 0; ST.since = null; ST.shown = 0; awake(false); }
+      if (!inProg && typeof confirm === 'function' && (T().entrants || T().re || T().add) && confirm('Remettre aussi à zéro les joueurs, re-entries et add-ons ?')) ST.t = null; ST.brk = null; ST.wedAnteFrom = 0; ST.idx = 0; ST.rem = L.length ? L[0].min * 60 : 0; ST.since = null; ST.shown = 0; awake(false); }
     else if (a === 'full') { if (window.PAAndroid && window.PAAndroid.fullscreen) { FULL = !FULL; window.PAAndroid.fullscreen(FULL); return; } try { var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else d.requestFullscreen(); } catch (e2) {} return; }
     else if (a === 'edit') { EDIT = true; setTimeout(function () { try { window.scrollTo(0, 0); } catch (e7) {} }, 0); }
     else if (a === 'voice') { ST.voice = !vOn(); if (ST.voice) say('Annonces vocales activées. ' + (L[s.idx] ? lvlSay(L[s.idx]) : ''), true); else { try { if (window.speechSynthesis) speechSynthesis.cancel(); if (window.PAAndroid && window.PAAndroid.stop) window.PAAndroid.stop(); } catch (e4) {} } }
@@ -952,7 +994,7 @@
     else if (a === 'txtApply') { var tx = document.getElementById('tmText'); if (tx) { ST.text = tx.value; ST.structAt = Date.now(); ST.smod = true; EDROW = -1; } }
     else if (a === 'lvUp' || a === 'lvDown') {
       var LM = levels(), im = +t.getAttribute('data-v'), jm = im + (a === 'lvUp' ? -1 : 1);
-      if (LM[im] && LM[jm]) { var tmp = LM[im]; LM[im] = LM[jm]; LM[jm] = tmp; ST.text = toText(LM); ST.structAt = Date.now(); ST.smod = true; if (EDROW === im) EDROW = jm; if (window.PA_CLUBSYNC) setTimeout(window.PA_CLUBSYNC.dirty, 0); }
+      if (LM[im] && LM[jm]) { var tmp = LM[im]; LM[im] = LM[jm]; LM[jm] = tmp; ST.text = toText(LM); if (isWed() && !ST.wedAnteFrom && (LM[im].pause || LM[jm].pause)) wedApply(); ST.structAt = Date.now(); ST.smod = true; if (EDROW === im) EDROW = jm; if (window.PA_CLUBSYNC) setTimeout(window.PA_CLUBSYNC.dirty, 0); }
     }
     else if (a === 'stSave') {
       var nmE = document.getElementById('tmStName'), nm = (nmE && nmE.value || '').trim();
@@ -967,7 +1009,7 @@
     }
     else if (a === 'stLoad') {
       var sl = myStructs()[+t.getAttribute('data-v')];
-      if (sl) { ST.text = sl.text; ST.sname = sl.name; ST.smod = false; EDROW = -1; setTimeout(function () { try { window.scrollTo(0, 0); } catch (e9) {} }, 0); if (sl.cfg) ST.cfg = JSON.parse(JSON.stringify(sl.cfg)); if (sl.mins) ST.mins = sl.mins; ST.structAt = Date.now(); if (window.PA_CLUBSYNC) setTimeout(window.PA_CLUBSYNC.dirty, 0); STMSG = 'Structure « ' + sl.name + ' » chargée. Ajuste les durées et les antes (réglages rapides), puis « Enregistrer et revenir au minuteur ».'; }
+      if (sl) { ST.text = sl.text; ST.sname = sl.name; ST.smod = false; ST.wedAnteFrom = 0; EDROW = -1; setTimeout(function () { try { window.scrollTo(0, 0); } catch (e9) {} }, 0); if (sl.cfg) ST.cfg = JSON.parse(JSON.stringify(sl.cfg)); if (sl.mins) ST.mins = sl.mins; ST.structAt = Date.now(); if (window.PA_CLUBSYNC) setTimeout(window.PA_CLUBSYNC.dirty, 0); STMSG = 'Structure « ' + sl.name + ' » chargée. Ajuste les durées et les antes (réglages rapides), puis « Enregistrer et revenir au minuteur ».'; }
     }
     else if (a === 'stDel') {
       var lsd = myStructs(), kd = +t.getAttribute('data-v'), sd = lsd[kd];
@@ -1187,5 +1229,5 @@
     if (t.holder && t.holder.toLowerCase() === k) t.holder = nu;
     save();
   }
-  window.PA_TIMER = { renameLive: renameLive, tab: function (v) { TAB = v; }, getStruct: getStruct, setStruct: setStruct, getStructs: getStructs, setStructs: setStructs, view: view, tournoi: tournoiView, ecran: ecranView, payout: payout, _rulesSay: rulesSay, _reOpen: reOpen, _live: live, _levels: levels, _generate: generate };
+  window.PA_TIMER = { _st: function () { return ST; }, renameLive: renameLive, tab: function (v) { TAB = v; }, getStruct: getStruct, setStruct: setStruct, getStructs: getStructs, setStructs: setStructs, view: view, tournoi: tournoiView, ecran: ecranView, payout: payout, _rulesSay: rulesSay, _reOpen: reOpen, _live: live, _levels: levels, _generate: generate };
 })();
