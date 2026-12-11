@@ -111,7 +111,7 @@ export class Club {
       switch (msg.t) {
         case 'ping': ws.send('{"t":"pong"}'); return;
         case 'lobby': a.tid = null; a.watch = null; ws.serializeAttachment(a); this.sendLobby(ws); return;
-        case 'open': { if (!T) return err('Tournoi introuvable.'); a.tid = T.id; a.watch = msg.table || null; ws.serializeAttachment(a); this.sendChatLog(ws, 't:' + T.id); this.sendTour(ws); return; }
+        case 'open': { if (!T) return err('Tournoi introuvable.'); a.tid = T.id; a.watch = msg.table || null; ws.serializeAttachment(a); this.sendChatLog(ws, 't:' + T.id); const Pb = T.run && this.playerByName(T, me); if (Pb && Pb.away && Pb.stack > 0) { Pb.away = false; Pb.reserve = Math.max(Pb.reserve, 20); break; } this.sendTour(ws); return; } // retour après une coupure : il n'est plus absent
         case 'reg': { if (!T) return err('Tournoi introuvable.'); const e = this.register(T, me, now); if (e) return err(e); break; }
         case 'unreg': { if (!T) return err('Tournoi introuvable.'); if (T.status !== 'announced') return err('Le tournoi a commencé.'); T.reg = T.reg.filter(x => x !== me); break; }
         case 'act': { if (!T || !T.run) return; const e = this.humanAct(T, me, msg.type, msg.amount, now); if (e) return err(e); break; }

@@ -96,7 +96,7 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
  .lv-game .lv-hud>.small{display:none}
  .lv-game .lv-hud-g span{padding:3px 4px}.lv-game .lv-hud-g small{font-size:11px}.lv-game .lv-hud-g b{font-size:17px}
  .lv-game .lv-tabs button{min-height:38px;padding:4px}
- .lv-tablewrap .felt2{max-width:min(100%,calc((100dvh - 440px) / 1.22))}
+ .lv-tablewrap .felt2{max-width:clamp(310px,calc((100dvh - 430px) / 1.22),100%)}
  .lv-actions{padding:10px;gap:8px}.lv-abtn button{min-height:52px}
 }
 @media(min-width:1000px){
