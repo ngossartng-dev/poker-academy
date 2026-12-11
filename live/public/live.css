@@ -264,3 +264,39 @@ details.lv-adminbar summary::after{content:'▾';margin-left:auto;color:var(--mu
  .lv-actions>.small{font-size:12px}
  .lv-tablewrap{padding:4% 0 2%}
 }
+/* ===== jetons du club VIPoker : valeur faciale, tranche rayée, médaillon sur le dessus ===== */
+.cpile{width:26px!important;margin:-4px 1px 0 0!important}
+.cpile i{position:absolute;left:0;bottom:calc(var(--i) * 3.4px)!important;width:26px!important;height:11px!important;border-radius:50%;transform:none!important;background:repeating-linear-gradient(90deg,var(--k) 0 4px,#f4efe2 4px 6.5px,var(--k) 6.5px 10px)!important;box-shadow:0 1.6px 0 var(--e),0 3px 0 var(--e),0 4px 3px rgba(0,0,0,.45)!important}
+.cpile i[data-v]{height:13px!important;background:radial-gradient(ellipse,var(--k) 0 44%,#f4efe2 45% 50%,var(--k) 51% 64%,transparent 65%),repeating-conic-gradient(#f4efe2 0 11deg,var(--k) 11deg 45deg)!important;box-shadow:0 1.6px 0 var(--e),0 3px 0 var(--e),0 4px 4px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.45)!important}
+.cpile i[data-v]::before{content:'';position:absolute;left:50%;top:50%;width:9px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:url(img/club-medal.png) center/cover;opacity:.45}
+.cpile i[data-v]::after{content:attr(data-v);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 7.5px/1 system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 1px #000;letter-spacing:-.02em}
+.cpile i.lt::after{color:#1a1a1a;text-shadow:none}
+@media(max-width:699px){.cpile{width:20px!important}.cpile i{width:20px!important;height:9px!important;bottom:calc(var(--i) * 2.8px)!important}.cpile i[data-v]{height:10px!important}.cpile i[data-v]::after{font-size:6px}}
+/* ===== cartes en épaisseur ===== */
+.felt2 .pcm:not(.back),.mine2 .pcm:not(.back){box-shadow:0 1.5px 0 #d6cfbd,0 3px 0 #b3ab97,0 7px 10px rgba(0,0,0,.45)!important}
+.felt2 .pcs:not(.back){box-shadow:0 1px 0 #d6cfbd,0 2px 0 #b3ab97,0 4px 6px rgba(0,0,0,.45)!important}
+.pcs.back,.felt2 .pcs.back,.pcm.back{box-shadow:inset 0 0 0 1.5px #c9a227,0 1px 0 #0d1533,0 2px 0 #080d22,0 4px 6px rgba(0,0,0,.5)!important}
+/* ===== anneau de temps pour le joueur qui doit parler : or, puis orange, puis rouge qui bat ===== */
+.seat2.clk::before{content:'';position:absolute;inset:-6px;border-radius:18px;padding:3px;background:conic-gradient(var(--rc,#ffd23f) calc(var(--p,100) * 1%),rgba(255,255,255,.08) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;filter:drop-shadow(0 0 6px var(--rc,#ffd23f));pointer-events:none}
+.seat2.clk.res::before{background:conic-gradient(var(--rc,#ff4b3e) calc(var(--p,100) * 1%),rgba(255,255,255,.08) 0)}
+.seat2.clk.hurry::before{animation:lvBeat .55s ease-in-out infinite}
+@keyframes lvBeat{50%{transform:scale(1.07)}}
+/* ===== le tapis en mode télé ===== */
+.felt2.tv .lv-shade{position:absolute;inset:-40% -20%;background:rgba(0,0,0,.6);z-index:5;pointer-events:none;animation:lvFade .8s ease-out both}
+.felt2.tv .lv-cone{position:absolute;top:-30%;width:28%;transform:translateX(-50%);z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(255,236,170,0),rgba(255,236,170,.42) 75%,rgba(255,236,170,.05));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(6px);mix-blend-mode:screen;animation:lvFade .8s ease-out both}
+.felt2.tv .seat2.tvhot,.felt2.tv .board2,.felt2.tv .pot2,.felt2.tv .mine2,.felt2.tv .bet2{z-index:8}
+.felt2.tv .seat2.tvhot{border-color:var(--gold)!important;box-shadow:0 0 0 2px rgba(255,210,63,.55),0 0 30px rgba(255,210,63,.5)!important}
+.felt2.tv .seat2.tvdim{opacity:.28;filter:grayscale(1)}
+.lv-eq{position:absolute;left:50%;bottom:calc(100% + 30px);transform:translateX(-50%);width:110px;height:20px;border-radius:10px;background:#111;border:1px solid #3a3a42;overflow:hidden;z-index:9}
+.lv-eq i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c9971f,#ffd23f);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.lv-eq b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.lv-tvban{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:12;font:800 clamp(30px,6vw,60px) 'Big Shoulders Display',Impact,sans-serif;color:var(--gold);letter-spacing:.06em;text-shadow:0 0 30px rgba(255,210,63,.6),0 4px 0 #6b4f00;animation:lvBan .6s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none;white-space:nowrap}
+@keyframes lvBan{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}}
+@keyframes lvFade{from{opacity:0}}
+.board2 .pcm.slow{animation:lvSlow 2s cubic-bezier(.5,0,.2,1) both!important}
+@keyframes lvSlow{0%{transform:perspective(400px) rotateY(180deg) translateY(-10px) scale(1.15);filter:brightness(.2)}60%{transform:perspective(400px) rotateY(90deg) translateY(-14px) scale(1.2);filter:brightness(.6)}100%{transform:none;filter:none}}
+@media(max-width:699px){.lv-eq{width:84px;height:17px;bottom:calc(100% + 18px)}.lv-eq b{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.seat2.clk.hurry::before,.lv-tvban,.board2 .pcm.slow{animation:none!important}}
+.lv-ch{font-size:.82em;font-weight:600;color:#c9c4b5;margin-left:3px}
+.seat2 .st2 .lv-ch{color:#b9b4a6}
+.bet2 .lv-ch{color:#e6e0cf}

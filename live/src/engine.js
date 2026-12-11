@@ -154,13 +154,14 @@ function advance(H, seats, now) {
   const maxB = Math.max(...H.order.map(s => H.bets[s])), cnt = H.order.filter(s => H.bets[s] === maxB).length;
   if (cnt === 1) { const s = H.order.find(o => H.bets[o] === maxB), second = Math.max(0, ...H.order.filter(o => o !== s).map(o => H.bets[o])); const back = maxB - second; if (back > 0) { H.bets[s] -= back; H.put[s] -= back; seats[s].stack += back; H.returned = { seat: s, amt: back }; if (seats[s].stack > 0) H.allin[s] = false; } }
   collectBets(H);
-  const actors = H.order.filter(s => canAct(H, s, seats));
+  const actors = H.order.filter(s => canAct(H, s, seats)), from = H.street;
   while (H.street < 3) {
     H.street++;
     H.deck.shift(); // carte brûlée
     if (H.street === 1) H.board.push(H.deck.shift(), H.deck.shift(), H.deck.shift()); else H.board.push(H.deck.shift());
     H.lastRaise = H.L.bb;
     if (actors.length >= 2) { H.toAct = nextActor(H, H.btn, seats); return; }
+    if (!H.runout) H.runFrom = from; // rue où les enchères se sont arrêtées (pour la mise en scène côté joueurs)
     H.runout = true; // tout le monde à tapis : on déroule
   }
   finish(H, seats, now, true);
@@ -200,7 +201,7 @@ export function handView(H, seats, viewerSeat, showAll) {
   if (!H) return null;
   const v = { no: H.no, L: H.L, btn: H.btn, order: H.order, pos: H.pos, board: H.board.map(cStr), street: H.street, bets: H.bets, pot: H.pot, cur: H.cur, toAct: H.toAct,
     folded: H.folded, allin: H.allin, done: H.done, showdown: !!H.showdown, winners: H.winners || null, actions: H.actions.slice(-12).map(a => ({ st: a.st, seat: a.seat, type: a.type, amt: a.amt, to: a.to, allin: a.allin })),
-    sbSeat: H.sbSeat, bbSeat: H.bbSeat, hole: {}, scores: null, returned: H.returned || null };
+    sbSeat: H.sbSeat, bbSeat: H.bbSeat, hole: {}, scores: null, returned: H.returned || null, runFrom: H.done && H.runout && H.showdown ? H.runFrom : undefined };
   H.order.forEach(s => {
     const mine = s === viewerSeat, sd = H.done && H.showdown && !H.folded[s];
     v.hole[s] = (mine || sd || showAll) ? H.hole[s].map(cStr) : (H.folded[s] ? null : ['??', '??']);

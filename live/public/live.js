@@ -8,15 +8,17 @@
   try { const a = JSON.parse(localStorage.getItem('paLive') || '{}'); S.token = a.token || null; S.pseudo = a.pseudo || null; S.role = a.role || null; } catch (e) {}
   const now = () => Date.now() + S.skew;
   // réglages du joueur (gardés sur l'appareil)
-  const PDEF = { unit: 'bb', deck: '2', theme: 'vert', sound: 'on', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
+  const PDEF = { unit: 'both', deck: '2', theme: 'vert', sound: 'on', tv: 'on', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
   let P = PDEF; try { P = Object.assign({}, PDEF, JSON.parse(localStorage.getItem('paLiveSet') || '{}')); } catch (e) {}
   function saveP() { try { localStorage.setItem('paLiveSet', JSON.stringify(P)); } catch (e) {} }
+  if (!P.u2) { if (P.unit === 'bb') P.unit = 'both'; P.u2 = 1; saveP(); } // une fois : les jetons s'affichent aussi à côté des BB
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('fr-FR');
   const bbs = (x, bb) => bb ? (Math.round(x / bb * 10) / 10).toString().replace('.', ',') + ' BB' : '';
   const pad = n => (n < 10 ? '0' : '') + n;
   const amt = (x, bb) => P.unit === 'chips' || !bb ? fmt(x) : bbs(x, bb);
   const amt2 = (x, bb) => P.unit === 'chips' ? bbs(x, bb) : fmt(x);
+  const both = (x, bb) => P.unit === 'both' && bb ? `${bbs(x, bb)} <small class="lv-ch">${fmt(x)}</small>` : amt(x, bb); // BB et jetons ensemble
   const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + 'h' + pad(d.getMinutes()); };
   const dayTxt = t => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const clock = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
@@ -25,9 +27,59 @@
   const col = c => P.deck === '4' ? { c: ' green', d: ' blue', h: ' red', s: '' }[c[1]] : (SUIT[c[1]][1] ? ' red' : '');
   function card(c, cls) { if (!c || c === '??') return `<div class="${cls} back"></div>`; const s = SUIT[c[1]]; return `<div class="${cls}${col(c)}"><span class="r">${RK(c[0])}</span><span class="s">${s[0]}</span></div>`; }
   const cardS = c => { if (!c || c === '??') return '<div class="pcs back"></div>'; const s = SUIT[c[1]]; return `<div class="pcs${col(c)}"><span>${RK(c[0])}</span><span>${s[0]}</span></div>`; };
-  // jetons (mêmes couleurs que l'appli)
-  const CHIPC = [[10, '#26262c', '#0b0b0d'], [5, '#2b8a3e', '#123d1b'], [1, '#1c7ed6', '#0b3a66'], [0.5, '#d61f1f', '#5c0c0c'], [0.1, '#e9e9ee', '#8a8a93']];
-  function chips(x, bb, max, per) { let r = x / bb; const L = []; CHIPC.forEach(c => { while (r >= c[0] - 1e-9 && L.length < 12) { L.push(c); r -= c[0]; } }); if (!L.length) L.push(CHIPC[4]); const P = []; for (let i = 0; i < Math.min(L.length, max); i += per) P.push('<span class="cpile" style="height:' + (13 + Math.min(per, L.length - i) * 3.2) + 'px">' + L.slice(i, i + per).map((c, k) => `<i style="--i:${k};--k:${c[1]};--e:${c[2]}"></i>`).join('') + '</span>'); return '<span class="cpiles">' + P.join('') + '</span>'; }
+  // jetons du club VIPoker : valeur faciale, une pile = le montant exact (le plus gros jeton en bas)
+  const CHIPC = [[100000, '#e9e3d0', '#8a836e', '100K', '#2a2416'], [25000, '#1d8a46', '#0c3d1f', '25K'], [5000, '#c0262b', '#5a0e10', '5K'], [1000, '#d9a400', '#6b5000', '1K'], [500, '#7b3fbf', '#3a1a60', '500'], [100, '#26262c', '#050507', '100'], [25, '#e9e9ee', '#8a8a93', '25', '#222']];
+  function chips(x, bb, max, per) {
+    let r = Math.round(x); const L = []; CHIPC.forEach(c => { while (r >= c[0] && L.length < 30) { L.push(c); r -= c[0]; } }); if (!L.length) L.push(CHIPC[CHIPC.length - 1]);
+    const P = [], n = Math.min(L.length, max * 2);
+    for (let i = 0; i < n; i += per * 2) { const pile = L.slice(i, i + per * 2); P.push('<span class="cpile" style="height:' + (14 + pile.length * 3.4) + 'px">' + pile.map((c, k) => `<i style="--i:${k};--k:${c[1]};--e:${c[2]}"${k === pile.length - 1 ? ` data-v="${c[3]}"` + (c[4] ? ` class="lt"` : '') : ''}></i>`).join('') + '</span>'); }
+    return '<span class="cpiles">' + P.join('') + '</span>';
+  }
+  // équité réelle (cartes retournées au tapis), board complété au hasard
+  const RCH = '23456789TJQKA', SCH = 'cdhs', cid = c => RCH.indexOf(c[0]) * 4 + SCH.indexOf(c[1]);
+  function ev7(cards) {
+    const rk = c => c >> 2, su = c => c & 3, cnt = new Array(13).fill(0), suits = [[], [], [], []]; let mask = 0, i;
+    for (i = 0; i < cards.length; i++) { const r = rk(cards[i]); cnt[r]++; suits[su(cards[i])].push(r); mask |= 1 << r; }
+    const sh = m => { for (let h = 12; h >= 4; h--) if (((m >> (h - 4)) & 31) === 31) return h; if ((m & 0x100F) === 0x100F) return 3; return -1; };
+    for (i = 0; i < 4; i++) if (suits[i].length >= 5) { let fm = 0; suits[i].forEach(r => { fm |= 1 << r; }); const st = sh(fm); if (st >= 0) return 8e10 + st; const f = suits[i].slice().sort((a, b) => b - a); return 5e10 + f[0] * 28561 + f[1] * 2197 + f[2] * 169 + f[3] * 13 + f[4]; }
+    let q = -1; const t = [], p = [];
+    for (i = 12; i >= 0; i--) { if (cnt[i] === 4) q = i; else if (cnt[i] === 3) t.push(i); else if (cnt[i] === 2) p.push(i); }
+    const rest = (ex, n) => { const o = []; for (let x = 12; x >= 0 && o.length < n; x--) if (cnt[x] > 0 && ex.indexOf(x) < 0) o.push(x); return o; };
+    if (q >= 0) return 7e10 + q * 13 + rest([q], 1)[0];
+    if (t.length && (t.length > 1 || p.length)) return 6e10 + t[0] * 13 + (t.length > 1 ? Math.max(t[1], p[0] === undefined ? -1 : p[0]) : p[0]);
+    const st = sh(mask); if (st >= 0) return 4e10 + st;
+    if (t.length) { const k = rest([t[0]], 2); return 3e10 + t[0] * 169 + k[0] * 13 + k[1]; }
+    if (p.length >= 2) return 2e10 + p[0] * 169 + p[1] * 13 + rest([p[0], p[1]], 1)[0];
+    if (p.length) { const k = rest([p[0]], 3); return 1e10 + p[0] * 2197 + k[0] * 169 + k[1] * 13 + k[2]; }
+    const h = rest([], 5); return h[0] * 28561 + h[1] * 2197 + h[2] * 169 + h[3] * 13 + h[4];
+  }
+  function equities(holes, board, iters) {
+    const used = new Set(), H = holes.map(h => h.map(cid)), B = board.map(cid); H.forEach(h => h.forEach(c => used.add(c))); B.forEach(c => used.add(c));
+    const pool = []; for (let c = 0; c < 52; c++) if (!used.has(c)) pool.push(c);
+    const win = H.map(() => 0), need = 5 - B.length; if (need === 0) iters = 1;
+    let seed = 987654; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let it = 0; it < iters; it++) { const pl = pool.slice(), b = B.slice(); let n = pl.length; for (let k = 0; k < need; k++) { const j = Math.floor(rnd() * n); b.push(pl[j]); pl[j] = pl[n - 1]; n--; } const sc = H.map(h => ev7(h.concat(b))), best = Math.max(...sc), w = sc.filter(v => v === best).length; sc.forEach((v, i) => { if (v === best) win[i] += 1 / w; }); }
+    return win.map(x => x / iters);
+  }
+  // le tapis en mode télé : on déroule le board carte par carte, chances en direct, projecteurs
+  const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tvState(H) {
+    if (!H || !H.done || H.runFrom === undefined || P.tv === 'off' || RM()) return null;
+    const live = H.order.filter(s => !H.folded[s] && H.hole[s] && H.hole[s][0] !== '??');
+    if (live.length < 2) return null;
+    if (!S.tv || S.tv.no !== H.no) {
+      const vis0 = [0, 3, 4, 5][H.runFrom] || 0, steps = [];
+      for (let v = vis0 === 0 ? 3 : vis0 + 1; v <= 5; v++) steps.push(v);
+      S.tv = { no: H.no, vis: vis0, step: -1, steps, live, eq: {}, end: false };
+      const T0 = 1500, plan = [];
+      steps.forEach((v, i) => plan.push([T0 + i * 1900 + (v === 5 ? 500 : 0), () => { S.tv.vis = v; S.tv.slow = v === 5; S.anim && S.anim.sounds.push('card'); }]));
+      plan.push([T0 + steps.length * 1900 + 2300, () => { S.tv.end = true; }]);
+      plan.forEach(([t, f]) => setTimeout(() => { if (!S.tv || S.tv.no !== H.no) return; f(); render(); }, t));
+    }
+    if (S.tv.end) return null;
+    const k = S.tv.vis; if (!S.tv.eq[k]) { const e = equities(S.tv.live.map(s => H.hole[s]), H.board.slice(0, k), k >= 5 ? 1 : k === 4 ? 46 * 2 : 1800); S.tv.eq[k] = {}; S.tv.live.forEach((s, i) => { S.tv.eq[k][s] = Math.round(e[i] * 100); }); }
+    return S.tv;
+  }
 
   function save() { try { localStorage.setItem('paLive', JSON.stringify({ token: S.token, pseudo: S.pseudo, role: S.role })); } catch (e) {} }
   function route() { const h = location.hash.replace(/^#\/?/, ''); const p = h.split('/'); return { name: p[0] || 'lobby', id: p[1] || null, sub: p[2] || null }; }
@@ -258,38 +310,45 @@
     // animations : ce qui vient d'apparaître (nouvelle main, carte du tableau, mise)
     const A = S.anim || (S.anim = { hand: -1, board: 0, bets: {}, sounds: [] }), newHand = H && H.no !== A.hand;
     if (H) { if (newHand) { A.board = 0; A.bets = {}; A.sounds.push('deal'); } }
-    let h = `<div class="felt2 t-${P.theme} t3d"><div class="rail"></div>`;
-    T.seats.forEach((p, s) => {
+    const tv = tvState(H);
+    let h = `<div class="felt2 t-${P.theme} t3d${tv ? ' tv' : ''}"><div class="rail"></div>`;
+    if (tv) { h += '<div class="lv-shade"></div>'; tv.live.forEach(s => { const [x, y] = seatXY((s - my + 9) % 9, nar); h += `<div class="lv-cone" style="left:${x}%;height:${y + 30}%"></div>`; }); if (tv.vis === ([0, 3, 4, 5][H.runFrom] || 0)) h += '<div class="lv-tvban">TAPIS !</div>'; }
+    // pendant la mise en scène d'un tapis, le joueur éliminé reste affiché à sa place
+    if (H && !H.done) A.sc = T.seats.slice();
+    const seatsShown = tv && A.sc ? T.seats.map((p, s) => p || (A.sc[s] && H.order.includes(s) ? Object.assign({}, A.sc[s], { stack: 0 }) : null)) : T.seats;
+    seatsShown.forEach((p, s) => {
       if (!p) return;
       const k = (s - my + 9) % 9, [x, y] = seatXY(k, nar);
       const inH = H && H.order.includes(s), fold = inH && H.folded[s], turn = H && !H.done && H.toAct === s, out = p.stack <= 0 && !inH;
       const hole = H && H.hole[s];
-      const win = H && H.done && H.winners && H.winners[s];
-      const myTurn = turn && s === T.mySeat && T.deadline;
-      h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${myTurn ? ' myturn' : ''}${win ? ' win' : ''}" style="left:${x}%;top:${y}%"${myTurn ? ` data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"` : ''} title="${esc(p.name)}${H && H.pos[s] ? ' · ' + H.pos[s] : ''}">`;
+      const win = H && H.done && !tv && H.winners && H.winners[s];
+      const myTurn = turn && s === T.mySeat && T.deadline, clk = turn && T.deadline, tvHot = tv && tv.live.includes(s);
+      h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${myTurn ? ' myturn' : ''}${clk ? ' clk' : ''}${win ? ' win' : ''}${tv ? (tvHot ? ' tvhot' : ' tvdim') : ''}" style="left:${x}%;top:${y}%"${clk ? ` data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"` : ''} title="${esc(p.name)}${H && H.pos[s] ? ' · ' + H.pos[s] : ''}">`;
       if (inH && !fold && s !== T.mySeat && hole) h += `<span class="mc">${hole.map(cardS).join('')}</span>`;
       else if (inH && s !== T.mySeat && hole && fold && H.done) h += `<span class="mc" style="opacity:.5">${hole.map(cardS).join('')}</span>`;
-      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && ['BTN', 'SB', 'BB'].includes(H.pos[s]) ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s] === 'BTN' ? '' : H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : P.unit === 'bb' && L ? bbs(p.stack, L.bb) : fmt(p.stack)}</span>`;
+      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && ['BTN', 'SB', 'BB'].includes(H.pos[s]) ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s] === 'BTN' ? '' : H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && (!H.done || tv) ? 'Tapis' : (q => L ? both(q, L.bb) : fmt(q))(tv && A.sc && A.sc[s] ? A.sc[s].stack : p.stack)}</span>`;
       if (turn && T.deadline) h += `<span class="lv-timer"><i data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"></i></span>`;
+      if (tvHot) { const e = tv.eq[tv.vis][s]; h += `<span class="lv-eq"><i style="width:${e}%"></i><b>${e} %</b></span>`; }
       if (p.away) h += `<span class="lv-away">absent</span>`;
       if (win) h += `<span class="lv-won2">🏆 +${fmt(win)}</span>`;
-      if (H && H.done && H.names && H.names[s] && !H.folded[s]) h += `<span class="lv-hn">${esc(H.names[s])}</span>`;
+      if (H && H.done && !tv && H.names && H.names[s] && !H.folded[s]) h += `<span class="lv-hn">${esc(H.names[s])}</span>`;
       h += '</div>';
-      if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar), pop = A.bets[s] !== H.bets[s]; if (pop) { A.bets[s] = H.bets[s]; A.sounds.push('chip'); } h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}${pop ? ' pop' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${amt(H.bets[s], L.bb)}</div>`; }
+      if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar), pop = A.bets[s] !== H.bets[s]; if (pop) { A.bets[s] = H.bets[s]; A.sounds.push('chip'); } h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}${pop ? ' pop' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${both(H.bets[s], L.bb)}</div>`; }
     });
     if (H) {
       const pot = H.pot + (H.done ? 0 : 0);
       const potUp = A.pot !== H.pot && H.pot > 0; A.pot = H.pot; if (potUp && !newHand) A.bets = {};
       if (H.pot > 0) h += `<div class="pot2${potUp ? ' pop' : ''}" id="lvPot">${chips(H.pot, L.bb, 8, 4)}Pot ${amt(H.pot, L.bb)} <small>${amt2(H.pot, L.bb)}</small></div>`;
-      const nb = H.board.length; if (nb > A.board) A.sounds.push('card');
-      h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] ? card(H.board[i], 'pcm' + (i >= A.board ? ' deal d' + (i - A.board) : '')) : '<div class="slot"></div>').join('')}</div>`; A.board = nb;
+      const nb = H.board.length; if (!tv && nb > A.board) A.sounds.push('card');
+      const vis = tv ? tv.vis : nb;
+      h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] && i < vis ? card(H.board[i], 'pcm' + (i >= A.board ? ' deal d' + (i - A.board) : '') + (tv && tv.slow && i === 4 ? ' slow' : '')) : '<div class="slot"></div>').join('')}</div>`; A.board = vis;
       if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2${newHand ? ' deal' : ''}">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
       else if (T.mySeat >= 0 && H.hole[T.mySeat] && H.folded[T.mySeat]) h += `<div class="mine2" style="opacity:.45">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
     }
     h += '</div>';
-    if (H) { if (H.done && H.winners && A.won !== H.no) { A.won = H.no; A.fly = { no: H.no, to: Object.keys(H.winners).map(Number), my } ; A.sounds.push('win'); } A.hand = H.no; }
+    if (H) { if (H.done && !tv && H.winners && A.won !== H.no) { A.won = H.no; A.fly = { no: H.no, to: Object.keys(H.winners).map(Number), my } ; A.sounds.push('win'); } A.hand = H.no; }
     // dernière action / résultat en clair
-    if (H) h += `<div class="lv-last small">${lastTxt(v, H)}</div>`;
+    if (H) h += `<div class="lv-last small">${tv ? (tv.vis < 3 ? 'Tapis ! Les cartes sont retournées.' : tv.vis === 3 ? 'Le flop…' : tv.vis === 4 ? 'Le turn…' : 'La river…') : lastTxt(v, H)}</div>`;
     return `<div class="lv-tablewrap">${h}</div>`;
   }
   const ACT = { fold: 'se couche', check: 'checke', call: 'paie', raise: 'relance', sb: 'petite blinde', bb: 'grosse blinde' };
@@ -326,7 +385,7 @@
     h += '</div>';
     if (me.canRaise) {
       // barre de mise façon Winamax : tailles toutes prêtes, puis montant + curseur toujours visibles
-      const stp = Math.max(1, Math.round(bb / 4)), uBB = P.unit === 'bb';
+      const stp = Math.max(1, Math.round(bb / 4)), uBB = P.unit !== 'chips';
       h += `<div class="lv-bar"><div class="lv-sizes">${sizes.map(o => `<button class="${S.raiseTo === o[0] ? 'on' : ''}" data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button class="${S.raiseTo === me.max ? 'on' : ''}" data-a="size" data-v="${me.max}">Tapis</button></div>
       <div class="lv-slider"><label class="lv-amt"><input id="rzi" inputmode="decimal" autocomplete="off" value="${uBB ? String(Math.round(S.raiseTo / bb * 10) / 10).replace('.', ',') : S.raiseTo}" aria-label="Montant de la mise"><span>${uBB ? 'BB' : 'jetons'}</span></label><button data-a="step" data-v="-1" aria-label="Moins">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${stp}" value="${S.raiseTo}" aria-label="Curseur de mise"><button data-a="step" data-v="1" aria-label="Plus">+</button></div></div>`;
     }
@@ -337,9 +396,10 @@
     const sg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${P[k] === o[0] ? 'on' : ''}" data-a="pset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
     const lst = a => a.map(x => String(x).replace('.', ',')).join(' ; ');
     return `<div class="card stack lv-prefs"><b>Mes réglages de table</b> <span class="small muted">(seulement sur cet appareil)</span>
-      <div><div class="small">Montants affichés</div>${sg('unit', [['bb', 'En grosses blindes'], ['chips', 'En jetons']])}</div>
+      <div><div class="small">Montants affichés</div>${sg('unit', [['both', 'BB et jetons'], ['bb', 'En grosses blindes'], ['chips', 'En jetons']])}</div>
       <div><div class="small">Couleurs des cartes</div>${sg('deck', [['2', '2 couleurs ♠ ♥'], ['4', '4 couleurs ♣ ♦ ♥ ♠']])}</div>
       <div><div class="small">Sons</div>${sg('sound', [['on', '🔊 Avec les sons'], ['off', '🔇 Sans son']])}</div>
+      <div><div class="small">Tapis en mode télé</div>${sg('tv', [['on', '🎬 Projecteurs et chances'], ['off', 'Sans mise en scène']])}</div>
       <div><div class="small">Table</div>${sg('theme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']])}</div>
       <div class="stack"><div class="small"><b>Boutons de mise</b> (des nombres séparés par « ; », 5 au plus)</div>
         <label class="small">Ouvrir avant le flop, en BB<input id="pPre" value="${lst(P.pre)}"></label>
@@ -493,7 +553,7 @@
   /* ---------- horloges ---------- */
   function tickClocks() {
     document.querySelectorAll('[data-cd]').forEach(el => { const t = +el.dataset.cd; const left = t - now(); el.textContent = (el.classList.contains('lv-cd') ? (left > 0 ? 'dans ' : '') : '') + (left > 0 ? clock(left) : el.classList.contains('lv-cd') ? 'démarre…' : '0:00'); });
-    document.querySelectorAll('.seat2.myturn, .lv-yt').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(), main = t0 + am, res = n >= main; const left = res ? dl - n : main - n, tot = res ? Math.max(1, dl - main) : am; el.style.setProperty('--p', Math.max(0, Math.min(100, left / tot * 100)).toFixed(1)); el.classList.toggle('res', res); const tt = el.querySelector('.lv-ytt'); if (tt) tt.textContent = Math.max(0, Math.ceil(left / 1000)) + ' s' + (res ? ' (réserve)' : ''); });
+    document.querySelectorAll('.seat2.clk, .lv-yt').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(), main = t0 + am, res = n >= main; const left = res ? dl - n : main - n, tot = res ? Math.max(1, dl - main) : am; const pc = Math.max(0, Math.min(100, left / tot * 100)); el.style.setProperty('--p', pc.toFixed(1)); el.classList.toggle('res', res); el.style.setProperty('--rc', res ? '#ff4b3e' : pc > 35 ? '#ffd23f' : pc > 18 ? '#ff9a3c' : '#ff4b3e'); el.classList.toggle('hurry', res || pc <= 18); const tt = el.querySelector('.lv-ytt'); if (tt) tt.textContent = Math.max(0, Math.ceil(left / 1000)) + ' s' + (res ? ' (réserve)' : ''); });
     document.querySelectorAll('.lv-timer [data-tm]').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(); const main = t0 + am; let pct, cls = ''; if (n < main) pct = (main - n) / am; else { pct = Math.max(0, (dl - n) / Math.max(1, dl - main)); cls = 'res'; } el.style.width = Math.round(pct * 100) + '%'; el.className = cls; });
   }
 
@@ -526,7 +586,7 @@
     playAnims();
     if (S.scrollTurn) { S.scrollTurn = false; const pa = document.querySelector('.lv-actions.myturn'); if (pa) { const r = pa.getBoundingClientRect(); if (r.bottom > window.innerHeight) pa.scrollIntoView({ block: 'end', behavior: 'smooth' }); } }
     fitTable(); tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); };
-    const rzi = document.getElementById('rzi'); if (rzi) { const go = () => { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; let x = parseFloat(String(rzi.value).replace(/\s/g, '').replace(',', '.')); if (!isFinite(x)) return; if (P.unit === 'bb') x = x * H.L.bb; S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round(x))); updRaise(true); }; rzi.onchange = go; rzi.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; rzi.onfocus = () => rzi.select(); }
+    const rzi = document.getElementById('rzi'); if (rzi) { const go = () => { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; let x = parseFloat(String(rzi.value).replace(/\s/g, '').replace(',', '.')); if (!isFinite(x)) return; if (P.unit !== 'chips') x = x * H.L.bb; S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round(x))); updRaise(true); }; rzi.onchange = go; rzi.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; rzi.onfocus = () => rzi.select(); }
     const zone = document.querySelector('.lv-actions.myturn'); if (zone && zone.querySelector('.a-raise')) zone.addEventListener('wheel', e => { e.preventDefault(); stepRaise(e.deltaY < 0 ? 1 : -1); }, { passive: false });
   }
   // ordinateur : agrandit la table pour remplir la place (largeur de la colonne, hauteur de l'écran)
@@ -545,7 +605,7 @@
   }
   window.addEventListener('resize', () => { if (document.querySelector('.lv-game .felt2')) fitTable(); });
   function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
-  function updRaise(force) { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; const rzi = document.getElementById('rzi'); if (rzi && (force || document.activeElement !== rzi)) rzi.value = P.unit === 'bb' ? String(Math.round(S.raiseTo / bb * 10) / 10).replace('.', ',') : S.raiseTo; document.querySelectorAll('.lv-sizes [data-a=size]').forEach(x => x.classList.toggle('on', +x.dataset.v === S.raiseTo)); }
+  function updRaise(force) { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; const rzi = document.getElementById('rzi'); if (rzi && (force || document.activeElement !== rzi)) rzi.value = P.unit !== 'chips' ? String(Math.round(S.raiseTo / bb * 10) / 10).replace('.', ',') : S.raiseTo; document.querySelectorAll('.lv-sizes [data-a=size]').forEach(x => x.classList.toggle('on', +x.dataset.v === S.raiseTo)); }
   document.addEventListener('submit', e => { const f = e.target.closest('.lv-send'); if (!f) return; e.preventDefault(); const i = f.querySelector('input'); const text = i.value.trim(); if (!text) return; send({ t: 'chat', ch: f.dataset.ch, text }); i.value = ''; });
   document.addEventListener('input', e => { if (e.target.id === 'arQ') { S.arQ = e.target.value; clearTimeout(S.arT); S.arT = setTimeout(() => { render(); const i = document.getElementById('arQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
   document.addEventListener('change', e => { if (e.target.id === 'arM') { S.arM = e.target.value; render(); return; } const a = e.target.dataset.a; if (a === 'rpF') { S.replay.filter = e.target.value; S.replay.no = null; render(); } });

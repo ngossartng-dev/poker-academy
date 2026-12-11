@@ -250,7 +250,7 @@ export class Club {
     T.handsStored = (T.handsStored || 0) + 1;
     this.pendingHands = this.pendingHands || []; this.pendingHands.push(['h:' + T.id + ':' + String(H.no).padStart(5, '0'), rec]);
     tb.lastHand = { no: H.no, showAll: !!T.school };
-    tb.nextHandAt = now + (H.showdown ? 6500 : 3000) * this.f;
+    tb.nextHandAt = now + (H.runout && H.showdown ? 12000 : H.showdown ? 6500 : 3000) * this.f; // tapis : le temps de la mise en scène
     // éliminations (même main : le plus gros tapis de départ finit devant)
     const busted = H.order.filter(s => this.seatsOf(T, tb)[s].stack <= 0).sort((a, b) => H.st0[a] - H.st0[b]);
     let alive = Object.values(R.players).filter(P => P.stack > 0).length + busted.length;
