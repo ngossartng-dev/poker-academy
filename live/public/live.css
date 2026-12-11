@@ -208,3 +208,59 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 .pcs.back,.felt2 .pcs.back,.pcm.back{background:url(img/club-medal.png) center/76% auto no-repeat,radial-gradient(circle at 50% 50%,rgba(255,210,63,.18),transparent 60%),repeating-linear-gradient(45deg,#16245a 0 3px,#101a42 3px 6px)!important;border:1.5px solid #fff!important;box-shadow:inset 0 0 0 1.5px #c9a227,0 2px 5px rgba(0,0,0,.5)!important}
 .seat2 .ps.btn-d::before{content:''!important;width:20px!important;height:20px!important;background:url(img/club-medal.png) center/cover!important;border-radius:50%;box-shadow:0 0 0 1.5px #c9a227,0 0 0 3px #fff;margin:0 4px 0 -7px!important;vertical-align:middle}
 .lv-club{display:block;width:min(260px,70%);height:auto;margin:0 auto 4px;filter:drop-shadow(0 0 14px rgba(255,210,63,.25))}
+/* ===== retours du tournoi d'essai (11/12) ===== */
+/* barre de mise façon Winamax */
+.lv-bar{display:flex;flex-direction:column;gap:8px}
+.lv-bar .lv-sizes{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.lv-bar .lv-sizes button{min-height:40px;font-weight:700}
+.lv-bar .lv-slider{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.lv-bar .lv-slider input[type=range]{flex:1;min-width:60px;height:28px;accent-color:var(--gold)}
+.lv-bar .lv-slider button{width:38px;height:38px;flex-shrink:0;border-radius:10px;border:1px solid var(--gold);background:#0b0b0d;color:var(--gold);font-size:22px;font-weight:800;cursor:pointer}
+.lv-amt{display:flex;align-items:center;gap:4px;background:#0b0b0d;border:1.5px solid var(--gold);border-radius:10px;padding:0 8px;height:38px;flex-shrink:0}
+.lv-amt input{width:52px;background:none;border:0;color:#fff;font:inherit;font-weight:800;font-size:16px;text-align:right;padding:0;outline:none}
+.lv-amt span{color:var(--gold);font-size:12px;font-weight:700}
+/* organisateur replié sous la table */
+details.lv-adminbar summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+details.lv-adminbar summary::after{content:'▾';margin-left:auto;color:var(--muted)}details.lv-adminbar[open] summary::after{content:'▴'}
+/* téléphone : sièges compacts, table plus large, tes cartes plus petites */
+@media(max-width:699px){
+ .lv-play{gap:6px}
+ .lv-tablewrap{padding:6% 0 4%}
+ .lv-tablewrap .felt2{max-width:min(calc(100vw - 20px),calc((100dvh - 290px) / 1.22),460px)!important}
+ .lv-tablewrap .seat2{padding:2px 6px 2px 3px!important;border-radius:10px!important;column-gap:4px}
+ .lv-tablewrap .seat2 .av{width:22px;height:22px;font-size:11px}
+ .lv-tablewrap .seat2 .nm2{font-size:11px!important;max-width:58px}
+ .lv-tablewrap .seat2 .st2{font-size:11px!important}
+ .lv-tablewrap .seat2 .mc{margin:-16px 0 1px}
+ .lv-tablewrap .seat2 .mc .pcs{width:15px;height:21px}
+ .lv-tablewrap .seat2 .ps{font-size:10px;padding:0 5px}
+ .lv-tablewrap .seat2.out{opacity:.4}
+ .lv-tablewrap .mine2{top:76%}
+ .lv-tablewrap .mine2 .pcm{width:38px!important;height:53px!important}
+ .lv-tablewrap .mine2 .pcm .r{font-size:19px!important}.lv-tablewrap .mine2 .pcm .s{font-size:24px!important}
+ .lv-tablewrap .board2 .pcm,.lv-tablewrap .board2 .slot{width:34px;height:48px}
+ .lv-tablewrap .bet2{font-size:11px}
+}
+/* ordinateur : la table prend la place disponible (agrandie par l'appli) */
+@media(min-width:1000px){
+ .lv-main.lv-game{max-width:none}
+ .lv-play{grid-template-columns:minmax(0,1fr) 340px!important;align-items:center!important}
+ .lv-hud2,.lv-next{max-width:none}
+ .lv-tablewrap .felt2{max-width:760px!important}
+ .lv-actions{margin:0!important}
+}
+@media(min-width:1000px){.lv-play{margin:0 auto!important;width:100%}}
+@media(max-width:699px){
+ .lv-tablewrap .seat2 .ps{bottom:auto!important;top:-9px!important;left:auto!important;right:-9px!important;transform:none!important;font-size:9.5px!important;line-height:15px!important;padding:0 6px!important}
+ .lv-tablewrap .seat2 .ps.btn-d::before{width:15px!important;height:15px!important;margin:0 3px 0 -5px!important}
+}
+@media(max-width:699px){
+ .lv-actions{padding:8px!important;gap:6px!important}
+ .lv-yt{padding:3px 10px;font-size:15px}
+ .lv-abtn{gap:6px}.lv-abtn button{min-height:48px!important;font-size:16px}
+ .lv-bar{gap:6px}.lv-bar .lv-sizes button{min-height:34px}
+ .lv-bar .lv-slider{padding:3px 6px}.lv-bar .lv-slider button{width:34px;height:34px}
+ .lv-amt{height:34px}
+ .lv-actions>.small{font-size:12px}
+ .lv-tablewrap{padding:4% 0 2%}
+}

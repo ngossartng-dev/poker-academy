@@ -77,7 +77,12 @@
   let toastT = null;
   function toast(t) { let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = t; el.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, 3500); }
   const narrow = () => (window.innerWidth || 1000) < 700;
-  function seatXY(k, nar) { const a = (90 + k * 40) * Math.PI / 180, L = T3D[nar ? 'm' : 'd'], t = (((a / (2 * Math.PI)) % 1) + 1) % 1 * 72, i = Math.floor(t), f = t - i, p = L[i % 72], q = L[(i + 1) % 72]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }
+  // sièges répartis à distance égale le long du boudin (et pas à angle égal) : plus d'air entre les joueurs
+  const ARC = {};
+  function arcOf(key) { if (ARC[key]) return ARC[key]; const L = T3D[key], c = [0]; for (let i = 1; i <= 72; i++) { const p = L[(i - 1) % 72], q = L[i % 72]; c.push(c[i - 1] + Math.hypot(q[0] - p[0], (q[1] - p[1]) * (key === 'm' ? 1.22 : 1 / 1.45))); } return (ARC[key] = c); }
+  function seatXYa(k, nar) { const key = nar ? 'm' : 'd', L = T3D[key], c = arcOf(key), tot = c[72], start = c[18], target = ((start + k / 9 * tot) % tot + tot) % tot; let i = 0; while (i < 71 && c[i + 1] < target) i++; const f = (target - c[i]) / ((c[i + 1] - c[i]) || 1), p = L[i % 72], q = L[(i + 1) % 72]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }
+  function seatXY(k, nar) { if (nar) { const [x, y] = seatXYa(k, nar); return [50 + (x - 50) * 0.86, y]; } return seatXYo(k, nar); } // téléphone : sièges un peu rentrés pour une table plus large
+  function seatXYo(k, nar) { const a = (90 + k * 40) * Math.PI / 180, L = T3D[nar ? 'm' : 'd'], t = (((a / (2 * Math.PI)) % 1) + 1) % 1 * 72, i = Math.floor(t), f = t - i, p = L[i % 72], q = L[(i + 1) % 72]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }
   function betXY(k, nar) { const [x, y] = seatXY(k, nar); return [50 + (x - 50) * 0.56, 47 + (y - 47) * 0.5]; }
   const statusTxt = { announced: 'Annoncé', running: 'En cours', paused: 'En pause', finished: 'Terminé', cancelled: 'Annulé' };
 
@@ -87,6 +92,7 @@
     const r = route();
     // garde ce que tu es en train d'écrire dans le chat
     const fi = document.activeElement && document.activeElement.closest && document.activeElement.closest('.lv-send') ? { ch: document.activeElement.closest('.lv-send').dataset.ch, v: document.activeElement.value } : null;
+    const ae = document.activeElement, rzKeep = ae && ae.id === 'rzi' ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
     const drafts = {}; document.querySelectorAll('.lv-send').forEach(f => { const i = f.querySelector('input'); if (i && i.value) drafts[f.dataset.ch] = i.value; });
     let body = '';
     if (r.name === 't' && r.id && r.sub === 'mains') body = viewReplay(r.id);
@@ -98,6 +104,7 @@
     else body = viewLobby();
     $app.innerHTML = `${!S.wsOk && (S.lost || retry > 1) ? '<div class="lv-conn">📡 Connexion perdue… reconnexion en cours</div>' : ''}<div class="lv-top" id="lvTop">${topBar()}</div><main class="lv-main ${r.name === 't' && !r.sub ? 'lv-game' : ''}">${body}</main>${chatDrawer()}`;
     afterRender();
+    if (rzKeep) { const r2 = document.getElementById('rzi'); if (r2) { r2.value = rzKeep.v; r2.focus(); try { r2.setSelectionRange(rzKeep.a, rzKeep.b); } catch (e) {} } }
     document.querySelectorAll('.lv-send').forEach(f => { const i = f.querySelector('input'); if (i && drafts[f.dataset.ch]) i.value = drafts[f.dataset.ch]; if (fi && f.dataset.ch === fi.ch && i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } });
   }
   function topBar() {
@@ -223,7 +230,7 @@
     return h;
   }
   function adminBar(v) {
-    return `<div class="card stack lv-adminbar"><b>Organisateur</b><div class="row lv-gap lv-wrap">${v.pauseUntil ? '<button class="btn gold" data-a="pause" data-v="resume">Reprendre</button>' : '<button class="btn" data-a="pause" data-v="now">Pause maintenant</button>'}<button class="btn" data-a="pause" data-v="earlier">Pause un niveau plus tôt</button><button class="btn" data-a="pause" data-v="later">Pause un niveau plus tard</button></div></div>`;
+    return `<details class="card lv-adminbar"${S.orgOpen ? ' open' : ''}><summary data-a="orgTgl"><b>⚙︎ Organisateur</b> <span class="small muted">pauses du tournoi</span></summary><div class="row lv-gap lv-wrap" style="margin-top:10px">${v.pauseUntil ? '<button class="btn gold" data-a="pause" data-v="resume">Reprendre</button>' : '<button class="btn" data-a="pause" data-v="now">Pause maintenant</button>'}<button class="btn" data-a="pause" data-v="earlier">Pause un niveau plus tôt</button><button class="btn" data-a="pause" data-v="later">Pause un niveau plus tard</button></div></details>`;
   }
   function viewWaiting(v) {
     const left = v.startAt - now(), mine = v.reg.includes(S.pseudo);
@@ -317,8 +324,12 @@
     if (tc > 0) h += `<button class="a-call" data-a="act" data-v="call">${tc >= v.table.seats[T.mySeat].stack ? 'Payer tapis' : 'Payer ' + amt(tc, bb)}<small>${amt2(tc, bb)}</small></button>`;
     if (me.canRaise) h += `<button class="a-raise" data-a="act" data-v="raise">${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small></button>`;
     h += '</div>';
-    if (me.canRaise) h += `<div class="lv-sizes">${sizes.map(o => `<button class="${S.raiseTo === o[0] ? 'on' : ''}" data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button class="${S.raiseTo === me.max ? 'on' : ''}" data-a="size" data-v="${me.max}">Tapis</button><button class="lv-adj${S.slider ? ' on' : ''}" data-a="slider" title="Régler la mise au jeton près">±</button></div>
-      ${S.slider ? `<div class="lv-slider"><button data-a="step" data-v="-1">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${Math.max(1, Math.round(bb / 4))}" value="${S.raiseTo}"><button data-a="step" data-v="1">+</button></div>` : ''}`;
+    if (me.canRaise) {
+      // barre de mise façon Winamax : tailles toutes prêtes, puis montant + curseur toujours visibles
+      const stp = Math.max(1, Math.round(bb / 4)), uBB = P.unit === 'bb';
+      h += `<div class="lv-bar"><div class="lv-sizes">${sizes.map(o => `<button class="${S.raiseTo === o[0] ? 'on' : ''}" data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button class="${S.raiseTo === me.max ? 'on' : ''}" data-a="size" data-v="${me.max}">Tapis</button></div>
+      <div class="lv-slider"><label class="lv-amt"><input id="rzi" inputmode="decimal" autocomplete="off" value="${uBB ? String(Math.round(S.raiseTo / bb * 10) / 10).replace('.', ',') : S.raiseTo}" aria-label="Montant de la mise"><span>${uBB ? 'BB' : 'jetons'}</span></label><button data-a="step" data-v="-1" aria-label="Moins">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${stp}" value="${S.raiseTo}" aria-label="Curseur de mise"><button data-a="step" data-v="1" aria-label="Plus">+</button></div></div>`;
+    }
     h += `<div class="small muted">Pot ${fmt(pot)} (${bbs(pot, bb)})${tc > 0 ? ` · cote : il faut ${Math.round(tc / (pot + tc) * 100)} %` : ''}</div></div>`;
     return h;
   }
@@ -514,11 +525,24 @@
   function afterRender() {
     playAnims();
     if (S.scrollTurn) { S.scrollTurn = false; const pa = document.querySelector('.lv-actions.myturn'); if (pa) { const r = pa.getBoundingClientRect(); if (r.bottom > window.innerHeight) pa.scrollIntoView({ block: 'end', behavior: 'smooth' }); } }
-    tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); };
+    fitTable(); tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); };
+    const rzi = document.getElementById('rzi'); if (rzi) { const go = () => { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; let x = parseFloat(String(rzi.value).replace(/\s/g, '').replace(',', '.')); if (!isFinite(x)) return; if (P.unit === 'bb') x = x * H.L.bb; S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round(x))); updRaise(true); }; rzi.onchange = go; rzi.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; rzi.onfocus = () => rzi.select(); }
     const zone = document.querySelector('.lv-actions.myturn'); if (zone && zone.querySelector('.a-raise')) zone.addEventListener('wheel', e => { e.preventDefault(); stepRaise(e.deltaY < 0 ? 1 : -1); }, { passive: false });
   }
+  // ordinateur : agrandit la table pour remplir la place (largeur de la colonne, hauteur de l'écran)
+  function fitTable() {
+    const f = document.querySelector('.lv-game .lv-tablewrap .felt2'), play = document.querySelector('.lv-game .lv-play'); if (!f) return;
+    if (window.innerWidth < 1000) { f.style.zoom = ''; if (play) play.style.maxWidth = ''; return; }
+    const z0 = parseFloat(f.style.zoom) || 1, r = f.getBoundingClientRect(), w0 = r.width / z0, h0 = r.height / z0;
+    const main = document.querySelector('.lv-main'), availW = (main ? main.clientWidth : window.innerWidth) - 380;
+    const availH = window.innerHeight - Math.max(100, r.top) - 70; // les sièges du haut et la ligne du dessous dépassent : marge
+    const z = Math.max(1, Math.min(availW * 0.92 / w0, availH / (h0 * 1.12), 2.2));
+    f.style.zoom = z > 1.02 ? z.toFixed(3) : '';
+    if (play) play.style.maxWidth = Math.round(w0 * z * 1.12 + 380) + 'px'; // les boutons restent près de la table
+  }
+  window.addEventListener('resize', () => { if (document.querySelector('.lv-game .felt2')) fitTable(); });
   function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
-  function updRaise() { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; }
+  function updRaise(force) { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; const rzi = document.getElementById('rzi'); if (rzi && (force || document.activeElement !== rzi)) rzi.value = P.unit === 'bb' ? String(Math.round(S.raiseTo / bb * 10) / 10).replace('.', ',') : S.raiseTo; document.querySelectorAll('.lv-sizes [data-a=size]').forEach(x => x.classList.toggle('on', +x.dataset.v === S.raiseTo)); }
   document.addEventListener('submit', e => { const f = e.target.closest('.lv-send'); if (!f) return; e.preventDefault(); const i = f.querySelector('input'); const text = i.value.trim(); if (!text) return; send({ t: 'chat', ch: f.dataset.ch, text }); i.value = ''; });
   document.addEventListener('input', e => { if (e.target.id === 'arQ') { S.arQ = e.target.value; clearTimeout(S.arT); S.arT = setTimeout(() => { render(); const i = document.getElementById('arQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
   document.addEventListener('change', e => { if (e.target.id === 'arM') { S.arM = e.target.value; render(); return; } const a = e.target.dataset.a; if (a === 'rpF') { S.replay.filter = e.target.value; S.replay.no = null; render(); } });
@@ -545,7 +569,7 @@
       case 'mute': send({ t: 'mute', tid: tour.id, who: v }); break;
       case 'act': { const type = v; send({ t: 'act', tid: tour.id, type, amount: type === 'raise' ? S.raiseTo : 0 }); break; }
       case 'size': S.raiseTo = +v; updRaise(); document.querySelectorAll('.lv-sizes [data-a=size]').forEach(b => b.classList.toggle('on', b === el)); break;
-      case 'slider': S.slider = !S.slider; render(); break;
+      case 'orgTgl': e.preventDefault(); S.orgOpen = !S.orgOpen; render(); break;
       case 'step': stepRaise(+v); break;
       case 'prefs': S.prefsOpen = !S.prefsOpen; render(); break;
       case 'pset': P[el.dataset.k] = v; saveP(); render(); break;
