@@ -200,3 +200,6 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 .lv-arrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px}
 .lv-arinfo{display:flex;flex-direction:column;gap:2px;min-width:200px}
 .lv-arbtn{display:flex;gap:6px;flex-wrap:wrap}.lv-arbtn .btn{min-height:40px;padding:6px 12px;font-size:15px}
+/* gain du vainqueur : dans son siège, sous son nom, jamais sur ses cartes */
+.lv-won2{grid-column:1/-1;order:8;text-align:center;font-size:12px;font-weight:800;color:#5ee18a;white-space:nowrap;animation:lvWin .4s ease-out}
+@keyframes lvWin{from{opacity:0;scale:.6}to{opacity:1;scale:1}}

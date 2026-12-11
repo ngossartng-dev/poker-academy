@@ -265,7 +265,7 @@
       h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && ['BTN', 'SB', 'BB'].includes(H.pos[s]) ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s] === 'BTN' ? '' : H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : P.unit === 'bb' && L ? bbs(p.stack, L.bb) : fmt(p.stack)}</span>`;
       if (turn && T.deadline) h += `<span class="lv-timer"><i data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"></i></span>`;
       if (p.away) h += `<span class="lv-away">absent</span>`;
-      if (win) h += `<span class="lv-won">+${fmt(win)}</span>`;
+      if (win) h += `<span class="lv-won2">🏆 +${fmt(win)}</span>`;
       if (H && H.done && H.names && H.names[s] && !H.folded[s]) h += `<span class="lv-hn">${esc(H.names[s])}</span>`;
       h += '</div>';
       if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar), pop = A.bets[s] !== H.bets[s]; if (pop) { A.bets[s] = H.bets[s]; A.sounds.push('chip'); } h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}${pop ? ' pop' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${amt(H.bets[s], L.bb)}</div>`; }
@@ -423,7 +423,7 @@
     let h = `<div class="lv-tablewrap"><div class="felt2 t-${P.theme} t3d"><div class="rail"></div>`;
     hd.players.forEach(p => {
       const s = p.seat, k = s, [px, py] = seatXY(k, nar), cur = x.last && x.last.seat === s;
-      h += `<div class="seat2${x.folded[s] ? ' out' : ''}${cur ? ' turn' : ''}" style="left:${px}%;top:${py}%"><span class="mc">${p.cards.map(cardS).join('')}</span><span class="av">${esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span><span class="ps${s === hd.btn ? ' btn-d' : ''}" data-p="${p.pos}">${p.pos}</span><span class="st2">${fmt(x.end ? hd.end_stacks[s] : x.st[s])}</span>${x.end && hd.winners && hd.winners[s] ? `<span class="lv-won">+${fmt(hd.winners[s])}</span>` : ''}${x.end && hd.scores && hd.scores[s] ? `<span class="lv-hn">${esc(hd.scores[s])}</span>` : ''}</div>`;
+      h += `<div class="seat2${x.folded[s] ? ' out' : ''}${cur ? ' turn' : ''}" style="left:${px}%;top:${py}%"><span class="mc">${p.cards.map(cardS).join('')}</span><span class="av">${esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span><span class="ps${s === hd.btn ? ' btn-d' : ''}" data-p="${p.pos}">${p.pos}</span><span class="st2">${fmt(x.end ? hd.end_stacks[s] : x.st[s])}</span>${x.end && hd.winners && hd.winners[s] ? `<span class="lv-won2">🏆 +${fmt(hd.winners[s])}</span>` : ''}${x.end && hd.scores && hd.scores[s] ? `<span class="lv-hn">${esc(hd.scores[s])}</span>` : ''}</div>`;
       if (x.bets[s] > 0) { const [bx, by] = betXY(k, nar); h += `<div class="bet2" style="left:${bx}%;top:${by}%">${chips(x.bets[s], L.bb, 6, 3)}${bbs(x.bets[s], L.bb)}</div>`; }
     });
     if (x.pot > 0) h += `<div class="pot2">${chips(x.pot, L.bb, 8, 4)}Pot ${bbs(x.pot, L.bb)} <small>${fmt(x.pot)}</small></div>`;
