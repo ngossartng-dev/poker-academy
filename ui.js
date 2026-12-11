@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.21.0';
+  var VERSION = '3.22.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -21,7 +21,7 @@
   };
   var YO_SVG = '<svg width="44" height="44" viewBox="0 0 40 40" role="img" aria-label="Yo, le coach"><path d="M9 17C9 10.5 14 7 20 7C26 7 31 10.5 31 17Z" fill="#ffd23f"/><path d="M29 16.5H36" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="8" fill="#e8c9a8"/><rect x="13" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><rect x="21" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><path d="M19 21.5H21" stroke="#0b0b0d" stroke-width="1.5"/><path d="M8 38C8 31.5 13.5 29 20 29C26.5 29 32 31.5 32 38Z" fill="#2e2e35"/></svg>';
   function yo(msg) { return '<div class="yo"><div class="av">' + YO_SVG + '</div><div class="stack" style="gap:4px;min-width:0"><span class="who">Yo</span><span>' + msg + '</span></div></div>'; }
-  function logo() { return '<div style="width:34px;height:46px;border-radius:6px;background:#ffd23f;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);flex-shrink:0">' + IC.spade + '</div>'; }
+  function logo() { return '<img class="club-medal" src="img/club-medal.png" alt="VIPoker Vire Normandie" width="46" height="46">'; } // médaillon du club (VIPoker Vire Normandie)
 
   /* ---------- Cartes ---------- */
   var SUITS = [['♠', false], ['♥', true], ['♦', true], ['♣', false]];

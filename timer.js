@@ -1164,7 +1164,7 @@
     var y = (t.date || (LG ? LG.today() : '')).slice(0, 4), top5 = '';
     if (LG && y) { try { var stg = LG.standings(LG.load().list.filter(function (x) { return x.date.slice(0, 4) === y; }), y).slice(0, 5); if (stg.length) top5 = '<div class="ec-stat ec-list"><span>Championnat ' + y + ' · top 5</span>' + stg.map(function (o, i) { return '<p><i>' + (i + 1) + '</i><em>' + esc(o.name) + '</em><b>' + String(o.total).replace('.', ',') + ' pts</b></p>'; }).join('') + '</div>'; } catch (e) {} }
     var h = '<div class="ec' + (l.pause ? ' ec-pause' : '') + (seatMode ? ' ec-seatmode' : '') + '">' +
-      '<div class="ec-top"><span class="ec-brand">POKER ACADEMY</span><span class="ec-title">' + esc(typeName) + (t.date ? ' · ' + t.date.split('-').reverse().slice(0, 2).join('/') : '') + '</span><span id="ecNow">' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>';
+      '<div class="ec-top"><img class="ec-logo" src="img/club-logo.webp" alt="VIPoker Vire Normandie"><span class="ec-title">' + esc(typeName) + (t.date ? ' · ' + t.date.split('-').reverse().slice(0, 2).join('/') : '') + '</span><span id="ecNow">' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</span></div>';
     var bdg = ended ? '' : '<div class="ec-rules" id="ecRules">' + rulesBadges(s).map(badgeHtml).join('') + '</div>';
     var bar = '<div class="ec-bar"><i id="ecBar" style="width:' + Math.max(0, 100 - s.rem / (l.min * 60) * 100).toFixed(1) + '%"></i></div>';
     if (ST.brk) {

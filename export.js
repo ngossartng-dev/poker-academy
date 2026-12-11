@@ -193,6 +193,10 @@
   function mix(t) { // blanc → or selon t (0..1)
     var a = [1, 1, 1], b = [0.83, 0.63, 0.16]; return a.map(function (v, i) { return (v + (b[i] - v) * t).toFixed(3); }).join(' ');
   }
+  // logo du club (en-tête des PDF et des images de classement)
+  var LOGO_JPG = null, LOGO_IMG = null;
+  try { fetch('img/club-logo-band.jpg').then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (ab) { if (!ab) return; var u = new Uint8Array(ab), t = ''; for (var i = 0; i < u.length; i++) t += String.fromCharCode(u[i]); LOGO_JPG = t; }).catch(function () {}); } catch (e) {}
+  try { LOGO_IMG = new Image(); LOGO_IMG.src = 'img/club-logo.webp'; } catch (e) {}
   function Doc(title) {
     var pages = [], cur = null, d = {}; d.y = 0;
     function n2(v) { return (+v).toFixed(2); }
@@ -243,7 +247,7 @@
     // paragraphe coupé en lignes, à partir de x, sur la largeur w
     d.para = function (x, s, size, rgb, w, bold) { w = w || (M + CW - x); var line = ''; String(s).split(' ').forEach(function (wd) { if (line && tw(line + ' ' + wd, size, bold) > w) { d.need(size + 3.5); d.text(x, d.y - size, line, size, bold, rgb || INK); d.y -= size + 3.5; line = wd; } else line = line ? line + ' ' + wd : wd; }); if (line) { d.need(size + 3.5); d.text(x, d.y - size, line, size, bold, rgb || INK); d.y -= size + 3.5; } };
     d.tw = tw;
-    d.band = function () { d.rect(0, PH - 30, PW, 30, DARK); d.rect(0, PH - 32.5, PW, 2.5, GOLD); d.text(M, PH - 19.5, 'POKER ACADEMY', 10, true, GOLD); d.text(M + 120, PH - 19.5, title, 9.5, false, '0.85 0.85 0.85', 'r', CW - 120); d.y = PH - 54; };
+    d.band = function () { d.rect(0, PH - 30, PW, 30, DARK); d.rect(0, PH - 32.5, PW, 2.5, GOLD); if (LOGO_JPG) { cur.push('q 44.35 0 0 27.65 ' + n2(M - 6) + ' ' + n2(PH - 29.3) + ' cm /Im1 Do Q'); d.text(M + 44, PH - 19.5, 'VIPOKER · POKER ACADEMY', 8.5, true, GOLD); } else d.text(M, PH - 19.5, 'POKER ACADEMY', 10, true, GOLD); d.text(M + 120, PH - 19.5, title, 9.5, false, '0.85 0.85 0.85', 'r', CW - 120); d.y = PH - 54; };
     d.newPage = page;
     d.need = function (h) { if (!cur || d.y - h < M + 22) page(); };
     d.h1 = function (s, sub, right) {
@@ -391,18 +395,19 @@
       objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
       objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
       objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-      var kids = [];
+      var kids = [], imgNo = LOGO_JPG ? 5 + n * 2 : 0;
       pages.forEach(function (p, i) {
         var po = 5 + i * 2, co = po + 1;
         p.push(GOLD + ' rg ' + M + ' 34 ' + CW.toFixed(2) + ' 0.6 re f');
         p.push('BT ' + GREY + ' rg /F1 7.5 Tf ' + M + ' 22 Td (' + pdesc('Édité le ' + new Date().toLocaleDateString('fr-FR') + ' à ' + hhmm(new Date()) + ' avec Poker Academy · merci à tous') + ') Tj ET');
         var pg = 'Page ' + (i + 1) + ' / ' + n; p.push('BT ' + GREY + ' rg /F1 7.5 Tf ' + (PW - M - tw(pg, 7.5)).toFixed(2) + ' 22 Td (' + pg + ') Tj ET');
         var s = p.join('\n');
-        objs[po] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 << /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >> >> >> /Contents ' + co + ' 0 R >>';
+        objs[po] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 << /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >> >>' + (imgNo ? ' /XObject << /Im1 ' + imgNo + ' 0 R >>' : '') + ' >> /Contents ' + co + ' 0 R >>';
         objs[co] = '<< /Length ' + s.length + ' >>\nstream\n' + s + '\nendstream';
         kids.push(po + ' 0 R');
       });
       objs[2] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>';
+      if (imgNo) objs[imgNo] = '<< /Type /XObject /Subtype /Image /Width 154 /Height 96 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + LOGO_JPG.length + ' >>\nstream\n' + LOGO_JPG + '\nendstream';
       var out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', off = [];
       for (var i = 1; i < objs.length; i++) { off[i] = out.length; out += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
       var xr = out.length; out += 'xref\n0 ' + objs.length + '\n0000000000 65535 f \n';
@@ -494,7 +499,7 @@
     // fond
     var g = c.createRadialGradient(300, 200, 50, 540, 600, 1100); g.addColorStop(0, '#231c09'); g.addColorStop(1, '#0b0b0d'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
     c.fillStyle = G; c.fillRect(0, 0, W, 10);
-    txt('POKER ACADEMY', 60, 74, F(DISP, 30), G); c.letterSpacing = '0px';
+    if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth) { var lh = 80, lw = lh * LOGO_IMG.naturalWidth / LOGO_IMG.naturalHeight; c.drawImage(LOGO_IMG, 52, 14, lw, lh); } else txt('POKER ACADEMY', 60, 74, F(DISP, 30), G); c.letterSpacing = '0px';
     [['♣', '#999'], ['♦', RD], ['♥', RD], ['♠', '#999']].forEach(function (q, i) { txt(q[0], W - 60 - i * 40, 74, F(TXT, 32, 700), q[1], 'right'); });
     txt('CHAMPIONNAT', 60, 170, F(DISP, 100), '#fff'); txt('DU CLUB ' + year, 60, 262, F(DISP, 100), G);
     if (last) {
@@ -552,7 +557,7 @@
     function circ(x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
     var g = c.createRadialGradient(300, 200, 50, 540, 600, 1100); g.addColorStop(0, '#231c09'); g.addColorStop(1, '#0b0b0d'); c.fillStyle = g; c.fillRect(0, 0, W, Hh);
     c.fillStyle = G; c.fillRect(0, 0, W, 10);
-    txt('POKER ACADEMY', 60, 74, F(DISP, 30), G);
+    if (LOGO_IMG && LOGO_IMG.complete && LOGO_IMG.naturalWidth) { var lh = 80, lw = lh * LOGO_IMG.naturalWidth / LOGO_IMG.naturalHeight; c.drawImage(LOGO_IMG, 52, 14, lw, lh); } else txt('POKER ACADEMY', 60, 74, F(DISP, 30), G);
     [['♣', '#999'], ['♦', RD], ['♥', RD], ['♠', '#999']].forEach(function (q, i) { txt(q[0], W - 60 - i * 40, 74, F(TXT, 32, 700), q[1], 'right'); });
     var T = lg.TYPES[tn.type] || { name: tn.type };
     txt(String(T.name).toUpperCase(), 60, 170, F(DISP, 84), '#fff'); txt('DU ' + dfr(tn.date), 60, 252, F(DISP, 84), G);
