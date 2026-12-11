@@ -111,6 +111,13 @@ export class Club {
       switch (msg.t) {
         case 'ping': ws.send('{"t":"pong"}'); return;
         case 'lobby': a.tid = null; a.watch = null; ws.serializeAttachment(a); this.sendLobby(ws); return;
+        case 'archives': {
+          const list = Object.values(this.T).filter(X => X.status === 'finished' || X.status === 'cancelled').sort((x, y) => (y.run && y.run.startedAt || y.startAt) - (x.run && x.run.startedAt || x.startAt)).map(X => ({
+            id: X.id, name: X.name, startAt: X.run && X.run.startedAt || X.startAt, status: X.status, hands: X.handsStored || (X.run ? X.run.handCount : 0) || 0,
+            n: X.run ? Object.values(X.run.players).filter(P => !P.bot).length : 0, bots: X.run ? Object.values(X.run.players).filter(P => P.bot).length : 0,
+            winner: X.run && X.status === 'finished' ? (X.run.places.find(x => x.place === 1) || {}).name : null, levelMin: X.levelMin, stack: X.stack }));
+          ws.send(JSON.stringify({ t: 'archives', list })); return;
+        }
         case 'open': { if (!T) return err('Tournoi introuvable.'); a.tid = T.id; a.watch = msg.table || null; ws.serializeAttachment(a); this.sendChatLog(ws, 't:' + T.id); const Pb = T.run && this.playerByName(T, me); if (Pb && Pb.away && Pb.stack > 0) { Pb.away = false; Pb.reserve = Math.max(Pb.reserve, 20); break; } this.sendTour(ws); return; } // retour après une coupure : il n'est plus absent
         case 'reg': { if (!T) return err('Tournoi introuvable.'); const e = this.register(T, me, now); if (e) return err(e); break; }
         case 'unreg': { if (!T) return err('Tournoi introuvable.'); if (T.status !== 'announced') return err('Le tournoi a commencé.'); T.reg = T.reg.filter(x => x !== me); break; }
@@ -348,7 +355,7 @@ export class Club {
       lateLevels: T.lateLevels, pauseEvery: T.pauseEvery, pauseMin: T.pauseMin, struct: T.struct, level: T.run ? T.run.level + 1 : 0,
       lateOpen: !!(T.run && T.run.level < T.lateLevels && (T.status === 'running' || T.status === 'paused')),
       left: T.run ? Object.values(T.run.players).filter(P => P.stack > 0).length : 0, winner: T.run && T.status === 'finished' ? (T.run.places.find(x => x.place === 1) || {}).name : null }));
-    return { t: 'lobby', me: a.p, role: a.r, roster: this.roster, tours, now: Date.now() };
+    return { t: 'lobby', me: a.p, role: a.r, roster: this.roster, tours, nPast: all.filter(T => !act(T)).length, now: Date.now() };
   }
   sendLobby(ws) { const a = ws.deserializeAttachment() || {}; try { ws.send(JSON.stringify(this.lobbyView(a))); this.sendChatLog(ws, 'lobby'); } catch (e) {} }
   broadcastLobby() { this.state.getWebSockets().forEach(ws => { const a = ws.deserializeAttachment() || {}; try { ws.send(JSON.stringify(this.lobbyView(a))); } catch (e) {} }); }

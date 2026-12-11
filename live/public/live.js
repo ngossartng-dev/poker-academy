@@ -51,6 +51,7 @@
     if (m.t === 'err') { toast(m.msg); return; }
     if (m.t === 'lobby') { S.lobby = m; S.skew = m.now - Date.now(); S.roster = m.roster; S.role = m.role; checkReminders(); if (route().name !== 't') render(); else renderTop(); return; }
     if (m.t === 'tour') { const prev = S.tour; S.tour = m; S.skew = m.now - Date.now(); onTour(prev, m); if (route().name === 't') render(); return; }
+    if (m.t === 'archives') { S.archives = m.list; if (route().name === 'archives') render(); return; }
     if (m.t === 'chatlog') { S.chat[m.ch] = m.msgs; renderChat(); return; }
     if (m.t === 'chat') { (S.chat[m.ch] = S.chat[m.ch] || []).push(m.msg); if (!S.chatOpen || chatChannel() !== m.ch) { if (m.msg.who !== S.pseudo) S.unread[m.ch] = (S.unread[m.ch] || 0) + 1; } renderChat(); renderBadges(); return; }
   }
@@ -93,6 +94,7 @@
     else if (r.name === 't' && r.id) body = viewTour(r.id);
     else if (r.name === 'new' || r.name === 'edit') body = viewForm(r.name === 'edit' ? r.id : null);
     else if (r.name === 'club') body = viewRoster();
+    else if (r.name === 'archives') body = viewArchives();
     else body = viewLobby();
     $app.innerHTML = `${!S.wsOk && (S.lost || retry > 1) ? '<div class="lv-conn">📡 Connexion perdue… reconnexion en cours</div>' : ''}<div class="lv-top" id="lvTop">${topBar()}</div><main class="lv-main ${r.name === 't' && !r.sub ? 'lv-game' : ''}">${body}</main>${chatDrawer()}`;
     afterRender();
@@ -130,7 +132,7 @@
     let h = `<h1>Lobby</h1>`;
     if (admin) h += `<div class="row lv-gap"><a class="btn gold" href="#/new">+ Créer un tournoi</a><a class="btn" href="#/club">Joueurs du club</a></div>`;
     h += act.length ? act.map(tourCard).join('') : '<div class="card muted">Aucun tournoi annoncé pour l’instant.</div>';
-    if (old.length) h += `<h2>Tournois passés</h2>` + old.slice(0, 10).map(tourCard).join('');
+    if (old.length) h += `<div class="row lv-between" style="align-items:center"><h2>Tournois passés</h2><a class="btn" href="#/archives">📚 Archives de la saison${L.nPast ? ' (' + L.nPast + ')' : ''}</a></div>` + old.slice(0, 5).map(tourCard).join('');
     h += `<h2>Chat du club</h2><div class="card lv-chatbox" data-ch="lobby">${chatBody('lobby')}</div>`;
     return h;
   }
@@ -179,6 +181,17 @@
     const [y, mo, da] = g('fD').split('-').map(Number), [hh, mi] = g('fH').split(':').map(Number);
     const data = { name: g('fN'), startAt: new Date(y, mo - 1, da, hh, mi).getTime(), levelMin: +g('fLm') || 7, stack: +g('fS'), struct: g('fT'), pauseEvery: +g('fPE'), pauseMin: +g('fPM'), lateLevels: +g('fLL'), actSec: +g('fA'), fillTo: +g('fF'), school: document.getElementById('fE').checked };
     send(id ? { t: 'edit', tid: id, data } : { t: 'create', data }); toast(id ? 'Tournoi modifié.' : 'Tournoi annoncé.'); go('#/');
+  }
+  function viewArchives() {
+    if (!S.archives) { send({ t: 'archives' }); return '<h1>Archives de la saison</h1><div class="card">Chargement…</div>'; }
+    const q = (S.arQ || '').toLowerCase(), mo = S.arM || '';
+    const months = [...new Set(S.archives.map(t => { const d = new Date(t.startAt); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }))];
+    const mName = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); };
+    const L = S.archives.filter(t => (!q || t.name.toLowerCase().includes(q) || (t.winner || '').toLowerCase().includes(q)) && (!mo || (() => { const d = new Date(t.startAt); return d.getFullYear() + '-' + pad(d.getMonth() + 1) === mo; })()));
+    let h = `<h1>Archives de la saison</h1><div class="card stack"><div class="row lv-gap lv-wrap"><input id="arQ" class="lv-arq" placeholder="Chercher un tournoi ou un vainqueur…" value="${esc(S.arQ || '')}"><select id="arM" class="lv-arq"><option value="">Tous les mois</option>${months.map(m => `<option value="${m}" ${m === mo ? 'selected' : ''}>${mName(m)}</option>`).join('')}</select></div><div class="small muted">${L.length} tournoi${L.length > 1 ? 's' : ''} · les mains restent enregistrées toute la saison</div></div>`;
+    if (!L.length) return h + '<div class="card muted">Aucun tournoi archivé pour l’instant.</div>';
+    h += `<div class="lv-arlist">${L.map(t => `<div class="card lv-arrow"><div class="lv-arinfo"><b>${esc(t.name)}</b><span class="small">${dayTxt(t.startAt)} · ${hhmm(t.startAt)}</span><span class="small muted">${t.status === 'cancelled' ? 'Annulé' : `🏆 ${esc(t.winner || '—')} · ${t.n} joueur${t.n > 1 ? 's' : ''}${t.bots ? ' + ' + t.bots + ' 🤖' : ''} · ${t.hands} mains`}</span></div>${t.status === 'cancelled' ? '' : `<div class="lv-arbtn"><a class="btn gold" href="#/t/${t.id}/yo">Analyse de Yo</a><a class="btn" href="#/t/${t.id}/mains">Mains</a><a class="btn" href="#/t/${t.id}">Classement</a></div>`}</div>`).join('')}</div>`;
+    return h;
   }
   function viewRoster() {
     if (S.role !== 'admin') return '<div class="card">Réservé à l’organisateur.</div>';
@@ -507,7 +520,8 @@
   function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
   function updRaise() { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; }
   document.addEventListener('submit', e => { const f = e.target.closest('.lv-send'); if (!f) return; e.preventDefault(); const i = f.querySelector('input'); const text = i.value.trim(); if (!text) return; send({ t: 'chat', ch: f.dataset.ch, text }); i.value = ''; });
-  document.addEventListener('change', e => { const a = e.target.dataset.a; if (a === 'rpF') { S.replay.filter = e.target.value; S.replay.no = null; render(); } });
+  document.addEventListener('input', e => { if (e.target.id === 'arQ') { S.arQ = e.target.value; clearTimeout(S.arT); S.arT = setTimeout(() => { render(); const i = document.getElementById('arQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); } });
+  document.addEventListener('change', e => { if (e.target.id === 'arM') { S.arM = e.target.value; render(); return; } const a = e.target.dataset.a; if (a === 'rpF') { S.replay.filter = e.target.value; S.replay.no = null; render(); } });
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-a]'); if (!el) return;
     const a = el.dataset.a, v = el.dataset.v, t = el.dataset.t, tour = S.tour;
@@ -547,7 +561,7 @@
     }
   });
   function confirmBox(q) { return window.confirm(q); }
-  window.addEventListener('hashchange', () => { const r = route(); if (r.name === 't' && r.id) { S.tab = 'table'; S.chatOpen = false; if (!S.tour || S.tour.id !== r.id) S.tour = null; send({ t: 'open', tid: r.id }); } else send({ t: 'lobby' }); render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => { const r = route(); if (r.name === 'archives') { S.archives = null; } if (r.name === 't' && r.id) { S.tab = 'table'; S.chatOpen = false; if (!S.tour || S.tour.id !== r.id) S.tour = null; send({ t: 'open', tid: r.id }); } else send({ t: 'lobby' }); render(); window.scrollTo(0, 0); });
   window.addEventListener('resize', () => { if (route().name === 't') render(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (!S.ws || S.ws.readyState > 1)) connect(); });
   const WED = [[100, 200], [100, 300], [200, 400], [200, 500], [300, 600], [400, 800], [500, 1000], [600, 1200], [1000, 1500], [1000, 2000], [1000, 2500], [1500, 3000], [2000, 4000], [2500, 5000], [3000, 6000], [4000, 8000], [5000, 10000], [6000, 12000], [8000, 16000], [10000, 20000], [12500, 25000], [15000, 30000], [20000, 40000], [25000, 50000], [30000, 60000], [40000, 80000], [50000, 100000]];
