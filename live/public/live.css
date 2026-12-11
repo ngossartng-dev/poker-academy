@@ -119,3 +119,78 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 .yo-ul{margin:4px 0 0;padding-left:20px}
 .yo-errs{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .yo-err{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;cursor:pointer}
+/* ===== refonte UI/UX (v2) ===== */
+/* 7. connexion perdue */
+.lv-conn{position:fixed;top:0;left:0;right:0;z-index:80;background:#c92a2a;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;animation:lvPulse 1.6s ease-in-out infinite}
+@keyframes lvPulse{50%{background:#a51111}}
+/* 1. barre d'infos compacte */
+.lv-hud2{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px}
+.lv-hud2-l{flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:14px;color:var(--muted);min-width:0}
+.lv-hud2-l b{color:var(--ink)}.lv-hud2-l .g{color:var(--gold);font-weight:800;font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-size:19px}
+.lv-hname{color:var(--ink);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-hud2-r{display:flex;gap:4px;flex:none}
+.lv-hud2-r button{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:20px;cursor:pointer}
+.lv-hud2-r button.on{border-color:var(--gold);background:rgba(255,210,63,.15)}
+.lv-cbadge{position:absolute;top:-5px;right:-5px;background:#e03131;color:#fff;border-radius:10px;font-size:11px;font-style:normal;padding:0 5px;font-weight:800;line-height:17px}
+.lv-next{margin-top:-6px;padding:0 4px}
+@media(max-width:699px){.lv-hname{flex-basis:100%;font-size:13px}.lv-next{display:none}.lv-hud2-l{font-size:13px;gap:2px 10px}}
+/* 2. ton tour : anneau autour de ta place + bandeau */
+.seat2.myturn::before{content:'';position:absolute;inset:-6px;border-radius:18px;padding:3px;background:conic-gradient(var(--gold) calc(var(--p,100) * 1%),rgba(255,255,255,.08) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;transition:background 1s linear}
+.seat2.myturn.res::before{background:conic-gradient(#ff4d4f calc(var(--p,100) * 1%),rgba(255,255,255,.08) 0)}
+.seat2.myturn{box-shadow:0 0 0 2px rgba(255,210,63,.5),0 0 26px rgba(255,210,63,.55)!important;animation:lvGlow 1.4s ease-in-out infinite}
+@keyframes lvGlow{50%{box-shadow:0 0 0 2px rgba(255,210,63,.25),0 0 10px rgba(255,210,63,.2)}}
+.lv-yt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;color:#1a1400;background:linear-gradient(90deg,var(--gold) calc(var(--p,100) * 1%),rgba(255,210,63,.35) 0);border-radius:10px;padding:6px 10px;transition:background 1s linear}
+.lv-yt.res{background:linear-gradient(90deg,#ff6b6b calc(var(--p,100) * 1%),rgba(255,107,107,.3) 0);color:#fff}
+.lv-actions.myturn{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,210,63,.4),0 10px 30px rgba(0,0,0,.5)}
+/* 3. boutons de mise allégés */
+.lv-sizes button.on{border-color:var(--gold);color:var(--gold)}
+.lv-adj{max-width:52px;font-weight:800!important}
+/* 4. table : D / SB / BB seulement */
+.seat2 .ps[data-p=BTN]{background:#f5f5f5;color:#111;min-width:22px;text-align:center}
+/* 6. animations */
+@keyframes lvDeal{from{transform:translateY(-26px) rotateY(80deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes lvPop{0%{transform:translate(-50%,-50%) scale(.6);opacity:.2}60%{transform:translate(-50%,-50%) scale(1.15)}100%{transform:translate(-50%,-50%) scale(1)}}
+.board2 .pcm.deal{animation:lvDeal .38s ease-out both}.board2 .pcm.d1{animation-delay:.09s}.board2 .pcm.d2{animation-delay:.18s}
+.mine2.deal .pcm{animation:lvDeal .42s ease-out both}.mine2.deal .pcm+.pcm{animation-delay:.12s}
+.bet2.pop,.pot2.pop{animation:lvPop .35s ease-out}
+.lv-fly{position:absolute;z-index:9;transform:translate(-50%,-50%);display:flex;gap:2px;transition:left .75s cubic-bezier(.3,.7,.3,1),top .75s cubic-bezier(.3,.7,.3,1),opacity .75s ease-in;pointer-events:none}
+.lv-fly i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#d4a017 60%,#8a6508);border:2px dashed rgba(255,255,255,.6);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+@media(prefers-reduced-motion:reduce){.board2 .pcm.deal,.mine2.deal .pcm,.bet2.pop,.pot2.pop,.seat2.myturn{animation:none}}
+/* 5. lobby */
+.lv-badge2{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.lv-badge2.soon{background:rgba(255,210,63,.14);color:var(--gold)}.lv-badge2.live{background:rgba(47,158,68,.18);color:#5ee18a}.lv-badge2.done{background:var(--panel2);color:var(--muted)}
+.lv-pills{display:flex;flex-wrap:wrap;gap:6px}.lv-pills span{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink)}
+.lv-actrow{align-items:stretch}.lv-cta{flex:1;min-height:48px}
+.lv-more{position:relative}.lv-more summary{list-style:none;cursor:pointer;width:52px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--ink)}
+.lv-more summary::-webkit-details-marker{display:none}
+.lv-menu{position:absolute;right:0;bottom:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.lv-menu a,.lv-menu button{display:block;text-align:left;padding:11px 12px;border-radius:8px;color:var(--ink);text-decoration:none;background:none;border:0;font:inherit;font-size:15px;cursor:pointer}
+.lv-menu a:hover,.lv-menu button:hover{background:var(--panel2)}
+/* 8. revue et analyse */
+.lv-stgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lv-stg details summary{list-style:none;cursor:pointer}.lv-stg details summary::-webkit-details-marker{display:none}
+.lv-stg details summary::after{content:'▾';margin-left:auto;color:var(--muted)}.lv-stg details:not([open]) summary::after{content:'▸'}
+.yo-work{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);border-radius:12px;padding:10px 12px}.yo-work.ok{background:rgba(47,158,68,.1);border-color:rgba(47,158,68,.4)}
+.yo-grid span.good{box-shadow:inset 3px 0 0 #2f9e44}.yo-grid span.mid{box-shadow:inset 3px 0 0 #f59f00}.yo-grid span.bad{box-shadow:inset 3px 0 0 #e03131}
+.yo-grid em{font-style:normal;font-size:11px;color:var(--muted)}
+.yo-q.good{color:#5ee18a}.yo-q.mid{color:#f59f00}.yo-q.bad{color:#ff6b6f}
+/* 9. lisibilité des sièges */
+.seat2 .st2{font-size:12px}.seat2 .nm2{font-size:13px}
+/* 9. téléphone à l'horizontale : table à gauche, boutons à droite */
+.lv-hback{display:none}
+@media(orientation:landscape) and (max-height:520px){
+ body:has(.lv-game) .lv-top{display:none}
+ .lv-hback{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--gold);font-size:24px;text-decoration:none}
+ .lv-main.lv-game{padding-top:4px;gap:4px;padding-bottom:8px}
+ .lv-next,.lv-prefbtn,.lv-last,.lv-adminbar{display:none}
+ .lv-hud2{padding:2px 4px 2px 10px}.lv-hud2-r button{width:38px;height:38px;font-size:17px}.lv-hname{display:none}
+ .lv-play{grid-template-columns:minmax(0,1fr) 290px!important;max-width:none;align-items:center}
+ .lv-tablewrap{padding:1% 0 0}.lv-tablewrap .felt2{max-width:calc((100dvh - 64px) * 1.45)!important}
+ .lv-tablewrap .seat2{scale:.82}.lv-tablewrap .mine2{scale:.85}
+ .lv-actions{margin:0;padding:8px;gap:6px}.lv-abtn button{min-height:44px;font-size:15px}
+}
+.lv-sizes{display:flex!important;flex-wrap:wrap;gap:6px}.lv-sizes button{flex:1 1 56px}.lv-sizes .lv-adj{flex:0 0 46px}
+@media(max-width:420px){.lv-back{padding:6px 8px;font-size:14px}}
+.lv-stg summary.lv-st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--gold);font-weight:700;padding:6px 4px;margin:0}
+.lv-stg summary .pcs{width:22px;height:30px;font-size:11px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}
+.lv-stg .lv-alist{margin:2px 0 6px}

@@ -8,7 +8,7 @@
   try { const a = JSON.parse(localStorage.getItem('paLive') || '{}'); S.token = a.token || null; S.pseudo = a.pseudo || null; S.role = a.role || null; } catch (e) {}
   const now = () => Date.now() + S.skew;
   // réglages du joueur (gardés sur l'appareil)
-  const PDEF = { unit: 'bb', deck: '2', theme: 'vert', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
+  const PDEF = { unit: 'bb', deck: '2', theme: 'vert', sound: 'on', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
   let P = PDEF; try { P = Object.assign({}, PDEF, JSON.parse(localStorage.getItem('paLiveSet') || '{}')); } catch (e) {}
   function saveP() { try { localStorage.setItem('paLiveSet', JSON.stringify(P)); } catch (e) {} }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -40,9 +40,9 @@
     try { if (S.ws) S.ws.close(); } catch (e) {}
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${proto}//${location.host}/api/ws?token=${encodeURIComponent(S.token)}`); S.ws = ws;
-    ws.onopen = () => { S.wsOk = true; retry = 0; const r = route(); if (r.name === 't' && r.id) send({ t: 'open', tid: r.id }); clearInterval(pingT); pingT = setInterval(() => send({ t: 'ping' }), 25000); render(); };
+    ws.onopen = () => { S.wsOk = true; retry = 0; if (S.lost) { S.lost = false; toast('Connexion rétablie ✓'); } const r = route(); if (r.name === 't' && r.id) send({ t: 'open', tid: r.id }); clearInterval(pingT); pingT = setInterval(() => send({ t: 'ping' }), 25000); render(); };
     ws.onmessage = e => onMsg(JSON.parse(e.data));
-    ws.onclose = ev => { S.wsOk = false; clearInterval(pingT); if (ev.code === 1008 || ev.code === 4001) { logout(); return; } setTimeout(connect, Math.min(8000, 500 * Math.pow(2, retry++))); render(); };
+    ws.onclose = ev => { if (S.wsOk) S.lost = true; S.wsOk = false; clearInterval(pingT); if (ev.code === 1008 || ev.code === 4001) { logout(); return; } setTimeout(connect, Math.min(8000, 500 * Math.pow(2, retry++))); render(); };
     ws.onerror = () => {};
   }
   function send(o) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(o)); }
@@ -62,7 +62,7 @@
   function onTour(prev, v) {
     const H = v.table && v.table.hand, me = v.table && v.table.mySeat;
     const key = H && H.me ? H.no + ':' + H.street + ':' + H.actions.length : '';
-    if (key && key !== S.lastTurnKey) { S.lastTurnKey = key; S.raiseTo = 0; ding(); if (document.hidden) notify('À toi de parler', v.name); }
+    if (key && key !== S.lastTurnKey) { S.lastTurnKey = key; S.raiseTo = 0; S.slider = false; ding(); if (document.hidden) notify('À toi de parler', v.name); S.scrollTurn = true; }
   }
   function notify(title, body) { try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, icon: 'icon-192.png' }); } catch (e) {} }
   // rappel 15 minutes avant (si la page est ouverte) + fichier agenda
@@ -77,7 +77,7 @@
   function toast(t) { let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = t; el.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { el.className = ''; }, 3500); }
   const narrow = () => (window.innerWidth || 1000) < 700;
   function seatXY(k, nar) { const a = (90 + k * 40) * Math.PI / 180, L = T3D[nar ? 'm' : 'd'], t = (((a / (2 * Math.PI)) % 1) + 1) % 1 * 72, i = Math.floor(t), f = t - i, p = L[i % 72], q = L[(i + 1) % 72]; return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]; }
-  function betXY(k, nar) { const [x, y] = seatXY(k, nar); return [50 + (x - 50) * 0.6, 47 + (y - 47) * 0.55]; }
+  function betXY(k, nar) { const [x, y] = seatXY(k, nar); return [50 + (x - 50) * 0.56, 47 + (y - 47) * 0.5]; }
   const statusTxt = { announced: 'Annoncé', running: 'En cours', paused: 'En pause', finished: 'Terminé', cancelled: 'Annulé' };
 
   /* ---------- écrans ---------- */
@@ -94,13 +94,13 @@
     else if (r.name === 'new' || r.name === 'edit') body = viewForm(r.name === 'edit' ? r.id : null);
     else if (r.name === 'club') body = viewRoster();
     else body = viewLobby();
-    $app.innerHTML = `<div class="lv-top" id="lvTop">${topBar()}</div><main class="lv-main ${r.name === 't' && !r.sub ? 'lv-game' : ''}">${body}</main>${chatDrawer()}`;
+    $app.innerHTML = `${!S.wsOk && (S.lost || retry > 1) ? '<div class="lv-conn">📡 Connexion perdue… reconnexion en cours</div>' : ''}<div class="lv-top" id="lvTop">${topBar()}</div><main class="lv-main ${r.name === 't' && !r.sub ? 'lv-game' : ''}">${body}</main>${chatDrawer()}`;
     afterRender();
     document.querySelectorAll('.lv-send').forEach(f => { const i = f.querySelector('input'); if (i && drafts[f.dataset.ch]) i.value = drafts[f.dataset.ch]; if (fi && f.dataset.ch === fi.ch && i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } });
   }
   function topBar() {
     const r = route();
-    return `<a class="lv-logo" href="#/">♠ <b>Poker Academy</b> <span>Live · bêta</span></a><span class="lv-who">${S.wsOk ? '<i class="dot on"></i>' : '<i class="dot"></i>'}${esc(S.pseudo || '')}${S.role === 'admin' ? ' · orga' : ''}</span>${r.name !== 'lobby' ? '<a class="lv-back" href="#/">‹ Lobby</a>' : '<button class="lv-back" data-a="logout">Changer de joueur</button>'}`;
+    return `<a class="lv-logo" href="#/">♠ <b>Poker Academy</b> <span>Live · bêta</span></a><span class="lv-who">${S.wsOk ? '<i class="dot on"></i>' : '<i class="dot"></i>'}${esc(S.pseudo || '')}${S.role === 'admin' ? ' · orga' : ''}</span>${r.name !== 'lobby' ? '<a class="lv-back" href="#/">‹ Lobby</a>' : '<button class="lv-back" data-a="logout" title="Changer de joueur">Changer</button>'}`;
   }
   function renderTop() { const el = document.getElementById('lvTop'); if (el) el.innerHTML = topBar(); }
 
@@ -137,20 +137,22 @@
   function tourCard(t) {
     const mine = t.reg.includes(S.pseudo), left = t.startAt - now(), admin = S.role === 'admin';
     let st = '';
-    if (t.status === 'announced') st = `<span class="lv-cd" data-cd="${t.startAt}">${left > 0 ? 'dans ' + clock(left) : 'démarre…'}</span>`;
-    else if (t.status === 'running' || t.status === 'paused') st = `<span class="lv-live">● ${statusTxt[t.status]} · niveau ${t.level} · ${t.left} joueurs</span>`;
-    else st = `<span class="muted">${statusTxt[t.status]}${t.winner ? ' · 🏆 ' + esc(t.winner) : ''}</span>`;
-    const btns = [];
-    if (t.status === 'announced') btns.push(mine ? `<button class="btn" data-a="unreg" data-t="${t.id}">Se désinscrire</button>` : `<button class="btn gold" data-a="reg" data-t="${t.id}">S’inscrire</button>`, `<a class="btn" href="/api/t/${t.id}/ics?token=${encodeURIComponent(S.token)}">📅 Agenda</a>`, `<a class="btn" href="#/t/${t.id}">Salle d’attente</a>`);
-    if (t.status === 'running' || t.status === 'paused') { btns.push(`<a class="btn gold" href="#/t/${t.id}">${mine ? 'Rejoindre ma table' : 'Regarder'}</a>`); if (!mine && t.lateOpen) btns.push(`<button class="btn" data-a="reg" data-t="${t.id}">S’inscrire en retard</button>`); }
-    if (t.status === 'finished') btns.push(`<a class="btn gold" href="#/t/${t.id}">Résultats</a>`, `<a class="btn" href="#/t/${t.id}/mains">Mains cartes sur table</a>`, `<a class="btn" href="#/t/${t.id}/yo">Analyse de Yo</a>`);
-    if (admin && t.status === 'announced') btns.push(`<a class="btn" href="#/edit/${t.id}">Modifier</a>`, `<button class="btn" data-a="startnow" data-t="${t.id}">Lancer maintenant</button>`, `<button class="btn" data-a="cancel" data-t="${t.id}">Annuler</button>`);
-    if (admin && (t.status === 'finished' || t.status === 'cancelled')) btns.push(`<button class="btn" data-a="delete" data-t="${t.id}">Supprimer</button>`);
+    if (t.status === 'announced') st = `<span class="lv-badge2 soon">⏳ <span class="lv-cd" data-cd="${t.startAt}">${left > 0 ? 'dans ' + clock(left) : 'démarre…'}</span></span>`;
+    else if (t.status === 'running' || t.status === 'paused') st = `<span class="lv-badge2 live">● ${statusTxt[t.status]} · niv. ${t.level}</span>`;
+    else st = `<span class="lv-badge2 done">${statusTxt[t.status]}${t.winner ? ' · 🏆 ' + esc(t.winner) : ''}</span>`;
+    // un seul bouton principal, le reste dans « … »
+    let main = '', more = [];
+    if (t.status === 'announced') { main = mine ? `<button class="btn lv-cta" data-a="unreg" data-t="${t.id}">✓ Inscrit · se désinscrire</button>` : `<button class="btn gold lv-cta" data-a="reg" data-t="${t.id}">S’inscrire</button>`; more.push(`<a href="#/t/${t.id}">Salle d’attente</a>`, `<a href="/api/t/${t.id}/ics?token=${encodeURIComponent(S.token)}">📅 Ajouter à l’agenda</a>`); }
+    if (t.status === 'running' || t.status === 'paused') { main = `<a class="btn gold lv-cta" href="#/t/${t.id}">${mine ? 'Rejoindre ma table' : 'Regarder'}</a>`; if (!mine && t.lateOpen) more.push(`<button data-a="reg" data-t="${t.id}">S’inscrire en retard</button>`); }
+    if (t.status === 'finished') { main = `<a class="btn gold lv-cta" href="#/t/${t.id}/yo">Analyse de Yo</a>`; more.push(`<a href="#/t/${t.id}">Classement</a>`, `<a href="#/t/${t.id}/mains">Mains cartes sur table</a>`); }
+    if (admin && t.status === 'announced') more.push(`<a href="#/edit/${t.id}">Modifier</a>`, `<button data-a="startnow" data-t="${t.id}">Lancer maintenant</button>`, `<button data-a="cancel" data-t="${t.id}">Annuler le tournoi</button>`);
+    if (admin && (t.status === 'finished' || t.status === 'cancelled')) more.push(`<button data-a="delete" data-t="${t.id}">Supprimer</button>`);
     const lv = t.struct && t.struct[0] ? `${fmt(t.struct[0][0])}/${fmt(t.struct[0][1])}` : '';
+    const chipsL = [`${fmt(t.stack)} jetons`, `${t.levelMin} min`, `départ ${lv}`, `tardive ${t.lateLevels} niv.`].concat(t.school ? ['mode école'] : []).concat(t.fillTo ? [`🤖 jusqu’à ${t.fillTo}`] : []);
     return `<div class="card stack lv-tour"><div class="row lv-between"><div><b class="lv-tname">${esc(t.name)}</b><div class="small">${dayTxt(t.startAt)} à ${hhmm(t.startAt)}</div></div>${st}</div>
-      <div class="small muted">${fmt(t.stack)} jetons · niveaux de ${t.levelMin} min · départ ${lv} · inscriptions jusqu’à la fin du niveau ${t.lateLevels}${t.pauseEvery ? ` · pause de ${t.pauseMin} min tous les ${t.pauseEvery} niveaux` : ''}${t.school ? ' · mode école' : ''}${t.fillTo ? ` · complété par des adversaires simulés jusqu’à ${t.fillTo}` : ''}</div>
+      <div class="lv-pills">${chipsL.map(c => `<span>${esc(c)}</span>`).join('')}</div>
       <div class="small"><b>${t.reg.length} inscrit${t.reg.length > 1 ? 's' : ''}</b>${t.reg.length ? ' : ' + t.reg.map(esc).join(', ') : ''}</div>
-      <div class="row lv-gap lv-wrap">${btns.join('')}</div></div>`;
+      <div class="row lv-gap lv-actrow">${main || ''}${more.length ? `<details class="lv-more"><summary aria-label="Plus d’actions">…</summary><div class="lv-menu">${more.join('')}</div></details>` : ''}</div></div>`;
   }
 
   function viewForm(id) {
@@ -190,14 +192,13 @@
     if (v.status === 'announced' || v.status === 'cancelled') return viewWaiting(v);
     const L = v.level, me = v.me, R = v;
     const lvLeft = (v.pauseUntil || v.levelEndsAt) - now();
-    let h = `<div class="lv-hud"><div><b>${esc(v.name)}</b> <span class="small muted">· ${statusTxt[v.status]}</span></div>
-      <div class="lv-hud-g"><span><small>Niveau ${L.n}</small><b>${fmt(L.sb)} / ${fmt(L.bb)}</b></span><span><small>${v.pauseUntil ? 'Pause' : 'Niveau suivant'}</small><b data-cd="${v.pauseUntil || v.levelEndsAt}">${clock(lvLeft)}</b></span><span><small>Joueurs</small><b>${v.players.filter(p => p.stack > 0).length} / ${v.players.length}</b></span><span><small>Moyenne</small><b>${bbs(v.avg, L.bb)}</b></span></div>
-      <div class="small muted">Ensuite ${fmt(v.next.sb)} / ${fmt(v.next.bb)}${v.pauseAfter ? ` · pause après le niveau ${v.pauseAfter}` : ''}${v.lateOpen && v.status !== 'finished' ? ` · inscriptions ouvertes jusqu’à la fin du niveau ${v.lateLevels}` : ''}</div></div>`;
-    if (v.status === 'finished') return h + viewResults(v);
-    const tabs = `<div class="seg lv-tabs">${[['table', 'Table'], ['classement', 'Classement'], ['chat', 'Chat' + badge('t:' + v.id)]].map(x => `<button class="${S.tab === x[0] ? 'on' : ''}" data-a="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-    h += tabs;
+    const alive = v.players.filter(p => p.stack > 0).length;
+    if (v.status === 'finished') return `<div class="lv-hud"><div><b>${esc(v.name)}</b> <span class="small muted">· ${statusTxt[v.status]}</span></div></div>` + viewResults(v);
+    const nChat = (S.unread['t:' + v.id] || 0) + (v.table ? S.unread[`t:${v.id}:${v.table.id}`] || 0 : 0);
+    let h = `<div class="lv-hud2"><div class="lv-hud2-l"><span class="lv-hname">${esc(v.name)}</span><span>Niv. <b>${L.n}</b></span><span class="g">${fmt(L.sb)}/${fmt(L.bb)}</span><span>${v.pauseUntil ? '☕' : '⏱'} <b data-cd="${v.pauseUntil || v.levelEndsAt}">${clock(lvLeft)}</b></span><span>👥 <b>${alive}</b>/${v.players.length}</span><span>moy. <b>${bbs(v.avg, L.bb)}</b></span></div>
+      <div class="lv-hud2-r"><a class="lv-hback" href="#/" title="Retour au lobby">‹</a><button class="${S.tab === 'table' ? 'on' : ''}" data-a="tab" data-v="table" title="Table">🃏</button><button class="${S.tab === 'classement' ? 'on' : ''}" data-a="tab" data-v="classement" title="Classement">🏆</button><button class="${S.chatOpen ? 'on' : ''}" data-a="chat" title="Chat">💬${nChat ? `<i class="lv-cbadge">${nChat}</i>` : ''}</button></div></div>
+      <div class="lv-next small muted">Ensuite ${fmt(v.next.sb)}/${fmt(v.next.bb)}${v.pauseAfter ? ` · pause après le niveau ${v.pauseAfter}` : ''}${v.lateOpen ? ` · inscriptions ouvertes jusqu’à la fin du niveau ${v.lateLevels}` : ''}</div>`;
     if (S.tab === 'classement') return h + viewStandings(v);
-    if (S.tab === 'chat') return h + `<div class="card lv-chatbox" data-ch="t:${v.id}">${chatBody('t:' + v.id)}</div>`;
     if (v.pauseUntil) h += `<div class="lv-banner">☕ Pause : reprise dans <b data-cd="${v.pauseUntil}">${clock(v.pauseUntil - now())}</b></div>`;
     if (me && me.away && me.stack > 0) h += `<div class="lv-banner warn">Tu es absent : tu te couches automatiquement. <button class="btn gold" data-a="back">Je suis là</button></div>`;
     if (me && me.out) h += `<div class="lv-banner">Tu as terminé ${me.place}e. Tu peux regarder la suite (les cartes cachées restent cachées).</div>`;
@@ -234,6 +235,9 @@
   function tableHtml(v) {
     const T = v.table; if (!T) return '<div class="card">En attente de la table…</div>';
     const H = T.hand, nar = narrow(), my = T.mySeat >= 0 ? T.mySeat : 0, L = H ? H.L : v.level;
+    // animations : ce qui vient d'apparaître (nouvelle main, carte du tableau, mise)
+    const A = S.anim || (S.anim = { hand: -1, board: 0, bets: {}, sounds: [] }), newHand = H && H.no !== A.hand;
+    if (H) { if (newHand) { A.board = 0; A.bets = {}; A.sounds.push('deal'); } }
     let h = `<div class="felt2 t-${P.theme} t3d"><div class="rail"></div>`;
     T.seats.forEach((p, s) => {
       if (!p) return;
@@ -241,25 +245,29 @@
       const inH = H && H.order.includes(s), fold = inH && H.folded[s], turn = H && !H.done && H.toAct === s, out = p.stack <= 0 && !inH;
       const hole = H && H.hole[s];
       const win = H && H.done && H.winners && H.winners[s];
-      h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${win ? ' win' : ''}" style="left:${x}%;top:${y}%">`;
+      const myTurn = turn && s === T.mySeat && T.deadline;
+      h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${myTurn ? ' myturn' : ''}${win ? ' win' : ''}" style="left:${x}%;top:${y}%"${myTurn ? ` data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"` : ''} title="${esc(p.name)}${H && H.pos[s] ? ' · ' + H.pos[s] : ''}">`;
       if (inH && !fold && s !== T.mySeat && hole) h += `<span class="mc">${hole.map(cardS).join('')}</span>`;
       else if (inH && s !== T.mySeat && hole && fold && H.done) h += `<span class="mc" style="opacity:.5">${hole.map(cardS).join('')}</span>`;
-      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && H.pos[s] ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : P.unit === 'bb' && L ? bbs(p.stack, L.bb) : fmt(p.stack)}</span>`;
+      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && ['BTN', 'SB', 'BB'].includes(H.pos[s]) ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s] === 'BTN' ? '' : H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : P.unit === 'bb' && L ? bbs(p.stack, L.bb) : fmt(p.stack)}</span>`;
       if (turn && T.deadline) h += `<span class="lv-timer"><i data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"></i></span>`;
       if (p.away) h += `<span class="lv-away">absent</span>`;
       if (win) h += `<span class="lv-won">+${fmt(win)}</span>`;
       if (H && H.done && H.names && H.names[s] && !H.folded[s]) h += `<span class="lv-hn">${esc(H.names[s])}</span>`;
       h += '</div>';
-      if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar); h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${amt(H.bets[s], L.bb)}</div>`; }
+      if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar), pop = A.bets[s] !== H.bets[s]; if (pop) { A.bets[s] = H.bets[s]; A.sounds.push('chip'); } h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}${pop ? ' pop' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${amt(H.bets[s], L.bb)}</div>`; }
     });
     if (H) {
       const pot = H.pot + (H.done ? 0 : 0);
-      if (H.pot > 0) h += `<div class="pot2">${chips(H.pot, L.bb, 8, 4)}Pot ${amt(H.pot, L.bb)} <small>${amt2(H.pot, L.bb)}</small></div>`;
-      h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] ? card(H.board[i], 'pcm') : '<div class="slot"></div>').join('')}</div>`;
-      if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
+      const potUp = A.pot !== H.pot && H.pot > 0; A.pot = H.pot; if (potUp && !newHand) A.bets = {};
+      if (H.pot > 0) h += `<div class="pot2${potUp ? ' pop' : ''}" id="lvPot">${chips(H.pot, L.bb, 8, 4)}Pot ${amt(H.pot, L.bb)} <small>${amt2(H.pot, L.bb)}</small></div>`;
+      const nb = H.board.length; if (nb > A.board) A.sounds.push('card');
+      h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] ? card(H.board[i], 'pcm' + (i >= A.board ? ' deal d' + (i - A.board) : '')) : '<div class="slot"></div>').join('')}</div>`; A.board = nb;
+      if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2${newHand ? ' deal' : ''}">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
       else if (T.mySeat >= 0 && H.hole[T.mySeat] && H.folded[T.mySeat]) h += `<div class="mine2" style="opacity:.45">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
     }
     h += '</div>';
+    if (H) { if (H.done && H.winners && A.won !== H.no) { A.won = H.no; A.fly = { no: H.no, to: Object.keys(H.winners).map(Number), my } ; A.sounds.push('win'); } A.hand = H.no; }
     // dernière action / résultat en clair
     if (H) h += `<div class="lv-last small">${lastTxt(v, H)}</div>`;
     return `<div class="lv-tablewrap">${h}</div>`;
@@ -290,13 +298,14 @@
       else P.rer.forEach(m => opts.push([H.cur * m, '×' + String(m).replace('.', ',')]));
     }
     const sizes = opts.map(o => [Math.round(o[0] / 100) * 100 || Math.round(o[0]), o[1]]).filter(o => o[0] >= me.min && o[0] < me.max);
-    let h = `<div class="lv-actions">`;
+    let h = `<div class="lv-actions myturn">`;
+    h += `<div class="lv-yt" data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}">À toi de jouer <b class="lv-ytt"></b></div>`;
     h += `<div class="lv-abtn"><button class="a-fold" data-a="act" data-v="${tc > 0 ? 'fold' : 'check'}">${tc > 0 ? 'Se coucher' : 'Parole'}</button>`;
     if (tc > 0) h += `<button class="a-call" data-a="act" data-v="call">${tc >= v.table.seats[T.mySeat].stack ? 'Payer tapis' : 'Payer ' + amt(tc, bb)}<small>${amt2(tc, bb)}</small></button>`;
     if (me.canRaise) h += `<button class="a-raise" data-a="act" data-v="raise">${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small></button>`;
     h += '</div>';
-    if (me.canRaise) h += `<div class="lv-sizes">${sizes.map(o => `<button data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button data-a="size" data-v="${me.max}">Tapis</button></div>
-      <div class="lv-slider"><button data-a="step" data-v="-1">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${Math.max(1, Math.round(bb / 4))}" value="${S.raiseTo}"><button data-a="step" data-v="1">+</button></div>`;
+    if (me.canRaise) h += `<div class="lv-sizes">${sizes.map(o => `<button class="${S.raiseTo === o[0] ? 'on' : ''}" data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button class="${S.raiseTo === me.max ? 'on' : ''}" data-a="size" data-v="${me.max}">Tapis</button><button class="lv-adj${S.slider ? ' on' : ''}" data-a="slider" title="Régler la mise au jeton près">±</button></div>
+      ${S.slider ? `<div class="lv-slider"><button data-a="step" data-v="-1">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${Math.max(1, Math.round(bb / 4))}" value="${S.raiseTo}"><button data-a="step" data-v="1">+</button></div>` : ''}`;
     h += `<div class="small muted">Pot ${fmt(pot)} (${bbs(pot, bb)})${tc > 0 ? ` · cote : il faut ${Math.round(tc / (pot + tc) * 100)} %` : ''}</div></div>`;
     return h;
   }
@@ -306,6 +315,7 @@
     return `<div class="card stack lv-prefs"><b>Mes réglages de table</b> <span class="small muted">(seulement sur cet appareil)</span>
       <div><div class="small">Montants affichés</div>${sg('unit', [['bb', 'En grosses blindes'], ['chips', 'En jetons']])}</div>
       <div><div class="small">Couleurs des cartes</div>${sg('deck', [['2', '2 couleurs ♠ ♥'], ['4', '4 couleurs ♣ ♦ ♥ ♠']])}</div>
+      <div><div class="small">Sons</div>${sg('sound', [['on', '🔊 Avec les sons'], ['off', '🔇 Sans son']])}</div>
       <div><div class="small">Table</div>${sg('theme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']])}</div>
       <div class="stack"><div class="small"><b>Boutons de mise</b> (des nombres séparés par « ; », 5 au plus)</div>
         <label class="small">Ouvrir avant le flop, en BB<input id="pPre" value="${lst(P.pre)}"></label>
@@ -342,10 +352,10 @@
     let h = `<h1>Mains cartes sur table</h1><div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${id}/yo">Analyse complète de Yo</a></div><div class="card stack"><div class="row lv-gap lv-wrap"><select data-a="rpF"><option value="">Tous les joueurs</option>${names.map(n => `<option ${n === f ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="small muted">${list.length} main${list.length > 1 ? 's' : ''}</span></div>
       <div class="lv-hlist">${list.map(x => `<button class="${x.no === hd.no ? 'on' : ''}" data-a="rpH" data-v="${x.no}">#${x.no} · niv. ${x.level} · ${x.players.filter(p => x.actions.some(a => a.seat === p.seat && (a.type === 'call' || a.type === 'raise'))).length} dans le coup${x.showdown ? ' · abattage' : ''}</button>`).join('')}</div></div>`;
     h += replayTable(hd, R.step);
-    h += `<div class="row lv-gap lv-rpnav"><button class="btn" data-a="rpS" data-v="0">⏮</button><button class="btn" data-a="rpS" data-v="-1">◀</button><button class="btn gold" data-a="rpS" data-v="1">▶</button><button class="btn" data-a="rpS" data-v="99">⏭</button></div>`;
+    h += `<div class="row lv-gap lv-rpnav"><button class="btn" data-a="rpS" data-v="0" title="Début">⏮</button><button class="btn" data-a="rpS" data-v="-1" title="Coup précédent">◀</button><button class="btn gold" data-a="rpS" data-v="1" title="Coup suivant">▶</button><button class="btn${S.rpPlay ? ' gold' : ''}" data-a="rpPlay" title="Lecture automatique">${S.rpPlay ? '⏸' : '⏯'}</button><button class="btn" data-a="rpS" data-v="99" title="Fin">⏭</button></div>`;
     const cur = yoN[R.step - 1]; const curA = hd.actions[R.step - 1];
     h += `<div class="card yo-box"><b>Yo sur ce coup</b>${!yoOk ? '<div class="small muted">Yo analyse les mains…</div>' : cur && !(hd.players.find(p => p.seat === curA.seat) || {}).bot ? yoNotes(cur, true) : '<div class="small muted">Avance coup par coup (▶) : Yo commente chaque décision des joueurs du club.</div>'}</div>`;
-    h += `<div class="card"><ol class="lv-alist">${replayList(hd, R.step, yoN)}</ol></div>`;
+    h += `<div class="card"><ul class="lv-stgs">${replayList(hd, R.step, yoN)}</ul></div>`;
     return h;
   }
   function viewYo(id) {
@@ -360,9 +370,13 @@
       <div class="card"><h2>Qualité de jeu</h2><div class="small muted">Part des décisions conformes : ranges du club avant le flop et tailles de mise.</div><table class="lv-tbl"><tr><th>#</th><th>Joueur</th><th>Qualité</th><th>Conforme à la range</th></tr>${P.map((T, i) => `<tr class="${T.name === S.pseudo ? 'me' : ''}"><td>${i + 1}</td><td>${esc(T.name)}</td><td><b>${T.quality === null ? '—' : T.quality + ' %'}</b></td><td>${pc(T.rangeOk, T.rangeN)}</td></tr>`).join('')}</table></div>`;
     P.forEach(T => {
       const os = avg(T.openSz), cs = avg(T.cbetSz);
-      h += `<div class="card stack yo-player"><div class="row lv-between"><h2>${esc(T.name)}</h2><span class="yo-q">${T.quality === null ? '' : T.quality + ' %'}</span></div>
-        <div class="yo-grid"><span><small>Mains</small><b>${T.hands}</b></span><span><small>Joue (VPIP)</small><b>${pc(T.vpip, T.hands)}</b></span><span><small>Relance (PFR)</small><b>${pc(T.pfr, T.hands)}</b></span><span><small>3-bet</small><b>${pc(T.b3, T.b3o)}</b></span><span><small>Limps</small><b>${T.limp}</b></span><span><small>Ouverture moyenne</small><b>${os ? os.toFixed(1).replace('.', ',') + ' BB' : '—'}</b></span><span><small>C-bet</small><b>${pc(T.cbet, T.cbetO)}</b></span><span><small>Taille du c-bet</small><b>${cs ? Math.round(cs * 100) + ' % du pot' : '—'}</b></span><span><small>Donk bets</small><b>${T.donk}</b></span><span><small>Erreurs de taille</small><b>${T.sizeN - T.sizeOk}</b></span></div>
-        ${T.leaks.length ? `<div><b>À travailler</b><ul class="yo-ul">${T.leaks.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '<div class="small">Rien de marquant à corriger sur ce tournoi. 👏</div>'}
+      const r = (x, lo, hi) => x === null || isNaN(x) ? '' : x >= lo && x <= hi ? 'good' : (x >= lo * 0.7 && x <= hi * 1.3 ? 'mid' : 'bad');
+      const pv = (a, b) => b ? a / b * 100 : null, vp = pv(T.vpip, T.hands), pf = pv(T.pfr, T.hands), b3 = T.b3o >= 4 ? pv(T.b3, T.b3o) : null, cb = T.cbetO >= 3 ? pv(T.cbet, T.cbetO) : null;
+      const cell = (lab, val, cls, ref) => `<span class="${cls}"><small>${lab}</small><b>${val}</b>${ref ? `<em>${ref}</em>` : ''}</span>`;
+      const q = T.quality, qc = q === null ? '' : q >= 80 ? 'good' : q >= 60 ? 'mid' : 'bad';
+      h += `<div class="card stack yo-player"><div class="row lv-between"><h2>${esc(T.name)}</h2><span class="yo-q ${qc}">${q === null ? '' : q + ' %'}</span></div>
+        ${T.leaks.length ? `<div class="yo-work"><b>À travailler</b><ul class="yo-ul">${T.leaks.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '<div class="yo-work ok">Rien de marquant à corriger sur ce tournoi. 👏</div>'}
+        <div class="yo-grid">${cell('Mains', T.hands, '')}${cell('Joue (VPIP)', pc(T.vpip, T.hands), r(vp, 16, 28), 'repère 16-28 %')}${cell('Relance (PFR)', pc(T.pfr, T.hands), r(pf, 12, 24), 'repère 12-24 %')}${cell('3-bet', pc(T.b3, T.b3o), b3 === null ? '' : r(b3, 5, 14), 'repère 5-14 %')}${cell('Limps', T.limp, T.limp ? 'bad' : 'good', 'repère 0')}${cell('Ouverture moyenne', os ? os.toFixed(1).replace('.', ',') + ' BB' : '—', os ? r(os, 2, 3) : '', 'repère 2 BB')}${cell('C-bet', pc(T.cbet, T.cbetO), cb === null ? '' : r(cb, 45, 80), 'repère 45-80 %')}${cell('Taille du c-bet', cs ? Math.round(cs * 100) + ' % du pot' : '—', cs ? r(cs * 100, 25, 75) : '', 'repère 1/3 à 3/4')}${cell('Donk bets', T.donk, T.donk ? 'bad' : 'good', 'repère 0')}${cell('Erreurs de taille', T.sizeN - T.sizeOk, T.sizeN - T.sizeOk ? 'mid' : 'good', '')}</div>
         ${T.errs.length ? `<details><summary>Les coups à revoir (${T.errs.length})</summary><div class="yo-errs">${T.errs.slice(0, 40).map(e => `<button class="yo-err" data-a="rpGo" data-v="${e.no}" data-i="${e.i}">Main #${e.no} · ${esc(e.txt)}</button>`).join('')}</div></details>` : ''}
         ${T.big.length ? `<div class="small muted">Gros pots : ${T.big.slice(0, 8).map(b => `<a href="#" data-a="rpGo" data-v="${b.no}" data-i="-1">#${b.no}${b.won ? ' (gagné)' : ''}</a>`).join(', ')}</div>` : ''}</div>`;
     });
@@ -406,13 +420,19 @@
   }
   function replayList(hd, step, yoN) {
     const nm = s => (hd.players.find(p => p.seat === s) || {}).name || '?', bb = hd.L.bb, SN = ['Avant le flop', 'Flop', 'Turn', 'River'];
-    let cur = -1, out = '';
-    hd.actions.forEach((a, i) => {
-      if (a.st !== cur) { cur = a.st; out += `<li class="lv-st">${SN[cur]}${cur > 0 ? ' : ' + hd.board.slice(0, cur + 2).map(c => card(c, 'pcs')).join('') : ''}</li>`; }
-      const p = hd.players.find(q => q.seat === a.seat) || {};
-      const txt = a.type === 'raise' ? (a.toCall === 0 && cur > 0 ? `mise ${bbs(a.amt, bb)}` : `relance à ${bbs(a.to, bb)}`) : a.type === 'call' ? `paie ${bbs(a.amt, bb)}` : ACT[a.type] + (a.type === 'sb' || a.type === 'bb' ? ' ' + bbs(a.amt, bb) : '');
-      const yl = yoN && yoN[i] && !p.bot ? yoN[i] : null, worst = yl ? (yl.some(n => n.lvl === 'bad') ? 'bad' : yl.some(n => n.lvl === 'warn') ? 'warn' : yl.some(n => n.lvl === 'ok') ? 'ok' : 'info') : '';
-      out += `<li class="${i < step ? '' : 'later'}${i === step - 1 ? ' now' : ''}" data-a="rpS" data-v="go${i + 1}"><b>${p.bot ? '🤖 ' : ''}${esc(nm(a.seat))}</b> <span class="small muted">${p.pos || ''} ${p.cards ? p.cards.map(c => SUIT[c[1]] ? RK(c[0]) + SUIT[c[1]][0] : c).join(' ') : ''}</span> ${txt}${a.allin ? ' (tapis)' : ''}${worst ? ` <span class="yo-dot">${YICON[worst]}</span>` : ''}${yl ? `<div class="yo-in">${yoNotes(yl)}</div>` : ''}</li>`;
+    const curSt = step > 0 ? hd.actions[step - 1].st : 0, groups = [];
+    hd.actions.forEach((a, i) => { (groups[a.st] = groups[a.st] || []).push([a, i]); });
+    let out = '';
+    groups.forEach((G, st) => {
+      if (!G) return;
+      const rows = G.map(([a, i]) => {
+        const p = hd.players.find(q => q.seat === a.seat) || {};
+        const txt = a.type === 'raise' ? (a.toCall === 0 && st > 0 ? `mise ${bbs(a.amt, bb)}` : `relance à ${bbs(a.to, bb)}`) : a.type === 'call' ? `paie ${bbs(a.amt, bb)}` : ACT[a.type] + (a.type === 'sb' || a.type === 'bb' ? ' ' + bbs(a.amt, bb) : '');
+        const yl = yoN && yoN[i] && !p.bot ? yoN[i] : null, worst = yl ? (yl.some(n => n.lvl === 'bad') ? 'bad' : yl.some(n => n.lvl === 'warn') ? 'warn' : yl.some(n => n.lvl === 'ok') ? 'ok' : 'info') : '';
+        return `<li class="${i < step ? '' : 'later'}${i === step - 1 ? ' now' : ''}" data-a="rpS" data-v="go${i + 1}"><b>${p.bot ? '🤖 ' : ''}${esc(nm(a.seat))}</b> <span class="small muted">${p.pos || ''} ${p.cards ? p.cards.map(c => SUIT[c[1]] ? RK(c[0]) + SUIT[c[1]][0] : c).join(' ') : ''}</span> ${txt}${a.allin ? ' (tapis)' : ''}${worst ? ` <span class="yo-dot">${YICON[worst]}</span>` : ''}${yl ? `<div class="yo-in">${yoNotes(yl)}</div>` : ''}</li>`;
+      }).join('');
+      const nErr = G.filter(([a, i]) => yoN && yoN[i] && !(hd.players.find(q => q.seat === a.seat) || {}).bot && yoN[i].some(n => n.lvl === 'bad' || n.lvl === 'warn')).length;
+      out += `<li class="lv-stg"><details ${st === curSt ? 'open' : ''}><summary class="lv-st">${SN[st]}${st > 0 ? ' : ' + hd.board.slice(0, st + 2).map(c => card(c, 'pcs')).join('') : ''}${nErr ? ` <span class="small">⚠️ ${nErr}</span>` : ''}</summary><ol class="lv-alist">${rows}</ol></details></li>`;
     });
     if (hd.winners) out += `<li class="lv-st">Résultat</li>` + Object.entries(hd.winners).map(([s, a]) => `<li><b>${esc(nm(+s))}</b> gagne ${fmt(a)}${hd.scores && hd.scores[s] ? ' avec ' + esc(hd.scores[s]) : ''}</li>`).join('');
     return out;
@@ -429,7 +449,7 @@
     const r = route(); if (r.name !== 't' || r.sub || !S.tour || S.tour.status === 'announced' || S.tour.status === 'finished') return '';
     const v = S.tour, chT = v.table ? `t:${v.id}:${v.table.id}` : null, chA = `t:${v.id}`, ch = chatChannel();
     const n = (S.unread[chT] || 0) + (S.unread[chA] || 0);
-    if (!S.chatOpen) return `<button class="lv-chatfab" data-a="chat">💬${n ? `<i>${n}</i>` : ''}</button>`;
+    if (!S.chatOpen) return '';
     // le fil de table contient aussi les annonces du croupier (fil du tournoi) pour ne rien rater
     const msgs = ch === chT ? (S.chat[chT] || []).concat((S.chat[chA] || []).filter(m => m.sys)).sort((a, b) => a.at - b.at) : (S.chat[chA] || []);
     return `<div class="lv-drawer"><div class="row lv-between"><div class="seg">${chT ? `<button class="${S.chatTab === 'table' ? 'on' : ''}" data-a="ctab" data-v="table">Ma table</button>` : ''}<button class="${S.chatTab === 'all' ? 'on' : ''}" data-a="ctab" data-v="all">Tout le tournoi</button></div><button class="lv-x" data-a="chat">✕</button></div>
@@ -442,20 +462,47 @@
     const d = document.querySelector('.lv-drawer, .lv-chatfab'); if (d) { const tmp = document.createElement('div'); tmp.innerHTML = chatDrawer(); const nn = tmp.firstElementChild; const inp = d.querySelector('input'); const val = inp ? inp.value : ''; const foc = inp && document.activeElement === inp; if (nn) { d.replaceWith(nn); const i2 = nn.querySelector('input'); if (i2) { i2.value = val; if (foc) i2.focus(); } } scrollChats(); }
     if (S.chatOpen) { const ch = chatChannel(); S.unread[ch] = 0; if (ch.split(':').length === 3) S.unread['t:' + S.tour.id] = 0; }
   }
-  function renderBadges() { document.querySelectorAll('[data-a="tab"][data-v="chat"]').forEach(b => { b.innerHTML = 'Chat' + badge('t:' + (S.tour || {}).id); }); }
+  function renderBadges() { const v = S.tour; if (!v) return; const n = (S.unread['t:' + v.id] || 0) + (v.table ? S.unread[`t:${v.id}:${v.table.id}`] || 0 : 0); document.querySelectorAll('.lv-hud2-r [data-a="chat"]').forEach(b => { b.innerHTML = '💬' + (n ? `<i class="lv-cbadge">${n}</i>` : ''); }); }
   function badge(ch) { const n = S.unread[ch] || 0; return n ? ` <i class="lv-badge">${n}</i>` : ''; }
   function scrollChats() { document.querySelectorAll('.lv-msgs').forEach(m => { m.scrollTop = m.scrollHeight; }); }
 
   /* ---------- horloges ---------- */
   function tickClocks() {
     document.querySelectorAll('[data-cd]').forEach(el => { const t = +el.dataset.cd; const left = t - now(); el.textContent = (el.classList.contains('lv-cd') ? (left > 0 ? 'dans ' : '') : '') + (left > 0 ? clock(left) : el.classList.contains('lv-cd') ? 'démarre…' : '0:00'); });
-    document.querySelectorAll('[data-tm]').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(); const main = t0 + am; let pct, cls = ''; if (n < main) pct = (main - n) / am; else { pct = Math.max(0, (dl - n) / Math.max(1, dl - main)); cls = 'res'; } el.style.width = Math.round(pct * 100) + '%'; el.className = cls; });
+    document.querySelectorAll('.seat2.myturn, .lv-yt').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(), main = t0 + am, res = n >= main; const left = res ? dl - n : main - n, tot = res ? Math.max(1, dl - main) : am; el.style.setProperty('--p', Math.max(0, Math.min(100, left / tot * 100)).toFixed(1)); el.classList.toggle('res', res); const tt = el.querySelector('.lv-ytt'); if (tt) tt.textContent = Math.max(0, Math.ceil(left / 1000)) + ' s' + (res ? ' (réserve)' : ''); });
+    document.querySelectorAll('.lv-timer [data-tm]').forEach(el => { const t0 = +el.dataset.tm, dl = +el.dataset.dl, am = +el.dataset.am, n = now(); const main = t0 + am; let pct, cls = ''; if (n < main) pct = (main - n) / am; else { pct = Math.max(0, (dl - n) / Math.max(1, dl - main)); cls = 'res'; } el.style.width = Math.round(pct * 100) + '%'; el.className = cls; });
   }
 
   /* ---------- clics ---------- */
+  function playAnims() {
+    const A = S.anim; if (!A) return;
+    if (P.sound !== 'off') { const done = {}; A.sounds.forEach(k => { if (!done[k]) { done[k] = 1; sfx(k); } }); }
+    A.sounds = [];
+    if (A.fly && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const f = A.fly; A.fly = null; const felt = document.querySelector('.lv-game .felt2'); if (!felt) return;
+      const nar = narrow(); f.to.forEach(s => {
+        const [x, y] = seatXY((s - f.my + 9) % 9, nar), el = document.createElement('div'); el.className = 'lv-fly'; el.innerHTML = '<i></i><i></i><i></i>';
+        el.style.left = '50%'; el.style.top = '36%'; felt.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => { el.style.left = x + '%'; el.style.top = y + '%'; el.style.opacity = '0.2'; }));
+        setTimeout(() => el.remove(), 900);
+      });
+    }
+  }
+  // petits sons synthétisés (pas de fichier à télécharger)
+  function sfx(k) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime;
+      const tone = (f, d, v, type, at) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(g).connect(actx.destination); o.start(t + at); o.stop(t + at + d + 0.02); };
+      if (k === 'chip') { tone(2400, 0.05, 0.08, 'square', 0); tone(1800, 0.05, 0.06, 'square', 0.04); }
+      else if (k === 'card' || k === 'deal') { const b = actx.createBuffer(1, actx.sampleRate * 0.06, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const src = actx.createBufferSource(), g = actx.createGain(); g.gain.value = 0.12; src.buffer = b; src.connect(g).connect(actx.destination); src.start(t); }
+      else if (k === 'win') { tone(660, 0.12, 0.1, 'triangle', 0); tone(880, 0.18, 0.1, 'triangle', 0.1); }
+    } catch (e) {}
+  }
   function afterRender() {
+    playAnims();
+    if (S.scrollTurn) { S.scrollTurn = false; const pa = document.querySelector('.lv-actions.myturn'); if (pa) { const r = pa.getBoundingClientRect(); if (r.bottom > window.innerHeight) pa.scrollIntoView({ block: 'end', behavior: 'smooth' }); } }
     tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); };
-    const zone = document.querySelector('.lv-actions'); if (zone && rz) zone.addEventListener('wheel', e => { e.preventDefault(); stepRaise(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+    const zone = document.querySelector('.lv-actions.myturn'); if (zone && zone.querySelector('.a-raise')) zone.addEventListener('wheel', e => { e.preventDefault(); stepRaise(e.deltaY < 0 ? 1 : -1); }, { passive: false });
   }
   function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
   function updRaise() { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; }
@@ -483,16 +530,18 @@
       case 'pause': send({ t: 'pause', tid: tour.id, op: v }); break;
       case 'mute': send({ t: 'mute', tid: tour.id, who: v }); break;
       case 'act': { const type = v; send({ t: 'act', tid: tour.id, type, amount: type === 'raise' ? S.raiseTo : 0 }); break; }
-      case 'size': S.raiseTo = +v; updRaise(); break;
+      case 'size': S.raiseTo = +v; updRaise(); document.querySelectorAll('.lv-sizes [data-a=size]').forEach(b => b.classList.toggle('on', b === el)); break;
+      case 'slider': S.slider = !S.slider; render(); break;
       case 'step': stepRaise(+v); break;
       case 'prefs': S.prefsOpen = !S.prefsOpen; render(); break;
       case 'pset': P[el.dataset.k] = v; saveP(); render(); break;
       case 'psave': { const num = id => document.getElementById(id).value.split(/[;,\s]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0).slice(0, 5); const a = num('pPre'), b = num('pRer'), c = num('pPost'); if (a.length) P.pre = a; if (b.length) P.rer = b; if (c.length) P.post = c; saveP(); toast('Boutons de mise enregistrés.'); render(); break; }
       case 'preset': P.pre = PDEF.pre; P.rer = PDEF.rer; P.post = PDEF.post; saveP(); render(); break;
       case 'quick': send({ t: 'chat', ch: chatChannel(), text: v }); break;
-      case 'chat': S.chatOpen = !S.chatOpen; renderChat(); break;
+      case 'chat': S.chatOpen = !S.chatOpen; if (S.chatOpen && S.tour) { S.unread['t:' + S.tour.id] = 0; if (S.tour.table) S.unread[`t:${S.tour.id}:${S.tour.table.id}`] = 0; } render(); break;
       case 'ctab': S.chatTab = v; renderChat(); break;
       case 'rpGo': { e.preventDefault(); const R = S.replay; R.no = +v; const hd = R.hands.find(x => x.no === +v); const ii = +el.dataset.i; R.step = hd ? (ii >= 0 ? ii + 1 : hd.actions.length) : 0; R.filter = ''; go('#/t/' + R.id + '/mains'); break; }
+      case 'rpPlay': { S.rpPlay = !S.rpPlay; clearInterval(S.rpT); if (S.rpPlay) S.rpT = setInterval(() => { const R = S.replay, hd3 = R && R.hands.find(x => x.no === R.no); if (!hd3 || route().sub !== 'mains' || R.step >= hd3.actions.length) { S.rpPlay = false; clearInterval(S.rpT); render(); return; } R.step++; render(); }, 1300); render(); break; }
       case 'rpH': S.replay.no = +v; const hd = S.replay.hands.find(x => x.no === +v); S.replay.step = hd ? hd.actions.length : 0; render(); window.scrollTo({ top: document.querySelector('.lv-tablewrap').offsetTop - 60, behavior: 'smooth' }); break;
       case 'rpS': { const R = S.replay, hd2 = R.hands.find(x => x.no === R.no); if (!hd2) break; if (String(v).startsWith('go')) R.step = +v.slice(2); else if (v === '0') R.step = 2; else if (v === '99') R.step = hd2.actions.length; else R.step = Math.max(2, Math.min(hd2.actions.length, R.step + (+v))); render(); break; }
     }

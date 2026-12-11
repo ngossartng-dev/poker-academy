@@ -342,7 +342,8 @@ export class Club {
 
   /* ---------- vues envoyées aux joueurs ---------- */
   lobbyView(a) {
-    const tours = Object.values(this.T).filter(T => T.status !== 'deleted').sort((x, y) => y.startAt - x.startAt).slice(0, 30).map(T => ({
+    const act = T => T.status === 'announced' || T.status === 'running' || T.status === 'paused', all = Object.values(this.T);
+    const tours = all.filter(act).sort((x, y) => x.startAt - y.startAt).concat(all.filter(T => !act(T)).sort((x, y) => (y.run && y.run.startedAt || y.startAt) - (x.run && x.run.startedAt || x.startAt)).slice(0, 15)).map(T => ({
       id: T.id, name: T.name, startAt: T.startAt, status: T.status, levelMin: T.levelMin, stack: T.stack, reg: T.reg, school: T.school, fillTo: T.fillTo, actSec: T.actSec,
       lateLevels: T.lateLevels, pauseEvery: T.pauseEvery, pauseMin: T.pauseMin, struct: T.struct, level: T.run ? T.run.level + 1 : 0,
       lateOpen: !!(T.run && T.run.level < T.lateLevels && (T.status === 'running' || T.status === 'paused')),
