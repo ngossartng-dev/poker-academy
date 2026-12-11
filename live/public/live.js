@@ -7,17 +7,24 @@
   const S = { token: null, pseudo: null, role: null, ws: null, wsOk: false, lobby: null, tour: null, chat: {}, unread: {}, skew: 0, chatOpen: false, chatTab: 'table', tab: 'table', replay: null, roster: [], raiseTo: 0, lastTurnKey: '', notified: {}, err: '', view: '' };
   try { const a = JSON.parse(localStorage.getItem('paLive') || '{}'); S.token = a.token || null; S.pseudo = a.pseudo || null; S.role = a.role || null; } catch (e) {}
   const now = () => Date.now() + S.skew;
+  // réglages du joueur (gardés sur l'appareil)
+  const PDEF = { unit: 'bb', deck: '2', theme: 'vert', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
+  let P = PDEF; try { P = Object.assign({}, PDEF, JSON.parse(localStorage.getItem('paLiveSet') || '{}')); } catch (e) {}
+  function saveP() { try { localStorage.setItem('paLiveSet', JSON.stringify(P)); } catch (e) {} }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => Math.round(n).toLocaleString('fr-FR');
   const bbs = (x, bb) => bb ? (Math.round(x / bb * 10) / 10).toString().replace('.', ',') + ' BB' : '';
   const pad = n => (n < 10 ? '0' : '') + n;
+  const amt = (x, bb) => P.unit === 'chips' || !bb ? fmt(x) : bbs(x, bb);
+  const amt2 = (x, bb) => P.unit === 'chips' ? bbs(x, bb) : fmt(x);
   const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + 'h' + pad(d.getMinutes()); };
   const dayTxt = t => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const clock = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
   const SUIT = { c: ['♣', 0], d: ['♦', 1], h: ['♥', 1], s: ['♠', 0] };
   const RK = r => r === 'T' ? '10' : r;
-  function card(c, cls) { if (!c || c === '??') return `<div class="${cls} back"></div>`; const s = SUIT[c[1]]; return `<div class="${cls}${s[1] ? ' red' : ''}"><span class="r">${RK(c[0])}</span><span class="s">${s[0]}</span></div>`; }
-  const cardS = c => { if (!c || c === '??') return '<div class="pcs back"></div>'; const s = SUIT[c[1]]; return `<div class="pcs${s[1] ? ' red' : ''}"><span>${RK(c[0])}</span><span>${s[0]}</span></div>`; };
+  const col = c => P.deck === '4' ? { c: ' green', d: ' blue', h: ' red', s: '' }[c[1]] : (SUIT[c[1]][1] ? ' red' : '');
+  function card(c, cls) { if (!c || c === '??') return `<div class="${cls} back"></div>`; const s = SUIT[c[1]]; return `<div class="${cls}${col(c)}"><span class="r">${RK(c[0])}</span><span class="s">${s[0]}</span></div>`; }
+  const cardS = c => { if (!c || c === '??') return '<div class="pcs back"></div>'; const s = SUIT[c[1]]; return `<div class="pcs${col(c)}"><span>${RK(c[0])}</span><span>${s[0]}</span></div>`; };
   // jetons (mêmes couleurs que l'appli)
   const CHIPC = [[10, '#26262c', '#0b0b0d'], [5, '#2b8a3e', '#123d1b'], [1, '#1c7ed6', '#0b3a66'], [0.5, '#d61f1f', '#5c0c0c'], [0.1, '#e9e9ee', '#8a8a93']];
   function chips(x, bb, max, per) { let r = x / bb; const L = []; CHIPC.forEach(c => { while (r >= c[0] - 1e-9 && L.length < 12) { L.push(c); r -= c[0]; } }); if (!L.length) L.push(CHIPC[4]); const P = []; for (let i = 0; i < Math.min(L.length, max); i += per) P.push('<span class="cpile" style="height:' + (13 + Math.min(per, L.length - i) * 3.2) + 'px">' + L.slice(i, i + per).map((c, k) => `<i style="--i:${k};--k:${c[1]};--e:${c[2]}"></i>`).join('') + '</span>'); return '<span class="cpiles">' + P.join('') + '</span>'; }
@@ -195,6 +202,7 @@
     if (me && me.out) h += `<div class="lv-banner">Tu as terminé ${me.place}e. Tu peux regarder la suite (les cartes cachées restent cachées).</div>`;
     if (!me && v.lateOpen) h += `<div class="lv-banner">Inscriptions encore ouvertes. <button class="btn gold" data-a="reg" data-t="${v.id}">S’inscrire</button></div>`;
     h += `<div class="lv-play">${tableHtml(v)}${actionPanel(v)}</div>`;
+    h += `<button class="lv-prefbtn" data-a="prefs">⚙︎ Mes réglages de table</button>` + (S.prefsOpen ? prefsPanel() : '');
     if (v.tables.length > 1 && !(me && me.stack > 0)) h += `<div class="row lv-gap">${v.tables.map(t => `<button class="btn ${v.table && v.table.id === t.id ? 'gold' : ''}" data-a="watch" data-v="${t.id}">Table ${t.id} (${t.n})</button>`).join('')}</div>`;
     if (v.admin) h += adminBar(v);
     return h;
@@ -225,7 +233,7 @@
   function tableHtml(v) {
     const T = v.table; if (!T) return '<div class="card">En attente de la table…</div>';
     const H = T.hand, nar = narrow(), my = T.mySeat >= 0 ? T.mySeat : 0, L = H ? H.L : v.level;
-    let h = `<div class="felt2 t-vert t3d"><div class="rail"></div>`;
+    let h = `<div class="felt2 t-${P.theme} t3d"><div class="rail"></div>`;
     T.seats.forEach((p, s) => {
       if (!p) return;
       const k = (s - my + 9) % 9, [x, y] = seatXY(k, nar);
@@ -235,17 +243,17 @@
       h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${win ? ' win' : ''}" style="left:${x}%;top:${y}%">`;
       if (inH && !fold && s !== T.mySeat && hole) h += `<span class="mc">${hole.map(cardS).join('')}</span>`;
       else if (inH && s !== T.mySeat && hole && fold && H.done) h += `<span class="mc" style="opacity:.5">${hole.map(cardS).join('')}</span>`;
-      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && H.pos[s] ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : fmt(p.stack)}</span>`;
+      h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && H.pos[s] ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && !H.done ? 'Tapis' : P.unit === 'bb' && L ? bbs(p.stack, L.bb) : fmt(p.stack)}</span>`;
       if (turn && T.deadline) h += `<span class="lv-timer"><i data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"></i></span>`;
       if (p.away) h += `<span class="lv-away">absent</span>`;
       if (win) h += `<span class="lv-won">+${fmt(win)}</span>`;
       if (H && H.done && H.names && H.names[s] && !H.folded[s]) h += `<span class="lv-hn">${esc(H.names[s])}</span>`;
       h += '</div>';
-      if (H && H.bets[s] > 0) { const [bx, by] = betXY(k, nar); h += `<div class="bet2" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${bbs(H.bets[s], L.bb)}</div>`; }
+      if (H && H.bets[s] > 0) { const [bx, by] = s === T.mySeat ? [50, nar ? 59 : 57] : betXY(k, nar); h += `<div class="bet2${s === T.mySeat ? ' mybet' : ''}" style="left:${bx}%;top:${by}%">${chips(H.bets[s], L.bb, 6, 3)}${amt(H.bets[s], L.bb)}</div>`; }
     });
     if (H) {
       const pot = H.pot + (H.done ? 0 : 0);
-      if (H.pot > 0) h += `<div class="pot2">${chips(H.pot, L.bb, 8, 4)}Pot ${bbs(H.pot, L.bb)} <small>${fmt(H.pot)}</small></div>`;
+      if (H.pot > 0) h += `<div class="pot2">${chips(H.pot, L.bb, 8, 4)}Pot ${amt(H.pot, L.bb)} <small>${amt2(H.pot, L.bb)}</small></div>`;
       h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] ? card(H.board[i], 'pcm') : '<div class="slot"></div>').join('')}</div>`;
       if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
       else if (T.mySeat >= 0 && H.hole[T.mySeat] && H.folded[T.mySeat]) h += `<div class="mine2" style="opacity:.45">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
@@ -267,29 +275,42 @@
     const T = v.table, H = T && T.hand, me = H && H.me;
     if (!H || !me) {
       if (T && T.mySeat >= 0 && H && !H.done && !H.folded[T.mySeat] && H.order.includes(T.mySeat)) return `<div class="lv-actions"><div class="small muted">On attend les autres joueurs…</div></div>`;
-      return `<div class="lv-actions">${chatQuick(v)}</div>`;
+      return '';
     }
     const L = H.L, bb = L.bb, tc = me.toCall, pot = me.pot;
     if (!S.raiseTo || S.raiseTo < me.min || S.raiseTo > me.max) S.raiseTo = me.min;
     const opts = [];
     if (H.street === 0) {
       const opened = H.cur > bb;
-      if (!opened) [2, 2.5, 3].forEach(m => opts.push([m * bb, String(m).replace('.', ',') + ' BB']));
-      else [2.5, 3].forEach(m => opts.push([H.cur * m, '×' + String(m).replace('.', ',')]));
+      if (!opened) P.pre.forEach(m => opts.push([m * bb, String(m).replace('.', ',') + ' BB']));
+      else P.rer.forEach(m => opts.push([H.cur * m, '×' + String(m).replace('.', ',')]));
     } else {
-      if (H.cur === 0) [[1 / 3, '1/3 pot'], [0.5, '1/2 pot'], [2 / 3, '2/3 pot'], [1, 'Pot']].forEach(x => opts.push([pot * x[0], x[1]]));
-      else [2.5, 3].forEach(m => opts.push([H.cur * m, '×' + String(m).replace('.', ',')]));
+      if (H.cur === 0) P.post.forEach(x => opts.push([pot * x / 100, x === 100 ? 'Pot' : x + ' %']));
+      else P.rer.forEach(m => opts.push([H.cur * m, '×' + String(m).replace('.', ',')]));
     }
     const sizes = opts.map(o => [Math.round(o[0] / 100) * 100 || Math.round(o[0]), o[1]]).filter(o => o[0] >= me.min && o[0] < me.max);
     let h = `<div class="lv-actions">`;
     h += `<div class="lv-abtn"><button class="a-fold" data-a="act" data-v="${tc > 0 ? 'fold' : 'check'}">${tc > 0 ? 'Se coucher' : 'Parole'}</button>`;
-    if (tc > 0) h += `<button class="a-call" data-a="act" data-v="call">${tc >= v.table.seats[T.mySeat].stack ? 'Payer tapis' : 'Payer ' + bbs(tc, bb)}<small>${fmt(tc)}</small></button>`;
-    if (me.canRaise) h += `<button class="a-raise" data-a="act" data-v="raise">${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${bbs(S.raiseTo, bb)}<small>${fmt(S.raiseTo)}</small></button>`;
+    if (tc > 0) h += `<button class="a-call" data-a="act" data-v="call">${tc >= v.table.seats[T.mySeat].stack ? 'Payer tapis' : 'Payer ' + amt(tc, bb)}<small>${amt2(tc, bb)}</small></button>`;
+    if (me.canRaise) h += `<button class="a-raise" data-a="act" data-v="raise">${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small></button>`;
     h += '</div>';
     if (me.canRaise) h += `<div class="lv-sizes">${sizes.map(o => `<button data-a="size" data-v="${o[0]}">${o[1]}</button>`).join('')}<button data-a="size" data-v="${me.max}">Tapis</button></div>
       <div class="lv-slider"><button data-a="step" data-v="-1">−</button><input type="range" id="rz" min="${me.min}" max="${me.max}" step="${Math.max(1, Math.round(bb / 4))}" value="${S.raiseTo}"><button data-a="step" data-v="1">+</button></div>`;
     h += `<div class="small muted">Pot ${fmt(pot)} (${bbs(pot, bb)})${tc > 0 ? ` · cote : il faut ${Math.round(tc / (pot + tc) * 100)} %` : ''}</div></div>`;
     return h;
+  }
+  function prefsPanel() {
+    const sg = (k, opts) => `<div class="seg">${opts.map(o => `<button class="${P[k] === o[0] ? 'on' : ''}" data-a="pset" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+    const lst = a => a.map(x => String(x).replace('.', ',')).join(' ; ');
+    return `<div class="card stack lv-prefs"><b>Mes réglages de table</b> <span class="small muted">(seulement sur cet appareil)</span>
+      <div><div class="small">Montants affichés</div>${sg('unit', [['bb', 'En grosses blindes'], ['chips', 'En jetons']])}</div>
+      <div><div class="small">Couleurs des cartes</div>${sg('deck', [['2', '2 couleurs ♠ ♥'], ['4', '4 couleurs ♣ ♦ ♥ ♠']])}</div>
+      <div><div class="small">Table</div>${sg('theme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']])}</div>
+      <div class="stack"><div class="small"><b>Boutons de mise</b> (des nombres séparés par « ; », 5 au plus)</div>
+        <label class="small">Ouvrir avant le flop, en BB<input id="pPre" value="${lst(P.pre)}"></label>
+        <label class="small">Relancer une mise, multiplié par<input id="pRer" value="${lst(P.rer)}"></label>
+        <label class="small">Miser après le flop, en % du pot<input id="pPost" value="${lst(P.post)}"></label>
+        <div class="row lv-gap"><button class="btn gold" data-a="psave">Enregistrer</button><button class="btn" data-a="preset">Revenir aux valeurs de départ</button></div></div></div>`;
   }
   function chatQuick(v) { return `<div class="lv-quick">${['Bien joué 👏', 'Bravo !', 'Bonne chance à tous', 'Je reviens dans 2 min', '😂', '😅'].map(t => `<button data-a="quick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`; }
 
@@ -334,7 +355,7 @@
   }
   function replayTable(hd, step) {
     const x = replayState(hd, step), nar = narrow(), L = hd.L;
-    let h = `<div class="lv-tablewrap"><div class="felt2 t-vert t3d"><div class="rail"></div>`;
+    let h = `<div class="lv-tablewrap"><div class="felt2 t-${P.theme} t3d"><div class="rail"></div>`;
     hd.players.forEach(p => {
       const s = p.seat, k = s, [px, py] = seatXY(k, nar), cur = x.last && x.last.seat === s;
       h += `<div class="seat2${x.folded[s] ? ' out' : ''}${cur ? ' turn' : ''}" style="left:${px}%;top:${py}%"><span class="mc">${p.cards.map(cardS).join('')}</span><span class="av">${esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span><span class="ps${s === hd.btn ? ' btn-d' : ''}" data-p="${p.pos}">${p.pos}</span><span class="st2">${fmt(x.end ? hd.end_stacks[s] : x.st[s])}</span>${x.end && hd.winners && hd.winners[s] ? `<span class="lv-won">+${fmt(hd.winners[s])}</span>` : ''}${x.end && hd.scores && hd.scores[s] ? `<span class="lv-hn">${esc(hd.scores[s])}</span>` : ''}</div>`;
@@ -393,8 +414,12 @@
   }
 
   /* ---------- clics ---------- */
-  function afterRender() { tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); }; }
-  function updRaise() { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${bbs(S.raiseTo, bb)}<small>${fmt(S.raiseTo)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; }
+  function afterRender() {
+    tickClocks(); scrollChats(); const rz = document.getElementById('rz'); if (rz) rz.oninput = () => { S.raiseTo = +rz.value; updRaise(); };
+    const zone = document.querySelector('.lv-actions'); if (zone && rz) zone.addEventListener('wheel', e => { e.preventDefault(); stepRaise(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  }
+  function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
+  function updRaise() { const b = document.querySelector('.a-raise'); const v = S.tour; if (!b || !v || !v.table || !v.table.hand) return; const H = v.table.hand, bb = H.L.bb; b.innerHTML = `${H.cur === 0 && H.street > 0 ? 'Miser' : 'Relancer à'} ${amt(S.raiseTo, bb)}<small>${amt2(S.raiseTo, bb)}</small>`; const rz = document.getElementById('rz'); if (rz) rz.value = S.raiseTo; }
   document.addEventListener('submit', e => { const f = e.target.closest('.lv-send'); if (!f) return; e.preventDefault(); const i = f.querySelector('input'); const text = i.value.trim(); if (!text) return; send({ t: 'chat', ch: f.dataset.ch, text }); i.value = ''; });
   document.addEventListener('change', e => { const a = e.target.dataset.a; if (a === 'rpF') { S.replay.filter = e.target.value; S.replay.no = null; render(); } });
   document.addEventListener('click', e => {
@@ -420,7 +445,11 @@
       case 'mute': send({ t: 'mute', tid: tour.id, who: v }); break;
       case 'act': { const type = v; send({ t: 'act', tid: tour.id, type, amount: type === 'raise' ? S.raiseTo : 0 }); break; }
       case 'size': S.raiseTo = +v; updRaise(); break;
-      case 'step': { const H = tour.table.hand, me = H.me, st = Math.max(H.L.bb / 2, 100); S.raiseTo = Math.max(me.min, Math.min(me.max, S.raiseTo + (+v) * st)); updRaise(); break; }
+      case 'step': stepRaise(+v); break;
+      case 'prefs': S.prefsOpen = !S.prefsOpen; render(); break;
+      case 'pset': P[el.dataset.k] = v; saveP(); render(); break;
+      case 'psave': { const num = id => document.getElementById(id).value.split(/[;,\s]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0).slice(0, 5); const a = num('pPre'), b = num('pRer'), c = num('pPost'); if (a.length) P.pre = a; if (b.length) P.rer = b; if (c.length) P.post = c; saveP(); toast('Boutons de mise enregistrés.'); render(); break; }
+      case 'preset': P.pre = PDEF.pre; P.rer = PDEF.rer; P.post = PDEF.post; saveP(); render(); break;
       case 'quick': send({ t: 'chat', ch: chatChannel(), text: v }); break;
       case 'chat': S.chatOpen = !S.chatOpen; renderChat(); break;
       case 'ctab': S.chatTab = v; renderChat(); break;

@@ -198,7 +198,7 @@ export class Club {
     // places tirées au sort, tables équilibrées
     all.forEach((P, i) => { const tb = T.run.tables[i % nT]; const free = tb.seats.map((x, j) => x ? -1 : j).filter(j => j >= 0); const per = Math.ceil(all.length / nT); const spread = free.filter(j => j % Math.max(1, Math.floor(9 / per)) === 0); const pool = spread.length ? spread : free; const s = pool[Math.floor(this.rand() * pool.length)]; tb.seats[s] = P.id; P.table = tb.id; P.seat = s; });
     T.run.tables.forEach(tb => { const occ = tb.seats.map((x, j) => x ? j : -1).filter(j => j >= 0); tb.btn = occ[Math.floor(this.rand() * occ.length)]; });
-    if (all.length < 2) { T.status = 'finished'; T.run.endedAt = now; }
+    if (all.length < 2) { T.status = 'cancelled'; T.run.endedAt = now; this.sysChat(T, 'Tournoi annulé : il faut au moins 2 joueurs (ou des adversaires simulés).', now); return; }
     this.sysChat(T, `Le tournoi commence : ${all.length} joueurs, ${T.stack.toLocaleString('fr-FR')} jetons chacun. Bonne chance !`, now);
   }
   seatNew(T, P, now) {

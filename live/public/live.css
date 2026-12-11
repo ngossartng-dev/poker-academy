@@ -80,3 +80,29 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 @media(min-width:700px){.lv-tablewrap .felt2{max-width:min(760px,calc((100vh - 300px) * 1.45))}}
 #fL,#fSs{grid-template-columns:repeat(4,1fr)!important}
 #fL button,#fSs button{padding:6px 2px;font-size:15px;min-width:0}
+/* retours du premier essai */
+.pcm.green,.pcs.green{color:#1f8a3a}.pcm.blue,.pcs.blue{color:#1864ab}
+.felt2 .bet2{z-index:6}.felt2 .bet2.mybet{z-index:7}
+.lv-play{grid-template-columns:1fr!important;max-width:820px;margin:0 auto;width:100%}
+.lv-actions{max-width:560px;width:100%;margin:-6px auto 0}
+.lv-prefbtn{align-self:center;background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.lv-prefs input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-top:4px}
+.lv-prefs .seg{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}
+@media(max-width:699px){.lv-chatfab{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px));width:46px;height:46px;font-size:20px}}
+
+/* la table et les boutons tiennent dans l'écran */
+@media(max-width:699px){
+ .lv-main.lv-game{gap:8px;padding-top:8px}
+ .lv-game .lv-hud>.small{display:none}
+ .lv-game .lv-hud-g span{padding:3px 4px}.lv-game .lv-hud-g small{font-size:11px}.lv-game .lv-hud-g b{font-size:17px}
+ .lv-game .lv-tabs button{min-height:38px;padding:4px}
+ .lv-tablewrap .felt2{max-width:min(100%,calc((100dvh - 440px) / 1.22))}
+ .lv-actions{padding:10px;gap:8px}.lv-abtn button{min-height:52px}
+}
+@media(min-width:1000px){
+ .lv-play{grid-template-columns:minmax(0,1fr) 330px!important;max-width:1150px;align-items:end}
+ .lv-tablewrap .felt2{max-width:min(760px,calc((100vh - 340px) * 1.45))}
+ .lv-actions{margin:0 0 40px;align-self:end}
+}
+@media(max-width:699px){.lv-chatfab{top:200px}}
+@media(min-width:1000px){.lv-chatfab{right:auto;left:16px}}
