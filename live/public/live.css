@@ -244,7 +244,7 @@ details.lv-adminbar summary::after{content:'▾';margin-left:auto;color:var(--mu
 /* ordinateur : la table prend la place disponible (agrandie par l'appli) */
 @media(min-width:1000px){
  .lv-main.lv-game{max-width:none}
- .lv-play{grid-template-columns:minmax(0,1fr) 340px!important;align-items:center!important}
+ .lv-play{grid-template-columns:minmax(0,1fr) var(--pw,340px)!important;align-items:center!important}
  .lv-hud2,.lv-next{max-width:none}
  .lv-tablewrap .felt2{max-width:760px!important}
  .lv-actions{margin:0!important}

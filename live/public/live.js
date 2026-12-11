@@ -532,13 +532,16 @@
   // ordinateur : agrandit la table pour remplir la place (largeur de la colonne, hauteur de l'écran)
   function fitTable() {
     const f = document.querySelector('.lv-game .lv-tablewrap .felt2'), play = document.querySelector('.lv-game .lv-play'); if (!f) return;
-    if (window.innerWidth < 1000) { f.style.zoom = ''; if (play) play.style.maxWidth = ''; return; }
+    if (window.innerWidth < 1000) { f.style.zoom = ''; if (play) { play.style.maxWidth = ''; play.style.removeProperty('--pw'); } const a0 = document.querySelector('.lv-game .lv-actions'); if (a0) a0.style.zoom = ''; return; }
     const z0 = parseFloat(f.style.zoom) || 1, r = f.getBoundingClientRect(), w0 = r.width / z0, h0 = r.height / z0;
     const main = document.querySelector('.lv-main'), availW = (main ? main.clientWidth : window.innerWidth) - 380;
     const availH = window.innerHeight - Math.max(100, r.top) - 70; // les sièges du haut et la ligne du dessous dépassent : marge
     const z = Math.max(1, Math.min(availW * 0.92 / w0, availH / (h0 * 1.12), 2.2));
     f.style.zoom = z > 1.02 ? z.toFixed(3) : '';
-    if (play) play.style.maxWidth = Math.round(w0 * z * 1.12 + 380) + 'px'; // les boutons restent près de la table
+    // grand écran : les boutons grandissent aussi (un peu moins que la table)
+    const pz = Math.min(1.5, 1 + (z - 1) * 0.6), act = document.querySelector('.lv-game .lv-actions');
+    if (act) act.style.zoom = pz > 1.02 ? pz.toFixed(3) : '';
+    if (play) { play.style.maxWidth = Math.round(w0 * z * 1.12 + 340 * pz + 40) + 'px'; play.style.setProperty('--pw', Math.round(340 * pz) + 'px'); } // les boutons restent près de la table
   }
   window.addEventListener('resize', () => { if (document.querySelector('.lv-game .felt2')) fitTable(); });
   function stepRaise(d) { const v = S.tour, H = v && v.table && v.table.hand, me = H && H.me; if (!me) return; const st = Math.max(H.L.bb / 2, 50); S.raiseTo = Math.max(me.min, Math.min(me.max, Math.round((S.raiseTo + d * st) / st) * st)); if (d > 0 && S.raiseTo < me.min) S.raiseTo = me.min; updRaise(); }
