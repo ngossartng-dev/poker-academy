@@ -107,7 +107,7 @@
   function renderTop() { const el = document.getElementById('lvTop'); if (el) el.innerHTML = topBar(); }
 
   function renderLogin() {
-    $app.innerHTML = `<main class="lv-main lv-login"><div class="card stack"><div class="lv-logo big">♠ <b>Poker Academy</b> <span>Live · bêta</span></div>
+    $app.innerHTML = `<main class="lv-main lv-login"><div class="card stack"><img class="lv-club" src="img/club-logo.webp" alt="VIPoker Vire Normandie"><div class="lv-logo big">♠ <b>Poker Academy</b> <span>Live · bêta</span></div>
       <p class="muted">Le tournoi en ligne des membres du club, sur PC, Android et iPhone.</p>
       <label class="stack"><b>Ton pseudo</b><select id="lgP"><option value="">Choisis ton pseudo…</option></select></label>
       <label class="stack"><b>Code d’accès</b><input id="lgC" type="password" autocomplete="current-password" placeholder="Donné par l’organisateur"></label>
