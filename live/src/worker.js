@@ -250,6 +250,14 @@ export class Club {
     T.handsStored = (T.handsStored || 0) + 1;
     this.pendingHands = this.pendingHands || []; this.pendingHands.push(['h:' + T.id + ':' + String(H.no).padStart(5, '0'), rec]);
     tb.lastHand = { no: H.no, showAll: !!T.school };
+    // le mot de Yo après chaque main : chaque joueur reçoit la main avec ses cartes (celles des autres seulement si montrées)
+    try {
+      const humans = new Set(rec.players.filter(p => !p.bot).map(p => p.name)); // les joueurs sont reconnus par leur pseudo
+      this.state.getWebSockets().forEach(ws => { const a = ws.deserializeAttachment() || {}; if (a.tid !== T.id || !humans.has(a.p)) return;
+        const mine = rec.players.find(p => !p.bot && p.name === a.p); if (!mine) return;
+        const r2 = Object.assign({}, rec, { deck: undefined, players: rec.players.map(p => p === mine || T.school || (rec.showdown && !rec.folded[p.seat]) ? p : Object.assign({}, p, { cards: ['??', '??'] })) });
+        ws.send(JSON.stringify({ t: 'yohand', tid: T.id, me: mine.seat, rec: r2 })); });
+    } catch (e) {}
     tb.nextHandAt = now + (H.runout && H.showdown ? 12000 : H.showdown ? 6500 : 3000) * this.f; // tapis : le temps de la mise en scène
     // éliminations (même main : le plus gros tapis de départ finit devant)
     const busted = H.order.filter(s => this.seatsOf(T, tb)[s].stack <= 0).sort((a, b) => H.st0[a] - H.st0[b]);

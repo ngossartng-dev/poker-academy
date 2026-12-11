@@ -300,3 +300,14 @@ details.lv-adminbar summary::after{content:'▾';margin-left:auto;color:var(--mu
 .lv-ch{font-size:.82em;font-weight:600;color:#c9c4b5;margin-left:3px}
 .seat2 .st2 .lv-ch{color:#b9b4a6}
 .bet2 .lv-ch{color:#e6e0cf}
+/* ===== le mot de Yo après chaque main ===== */
+.lv-yotip{margin:6px auto 0;max-width:760px;background:linear-gradient(180deg,#17171b,#101013);border:1px solid #3a3320;border-left:3px solid var(--gold);border-radius:14px;padding:8px 12px;animation:lvYo .35s ease-out}
+.lv-yoh{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfc9b8}
+.lv-yoh b{color:var(--gold)}
+.lv-yoh .pcs{transform:scale(.85)}
+.lv-yox{margin-left:auto;background:none;border:0;color:#8a857a;font-size:20px;min-width:36px;min-height:32px;cursor:pointer}
+.lv-yotip ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.lv-yotip li{display:flex;gap:8px;font-size:14px;line-height:1.35}
+.lv-yotip li.y-bad span:last-child{color:#ffb4ae}.lv-yotip li.y-warn span:last-child{color:#ffd89a}
+@keyframes lvYo{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.lv-yotip{animation:none}}

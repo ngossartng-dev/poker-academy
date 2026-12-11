@@ -39,6 +39,7 @@
     return win.map(x => x / iters);
   }
   function handCode(cards) {
+    if (!cards || !cards[0] || cards[0][0] === '?') return null; // cartes cachées (pendant la partie)
     const a = cards[0], b = cards[1], ra = RCH.indexOf(a[0]), rb = RCH.indexOf(b[0]);
     if (ra === rb) return a[0] + a[0];
     const hi = ra > rb ? a : b, lo = ra > rb ? b : a;
@@ -104,7 +105,7 @@
         if (a.type === 'raise') S.pfr = 1;
         if (ctx === 'open' && a.type === 'call' && pos !== 'BB') S.limp = 1;
         if ((ctx === 'def' || ctx === 'squeeze') && a.type === 'raise') S.b3 = 1;
-        if (s && !(pos === 'BB' && ctx === 'open')) {
+        if (s && code && !(pos === 'BB' && ctx === 'open')) {
           const v = rangeVerdict(s, code, given);
           if (v) {
             S.rangeN++;
@@ -120,7 +121,7 @@
       } else if (a.seat === opener && raises === 2 && threeB !== null && !stats[a.seat].v3done) {
         stats[a.seat].v3done = 1;
         const s = { type: 'vs3bet', pos, opener: P[threeB].pos, bb: stBB };
-        const v = rangeVerdict(s, code, a.type === 'raise' ? (allin ? 'allin' : 'fourbet') : a.type);
+        const v = code ? rangeVerdict(s, code, a.type === 'raise' ? (allin ? 'allin' : 'fourbet') : a.type) : null;
         if (v) { stats[a.seat].rangeN++; if (v.ok) { stats[a.seat].rangeOk++; add(i, 'ok', `Face au 3-bet avec ${hn(code)} : ${ACT_FR[v.want] || v.want}, conforme à la range du club.`, 'range'); } else { const msg = `Face au 3-bet avec ${hn(code)}, la range du club dit de ${ACT_FR[v.want] || v.want}.`; add(i, 'bad', msg, 'range'); stats[a.seat].errs.push({ no: h.no, i, txt: msg }); } }
       }
       // tailles avant le flop
@@ -169,6 +170,7 @@
           streetAgg = a.seat;
         } else if ((a.type === 'call' || a.type === 'fold') && a.toCall > 0) {
           const opp = h.players.filter(q => q.seat !== a.seat && live[q.seat]);
+          if (!handCode(p.cards) || opp.some(q => !handCode(q.cards))) { if (a.type === 'fold') live[a.seat] = false; acted[a.seat] = true; return; } // cartes adverses inconnues : pas de calcul
           const eq = equities([p.cards].concat(opp.map(q => q.cards)), board, 400)[0];
           const need = a.toCall / (pot + a.toCall);
           if (a.type === 'call') add(i, eq < need - 0.15 ? 'warn' : 'info', `Tu paies ${pct(need)} du pot final ; cartes sur table, tu avais ${pct(eq)}.${eq < need - 0.15 ? ' Appel cher.' : ''}`, 'odds');

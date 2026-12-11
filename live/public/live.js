@@ -8,7 +8,7 @@
   try { const a = JSON.parse(localStorage.getItem('paLive') || '{}'); S.token = a.token || null; S.pseudo = a.pseudo || null; S.role = a.role || null; } catch (e) {}
   const now = () => Date.now() + S.skew;
   // réglages du joueur (gardés sur l'appareil)
-  const PDEF = { unit: 'both', deck: '2', theme: 'vert', sound: 'on', tv: 'on', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
+  const PDEF = { unit: 'both', deck: '2', theme: 'vert', sound: 'on', tv: 'on', yo: 'on', pre: [2, 2.5, 3], rer: [2.5, 3], post: [33, 50, 66, 100] };
   let P = PDEF; try { P = Object.assign({}, PDEF, JSON.parse(localStorage.getItem('paLiveSet') || '{}')); } catch (e) {}
   function saveP() { try { localStorage.setItem('paLiveSet', JSON.stringify(P)); } catch (e) {} }
   if (!P.u2) { if (P.unit === 'bb') P.unit = 'both'; P.u2 = 1; saveP(); } // une fois : les jetons s'affichent aussi à côté des BB
@@ -102,6 +102,7 @@
     if (m.t === 'pong') return;
     if (m.t === 'err') { toast(m.msg); return; }
     if (m.t === 'lobby') { S.lobby = m; S.skew = m.now - Date.now(); S.roster = m.roster; S.role = m.role; checkReminders(); if (route().name !== 't') render(); else renderTop(); return; }
+    if (m.t === 'yohand') { if (P.yo !== 'off' && S.tour && m.tid === S.tour.id) needYo(() => { try { const R = window.PA_YO_LIVE.analyzeHand(m.rec), notes = []; m.rec.actions.forEach((a, i) => { if (a.seat === m.me && R.notes[i]) R.notes[i].forEach(n => { if (n.tag !== 'auto') notes.push(n); }); }); const me = m.rec.players.find(q => q.seat === m.me); S.yoTip = { no: m.rec.no, notes, cards: me ? me.cards : [], code: me ? window.PA_YO_LIVE.handCode(me.cards) : '', pos: me ? me.pos : '' }; if (route().name === 't') render(); } catch (e) {} }); return; }
     if (m.t === 'tour') { const prev = S.tour; S.tour = m; S.skew = m.now - Date.now(); onTour(prev, m); if (route().name === 't') render(); return; }
     if (m.t === 'archives') { S.archives = m.list; if (route().name === 'archives') render(); return; }
     if (m.t === 'chatlog') { S.chat[m.ch] = m.msgs; renderChat(); return; }
@@ -349,7 +350,14 @@
     if (H) { if (H.done && !tv && H.winners && A.won !== H.no) { A.won = H.no; A.fly = { no: H.no, to: Object.keys(H.winners).map(Number), my } ; A.sounds.push('win'); } A.hand = H.no; }
     // dernière action / résultat en clair
     if (H) h += `<div class="lv-last small">${tv ? (tv.vis < 3 ? 'Tapis ! Les cartes sont retournées.' : tv.vis === 3 ? 'Le flop…' : tv.vis === 4 ? 'Le turn…' : 'La river…') : lastTxt(v, H)}</div>`;
-    return `<div class="lv-tablewrap">${h}</div>`;
+    return `<div class="lv-tablewrap">${h}</div>` + yoTipHtml();
+  }
+  // le mot de Yo sur ta dernière main (range, taille, donk bet, cote)
+  function yoTipHtml() {
+    const Y = S.yoTip; if (!Y || P.yo === 'off') return '';
+    const IC = { ok: '✅', warn: '⚠️', bad: '❌', info: '💡' };
+    const list = Y.notes.length ? Y.notes.slice(0, 4).map(n => `<li class="y-${n.lvl}"><span>${IC[n.lvl] || '💡'}</span><span>${esc(n.txt)}</span></li>`).join('') : '<li class="y-info"><span>💡</span><span>Rien à signaler sur cette main : pas de décision à juger (blinde gratuite ou main jouée sans action).</span></li>';
+    return `<div class="lv-yotip"><div class="lv-yoh"><b>🎓 Yo</b> · main ${Y.no}${Y.pos ? ' · ' + esc(Y.pos) : ''} ${Y.cards && Y.cards[0] ? Y.cards.map(cardS).join('') : ''}<button class="lv-yox" data-a="yoHide" aria-label="Masquer">×</button></div><ul>${list}</ul></div>`;
   }
   const ACT = { fold: 'se couche', check: 'checke', call: 'paie', raise: 'relance', sb: 'petite blinde', bb: 'grosse blinde' };
   function lastTxt(v, H) {
@@ -399,6 +407,7 @@
       <div><div class="small">Montants affichés</div>${sg('unit', [['both', 'BB et jetons'], ['bb', 'En grosses blindes'], ['chips', 'En jetons']])}</div>
       <div><div class="small">Couleurs des cartes</div>${sg('deck', [['2', '2 couleurs ♠ ♥'], ['4', '4 couleurs ♣ ♦ ♥ ♠']])}</div>
       <div><div class="small">Sons</div>${sg('sound', [['on', '🔊 Avec les sons'], ['off', '🔇 Sans son']])}</div>
+      <div><div class="small">Le mot de Yo après chaque main</div>${sg('yo', [['on', '🎓 Oui'], ['off', 'Non']])}</div>
       <div><div class="small">Tapis en mode télé</div>${sg('tv', [['on', '🎬 Projecteurs et chances'], ['off', 'Sans mise en scène']])}</div>
       <div><div class="small">Table</div>${sg('theme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']])}</div>
       <div class="stack"><div class="small"><b>Boutons de mise</b> (des nombres séparés par « ; », 5 au plus)</div>
@@ -413,7 +422,7 @@
   let yoState = 0; const yoWait = [];
   function needYo(cb) {
     if (yoState === 2) return cb(); yoWait.push(cb); if (yoState === 1) return; yoState = 1;
-    const files = ['yo/data.js', 'yo/bvb.js', 'yo/clubpre.js', 'yo/core.js', 'yo-live.js?v=1'];
+    const files = ['yo/data.js', 'yo/bvb.js', 'yo/clubpre.js', 'yo/core.js', 'yo-live.js?v=2'];
     const next = () => { const f = files.shift(); if (!f) { yoState = 2; yoWait.splice(0).forEach(fn => fn()); return; } const sc = document.createElement('script'); sc.src = f; sc.onload = next; sc.onerror = next; document.head.appendChild(sc); };
     next();
   }
@@ -632,6 +641,7 @@
       case 'mute': send({ t: 'mute', tid: tour.id, who: v }); break;
       case 'act': { const type = v; send({ t: 'act', tid: tour.id, type, amount: type === 'raise' ? S.raiseTo : 0 }); break; }
       case 'size': S.raiseTo = +v; updRaise(); document.querySelectorAll('.lv-sizes [data-a=size]').forEach(b => b.classList.toggle('on', b === el)); break;
+      case 'yoHide': S.yoTip = null; render(); break;
       case 'orgTgl': e.preventDefault(); S.orgOpen = !S.orgOpen; render(); break;
       case 'step': stepRaise(+v); break;
       case 'prefs': S.prefsOpen = !S.prefsOpen; render(); break;
