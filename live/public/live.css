@@ -106,3 +106,16 @@ body{background:radial-gradient(1100px 600px at 85% -10%,rgba(255,210,63,.08),tr
 }
 @media(max-width:699px){.lv-chatfab{top:200px}}
 @media(min-width:1000px){.lv-chatfab{right:auto;left:16px}}
+/* Yo */
+.yo-box{display:flex;flex-direction:column;gap:6px}
+.yo-n{font-size:14px;line-height:1.35;padding:4px 8px;border-radius:8px;background:var(--panel2);margin-top:3px}
+.yo-n.big{font-size:16px;padding:8px 10px}
+.yo-n.ok{border-left:3px solid #2f9e44}.yo-n.warn{border-left:3px solid #f59f00}.yo-n.bad{border-left:3px solid #e03131}.yo-n.info{border-left:3px solid #4dabf7}
+.yo-in{display:none}.lv-alist li.now .yo-in{display:block}
+.yo-dot{font-size:13px}
+.yo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.yo-grid span{background:var(--panel2);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}.yo-grid small{color:var(--muted);font-size:12px}.yo-grid b{font-size:18px;color:var(--gold)}
+.yo-q{font-family:'Big Shoulders Display','Arial Narrow',sans-serif;font-size:30px;color:var(--gold)}
+.yo-ul{margin:4px 0 0;padding-left:20px}
+.yo-errs{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.yo-err{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;cursor:pointer}

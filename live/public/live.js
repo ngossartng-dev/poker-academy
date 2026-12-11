@@ -89,6 +89,7 @@
     const drafts = {}; document.querySelectorAll('.lv-send').forEach(f => { const i = f.querySelector('input'); if (i && i.value) drafts[f.dataset.ch] = i.value; });
     let body = '';
     if (r.name === 't' && r.id && r.sub === 'mains') body = viewReplay(r.id);
+    else if (r.name === 't' && r.id && r.sub === 'yo') body = viewYo(r.id);
     else if (r.name === 't' && r.id) body = viewTour(r.id);
     else if (r.name === 'new' || r.name === 'edit') body = viewForm(r.name === 'edit' ? r.id : null);
     else if (r.name === 'club') body = viewRoster();
@@ -142,7 +143,7 @@
     const btns = [];
     if (t.status === 'announced') btns.push(mine ? `<button class="btn" data-a="unreg" data-t="${t.id}">Se désinscrire</button>` : `<button class="btn gold" data-a="reg" data-t="${t.id}">S’inscrire</button>`, `<a class="btn" href="/api/t/${t.id}/ics?token=${encodeURIComponent(S.token)}">📅 Agenda</a>`, `<a class="btn" href="#/t/${t.id}">Salle d’attente</a>`);
     if (t.status === 'running' || t.status === 'paused') { btns.push(`<a class="btn gold" href="#/t/${t.id}">${mine ? 'Rejoindre ma table' : 'Regarder'}</a>`); if (!mine && t.lateOpen) btns.push(`<button class="btn" data-a="reg" data-t="${t.id}">S’inscrire en retard</button>`); }
-    if (t.status === 'finished') btns.push(`<a class="btn gold" href="#/t/${t.id}">Résultats</a>`, `<a class="btn" href="#/t/${t.id}/mains">Mains cartes sur table</a>`);
+    if (t.status === 'finished') btns.push(`<a class="btn gold" href="#/t/${t.id}">Résultats</a>`, `<a class="btn" href="#/t/${t.id}/mains">Mains cartes sur table</a>`, `<a class="btn" href="#/t/${t.id}/yo">Analyse de Yo</a>`);
     if (admin && t.status === 'announced') btns.push(`<a class="btn" href="#/edit/${t.id}">Modifier</a>`, `<button class="btn" data-a="startnow" data-t="${t.id}">Lancer maintenant</button>`, `<button class="btn" data-a="cancel" data-t="${t.id}">Annuler</button>`);
     if (admin && (t.status === 'finished' || t.status === 'cancelled')) btns.push(`<button class="btn" data-a="delete" data-t="${t.id}">Supprimer</button>`);
     const lv = t.struct && t.struct[0] ? `${fmt(t.struct[0][0])}/${fmt(t.struct[0][1])}` : '';
@@ -224,7 +225,7 @@
   function viewResults(v) {
     const pl = v.places.slice().sort((a, b) => a.place - b.place);
     return `<div class="card stack"><h2>Classement final</h2><table class="lv-tbl"><tr><th>Place</th><th>Joueur</th><th>Sorti au niveau</th></tr>${pl.map(p => `<tr class="${p.name === S.pseudo ? 'me' : ''}"><td>${p.place === 1 ? '🏆' : p.place}</td><td>${p.bot ? '🤖 ' : ''}${esc(p.name)}</td><td>${p.place === 1 ? 'vainqueur' : p.level}</td></tr>`).join('')}</table>
-      <div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${v.id}/mains">Revoir les mains cartes sur table</a><a class="btn" href="/api/t/${v.id}/export?token=${encodeURIComponent(S.token)}">Télécharger l’historique (Review de tournoi)</a></div>
+      <div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${v.id}/yo">Analyse de Yo</a><a class="btn gold" href="#/t/${v.id}/mains">Revoir les mains cartes sur table</a><a class="btn" href="/api/t/${v.id}/export?token=${encodeURIComponent(S.token)}">Télécharger l’historique (Review de tournoi)</a></div>
       <div class="small muted">L’historique s’ouvre dans l’appli Poker Academy : Analyser › Review de tournoi › ajouter le fichier. Toutes les cartes y sont visibles.</div></div>
       <h2>Chat du tournoi</h2><div class="card lv-chatbox" data-ch="t:${v.id}">${chatBody('t:' + v.id)}</div>`;
   }
@@ -314,21 +315,58 @@
   }
   function chatQuick(v) { return `<div class="lv-quick">${['Bien joué 👏', 'Bravo !', 'Bonne chance à tous', 'Je reviens dans 2 min', '😂', '😅'].map(t => `<button data-a="quick" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`; }
 
+  /* ---------- Yo : le moteur de ranges de l'appli, chargé à la demande ---------- */
+  let yoState = 0; const yoWait = [];
+  function needYo(cb) {
+    if (yoState === 2) return cb(); yoWait.push(cb); if (yoState === 1) return; yoState = 1;
+    const files = ['yo/data.js', 'yo/bvb.js', 'yo/clubpre.js', 'yo/core.js', 'yo-live.js?v=1'];
+    const next = () => { const f = files.shift(); if (!f) { yoState = 2; yoWait.splice(0).forEach(fn => fn()); return; } const sc = document.createElement('script'); sc.src = f; sc.onload = next; sc.onerror = next; document.head.appendChild(sc); };
+    next();
+  }
+  function yoReady(R) { if (R.yo) return true; if (!R.hands.length) { R.yo = { per: {}, byHand: {} }; return true; } if (yoState !== 2) { needYo(() => { try { R.yo = window.PA_YO_LIVE.analyzeTournament(R.hands); } catch (e) { R.yo = { per: {}, byHand: {}, err: String(e) }; } render(); }); return false; } try { R.yo = window.PA_YO_LIVE.analyzeTournament(R.hands); } catch (e) { R.yo = { per: {}, byHand: {}, err: String(e) }; } return true; }
+  const YICON = { ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️' };
+  function yoNotes(L, big) { return (L || []).map(n => `<div class="yo-n ${n.lvl}${big ? ' big' : ''}">${YICON[n.lvl]} ${esc(n.txt)}</div>`).join(''); }
+
   /* ---------- revue des mains, cartes sur table ---------- */
   function viewReplay(id) {
     const R = S.replay;
     if (!R || R.id !== id) { loadHands(id); return '<div class="card">Chargement des mains…</div>'; }
+    if (R.loading) return '<div class="card">Chargement des mains…</div>';
     if (R.err) return `<div class="card">${esc(R.err)}</div>`;
     if (!R.hands.length) return '<div class="card">Aucune main enregistrée.</div>';
     const f = R.filter || '', list = R.hands.filter(h => !f || h.players.some(p => p.name === f && (R.only !== 'played' || h.actions.some(a => a.seat === p.seat && ['call', 'raise'].includes(a.type)))));
     const hd = R.hands.find(h => h.no === R.no) || list[0] || R.hands[0];
     if (hd.no !== R.no) { R.no = hd.no; R.step = hd.actions.length; }
     const names = [...new Set(R.hands.flatMap(h => h.players.map(p => p.name)))].sort();
-    let h = `<h1>Mains cartes sur table</h1><div class="card stack"><div class="row lv-gap lv-wrap"><select data-a="rpF"><option value="">Tous les joueurs</option>${names.map(n => `<option ${n === f ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="small muted">${list.length} main${list.length > 1 ? 's' : ''}</span></div>
+    const yoOk = yoReady(R), yoN = R.yo && R.yo.byHand ? (R.yo.byHand[hd.no] || {}) : {};
+    let h = `<h1>Mains cartes sur table</h1><div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${id}/yo">Analyse complète de Yo</a></div><div class="card stack"><div class="row lv-gap lv-wrap"><select data-a="rpF"><option value="">Tous les joueurs</option>${names.map(n => `<option ${n === f ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><span class="small muted">${list.length} main${list.length > 1 ? 's' : ''}</span></div>
       <div class="lv-hlist">${list.map(x => `<button class="${x.no === hd.no ? 'on' : ''}" data-a="rpH" data-v="${x.no}">#${x.no} · niv. ${x.level} · ${x.players.filter(p => x.actions.some(a => a.seat === p.seat && (a.type === 'call' || a.type === 'raise'))).length} dans le coup${x.showdown ? ' · abattage' : ''}</button>`).join('')}</div></div>`;
     h += replayTable(hd, R.step);
     h += `<div class="row lv-gap lv-rpnav"><button class="btn" data-a="rpS" data-v="0">⏮</button><button class="btn" data-a="rpS" data-v="-1">◀</button><button class="btn gold" data-a="rpS" data-v="1">▶</button><button class="btn" data-a="rpS" data-v="99">⏭</button></div>`;
-    h += `<div class="card"><ol class="lv-alist">${replayList(hd, R.step)}</ol></div>`;
+    const cur = yoN[R.step - 1]; const curA = hd.actions[R.step - 1];
+    h += `<div class="card yo-box"><b>Yo sur ce coup</b>${!yoOk ? '<div class="small muted">Yo analyse les mains…</div>' : cur && !(hd.players.find(p => p.seat === curA.seat) || {}).bot ? yoNotes(cur, true) : '<div class="small muted">Avance coup par coup (▶) : Yo commente chaque décision des joueurs du club.</div>'}</div>`;
+    h += `<div class="card"><ol class="lv-alist">${replayList(hd, R.step, yoN)}</ol></div>`;
+    return h;
+  }
+  function viewYo(id) {
+    const R = S.replay;
+    if (!R || R.id !== id) { loadHands(id); return '<div class="card">Chargement des mains…</div>'; }
+    if (R.loading) return '<div class="card">Chargement des mains…</div>';
+    if (R.err) return `<div class="card">${esc(R.err)}</div>`;
+    if (!yoReady(R)) return '<div class="card">Yo analyse toutes les mains du tournoi…</div>';
+    const P = Object.values(R.yo.per).sort((a, b) => (b.quality || 0) - (a.quality || 0));
+    const pc = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—', avg = L => L.length ? L.reduce((x, y) => x + y, 0) / L.length : 0;
+    let h = `<h1>Analyse de Yo</h1><div class="row lv-gap lv-wrap"><a class="btn" href="#/t/${id}/mains">Revoir les mains</a></div>
+      <div class="card"><h2>Qualité de jeu</h2><div class="small muted">Part des décisions conformes : ranges du club avant le flop et tailles de mise.</div><table class="lv-tbl"><tr><th>#</th><th>Joueur</th><th>Qualité</th><th>Conforme à la range</th></tr>${P.map((T, i) => `<tr class="${T.name === S.pseudo ? 'me' : ''}"><td>${i + 1}</td><td>${esc(T.name)}</td><td><b>${T.quality === null ? '—' : T.quality + ' %'}</b></td><td>${pc(T.rangeOk, T.rangeN)}</td></tr>`).join('')}</table></div>`;
+    P.forEach(T => {
+      const os = avg(T.openSz), cs = avg(T.cbetSz);
+      h += `<div class="card stack yo-player"><div class="row lv-between"><h2>${esc(T.name)}</h2><span class="yo-q">${T.quality === null ? '' : T.quality + ' %'}</span></div>
+        <div class="yo-grid"><span><small>Mains</small><b>${T.hands}</b></span><span><small>Joue (VPIP)</small><b>${pc(T.vpip, T.hands)}</b></span><span><small>Relance (PFR)</small><b>${pc(T.pfr, T.hands)}</b></span><span><small>3-bet</small><b>${pc(T.b3, T.b3o)}</b></span><span><small>Limps</small><b>${T.limp}</b></span><span><small>Ouverture moyenne</small><b>${os ? os.toFixed(1).replace('.', ',') + ' BB' : '—'}</b></span><span><small>C-bet</small><b>${pc(T.cbet, T.cbetO)}</b></span><span><small>Taille du c-bet</small><b>${cs ? Math.round(cs * 100) + ' % du pot' : '—'}</b></span><span><small>Donk bets</small><b>${T.donk}</b></span><span><small>Erreurs de taille</small><b>${T.sizeN - T.sizeOk}</b></span></div>
+        ${T.leaks.length ? `<div><b>À travailler</b><ul class="yo-ul">${T.leaks.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : '<div class="small">Rien de marquant à corriger sur ce tournoi. 👏</div>'}
+        ${T.errs.length ? `<details><summary>Les coups à revoir (${T.errs.length})</summary><div class="yo-errs">${T.errs.slice(0, 40).map(e => `<button class="yo-err" data-a="rpGo" data-v="${e.no}" data-i="${e.i}">Main #${e.no} · ${esc(e.txt)}</button>`).join('')}</div></details>` : ''}
+        ${T.big.length ? `<div class="small muted">Gros pots : ${T.big.slice(0, 8).map(b => `<a href="#" data-a="rpGo" data-v="${b.no}" data-i="-1">#${b.no}${b.won ? ' (gagné)' : ''}</a>`).join(', ')}</div>` : ''}</div>`;
+    });
+    if (!P.length) h += '<div class="card">Pas encore de main d’un joueur du club à analyser.</div>';
     return h;
   }
   async function loadHands(id) {
@@ -366,14 +404,15 @@
     h += `</div><div class="lv-last small">Main #${hd.no} · niveau ${hd.level} · ${fmt(L.sb)}/${fmt(L.bb)} · ${x.end ? 'fin de la main' : 'action ' + step + ' / ' + hd.actions.length}</div></div>`;
     return h;
   }
-  function replayList(hd, step) {
+  function replayList(hd, step, yoN) {
     const nm = s => (hd.players.find(p => p.seat === s) || {}).name || '?', bb = hd.L.bb, SN = ['Avant le flop', 'Flop', 'Turn', 'River'];
     let cur = -1, out = '';
     hd.actions.forEach((a, i) => {
       if (a.st !== cur) { cur = a.st; out += `<li class="lv-st">${SN[cur]}${cur > 0 ? ' : ' + hd.board.slice(0, cur + 2).map(c => card(c, 'pcs')).join('') : ''}</li>`; }
       const p = hd.players.find(q => q.seat === a.seat) || {};
       const txt = a.type === 'raise' ? (a.toCall === 0 && cur > 0 ? `mise ${bbs(a.amt, bb)}` : `relance à ${bbs(a.to, bb)}`) : a.type === 'call' ? `paie ${bbs(a.amt, bb)}` : ACT[a.type] + (a.type === 'sb' || a.type === 'bb' ? ' ' + bbs(a.amt, bb) : '');
-      out += `<li class="${i < step ? '' : 'later'}${i === step - 1 ? ' now' : ''}" data-a="rpS" data-v="go${i + 1}"><b>${esc(nm(a.seat))}</b> <span class="small muted">${p.pos || ''} ${p.cards ? p.cards.map(c => SUIT[c[1]] ? RK(c[0]) + SUIT[c[1]][0] : c).join(' ') : ''}</span> ${txt}${a.allin ? ' (tapis)' : ''}</li>`;
+      const yl = yoN && yoN[i] && !p.bot ? yoN[i] : null, worst = yl ? (yl.some(n => n.lvl === 'bad') ? 'bad' : yl.some(n => n.lvl === 'warn') ? 'warn' : yl.some(n => n.lvl === 'ok') ? 'ok' : 'info') : '';
+      out += `<li class="${i < step ? '' : 'later'}${i === step - 1 ? ' now' : ''}" data-a="rpS" data-v="go${i + 1}"><b>${p.bot ? '🤖 ' : ''}${esc(nm(a.seat))}</b> <span class="small muted">${p.pos || ''} ${p.cards ? p.cards.map(c => SUIT[c[1]] ? RK(c[0]) + SUIT[c[1]][0] : c).join(' ') : ''}</span> ${txt}${a.allin ? ' (tapis)' : ''}${worst ? ` <span class="yo-dot">${YICON[worst]}</span>` : ''}${yl ? `<div class="yo-in">${yoNotes(yl)}</div>` : ''}</li>`;
     });
     if (hd.winners) out += `<li class="lv-st">Résultat</li>` + Object.entries(hd.winners).map(([s, a]) => `<li><b>${esc(nm(+s))}</b> gagne ${fmt(a)}${hd.scores && hd.scores[s] ? ' avec ' + esc(hd.scores[s]) : ''}</li>`).join('');
     return out;
@@ -453,6 +492,7 @@
       case 'quick': send({ t: 'chat', ch: chatChannel(), text: v }); break;
       case 'chat': S.chatOpen = !S.chatOpen; renderChat(); break;
       case 'ctab': S.chatTab = v; renderChat(); break;
+      case 'rpGo': { e.preventDefault(); const R = S.replay; R.no = +v; const hd = R.hands.find(x => x.no === +v); const ii = +el.dataset.i; R.step = hd ? (ii >= 0 ? ii + 1 : hd.actions.length) : 0; R.filter = ''; go('#/t/' + R.id + '/mains'); break; }
       case 'rpH': S.replay.no = +v; const hd = S.replay.hands.find(x => x.no === +v); S.replay.step = hd ? hd.actions.length : 0; render(); window.scrollTo({ top: document.querySelector('.lv-tablewrap').offsetTop - 60, behavior: 'smooth' }); break;
       case 'rpS': { const R = S.replay, hd2 = R.hands.find(x => x.no === R.no); if (!hd2) break; if (String(v).startsWith('go')) R.step = +v.slice(2); else if (v === '0') R.step = 2; else if (v === '99') R.step = hd2.actions.length; else R.step = Math.max(2, Math.min(hd2.actions.length, R.step + (+v))); render(); break; }
     }

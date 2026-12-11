@@ -115,7 +115,7 @@ function roundDone(H, seats) {
 function maxOtherLive(H, s) { let m = 0; H.order.forEach(o => { if (o !== s && live(H, o)) m = Math.max(m, H.bets[o]); }); return m; }
 
 // action d'un joueur : type = fold | check | call | raise (amount = total misé sur le tour) ; renvoie une erreur ou null
-export function act(H, seats, s, type, amount, now) {
+export function act(H, seats, s, type, amount, now, auto) {
   if (H.done || H.toAct !== s) return 'pas ton tour';
   const p = seats[s], tc = toCall(H, s, seats);
   if (type === 'check' && tc > 0) type = 'fold';
@@ -135,7 +135,7 @@ export function act(H, seats, s, type, amount, now) {
     H.cur = Math.max(H.cur, to);
     if (p.stack === 0) { H.allin[s] = true; rec.allin = true; }
   } else return 'action inconnue';
-  rec.type = type; H.acted[s] = true; H.actions.push(rec);
+  rec.type = type; if (auto) rec.auto = true; H.acted[s] = true; H.actions.push(rec);
   if (roundDone(H, seats)) advance(H, seats, now);
   else H.toAct = nextActor(H, s, seats);
   return null;
@@ -217,7 +217,7 @@ export function handView(H, seats, viewerSeat, showAll) {
 export function handRecord(H, seats, names, tourney) {
   return { no: H.no, tid: tourney.id, tname: tourney.name, table: H.tableId, ts: H.ts, end: H.endTs, L: H.L, btn: H.btn, order: H.order, pos: H.pos, sb: H.sbSeat, bb: H.bbSeat,
     ante: H.ante || 0, anteBy: H.anteBy, players: H.order.map(s => ({ seat: s, id: H.ids[s], name: names[H.ids[s]] || H.ids[s], stack: H.st0[s], cards: H.hole[s].map(cStr), pos: H.pos[s] })),
-    actions: H.actions.map(a => ({ st: a.st, seat: a.seat, type: a.type, amt: a.amt, to: a.to, allin: a.allin, t: a.t, potBefore: a.potBefore, toCall: a.toCall, bet0: a.bet0 })),
+    actions: H.actions.map(a => ({ st: a.st, seat: a.seat, type: a.type, amt: a.amt, to: a.to, allin: a.allin, t: a.t, potBefore: a.potBefore, toCall: a.toCall, bet0: a.bet0, auto: a.auto || undefined })),
     board: H.board.map(cStr), showdown: !!H.showdown, scores: H.scores ? Object.fromEntries(Object.entries(H.scores).map(([s, v]) => [s, handName(v)])) : null,
     winners: H.winners, pots: H.pots, folded: H.folded, deck: H.deckOrder, returned: H.returned || null, end_stacks: Object.fromEntries(H.order.map(s => [s, seats[s] ? seats[s].stack : 0])) };
 }

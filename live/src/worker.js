@@ -224,8 +224,8 @@ export class Club {
     const used = Math.max(0, now - (tb.turnAt || now) - T.actSec * 1000); if (used > 0) P.reserve = Math.max(0, P.reserve - used / 1000);
     return this.doAct(T, tb, P.seat, type, amount, now);
   }
-  doAct(T, tb, seat, type, amount, now) {
-    const e = act(tb.hand, this.seatsOf(T, tb), seat, type, amount, now); if (e) return e;
+  doAct(T, tb, seat, type, amount, now, auto) {
+    const e = act(tb.hand, this.seatsOf(T, tb), seat, type, amount, now, auto); if (e) return e;
     this.afterAct(T, tb, now); return null;
   }
   afterAct(T, tb, now) {
@@ -239,6 +239,7 @@ export class Club {
     const H = tb.hand, R = T.run; tb.deadline = 0;
     const rec = handRecord(H, this.seatsOf(T, tb), this.names(T), T);
     rec.level = R.level + 1;
+    rec.players.forEach(p => { const Q = R.players[p.id]; p.bot = !!(Q && Q.bot); });
     T.handsStored = (T.handsStored || 0) + 1;
     this.pendingHands = this.pendingHands || []; this.pendingHands.push(['h:' + T.id + ':' + String(H.no).padStart(5, '0'), rec]);
     tb.lastHand = { no: H.no, showAll: !!T.school };
@@ -305,7 +306,7 @@ export class Club {
           if (P.bot) { const d = botDecide(H, this.seatsOf(T, tb), H.toAct, P.prof, Math.random); if (this.doAct(T, tb, H.toAct, d.type, d.amount, now)) this.doAct(T, tb, H.toAct, 'call', 0, now); }
           else { // temps écoulé : check si possible, sinon se coucher ; le joueur passe absent
             if (!P.away) { P.away = true; P.reserve = 0; this.sysChat(T, `${P.name} n’a pas parlé à temps : il est mis absent.`, now); }
-            this.doAct(T, tb, H.toAct, toCall(H, H.toAct, this.seatsOf(T, tb)) > 0 ? 'fold' : 'check', 0, now);
+            this.doAct(T, tb, H.toAct, toCall(H, H.toAct, this.seatsOf(T, tb)) > 0 ? 'fold' : 'check', 0, now, true);
           }
           changed.add(T);
         }
