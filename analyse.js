@@ -573,7 +573,7 @@
     if (!list.length) return head + ui.yo(withFl ? 'Tes mains ont été importées avant cette version : je n’ai pas leur déroulé au flop. ' + (window.PA_SYNC && window.PA_SYNC.isPC ? 'Sur PC, elles vont être relues automatiquement au prochain passage dans Analyser.' : 'Réimporte tes fichiers Winamax (onglet Importer) : les mains déjà présentes seront complétées.') : 'Importe des mains Winamax pour voir tes décisions au flop comparées au solveur.');
     if (!SV) return head;
     var key = list.length + '|' + list[list.length - 1].id;
-    if (!AV.pf || AV.pf.key !== key) { var R = SV.review(list, function () { ui.render(); }); if (!R) return head + '<p class="muted">Chargement des solutions…</p>'; if (R.err) return head + ui.yo('Les solutions du solveur ne sont pas incluses dans cette version.'); AV.pf = { key: key, R: R }; }
+    if (!AV.pf || AV.pf.key !== key) { var R = SV.review(list, function () { ui.render(); }); if (!R) return head + '<div class="skel-w" role="status"><p class="muted">Chargement des solutions…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div>'; if (R.err) return head + ui.yo('Les solutions du solveur ne sont pas incluses dans cette version.'); AV.pf = { key: key, R: R }; }
     var R2 = AV.pf.R, done = R2.filter(function (r) { return !r.skip; }), out = head;
     function pct(a, b) { return b ? Math.round(a / b * 100) + ' %' : '–'; }
     var ok = done.filter(function (r) { return r.v === 'ok'; }).length, mix = done.filter(function (r) { return r.v === 'mix'; }).length;
@@ -875,7 +875,7 @@
     return out;
   }
   function view() {
-    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { U().render(); }); return U().shell('analyser', '<div class="stack"><h1>Analyser</h1><p class="muted">Chargement de tes mains…</p></div>'); }
+    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { U().render(); }); return U().shell('analyser', '<div class="stack"><h1>Analyser</h1><div class="skel-w" role="status"><p class="muted">Chargement de tes mains…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div></div>'); }
     var qm = /[?&](club|adv)\b/.exec(location.hash); if (qm && AV._q !== location.hash) { AV.tab = qm[1]; } if (/[?&]app\b/.test(location.hash) && AV._q !== location.hash) { AV.src = 'app'; AV.tab = 'resume'; } var qb = /[?&]bilan=(\d{4}-\d{2})/.exec(location.hash); if (qb && AV._q !== location.hash) { AV.per = qb[1] === ymNow() ? 'cur' : qb[1] === ymPrev(ymNow()) ? 'prev' : qb[1]; AV.tab = 'resume'; AV.src = 'all'; var pb = window.PA.player(); if (pb) { pb.bilanSeen = qb[1]; window.PA.save(); } }
     AV._q = location.hash;
     var ui = U(), db = loadDB(), p = window.PA.player(), prof = p.profile || 'perso';

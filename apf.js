@@ -98,7 +98,7 @@
   function scrollRes() { setTimeout(function () { var el = document.getElementById('apfRes'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
   function view() {
     var ui = U();
-    if (!window.PA_SOLVER || !window.PA_SOLVER.data()) { if (window.PA_SOLVER) window.PA_SOLVER.loadData(function () { ui.render(); }); return ui.shell('apprendre', '<div class="stack"><h1>Après le flop : que faire ?</h1><p class="muted">Chargement…</p></div>'); }
+    if (!window.PA_SOLVER || !window.PA_SOLVER.data()) { if (window.PA_SOLVER) window.PA_SOLVER.loadData(function () { ui.render(); }); return ui.shell('apprendre', '<div class="stack"><h1>Après le flop : que faire ?</h1><div class="skel-w" role="status"><p class="muted">Chargement…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div></div>'); }
     var out = '<div class="stack"><button class="back" data-act="nav" data-v="apprendre">‹ Apprendre</button><h1>Après le flop : que faire ?</h1>' +
       ui.yo('Dis-moi où tu étais, ce qui s’est passé avant le flop, le flop et ta main : je te dis ce que fait le solveur, et la suite.');
     out += '<div class="card stack"><b>1. Où étais-tu ?</b><div class="seg">' + POS.map(function (p) { return '<button class="' + (ST.pos === p[0] ? 'on' : '') + '" data-apf="pos" data-v="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div></div>';

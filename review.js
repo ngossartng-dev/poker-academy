@@ -398,7 +398,7 @@
   }
   function mfView() {
     var ui = U(), p = PA.player(), prof = (p && p.profile) || 'perso';
-    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Mes vraies mains</h1><p class="muted">Chargement…</p></div>'); }
+    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('entrainer', '<div class="stack"><h1>Mes vraies mains</h1><div class="skel-w" role="status"><p class="muted">Chargement…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div></div>'); }
     pcPacks();
     var top = '<button class="back" data-rv="mfhome">‹ ' + (MF.src ? 'Mes vraies mains' : 'S’entraîner') + '</button><h1>Mes vraies mains</h1>';
     if (!MF.src) {
@@ -446,7 +446,7 @@
   }
   function view() {
     var ui = U();
-    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('analyser', '<div class="stack"><h1>Review de tournoi</h1><p class="muted">Chargement…</p></div>'); }
+    if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('analyser', '<div class="stack"><h1>Review de tournoi</h1><div class="skel-w" role="status"><p class="muted">Chargement…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div></div>'); }
     var p = PA.player(), prof = (p && p.profile) || 'perso', d = load(), T = RV.tid && d.tours[RV.tid];
     if (T && RV.play) { var M0 = build(T, prof); var html = replayer(T, M0, nameMap(M0)); if (html) { setTimeout(tick, 0); return ui.shell('analyser', html); } }
     var body = '<div class="stack"><a class="back" href="#analyser">‹ Analyser</a><h1>Review de tournoi</h1>' + (T ? tourView(T, prof) : listView()) + '</div>';
