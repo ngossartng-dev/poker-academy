@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.23.1';
+  var VERSION = '3.24.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -242,12 +242,16 @@
     if (t === 'squeeze') return { type: 'squeeze', pos: RS.pos, opener: RS.opener, caller: RS.caller || 'CO', bb: dd === 'deep' ? 100 : 25 };
     return { type: 'callshove', pos: RS.pos, opener: RS.opener, bb: RS.bb };
   }
+  var RG_LAST = '';
   function rangeGrid(map, type, hero, editable, diff, prop) {
-    var h = '<div class="rg' + (diff ? ' rg-diff' : '') + '" role="grid" aria-label="Grille des 169 mains">';
-    PA.HANDS.forEach(function (x) {
+    // la grille s'allume en vague depuis les as quand la situation change (pas quand on touche une case)
+    var sig = type + '|' + PA.HANDS.map(function (x) { var a = map[x]; return typeof a === 'string' ? a : a ? a.bg : ''; }).join(','), wave = !editable && sig !== RG_LAST && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    RG_LAST = sig;
+    var h = '<div class="rg' + (diff ? ' rg-diff' : '') + (wave ? ' rg-wave' : '') + '" role="grid" aria-label="Grille des 169 mains">';
+    PA.HANDS.forEach(function (x, idx) {
       var a = map[x];
       var cls = typeof a === 'string' ? actColor(a, type) : '';
-      var style = typeof a === 'string' ? '' : ' style="background:' + a.bg + ';color:' + a.fg + '"';
+      var dl = '--d:' + ((Math.floor(idx / 13) + idx % 13) * 18) + 'ms', style = typeof a === 'string' ? ' style="' + dl + '"' : ' style="' + dl + ';background:' + a.bg + ';color:' + a.fg + '"';
       var pips = typeof a === 'object' && a.pips && a.pips.length ? '<span class="pips">' + a.pips.map(function (k) { return '<i class="pip-' + k + '"></i>'; }).join('') + '</span>' : '';
       h += '<button class="' + cls + (x === hero ? ' hero' : '') + (diff && diff[x] ? ' bd-' + diff[x] : '') + (prop && prop[x] ? ' prop' : '') + '"' + style + ' data-act="' + (editable ? 'editCell' : 'cell') + '" data-v="' + x + '" aria-label="' + x + (a && a.lbl ? ', ' + a.lbl : '') + (prop && prop[x] ? ', changement proposé par le test' : '') + '">' + x + pips + '</button>';
     });
