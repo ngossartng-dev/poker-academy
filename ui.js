@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.25.1';
+  var VERSION = '3.26.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -1121,7 +1121,7 @@
       '<b>Vibration</b>' + seg('vibrate', [[true, 'Oui'], [false, 'Non']]) +
       '<b>Chrono par défaut</b>' + seg('chrono', [[false, 'Sans'], [true, '8 secondes']]) +
       '<b>Style de la table</b>' + seg('tableTheme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']]) +
-      '<b>Table en 3D</b>' + seg('table3d', [[true, 'Oui'], [false, 'Non (table simple)']]) + '<b>Animations de la table</b>' + seg('tableFx', [[true, 'Oui'], [false, 'Non']]) + '<div class="small muted">Cartes distribuées, flop, turn et river qui se retournent, jetons qui glissent vers le pot.</div>' +
+      '<b>Table en 3D</b>' + seg('table3d', [[true, 'Oui'], [false, 'Non (table simple)']]) + '<b>Animations de la table</b>' + seg('tableFx', [[true, 'Oui'], [false, 'Non']]) + '<div class="small muted">Cartes distribuées, flop, turn et river qui se retournent, jetons qui glissent vers le pot. Coupe aussi l’animation d’ouverture (une fois par jour).</div>' +
       '<b>Sons de la table</b>' + seg('tableSnd', [[true, 'Oui'], [false, 'Non']]) +
       '<b>Décor de saison</b>' + seg('season', [['auto', 'Selon la date'], ['classique', 'Toujours classique'], ['halloween', 'Halloween'], ['noel', 'Noël'], ['hiver', 'Hiver']]) + '<div class="small muted">« Selon la date » : Halloween fin octobre, Noël en décembre, Hiver en janvier et février, classique le reste de l’année.</div>' +
       '<b>Taille d’ouverture</b>' + seg('openSize', [['club', '2 BB (habitude du club)'], ['std', '2,2 à 2,5 BB']]) + '<div class="small muted">Utilisée dans les exercices et proposée en premier à la table. Depuis la SB : 3 BB.</div></div>' +
