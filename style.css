@@ -1181,3 +1181,11 @@ details.hd-leg[open]{padding-bottom:4px}
 .bet2 .lv-ch{color:#e6e0cf}
 .lv-ch{font-size:.82em;font-weight:600;color:#c9c4b5;margin-left:3px}
 .bet2 .lv-ch{color:#e6e0cf}
+
+/* distribution comme un croupier : chaque carte part du donneur et glisse jusqu'au joueur */
+.felt2{container-type:size}
+@keyframes fxDealFly{0%{opacity:0;transform:translate(var(--dx,0),var(--dy,-30cqh)) rotate(-28deg) scale(.55)}12%{opacity:1}100%{opacity:1;transform:none}}
+.fx-dealo .pcs,.felt2 .fx-dealo .pcs{animation:fxDealFly .5s cubic-bezier(.25,.7,.3,1) both}
+.fx-dealme .pcm,.felt2 .fx-dealme .pcm{animation:fxDealFly .55s cubic-bezier(.25,.7,.3,1) both}
+.felt2 .fx-dealme .pcm:nth-child(1),.felt2 .fx-dealo .pcs:nth-child(1){animation-delay:var(--d1)}
+.felt2 .fx-dealme .pcm:nth-child(2),.felt2 .fx-dealo .pcs:nth-child(2){animation-delay:var(--d2)}

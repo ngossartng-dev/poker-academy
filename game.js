@@ -1667,7 +1667,12 @@
     if (G.opts.assist && !H.done && H.toAct === 0 && !G.busy && (!G.assist || G.assist.key !== aKey(H))) assistCompute();
     var narrow = (window.innerWidth || 1000) < 700, RX = narrow ? 40 : 44, RY = narrow ? 41 : 42;
     var theme = (window.PA.player().settings || {}).tableTheme || 'vert';
-    var D = fxDiff(H, n), FXV = fxOn(), dealD = function (k, r) { return fxDelay('deal', (r * n + k) * DSTEP, 0.45); }, dealing = FXV && fxDelay('deal', 0, (2 * n) * DSTEP + 0.45) !== null;
+    var D = fxDiff(H, n), FXV = fxOn();
+    // distribution comme un croupier : du joueur à gauche du bouton, un par un, deux tours ; chaque carte part du donneur
+    var ORD = [], OI = {}; for (var o = 1; o <= n; o++) { var ks = (G.button + o) % n; if (H.inHand[ks]) { OI[ks] = ORD.length; ORD.push(ks); } }
+    var M = Math.max(1, ORD.length), bxy = seatXY(SEATPOS9(G.button, n), narrow, RX, RY), SRC = [50 + (bxy[0] - 50) * 0.55, 50 + (bxy[1] - 50) * 0.55];
+    var dealD = function (k, r) { return fxDelay('deal', (r * M + (OI[k] || 0)) * DSTEP, 0.5); }, dealing = FXV && fxDelay('deal', 0, (2 * M) * DSTEP + 0.5) !== null;
+    var fromDealer = function (x, y) { return '--dx:calc(' + (SRC[0] - x).toFixed(1) + ' * 1cqw);--dy:calc(' + (SRC[1] - y).toFixed(1) + ' * 1cqh);'; };
     var TV = H.tv && !H.tv.end && !H.done;
     var h = '<div class="felt2 t-' + theme + (t3dOn() ? ' t3d' : '') + (TV ? ' tv' : '') + '"><div class="rail"></div>';
     if (TV) { h += '<div class="lv-shade"></div>'; for (var kk = 0; kk < n; kk++) if (H.inHand[kk] && !H.folded[kk]) { var sp = seatXY(SEATPOS9(kk, n), narrow, RX, RY); h += '<div class="lv-cone" style="left:' + sp[0] + '%;height:' + (sp[1] + 30) + '%"></div>'; } if (!H.tv.shown) { H.tv.shown = true; h += '<div class="lv-tvban">TAPIS !</div>'; } }
@@ -1678,7 +1683,7 @@
       var showCards = k === 0 || (H.done && H.showdown && inH && !fold) || tvHot;
       var nm = k === 0 ? 'Toi' : p.name;
       h += '<button class="seat2' + (k === 0 ? ' hero' : '') + ((fold || out) ? ' out' : '') + (H.toAct === k && !H.done ? (k === 0 ? ' turn myturn' : ' turn') : '') + (H.done && H.winners && H.winners[k] ? ' won' : '') + (tvOn ? (tvHot ? ' tvhot' : ' tvdim') : '') + '" data-gact="seat" data-v="' + k + '" style="left:' + x + '%;top:' + y + '%">';
-      if (inH && !fold && k !== 0) h += '<span class="mc' + (dealing ? ' fx-dealo' : '') + '"' + (dealing ? ' style="--d1:' + (dealD(k, 0) || '-9s') + ';--d2:' + (dealD(k, 1) || '-9s') + '"' : '') + '>' + (showCards ? cardSmall(H.hole[k][0]) + cardSmall(H.hole[k][1]) : cardSmall(0, true) + cardSmall(0, true)) + '</span>';
+      if (inH && !fold && k !== 0) h += '<span class="mc' + (dealing ? ' fx-dealo' : '') + '"' + (dealing ? ' style="' + fromDealer(x, y) + '--d1:' + (dealD(k, 0) || '-9s') + ';--d2:' + (dealD(k, 1) || '-9s') + '"' : '') + '>' + (showCards ? cardSmall(H.hole[k][0]) + cardSmall(H.hole[k][1]) : cardSmall(0, true) + cardSmall(0, true)) + '</span>';
       h += '<span class="av">' + ui.esc(nm.charAt(0).toUpperCase()) + '</span><span class="nm2">' + ui.esc(nm) + '</span><span class="ps' + (k === G.button ? ' btn-d' : '') + '" data-p="' + (H.pos[k] || '') + '">' + (H.pos[k] || '') + '</span>' +
         '<span class="st2">' + (out ? (p.gone ? 'Changé de table' : 'Éliminé') : (H.allin[k] ? 'Tapis' : moneyBoth(H.tv && H.tvStack ? H.tvStack[k] : p.stack))) + '</span>' + (out ? '' : hudLine(p)) + (p.fresh && p.fresh >= G.handNo && k !== 0 && !out ? '<span class="new2">nouveau</span>' : '');
       if (tvHot) { var eqv = tvEq(H)[k]; h += '<span class="lv-eq"><i style="width:' + eqv + '%"></i><b>' + eqv + ' %</b></span>'; }
@@ -1689,10 +1694,10 @@
     }
     h += '<div class="pot2' + (FXV && fxDelay('pot', 0, 0.55) ? ' fx-pot' : '') + '" style="--pd:' + (fxDelay('pot', 0, 0.55) || '0s') + '">' + (potTotal() > 0 ? chipPiles(potTotal(), 8, 4) : '') + 'Pot ' + money(potTotal()) + ' <small>' + money2(potTotal()) + '</small></div>';
     h += '<div class="board2">' + [0, 1, 2, 3, 4].map(function (i) { var bd = FXV ? fxDelay('b' + i, 0, 0.5) : null; return H.board[i] !== undefined ? (TV && H.tv.slow && i === 4 ? cardMid(H.board[i]).replace('class="pcm', 'class="pcm slow') : bd ? '<div class="fx-board" style="--d:' + bd + '">' + cardMid(H.board[i]) + '</div>' : cardMid(H.board[i])) : '<div class="slot"></div>'; }).join('') + '</div>';
-    if (H.inHand[0] && !H.folded[0]) h += '<div class="mine2' + (dealing ? ' fx-dealme' : '') + '"' + (dealing ? ' style="--d1:' + (dealD(0, 0) || '-9s') + ';--d2:' + (dealD(0, 1) || '-9s') + '"' : '') + '>' + H.hole[0].map(cardMid).join('') + '</div>';
+    if (H.inHand[0] && !H.folded[0]) h += '<div class="mine2' + (dealing ? ' fx-dealme' : '') + '"' + (dealing ? ' style="' + fromDealer(50, 73) + '--d1:' + (dealD(0, 0) || '-9s') + ';--d2:' + (dealD(0, 1) || '-9s') + '"' : '') + '>' + H.hole[0].map(cardMid).join('') + '</div>';
     // les sons suivent les animations
     if (sndOn()) {
-      if (D.newHand && H.inHand[0]) { sCard(0.02); sCard(n * DSTEP + 0.02); } // seulement tes deux cartes, au moment où elles arrivent
+      if (D.newHand && H.inHand[0]) { sCard((OI[0] || 0) * DSTEP + 0.05); sCard((M + (OI[0] || 0)) * DSTEP + 0.05); } // seulement tes deux cartes, au moment où elles arrivent
       D.board.forEach(function (bi2, j) { sBoard(0.05 + j * 0.16); });
       var nb = Object.keys(D.bets).length; if (nb) sChip(D.newHand ? 0.05 : 0.08, Math.min(4, 1 + nb));
       if (D.collect) sCollect(0.02);

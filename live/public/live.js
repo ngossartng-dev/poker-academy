@@ -316,6 +316,12 @@
     if (tv) { h += '<div class="lv-shade"></div>'; tv.live.forEach(s => { const [x, y] = seatXY((s - my + 9) % 9, nar); h += `<div class="lv-cone" style="left:${x}%;height:${y + 30}%"></div>`; }); if (tv.vis === ([0, 3, 4, 5][H.runFrom] || 0)) h += '<div class="lv-tvban">TAPIS !</div>'; }
     // pendant la mise en scène d'un tapis, le joueur éliminé reste affiché à sa place
     if (H && !H.done) A.sc = T.seats.slice();
+    // distribution comme un croupier : à partir du joueur à gauche du bouton, une carte à chacun, deux tours ; chaque carte part du donneur
+    if (newHand) A.dealT = Date.now();
+    const DS = 0.11, ORD = H ? H.order.slice().sort((a, b) => ((a - H.btn + 8) % 9) - ((b - H.btn + 8) % 9)) : [], M = Math.max(1, ORD.length);
+    const del = H && !RM() && A.dealT ? (Date.now() - A.dealT) / 1000 : 99, dealing = H && !H.done && del < 2 * M * DS + 0.6;
+    const bxy = H ? seatXY((H.btn - my + 9) % 9, nar) : [50, 50], SRC = [50 + (bxy[0] - 50) * 0.55, 50 + (bxy[1] - 50) * 0.55];
+    const dealSt = (s, x, y) => `--dx:calc(${(SRC[0] - x).toFixed(1)} * 1cqw);--dy:calc(${(SRC[1] - y).toFixed(1)} * 1cqh);--d1:${(ORD.indexOf(s) * DS - del).toFixed(3)}s;--d2:${((M + ORD.indexOf(s)) * DS - del).toFixed(3)}s`;
     const seatsShown = tv && A.sc ? T.seats.map((p, s) => p || (A.sc[s] && H.order.includes(s) ? Object.assign({}, A.sc[s], { stack: 0 }) : null)) : T.seats;
     seatsShown.forEach((p, s) => {
       if (!p) return;
@@ -325,7 +331,7 @@
       const win = H && H.done && !tv && H.winners && H.winners[s];
       const myTurn = turn && s === T.mySeat && T.deadline, clk = turn && T.deadline, tvHot = tv && tv.live.includes(s);
       h += `<div class="seat2${s === T.mySeat ? ' hero' : ''}${fold || out ? ' out' : ''}${turn ? ' turn' : ''}${myTurn ? ' myturn' : ''}${clk ? ' clk' : ''}${win ? ' win' : ''}${tv ? (tvHot ? ' tvhot' : ' tvdim') : ''}" style="left:${x}%;top:${y}%"${clk ? ` data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"` : ''} title="${esc(p.name)}${H && H.pos[s] ? ' · ' + H.pos[s] : ''}">`;
-      if (inH && !fold && s !== T.mySeat && hole) h += `<span class="mc">${hole.map(cardS).join('')}</span>`;
+      if (inH && !fold && s !== T.mySeat && hole) h += `<span class="mc${dealing ? ' fx-dealo' : ''}"${dealing ? ` style="${dealSt(s, x, y)}"` : ''}>${hole.map(cardS).join('')}</span>`;
       else if (inH && s !== T.mySeat && hole && fold && H.done) h += `<span class="mc" style="opacity:.5">${hole.map(cardS).join('')}</span>`;
       h += `<span class="av">${p.bot ? '🤖' : esc(p.name.charAt(0))}</span><span class="nm2">${esc(p.name)}</span>${H && ['BTN', 'SB', 'BB'].includes(H.pos[s]) ? `<span class="ps${s === H.btn ? ' btn-d' : ''}" data-p="${H.pos[s]}">${H.pos[s] === 'BTN' ? '' : H.pos[s]}</span>` : ''}<span class="st2">${H && H.allin[s] && (!H.done || tv) ? 'Tapis' : (q => L ? both(q, L.bb) : fmt(q))(tv && A.sc && A.sc[s] ? A.sc[s].stack : p.stack)}</span>`;
       if (turn && T.deadline) h += `<span class="lv-timer"><i data-tm="${T.turnAt}" data-dl="${T.deadline}" data-am="${T.actMs}"></i></span>`;
@@ -343,7 +349,7 @@
       const nb = H.board.length; if (!tv && nb > A.board) A.sounds.push('card');
       const vis = tv ? tv.vis : nb;
       h += `<div class="board2">${[0, 1, 2, 3, 4].map(i => H.board[i] && i < vis ? card(H.board[i], 'pcm' + (i >= A.board ? ' deal d' + (i - A.board) : '') + (tv && tv.slow && i === 4 ? ' slow' : '')) : '<div class="slot"></div>').join('')}</div>`; A.board = vis;
-      if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2${newHand ? ' deal' : ''}">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
+      if (T.mySeat >= 0 && H.hole[T.mySeat] && !H.folded[T.mySeat]) h += `<div class="mine2${dealing ? ' fx-dealme' : ''}"${dealing ? ` style="${dealSt(T.mySeat, 50, 73)}"` : ''}>${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
       else if (T.mySeat >= 0 && H.hole[T.mySeat] && H.folded[T.mySeat]) h += `<div class="mine2" style="opacity:.45">${H.hole[T.mySeat].map(c => card(c, 'pcm')).join('')}</div>`;
     }
     h += '</div>';
