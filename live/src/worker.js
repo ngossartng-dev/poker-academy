@@ -77,12 +77,12 @@ export class Club {
     let m;
     if ((m = /^\/api\/t\/([\w-]+)\/hands$/.exec(url.pathname))) {
       const T = this.T[m[1]]; if (!T) return json({ err: 'tournoi inconnu' }, 404);
-      if (T.status !== 'finished' && !(T.school && T.status !== 'announced') && r !== 'admin') return json({ err: 'Les mains seront visibles à la fin du tournoi.' }, 403);
+      if (T.status !== 'finished' && !(T.school && T.status !== 'announced')) return json({ err: 'Les mains seront visibles à la fin du tournoi.' }, 403);
       return json({ hands: await this.hands(T, T.status !== 'finished') });
     }
     if ((m = /^\/api\/t\/([\w-]+)\/export$/.exec(url.pathname))) {
       const T = this.T[m[1]]; if (!T) return json({ err: 'tournoi inconnu' }, 404);
-      if (T.status !== 'finished' && r !== 'admin') return json({ err: 'Export disponible à la fin du tournoi.' }, 403);
+      if (T.status !== 'finished') return json({ err: 'Export disponible à la fin du tournoi.' }, 403);
       const txt = winamaxExport(T, await this.hands(T, false));
       return new Response(txt, { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': `attachment; filename="poker-academy-live-${T.id}.txt"` } });
     }

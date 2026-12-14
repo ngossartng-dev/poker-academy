@@ -274,7 +274,7 @@
     if (S.tab === 'classement') return h + viewStandings(v);
     if (v.pauseUntil) h += `<div class="lv-banner">☕ Pause : reprise dans <b data-cd="${v.pauseUntil}">${clock(v.pauseUntil - now())}</b></div>`;
     if (me && me.away && me.stack > 0) h += `<div class="lv-banner warn">Tu es absent : tu te couches automatiquement. <button class="btn gold" data-a="back">Je suis là</button></div>`;
-    if (me && me.out) h += `<div class="lv-banner">Tu as terminé ${me.place}e. Tu peux regarder la suite (les cartes cachées restent cachées).</div>`;
+    if (me && me.out) h += `<div class="lv-banner">Tu as terminé ${me.place}e. Tu peux regarder la suite (les cartes cachées restent cachées). Toutes les mains cartes sur table, de tout le monde, s’ouvriront à la fin du tournoi.</div>`;
     if (!me && v.lateOpen) h += `<div class="lv-banner">Inscriptions encore ouvertes. <button class="btn gold" data-a="reg" data-t="${v.id}">S’inscrire</button></div>`;
     h += `<div class="lv-play">${tableHtml(v)}${actionPanel(v)}</div>`;
     h += `<button class="lv-prefbtn" data-a="prefs">⚙︎ Mes réglages de table</button>` + (S.prefsOpen ? prefsPanel() : '');
@@ -299,7 +299,7 @@
   function viewResults(v) {
     const pl = v.places.slice().sort((a, b) => a.place - b.place);
     return `<div class="card stack"><h2>Classement final</h2><table class="lv-tbl"><tr><th>Place</th><th>Joueur</th><th>Sorti au niveau</th></tr>${pl.map(p => `<tr class="${p.name === S.pseudo ? 'me' : ''}"><td>${p.place === 1 ? '🏆' : p.place}</td><td>${p.bot ? '🤖 ' : ''}${esc(p.name)}</td><td>${p.place === 1 ? 'vainqueur' : p.level}</td></tr>`).join('')}</table>
-      <div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${v.id}/yo">Analyse de Yo</a><a class="btn gold" href="#/t/${v.id}/mains">Revoir les mains cartes sur table</a><a class="btn" href="/api/t/${v.id}/export?token=${encodeURIComponent(S.token)}">Télécharger l’historique (Review de tournoi)</a></div>
+      <h2>🎓 La review du tournoi</h2><div class="small">Toutes les mains de tout le monde, cartes sur table, rejouables coup par coup, avec l’avis de Yo sur tes décisions.</div><div class="row lv-gap lv-wrap"><a class="btn gold" href="#/t/${v.id}/yo">Analyse de Yo</a><a class="btn gold" href="#/t/${v.id}/mains">Revoir les mains cartes sur table</a><a class="btn" href="/api/t/${v.id}/export?token=${encodeURIComponent(S.token)}">Télécharger l’historique (Review de tournoi)</a></div>
       <div class="small muted">L’historique s’ouvre dans l’appli Poker Academy : Analyser › Review de tournoi › ajouter le fichier. Toutes les cartes y sont visibles.</div></div>
       <h2>Chat du tournoi</h2><div class="card lv-chatbox" data-ch="t:${v.id}">${chatBody('t:' + v.id)}</div>`;
   }
