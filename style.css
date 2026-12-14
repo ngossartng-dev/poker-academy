@@ -1189,3 +1189,9 @@ details.hd-leg[open]{padding-bottom:4px}
 .fx-dealme .pcm,.felt2 .fx-dealme .pcm{animation:fxDealFly .55s cubic-bezier(.25,.7,.3,1) both}
 .felt2 .fx-dealme .pcm:nth-child(1),.felt2 .fx-dealo .pcs:nth-child(1){animation-delay:var(--d1)}
 .felt2 .fx-dealme .pcm:nth-child(2),.felt2 .fx-dealo .pcs:nth-child(2){animation-delay:var(--d2)}
+
+/* v3.27 : bilan de Yo après le flop */
+.bl-it{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:3px}
+.bl-it details summary{cursor:pointer;min-height:28px}
+.bl-red{color:#ff5a5f}
+.bl-keep{background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}

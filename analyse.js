@@ -333,6 +333,7 @@
     // on garde le déroulé des coups importants (pot ≥ 10 BB engagés) pour la revue
     var fl = null; try { fl = flopInfo(h); } catch (e) {}
     if (fl) r.fl = fl;
+    if (window.PA_BILAN) { try { var yb = window.PA_BILAN.tags(h); if (yb) r.yb = yb; } catch (e) {} }
     var ag = heroAgg(h); if (ag) r.ag = ag;
     var ev = null; try { ev = allinEV(h); } catch (e) {} if (ev) { r.ev = ev.ev; r.eq = ev.eq; }
     try { r.mv = moves(h); } catch (e) { r.mv = {}; }
@@ -370,6 +371,7 @@
         if (have[h.id]) {
           var old = byId[h.id];
           if (old && old.src !== 'club' && !old.mv) { try { old.mv = moves(h); } catch (e) { old.mv = {}; } }
+          if (old && old.src !== 'club' && !old.yb && window.PA_BILAN) { try { var yb2 = window.PA_BILAN.tags(h); if (yb2) old.yb = yb2; } catch (e) {} }
           if (old && old.src !== 'club' && !old.x2) {
             var f2 = null; try { f2 = flopInfo(h); } catch (e) {} if (f2 && !old.fl) old.fl = f2;
             var ag2 = heroAgg(h); if (ag2) old.ag = ag2;
@@ -465,14 +467,14 @@
     fetch('/api/winamax', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (L) {
       SY.avail = L.found; SY.info = L;
       if (!L.found) { SY.busy = false; return; }
-      var db = loadDB(), seen = db.flv === 3 ? (db.files || {}) : {}, todo = L.files.filter(function (f) { return seen[f.p] !== f.s + '-' + f.m; });
+      var db = loadDB(), seen = db.flv === 4 ? (db.files || {}) : {}, todo = L.files.filter(function (f) { return seen[f.p] !== f.s + '-' + f.m; });
       try { localStorage.setItem('pa2impchk', JSON.stringify({ at: Date.now(), dev: 'PC' })); } catch (e0) {}
       if (!todo.length) { SY.busy = false; SY.msg = force ? 'Tout est à jour : aucune nouvelle main Winamax.' : SY.msg; if (force) U().render(); return; }
       var texts = [], i = 0;
       (function next() {
         if (i >= todo.length) {
           var res = importTexts(texts, 'winamax'), db2 = loadDB(); db2.files = db2.files || {};
-          todo.forEach(function (f) { db2.files[f.p] = f.s + '-' + f.m; }); db2.flv = 3; saveDB(db2);
+          todo.forEach(function (f) { db2.files[f.p] = f.s + '-' + f.m; }); db2.flv = 4; saveDB(db2);
           SY.busy = false; SY.msg = res.added ? res.added + ' nouvelles mains Winamax importées automatiquement.' : 'Tout est à jour : aucune nouvelle main Winamax.';
           if (/^#analyser/.test(location.hash)) U().render();
           return;
@@ -774,11 +776,11 @@
   }
   function findHand(db, id) { var r = null; db.hands.forEach(function (x) { if (x.id === id) r = x; }); (db.recus || []).forEach(function (x) { if (x.id === id) r = x; }); return r; }
   function deliver(obj, name) {
-    var txt = JSON.stringify(obj);
-    if (window.PAAndroid && PAAndroid.shareFile) { PAAndroid.shareFile(btoa(unescape(encodeURIComponent(txt))), name, 'application/json'); return; }
+    var txt = typeof obj === 'string' ? obj : JSON.stringify(obj), mime = /\.txt$/.test(name) ? 'text/plain' : 'application/json';
+    if (window.PAAndroid && PAAndroid.shareFile) { PAAndroid.shareFile(btoa(unescape(encodeURIComponent(txt))), name, mime); return; }
     if (pcApp()) { fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, content: txt }) }).then(function (r) { return r.json(); }).then(function (j) { AV.xmsg = 'Fichier enregistré dans ' + j.path + ' : envoie-le par mail ou par message.'; U().render(); }).catch(function () { AV.xmsg = 'Enregistrement impossible.'; U().render(); }); return; }
     if (window.PA_SYNC && window.PA_SYNC.shareFile(txt, name)) return;
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
   function sendHands(list) {
     var me = window.PA.player().pseudo, d = new Date();
@@ -799,10 +801,17 @@
     });
     saveDB(db); AV.xmsg = (nw ? nw + ' main(s) reçue(s) de ' + j.from + '. ' : '') + (back ? back + ' main(s) déjà connue(s), commentaires de ' + j.from + ' ajoutés.' : '');
   }
+  function tourGroups(db) {
+    var sum = db.sum || {}, seen = {}, G = [];
+    db.hands.forEach(function (x) { if (x.src === 'club' || x.src === 'app') return; var k = x.ti || x.t; if (!k || seen[k]) return; seen[k] = 1; });
+    Object.keys(seen).forEach(function (k) { var H = tourHands(db, k); if (H.length >= 10) G.push({ k: k, name: H[0].t, d: H[0].d, H: H, sm: sum[H[0].ti] || null }); });
+    return G.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+  }
   function tournoisTab(S) {
-    var sum = loadDB().sum || {};
+    var db = loadDB(), sum = db.sum || {};
     var T = Object.keys(S.tours).map(function (k) { return S.tours[k]; }).sort(function (a, b) { return a.d < b.d ? 1 : -1; });
-    return '<div class="card stack"><b>Par tournoi</b><table class="tbl"><tr><th>Tournoi</th><th>Mains</th><th>Jetons</th><th>Place</th></tr>' + T.map(function (t) {
+    var G = window.PA_BILAN ? tourGroups(db) : [];
+    return (G.length ? window.PA_BILAN.compareHtml(G.slice(0, 15)) : '') + '<div class="card stack"><b>Par tournoi</b><table class="tbl"><tr><th>Tournoi</th><th>Mains</th><th>Jetons</th><th>Place</th></tr>' + T.map(function (t) {
       var sm = t.ti && sum[t.ti];
       var place = sm && sm.place ? sm.place + '<sup>e</sup>' + (sm.players ? ' / ' + sm.players : '') + (sm.won ? '<div class="small" style="color:#4fe08f">+' + String(sm.won).replace('.', ',') + ' €</div>' : '') : '<span class="muted">—</span>';
       return '<tr data-hact="tour" data-v="' + U().esc(t.ti || t.name) + '" style="cursor:pointer"><td><b style="color:var(--gold)">›</b> ' + U().esc(t.name) + '<div class="small muted">' + t.d.slice(0, 10).split('-').reverse().join('/') + (t.bi ? ' · ' + String(t.bi).replace('.', ',') + ' €' : '') + (sm && sm.dur ? ' · ' + U().esc(sm.dur.replace(/\s*\d+s\s*$/, '')) : '') + '</div></td><td>' + t.n + '</td><td style="color:' + (t.net >= 0 ? '#4fe08f' : '#ff8080') + '">' + fmtBB(t.net) + '</td><td>' + place + '</td></tr>';
@@ -847,6 +856,15 @@
     if (B.L.length) t += 'Écarts qui reviennent : ' + B.L.slice(0, 3).map(function (l) { return l.txt + ' (' + l.n + ')'; }).join(' ; ') + '\n';
     return t + '— Poker Academy';
   }
+  function claudeCard(db, k, B) {
+    var G = tourGroups(db), g = null, others = [];
+    G.forEach(function (x) { if (x.k === k) g = x; else if (x.d < B.first.d) others.push(x); });
+    if (!g) g = { k: k, name: B.first.t, d: B.first.d, H: B.H, sm: B.sm };
+    g.hero = db.hero;
+    AV.claude = window.PA_BILAN.claudePack(g, others);
+    return '<div class="card stack"><b>🤖 Aller plus loin avec Claude</b><div class="small muted">L’appli prépare tout le tournoi (tes mains, tes chiffres, tes tournois précédents, les règles du club et la range de Lionel) avec la consigne d’analyse. Colle-le dans ton projet « Poker Academy » de l’appli Claude : tu reçois une analyse détaillée de coach, sans rien payer de plus que ton abonnement.</div>' +
+      '<button class="btn gold" data-hact="claude">Demander l’analyse à Claude</button><button class="btn" data-hact="claudefile">Enregistrer le paquet en fichier</button>' + (AV.cmsg ? '<div class="small">' + U().esc(AV.cmsg) + '</div>' : '') + '</div>';
+  }
   function tourView(db, k, prof) {
     var ui = U(), B = tourBilan(db, k, prof), back = '<button class="back" data-hact="tourback">‹ Tous les tournois</button>';
     if (!B) return back + ui.yo('Je ne retrouve plus les mains de ce tournoi.');
@@ -856,6 +874,7 @@
       stat('Résultat', fmtBB(B.S.net), 'jetons en BB', B.S.net >= 0 ? '#4fe08f' : '#ff8080') + stat('Suivi de ta range', B.conf === null ? '—' : B.conf + ' %', 'décisions avant le flop') +
       stat('VPIP', fmtPct(B.vp), 'cible ' + (TARGET[prof] || TARGET.tag)[0] + '-' + (TARGET[prof] || TARGET.tag)[1] + ' %') + stat('PFR', fmtPct(B.pr), '') + '</div>';
     out += ui.yo(B.com.join(' ') || 'Rien de marquant sur ce tournoi.');
+    if (window.PA_BILAN) out += window.PA_BILAN.html(B.H) + claudeCard(db, k, B);
     // le tapis au fil des mains
     var drop = B.H.indexOf(B.worst);
     out += '<div class="card stack"><b>Ton tapis au fil des mains</b>' + sparkSVG(B.chips, B.worst && B.worst.net < 0 ? drop + 1 : -1) +
@@ -1218,6 +1237,13 @@
     else if (a === 'tour') { AV.tour = v; AV.open = null; AV.xmsg = null; window.scrollTo(0, 0); }
     else if (a === 'tourback') { AV.tour = null; AV.xmsg = null; }
     else if (a === 'toursend') { var dbt = loadDB(), kh = tourHands(dbt, AV.tour || '').filter(function (x) { return x.log; }); if (!kh.length) AV.xmsg = 'Pas de gros coup (10 BB ou plus) à envoyer dans ce tournoi.'; else { sendHands(kh); return; } }
+    else if (a === 'claude') {
+      var tx2 = AV.claude || ''; if (!tx2) return;
+      var go = function (ok) { AV.cmsg = ok ? 'Copié ! Claude s’ouvre : va dans ton projet « Poker Academy », nouvelle conversation, et colle (appui long › Coller, ou Ctrl+V).' : 'La copie automatique n’a pas marché : utilise « Enregistrer le paquet en fichier », puis joins le fichier dans Claude.'; U().render(); if (ok) window.PA_BILAN.openUrl('https://claude.ai/projects'); };
+      try { if (window.PAAndroid && PAAndroid.copyText) { PAAndroid.copyText(tx2); go(true); } else navigator.clipboard.writeText(tx2).then(function () { go(true); }, function () { go(false); }); } catch (er2) { go(false); }
+      return;
+    }
+    else if (a === 'claudefile') { var d0 = new Date(); deliver(AV.claude || '', 'tournoi-pour-claude-' + d0.toISOString().slice(0, 10) + '.txt'); AV.cmsg = AV.cmsg || 'Paquet enregistré : joins ce fichier dans une conversation de ton projet « Poker Academy » de l’appli Claude.'; U().render(); return; }
     else if (a === 'tourcopy') { var tx = AV.B ? AV.B.txt : ''; try { navigator.clipboard.writeText(tx).then(function () { AV.xmsg = 'Bilan copié : colle-le dans un message.'; U().render(); }, function () { AV.xmsg = tx; U().render(); }); } catch (er) { AV.xmsg = tx; } return; }
     else if (a === 'addnote') { var ta = document.getElementById('hn_' + v), txt = ta && ta.value.trim(); if (txt) { var db = loadDB(), x = findHand(db, v); if (x) { x.notes = x.notes || []; x.notes.push({ by: window.PA.player().pseudo, at: Date.now(), t: txt }); saveDB(db); } } }
     else if (a === 'sendnotes') { sendHands(loadDB().hands.filter(function (x) { return x.log && x.notes && x.notes.length; })); return; }
