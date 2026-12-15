@@ -209,12 +209,12 @@
   }
   /* ---------- Tirage des tables ---------- */
   function shuffle(a) { for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(Math.random() * (j + 1)), x = a[j]; a[j] = a[k]; a[k] = x; } return a; }
-  // habitués : joueurs déjà passés au championnat (les plus fidèles d'abord) et adversaires notés
+  // habitués : joueurs déjà passés au championnat (les plus fidèles d'abord) et membres du club
   function regulars() {
     var m = {}, LG = window.PA_LEAGUE;
     if (LG) LG.load().list.forEach(function (tn) { tn.rows.forEach(function (r) { var k = r.name.toLowerCase(); m[k] = m[k] || { name: r.name, n: 0, last: '' }; m[k].n++; if (tn.date >= m[k].last) { m[k].last = tn.date; m[k].name = r.name; } }); });
     if (LG && LG.roster) LG.roster().forEach(function (nm) { var k = nm.toLowerCase(); if (!m[k]) m[k] = { name: nm, n: 0, last: '' }; m[k].club = true; });
-    ((window.PA.player() || {}).opps || []).forEach(function (o) { var k = String(o.name || '').toLowerCase(); if (k && !m[k]) m[k] = { name: o.name, n: 0, last: '' }; });
+    // v3.27.2 : plus les adversaires notés (pseudos Winamax, profils d’entraînement) : les habitués, ce sont les joueurs du classement et les membres du club
     return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.n - a.n || (a.last === b.last ? 0 : a.last < b.last ? 1 : -1) || a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }); });
   }
   function inT(nm) { return T().players.some(function (x) { return x.name.toLowerCase() === String(nm).toLowerCase(); }); }

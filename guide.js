@@ -28,7 +28,7 @@
         'Une copie reprise redémarre chrono en pause, au temps qu’il restait au moment de la copie : relance-le avec ▶ quand la table est prête.'],
       tips: ['« Sauvegarder maintenant » force une copie, par exemple juste avant une pause.', 'Une copie est faite avant « Nouveau tournoi » et avant une remise à zéro : une erreur se rattrape.', 'Sur PC, la dernière copie est aussi écrite dans ton Drive (Poker Academy › Sauvegardes › tournoi-en-cours.json) : elle est retrouvée même après une réinstallation.', 'En reprenant une copie, l’état du moment est lui-même gardé : tu peux revenir en arrière.'] },
     { id: 'joueurs', club: true, t: 'Les joueurs du club', i: 'La liste du club sert à inscrire les présents en un toucher. Elle est partagée entre l’appli complète et l’appli Club.',
-      s: ['Tournoi › onglet Joueurs : la carte « Les habitués » montre les membres, les plus fidèles d’abord (le chiffre = tournois joués).',
+      s: ['Tournoi › onglet Joueurs : la carte « Les habitués » montre les joueurs du classement et les membres du club, les plus fidèles d’abord (le chiffre = tournois joués). Les adversaires notés pour l’entraînement et les pseudos Winamax n’y apparaissent pas.',
         'Ajouter un membre : tape son pseudo dans « Pseudo du nouveau membre », puis « ＋ Ajouter au club » (ou la touche Entrée). Il est aussi inscrit au tournoi du soir.',
         'Corriger ou retirer des membres : « Modifier la liste du club », un pseudo par ligne, puis « Enregistrer la liste ».',
         'Importer une liste : dans « Modifier la liste du club », « Importer un .txt » (un pseudo par ligne).'],
