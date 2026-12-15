@@ -291,7 +291,7 @@
     var nav = '<div class="row" style="justify-content:space-between;gap:6px"><button class="btn" data-rv="phand" data-v="' + (P.i - 1) + '"' + (P.i <= 1 ? ' disabled' : '') + '>‹ Main précédente</button><button class="btn" data-rv="phand" data-v="' + (P.i + 1) + '"' + (P.i >= M.hands.length ? ' disabled' : '') + '>Main suivante ›</button></div>';
     var head = '<div class="row" style="justify-content:space-between;align-items:center"><button class="back" data-rv="pclose">‹ Retour</button><span class="small muted">Main ' + b.i + ' / ' + M.hands.length + ' · niveau ' + (h.level || '?') + ' · ' + h.sb + '/' + h.bb + (h.ante ? ' (' + h.ante + ')' : '') + ' · ' + h.date.slice(11, 16) + '</span></div>';
     var verdicts = k === steps.length - 1 ? Object.keys(b.rec).filter(function (n) { return b.rec[n].cmp; }).map(function (n) { var r = b.rec[n], vf = VFR[r.cmp.verdict] || VFR.other; return '<div class="small">' + ui.esc(map[n] || n) + ' (' + r.h + ', ' + r.p + ') : <b style="color:' + vf[1] + '">' + vf[0] + '</b>' + (r.cmp.verdict === 'ok' ? '' : ' — la range du club dit de ' + (WANT[r.cmp.want] || r.cmp.want)) + '</div>'; }).join('') : '';
-    return '<div class="stack">' + head + out + pr + info + ctr + opts + (who.indexOf('<button') >= 0 ? who : '') + (verdicts ? '<div class="card stack" style="gap:4px"><b class="small">Avant le flop, face à la range du club</b>' + verdicts + '</div>' : '') + nav + '</div>';
+    return '<div class="stack rvp">' + head + '<div class="rvp-g"><div class="rvp-l stack">' + out + pr + '</div><div class="rvp-r stack">' + info + ctr + opts + (who.indexOf('<button') >= 0 ? who : '') + (verdicts ? '<div class="card stack" style="gap:4px"><b class="small">Avant le flop, face à la range du club</b>' + verdicts + '</div>' : '') + nav + '</div></div></div>';
   }
   /* ---------- « Mes vraies mains » : une série automatique tirée des mains de chacun (Review de tournoi)
      + des séries perso commentées (fichier « Mes vraies mains – pseudo », jamais dans le code de l'appli) ---------- */
@@ -421,7 +421,7 @@
     var e = E[MF.i], H = e.H(); if (!H || H.dec[e.n] === undefined) { MF.i++; return mfView(); }
     var di = H.dec[e.n], at = MF.k === null ? Math.max(0, di - 1) : MF.k, st = H.steps[at], h = H.b.h;
     var head = '<div class="row" style="justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span class="chip">' + ui.esc(e.th) + '</span><span class="small muted">' + (MF.i + 1) + ' / ' + E.length + ' · ' + ui.esc(e.src) + ' · ' + h.sb + '/' + h.bb + '</span></div>';
-    var out = '<div class="stack">' + top + head + feltHtml(H.b, H.map, st, H.hero, MF.ans !== null) + '<div class="card" style="text-align:center;min-height:40px">' + st.txt + '</div>';
+    var out = '<div class="stack rvp rvp-mf">' + top + head + feltHtml(H.b, H.map, st, H.hero, MF.ans !== null) + '<div class="card" style="text-align:center;min-height:40px">' + st.txt + '</div>';
     if (MF.ans === null) {
       out += '<div class="card stack"><b>' + ui.esc(e.q) + '</b>' + e.o.map(function (o, j) { return '<button class="btn" data-rv="mfans" data-v="' + j + '" style="justify-content:flex-start">' + ui.esc(o.t) + '</button>'; }).join('') + '</div>';
     } else {

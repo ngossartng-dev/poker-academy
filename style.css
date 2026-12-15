@@ -1195,3 +1195,18 @@ details.hd-leg[open]{padding-bottom:4px}
 .bl-it details summary{cursor:pointer;min-height:28px}
 .bl-red{color:#ff5a5f}
 .bl-keep{background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.45);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+
+/* v3.27.1 : replayer de la Review de tournoi en grand sur PC (table à gauche, commandes à droite) */
+.rvp-g{display:flex;flex-direction:column;gap:12px}
+@media(min-width:1100px) and (min-height:600px){
+.main:has(.rvp){max-width:1760px}
+.rvp-g{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.rvp .felt2{max-width:720px;zoom:1.1}
+.rvp-r{position:sticky;top:12px}
+.rvp-r>.row:last-child{flex-direction:column}
+.rvp-r>.row:last-child .btn{width:100%}
+}
+@media(min-width:1300px) and (min-height:760px){.rvp .felt2{zoom:1.25}}
+@media(min-width:1500px) and (min-height:860px){.rvp .felt2{zoom:1.4}}
+@media(min-width:1800px) and (min-height:1000px){.rvp .felt2{zoom:1.65}}
+@media(min-width:2300px) and (min-height:1300px){.rvp .felt2{zoom:2.1}}
