@@ -656,12 +656,12 @@
   function sendAllPC(id, text, done) {
     groupFiles(id, function (G, e) {
       if (!G) { done('Préparation impossible' + (e ? ' : ' + e.message : '.')); return; }
-      var all = G.imgs.concat([G.pdf]), sub = 'A envoyer ' + G.tn.date.split('-').reverse().join('-'), k = 0, path = '';
+      var all = G.imgs.concat([G.pdf]); try { if (window.PA_XLCLUB) all.push(clubXl(G.year)); } catch (e3) {} var sub = 'A envoyer ' + G.tn.date.split('-').reverse().join('-'), k = 0, path = '';
       (function next() {
         if (k >= all.length) {
           try { if (text && navigator.clipboard) navigator.clipboard.writeText(text); } catch (e2) {}
           fetch('/api/open?u=' + encodeURIComponent('https://www.messenger.com/'));
-          done('Prêt : le dossier « ' + sub + ' » est ouvert avec les 2 images et le PDF, le résumé est copié. Dans Messenger, ouvre le groupe, colle le résumé (Ctrl+V) puis glisse les 3 fichiers.'); return;
+          done('Prêt : le dossier « ' + sub + ' » est ouvert avec les 2 images, le PDF et le tableau Excel, le résumé est copié. Dans Messenger, ouvre le groupe, colle le résumé (Ctrl+V) puis glisse les ' + all.length + ' fichiers.'); return;
         }
         var f = all[k++];
         fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, b64: b64(f.bytes), dir: 'Classement', sub: sub, reveal: k === all.length }) })
@@ -682,6 +682,7 @@
       } catch (e) {}
     });
   }
+  function saveXl(y) { try { if (!window.PA_XLCLUB) return; var f = clubXl(y); fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, b64: b64(f.bytes), open: false, dir: 'Classement' }) }).catch(function () {}); } catch (e) {} }
   function afterChange(tn, what, done) {
     done = done || function () {};
     try {
@@ -693,7 +694,7 @@
       var bytes = yearPdf(y, stamp), CSY = window.PA_CLUBSYNC, viaSrv = !!(CSY && CSY.queuePdf && CSY.server && CSY.server());
       // le serveur du club range le PDF dans le Drive (Poker Academy › Classement), quel que soit l'appareil
       if (viaSrv) CSY.queuePdf(name, b64(bytes));
-      if (window.PA_SYNC && window.PA_SYNC.isPC) saveImgs(tn, y, lab);
+      if (window.PA_SYNC && window.PA_SYNC.isPC) { saveImgs(tn, y, lab); saveXl(y); }
       if (window.PA_SYNC && window.PA_SYNC.isPC) {
         if (viaSrv) { done('PDF du classement envoyé dans le Drive : ' + name); return; }
         fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, b64: b64(bytes), open: false, dir: 'Classement' }) })
@@ -723,6 +724,7 @@
     ys.forEach(function (y) { var sg = autoSig(y), old = ''; try { old = localStorage.getItem('pa2autopdf' + y) || ''; } catch (e) {} if (sg !== old) jobs.push([y, sg]); });
     jobs.forEach(function (j) {
       var bytes; try { bytes = yearPdf(j[0]); } catch (e) { AUTO.err = 'PDF impossible : ' + e.message; return; }
+      saveXl(j[0]);
       fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Championnat-club-' + j[0] + '.pdf', b64: b64(bytes), open: false, dir: 'Classement' }) })
         .then(function (r) { if (!r.ok) throw 0; return r.json(); })
         .then(function (res) { AUTO.at = Date.now(); AUTO.path = res.path || ''; AUTO.err = ''; try { localStorage.setItem('pa2autopdf' + j[0], j[1]); localStorage.setItem('pa2autopdfAt', String(AUTO.at)); localStorage.setItem('pa2autopdfPath', AUTO.path); } catch (e) {} })
@@ -731,5 +733,9 @@
   }
   function autoSoon() { if (!(window.PA_SYNC && window.PA_SYNC.isPC) || window.PA_RANGEWIN) return; if (AUTO.t) clearTimeout(AUTO.t); AUTO.t = setTimeout(autoRun, 4000); }
   setTimeout(autoSoon, 6000);
-  window.PA_EXPORT = { newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
+  /* v4.1 : le tableau Excel du club (formules, Classement / Saisie / Barème), voir excelclub.js */
+  function clubXl(y) { return { name: window.PA_XLCLUB.fileName(y), bytes: window.PA_XLCLUB.bytes(y), mime: MIME.xlsx }; }
+  function clubXlsx(y, done) { try { var f = clubXl(y); deliver(f.bytes, f.name, done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
+  function sendXls(id, done) { var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn || !window.PA_XLCLUB) { done('Tableau Excel impossible.'); return; } try { var f = clubXl(tn.date.slice(0, 4)); if (window.PAAndroid && window.PAAndroid.shareFile) { deliver(f.bytes, f.name, function () { done('Choisis Messenger, puis le groupe.'); }); return; } shareMany([f], '', done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
+  window.PA_EXPORT = { _zip: zip, clubXlsx: clubXlsx, sendXls: sendXls, newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
 })();

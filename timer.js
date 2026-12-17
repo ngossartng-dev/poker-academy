@@ -9,10 +9,10 @@
   function sendCard(t) {
     var D = t.sent || {}, PC = !!(window.PA_SYNC && window.PA_SYNC.isPC), ok = function (k) { return D[k] ? ' <b style="color:#0d5c2a">✓ fait</b>' : ''; };
     var h = '<div class="card stack" style="gap:8px;border-color:var(--gold)"><b>📤 Envoyer au groupe Messenger</b>';
-    if (PC) return h + '<div class="small muted">Sur le PC : un seul bouton range les 2 images et le PDF dans un dossier qui s’ouvre, copie le résumé et ouvre Messenger. Il ne reste qu’à coller le résumé et glisser les 3 fichiers dans le groupe.</div><button class="btn gold block" data-tmact="sendPC">📤 Tout préparer pour Messenger' + ok('pc') + '</button></div>';
-    return h + '<div class="small muted">Trois envois, dans l’ordre ; à chaque fois choisis Messenger, puis le groupe.</div>' +
+    if (PC) return h + '<div class="small muted">Sur le PC : un seul bouton range les 2 images, le PDF et le tableau Excel dans un dossier qui s’ouvre, copie le résumé et ouvre Messenger. Il ne reste qu’à coller le résumé et glisser les fichiers dans le groupe.</div><button class="btn gold block" data-tmact="sendPC">📤 Tout préparer pour Messenger' + ok('pc') + '</button></div>';
+    return h + '<div class="small muted">' + (window.PA_XLCLUB ? 'Quatre' : 'Trois') + ' envois, dans l’ordre ; à chaque fois choisis Messenger, puis le groupe.</div>' +
       '<button class="btn gold block" data-tmact="shareSum">1. 📝 Le résultat (texte)' + ok('txt') + '</button>' +
-      (window.PA_EXPORT ? '<button class="btn gold block" data-tmact="sendImgs">2. 🖼️ Les 2 images : tournoi et classement général' + ok('img') + '</button><button class="btn gold block" data-tmact="sendPdf">3. 📄 Le PDF du championnat' + ok('pdf') + '</button>' : '') + '</div>';
+      (window.PA_EXPORT ? '<button class="btn gold block" data-tmact="sendImgs">2. 🖼️ Les 2 images : tournoi et classement général' + ok('img') + '</button><button class="btn gold block" data-tmact="sendPdf">3. 📄 Le PDF du championnat' + ok('pdf') + '</button>' + (window.PA_XLCLUB ? '<button class="btn gold block" data-tmact="sendXls">4. 📊 Le tableau Excel du championnat' + ok('xls') + '</button>' : '') : '') + '</div>';
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   /* ---------- Sauvegarde automatique du tournoi en cours (toutes les 3 minutes) ----------
@@ -964,6 +964,7 @@
     } }
     else if (a === 'shareSum') { var tz = T(); if (tz.recId && window.PA_LEAGUE) { (tz.sent = tz.sent || {}).txt = 1; window.PA_LEAGUE.shareText(window.PA_LEAGUE.summary(tz.recId), function (m) { T().msg = m; save(); U().render(); }); } return; }
     else if (a === 'sendImgs' || a === 'sendPdf') { var tg = T(); if (!tg.recId || !window.PA_EXPORT) return; (tg.sent = tg.sent || {})[a === 'sendImgs' ? 'img' : 'pdf'] = 1; tg.msg = 'Préparation…'; save(); U().render(); window.PA_EXPORT[a](tg.recId, function (m) { T().msg = m; save(); U().render(); }); return; }
+    else if (a === 'sendXls') { var tx = T(); if (!tx.recId || !window.PA_EXPORT) return; (tx.sent = tx.sent || {}).xls = 1; tx.msg = 'Préparation…'; save(); U().render(); window.PA_EXPORT.sendXls(tx.recId, function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'sendPC') { var tp = T(); if (!tp.recId || !window.PA_EXPORT) return; (tp.sent = tp.sent || {}).pc = 1; tp.msg = 'Préparation…'; save(); U().render(); window.PA_EXPORT.sendAllPC(tp.recId, window.PA_LEAGUE ? window.PA_LEAGUE.summary(tp.recId) : '', function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'shareTnImg') { var tq = T(); if (tq.recId) window.PA_EXPORT.tournament(tq.recId, 'png', function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'shareImg') { window.PA_EXPORT.image((T().date || '').slice(0, 4) || String(new Date().getFullYear()), function (m) { T().msg = m; save(); U().render(); }); return; }
