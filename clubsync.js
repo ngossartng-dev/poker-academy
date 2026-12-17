@@ -72,15 +72,34 @@
   function pq() { try { var q = JSON.parse(localStorage.getItem(PQ) || '[]'); return q.filter(function (x) { return x && x.name && x.b64 && Date.now() - (x.at || 0) < 14 * 864e5; }); } catch (e) { return []; } }
   function pqSet(q) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-4))); } catch (e) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-1))); } catch (e2) {} } }
   function queuePdf(name, b64) { var q = pq().filter(function (x) { return x.name !== name; }); q.push({ name: name, b64: b64, at: Date.now(), tries: 0 }); pqSet(q); CS.pdfMsg = 'PDF en route vers le Drive : ' + name; dirty(); }
+  // v3.29 : code organisateur, tapé une fois sur l'appareil de l'organisateur ; il n'est jamais dans le code de l'appli
+  // ce qui compte pour « en attente » : tournois, effacements, liste des joueurs, mains du club (pas la structure du chrono, propre à chaque appareil)
+  function psig(x) { try { var L = x.league; return JSON.stringify([L.list.map(function (t) { return t.id + ':' + (t.editAt || 0); }).sort(), (L.deleted || []).slice().sort(), L.rosterAt || 0, (L.hands || []).map(function (h) { return h.id + ':' + (h.editAt || 0); }).sort(), (L.handsDel || []).slice().sort()]); } catch (e) { return ''; } }
+  function orga() { try { return localStorage.getItem('pa2orga') || ''; } catch (e) { return ''; } }
+  function setOrga(v) { try { if (v) localStorage.setItem('pa2orga', v); else localStorage.removeItem('pa2orga'); } catch (e) {} }
   function srvSync(manual) {
     if (TESTBOT) return;
     CS.busy = true; CS.err = '';
     var loc = localData(), before = loc.league.list.length, sl = sig(loc), q = pq(), pdf = q[0] || null;
-    var body = { code: SRV_CODE, data: loc }; if (pdf) body.pdf = { name: pdf.name, b64: pdf.b64 };
+    var body = { code: SRV_CODE, data: loc }, oc = orga(); if (oc) body.orga = oc; if (pdf && oc) body.pdf = { name: pdf.name, b64: pdf.b64 };
     fetch(srvUrl(), { method: 'POST', body: JSON.stringify(body), redirect: 'follow', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) {
         CS.busy = false; CS.at = Date.now();
+        if (j && j.orga) CS.orga = j.orga;
+        // v3.29 : sans le code organisateur, le serveur ne change rien ; l'appli fusionne chez elle sans rien perdre
+        if (j && j.ok && j.ro) {
+          var cur = j.data && j.data.league ? j.data : null, mgr = cur ? merge(loc, cur) : loc;
+          CS.pend = !cur || psig(mgr) !== psig(cur);
+          if (sig(mgr) !== sl) { if (sig(localData()) !== sl) { setTimeout(function () { srvSync(manual); }, 300); return; } applyLocal(mgr); }
+          var added0 = mgr.league.list.length - before;
+          CS.msg = added0 > 0 ? added0 + ' tournoi' + (added0 > 1 ? 's' : '') + ' reçu' + (added0 > 1 ? 's' : '') + ' du serveur du club.' : manual ? 'Championnat à jour (lecture seule).' : CS.msg;
+          if (q.length && oc) CS.pdfMsg = 'PDF en attente : le serveur a refusé le code organisateur.';
+          var h0 = location.hash || ''; if (added0 > 0 || manual || /^#(sauvegarde|classement|tournoi)/.test(h0)) U().render();
+          return;
+        }
+        if (j && j.err === 'garde-fou') { CS.err = 'Le serveur du club a refusé : ' + j.lost + ' tournois auraient été effacés d’un coup. Rien n’a été changé.'; if (manual) U().render(); return; }
+        if (j && j.ok) CS.pend = false;
         if (pdf && j && j.ok) {
           var q2 = pq(), res = j.pdf;
           if (res === undefined) { CS.pdfMsg = 'Le serveur du club ne range pas encore les PDF : il faut mettre son code à jour (voir le mode d’emploi).'; }
@@ -144,10 +163,21 @@
     CS.err = ''; CS.msg = 'Fichier importé : ' + (mg.league.list.length - before) + ' tournoi(s) ajouté(s), rien n’a été effacé.'; U().render(); dirty();
   }
 
+  function orgaBlock() {
+    var has = !!orga(), st = CS.orga || '', h = '<div class="card stack" style="background:var(--panel2)"><b>🔐 Code organisateur</b>';
+    if (has && (st === 'ok' || st === 'open')) h += '<div class="small">✅ Cet appareil est celui de l’organisateur : tes tournois, la liste des joueurs et les mains du club partent au serveur.' + (st === 'open' ? ' <span style="color:var(--gold)">Le serveur accepte encore les changements de tout le monde : règle CODE_ORGA dans Apps Script (mode d’emploi › Synchroniser).</span>' : '') + '</div>';
+    else if (has && st === 'bad') h += '<div class="small" style="color:#ff8a8f">Code organisateur refusé par le serveur. Vérifie-le.</div>';
+    else if (has && st === 'bloque') h += '<div class="small" style="color:#ff8a8f">Trop de codes faux : le serveur bloque les changements pendant 10 minutes.</div>';
+    else if (has) h += '<div class="small">Code organisateur enregistré sur cet appareil.</div>';
+    else h += '<div class="small muted">Cet appareil reçoit le championnat à jour mais ne le modifie pas. Seul l’organisateur, avec son code, envoie les tournois au serveur.</div>';
+    if (CS.pend && !(has && (st === 'ok' || st === 'open'))) h += '<div class="small" style="color:var(--gold)">⚠ Des changements faits sur cet appareil (tournoi, joueurs…) attendent le code organisateur : ils sont gardés ici, rien n’est perdu.</div>';
+    h += '<div class="row" style="gap:8px;flex-wrap:wrap"><input id="csOrga" type="password" autocomplete="off" placeholder="' + (has ? 'Changer le code' : 'Ton code organisateur') + '" style="flex:2;min-width:160px"><button class="btn gold" data-csact="orga" style="flex:1">Enregistrer</button>' + (has ? '<button class="btn" data-csact="orgaOff" style="flex:1">Retirer de cet appareil</button>' : '') + '</div>';
+    return h + '</div>';
+  }
   function card() {
     var esc = U().esc, h = '<div class="card stack"><div class="row" style="justify-content:space-between;gap:8px"><b>🔄 Appli complète ↔ appli Club</b>' + (window.PA_GUIDE ? window.PA_GUIDE.link('synchro') : '') + '</div>';
     h += srvUrl() ? '<div class="small muted">Le championnat, la liste du club, les structures et les mains du club sont partagés entre toutes les applis, sur le PC et les téléphones. Rien n’est jamais perdu : les tournois s’additionnent.</div>' : '<div class="small muted">Le championnat, la liste du club et la structure des niveaux sont partagés entre l’appli complète et l’appli Club, sur le PC et les téléphones, par un fichier dans ton Google Drive. Rien n’est jamais perdu : les tournois s’additionnent.</div>';
-    if (srvUrl()) h += '<div class="small">✅ <b>Serveur du club</b> : la synchro passe par internet, sur tous les appareils, sans fichier à choisir. Les données et une sauvegarde par jour restent dans ton Google Drive (Poker Academy › Club). Après chaque tournoi enregistré ou corrigé, le PDF du championnat et sa sauvegarde y sont rangés tout seuls (Poker Academy › Classement).</div>';
+    if (srvUrl()) h += '<div class="small">✅ <b>Serveur du club</b> : la synchro passe par internet, sur tous les appareils, sans fichier à choisir. Les données et une sauvegarde à chaque modification restent dans ton Google Drive (Poker Academy › Club). Après chaque tournoi enregistré ou corrigé, le PDF du championnat et sa sauvegarde y sont rangés tout seuls (Poker Academy › Classement).</div>';
     else if (IS_PC) h += '<div class="small">Fichier partagé : <b>' + esc(CS.path || 'Mon Drive › Poker Academy › Club › championnat-club.json') + '</b></div>';
     else if (IS_ANDROID) {
       var nm = ''; try { nm = window.PAAndroid.clubInfo(); } catch (e) {}
@@ -158,6 +188,7 @@
     if (CS.msg) h += '<div class="small" style="color:var(--gold)">' + esc(CS.msg) + '</div>';
     if (CS.pdfMsg) h += '<div class="small" style="color:var(--gold)">📄 ' + esc(CS.pdfMsg) + (pq().length ? ' (' + pq().length + ' en attente)' : '') + '</div>';
     if (CS.err) h += '<div class="small" style="color:#ff8a8f">' + esc(CS.err) + '</div>';
+    if (srvUrl()) h += orgaBlock();
     h += '<details><summary class="small" style="cursor:pointer">Adresse du serveur du club</summary><div class="stack" style="margin-top:8px"><div class="small muted">Elle est déjà intégrée à l’appli. Ne la change que si on te le demande.</div><input id="csSrv" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc((function () { try { return JSON.parse(localStorage.getItem('pa2srv') || '{}').url || ''; } catch (e) { return ''; } })()) + '" style="width:100%"><button class="btn" data-csact="srv">Enregistrer l’adresse</button></div></details>';
     h += '<details><summary class="small" style="cursor:pointer">Sans Drive : par fichier</summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-csact="export" style="flex:1">Exporter le championnat</button><label class="btn" style="flex:1;text-align:center;cursor:pointer">Importer un fichier<input id="csImport" type="file" accept=".json,application/json" style="display:none"></label></div></details>';
     return h + '</div>';
@@ -166,6 +197,8 @@
     var t = e.target.closest ? e.target.closest('[data-csact]') : null; if (!t) return;
     var a = t.getAttribute('data-csact');
     if (a === 'now') sync(true);
+    else if (a === 'orga') { var box = t.closest('.card'), inp = box && box.querySelector('#csOrga'), v = ((inp || document.getElementById('csOrga') || {}).value || '').trim(); if (!v) return; setOrga(v); CS.orga = ''; CS.msg = 'Code organisateur enregistré sur cet appareil.'; sync(true); }
+    else if (a === 'orgaOff') { setOrga(''); CS.orga = ''; CS.msg = 'Code organisateur retiré de cet appareil.'; U().render(); }
     else if (a === 'pick' || a === 'create') window.PAAndroid.clubPick(a === 'create');
     else if (a === 'export') exportFile();
     else if (a === 'srv') { var v = (document.getElementById('csSrv') || {}).value || ''; v = v.trim(); try { localStorage.setItem('pa2srv', JSON.stringify({ url: v })); } catch (e) {} CS.msg = v ? 'Adresse du serveur enregistrée.' : 'Adresse personnalisée effacée.'; sync(true); }
@@ -180,5 +213,5 @@
     setInterval(function () { if (!document.hidden) sync(false); }, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sync(false); });
   }
-  window.PA_CLUBSYNC = { queuePdf: queuePdf, pdfQueue: pq, sync: sync, dirty: dirty, card: card, merge: merge, _local: localData, _import: importText, state: CS, server: srvUrl };
+  window.PA_CLUBSYNC = { isOrga: function () { return !!orga(); }, queuePdf: queuePdf, pdfQueue: pq, sync: sync, dirty: dirty, card: card, merge: merge, _local: localData, _import: importText, state: CS, server: srvUrl };
 })();

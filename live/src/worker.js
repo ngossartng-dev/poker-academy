@@ -18,8 +18,15 @@ async function makeToken(env, p, r) { const body = b64u(JSON.stringify({ p, r, a
 async function readToken(env, tok) {
   if (!tok || tok.indexOf('.') < 0) return null; const [body, sig] = tok.split('.');
   if (await hmac(secretOf(env), body) !== sig) return null;
-  try { return JSON.parse(unb64u(body)); } catch (e) { return null; }
+  let o = null; try { o = JSON.parse(unb64u(body)); } catch (e) { return null; }
+  // durée de vie : 90 jours pour un joueur, 30 jours pour l'organisateur (changer un code dans Cloudflare annule tous les jetons)
+  const life = (o && o.r === 'admin' ? 30 : 90) * 864e5;
+  if (!o || !o.at || Date.now() - o.at > life) return null;
+  return o;
 }
+async function sha(s) { const h = await crypto.subtle.digest('SHA-256', enc.encode(s)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+// comparaison à durée constante (ne révèle pas combien de caractères sont justes)
+function same(a, b) { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' };
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, CORS) });
 
@@ -33,17 +40,29 @@ export default {
     if (!env.ACCESS_CODE || !env.ADMIN_CODE) return json({ err: 'Les codes ne sont pas encore réglés dans Cloudflare (ACCESS_CODE et ADMIN_CODE).' }, 500);
     if (url.pathname === '/api/login' && req.method === 'POST') {
       const b = await req.json().catch(() => ({}));
-      const code = String(b.code || '').trim(), pseudo = String(b.pseudo || '').trim().toUpperCase().slice(0, 30);
+      const code = String(b.code || '').trim(), pseudo = String(b.pseudo || '').trim().toUpperCase().slice(0, 30), pin = String(b.pin || '').trim();
       if (!pseudo) return json({ err: 'Choisis ton pseudo.' }, 400);
+      // anti-devinette : 10 essais ratés en 10 min depuis la même connexion (le Wi-Fi du club compte pour une) = 10 min de blocage
+      const ip = req.headers.get('cf-connecting-ip') || 'local';
+      const g = await (await stub.fetch('https://club/guard?ip=' + encodeURIComponent(ip))).json();
+      if (g.wait) return json({ err: 'Trop d’essais ratés. Réessaie dans ' + Math.ceil(g.wait / 60000) + ' min.' }, 429);
+      const fail = async m => { await stub.fetch('https://club/guard?fail=1&ip=' + encodeURIComponent(ip)); return json({ err: m }, 403); };
       let role = null;
-      if (code === env.ADMIN_CODE) role = 'admin'; else if (code === env.ACCESS_CODE) role = 'player';
-      if (!role) return json({ err: 'Code d’accès incorrect.' }, 403);
+      if (same(code, env.ADMIN_CODE)) role = 'admin'; else if (same(code, env.ACCESS_CODE)) role = 'player';
+      if (!role) return fail('Code d’accès incorrect.');
       const r = await stub.fetch('https://club/roster'); const roster = (await r.json()).roster;
       if (role === 'player' && !roster.includes(pseudo)) return json({ err: 'Ce pseudo n’est pas dans la liste du club.' }, 403);
+      if (role === 'player') { // le code perso protège le pseudo : choisi à la première connexion
+        const pr = await (await stub.fetch('https://club/pin', { method: 'POST', body: JSON.stringify({ pseudo, pin }) })).json();
+        if (pr.need) return json({ err: pr.need, needPin: true, firstPin: !!pr.first }, 403);
+        if (!pr.ok) return fail(pr.err || 'Code perso incorrect.');
+      }
+      await stub.fetch('https://club/guard?ok=1&ip=' + encodeURIComponent(ip));
       return json({ token: await makeToken(env, pseudo, role), pseudo, role });
     }
     const tok = url.searchParams.get('token') || (req.headers.get('authorization') || '').replace(/^Bearer /, '');
     const who = await readToken(env, tok);
+    if (!who && url.pathname === '/api/ws' && req.headers.get('Upgrade') === 'websocket') { const pr = new WebSocketPair(); pr[1].accept(); pr[1].close(4001, 'reconnecte-toi'); return new Response(null, { status: 101, webSocket: pr[0] }); }
     if (!who) return json({ err: 'Reconnecte-toi.' }, 401);
     const fwd = new URL('https://club' + url.pathname + url.search); fwd.searchParams.set('_p', who.p); fwd.searchParams.set('_r', who.r);
     const res = await stub.fetch(new Request(fwd, req));
@@ -71,6 +90,8 @@ export class Club {
   async fetch(req) {
     const url = new URL(req.url), p = url.searchParams.get('_p'), r = url.searchParams.get('_r');
     if (url.pathname === '/roster') return json({ roster: this.roster });
+    if (url.pathname === '/guard') return json(await this.guard(url.searchParams.get('ip') || '?', url.searchParams.get('fail'), url.searchParams.get('ok')));
+    if (url.pathname === '/pin') { const b = await req.json().catch(() => ({})); return json(await this.checkPin(String(b.pseudo || ''), String(b.pin || ''))); }
     if (url.pathname === '/api/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return json({ err: 'websocket attendu' }, 426);
       const pair = new WebSocketPair(); const [client, server] = Object.values(pair);
@@ -192,6 +213,8 @@ export class Club {
           break;
         }
         case 'mute': { if (!admin || !T) return; T.muted = T.muted || []; if (T.muted.includes(msg.who)) T.muted = T.muted.filter(x => x !== msg.who); else T.muted.push(msg.who); break; }
+        case 'pinreset': { if (!admin) return err('Réservé à l’organisateur.'); const P = await this.pins(), n = String(msg.name || '').toUpperCase(); delete P[n]; await this.st.put('pins', P); ws.send(JSON.stringify({ t: 'pins', list: Object.keys(P) })); return; }
+        case 'pins': { if (!admin) return err('Réservé à l’organisateur.'); ws.send(JSON.stringify({ t: 'pins', list: Object.keys(await this.pins()) })); return; }
         case 'roster': { if (!admin) return err('Réservé à l’organisateur.'); const seen = new Set(); this.roster = (msg.list || []).map(x => String(x).trim().toUpperCase().slice(0, 30)).filter(x => x && !seen.has(x) && seen.add(x)); await this.st.put('roster', this.roster); this.broadcastLobby(); return; }
         default: return;
       }
@@ -373,6 +396,24 @@ export class Club {
     if (changed.size) { this.broadcastLobby(); for (const T of changed) this.broadcastTour(T); }
   }
   async alarm() { await this.tick(Date.now()); }
+  async guard(ip, fail, ok) {
+    const k = 'g:' + ip, now = Date.now(); let g = (await this.st.get(k)) || { n: 0, since: now, until: 0 };
+    if (g.until > now) return { wait: g.until - now };
+    if (ok) { await this.st.delete(k); return {}; }
+    if (now - g.since > 10 * 60e3) g = { n: 0, since: now, until: 0 };
+    if (fail) { g.n++; if (g.n >= 10) { g.until = now + 10 * 60e3; g.n = 0; g.since = now; } await this.st.put(k, g); }
+    return {};
+  }
+  async pins() { if (!this.PIN) this.PIN = (await this.st.get('pins')) || {}; return this.PIN; }
+  async checkPin(pseudo, pin) {
+    const P = await this.pins(), cur = P[pseudo];
+    if (!cur) {
+      if (!/^\d{4,8}$/.test(pin)) return { need: 'Première connexion : choisis ton code perso (4 chiffres ou plus). Il protège ton pseudo : personne d’autre ne pourra entrer à ta place.', first: true };
+      const salt = crypto.randomUUID(); P[pseudo] = { salt, h: await sha(salt + '|' + pin), at: Date.now() }; await this.st.put('pins', P); return { ok: true, created: true };
+    }
+    if (!pin) return { need: 'Tape aussi ton code perso.' };
+    return same(await sha(cur.salt + '|' + pin), cur.h) ? { ok: true } : { ok: false, err: 'Code perso incorrect. Oublié ? Demande à l’organisateur de le remettre à zéro.' };
+  }
   async save(T) { await this.st.put('T:' + T.id, T); this.broadcastTour(T); this.broadcastLobby(); }
 
   /* ---------- chat ---------- */

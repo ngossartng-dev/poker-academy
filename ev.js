@@ -23,7 +23,7 @@
   }
   function get(path, cb) {
     var a = acc(); if (!a || !a.token) { cb(null, 'login'); return; }
-    fetch(URL0 + path + (path.indexOf('?') < 0 ? '?' : '&') + 'token=' + encodeURIComponent(a.token)).then(function (r) {
+    fetch(URL0 + path, { headers: { authorization: 'Bearer ' + a.token } }).then(function (r) {
       if (r.status === 401) { setAcc(null); throw 'login'; }
       return /export/.test(path) ? r.text() : r.json();
     }).then(function (j) { cb(j); }, function (e) { cb(null, e === 'login' ? 'login' : 'net'); });
@@ -55,10 +55,10 @@
     })();
   }
   function login() {
-    var p = (document.getElementById('evP') || {}).value || '', c = (document.getElementById('evC') || {}).value || '';
+    var p = (document.getElementById('evP') || {}).value || '', c = (document.getElementById('evC') || {}).value || '', k = (document.getElementById('evK') || {}).value || '';
     p = p.trim().toUpperCase(); if (!p || !c) { E.err = 'Ton pseudo du club et le code joueur.'; U().render(); return; }
     E.busy = true; E.err = ''; U().render();
-    fetch(URL0 + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pseudo: p, code: c }) }).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(URL0 + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pseudo: p, code: c, pin: k }) }).then(function (r) { return r.json(); }).then(function (j) {
       E.busy = false;
       if (!j || !j.token) { E.err = (j && j.err) || 'Connexion impossible.'; U().render(); return; }
       setAcc({ token: j.token, pseudo: j.pseudo, role: j.role, at: Date.now() }); refresh(true, function () { U().render(); }); U().render();
@@ -78,8 +78,8 @@
     var a = acc(), d = data(), yr = String(new Date().getFullYear());
     var o = '<div class="stack"><a href="#club" class="small uv-tblue" style="text-decoration:none">‹ Club</a><div class="row" style="gap:12px;align-items:center"><span class="uv-ico uv-bblue">' + globe() + '</span><div class="disp uv-tblue" style="font-size:2em">Étude Viroise</div></div>';
     if (!a) {
-      o += '<div class="uv-card uv-blue stack"><b>Connexion au site du club</b><div class="small">Une seule fois sur cet appareil : ton pseudo du club et le code joueur (le même que sur le site).</div>' +
-        '<label class="small">Pseudo<input id="evP" class="inp" value="' + esc(pseudoGuess()) + '" autocomplete="username"></label><label class="small">Code joueur<input id="evC" class="inp" type="password" autocomplete="current-password"></label>' +
+      o += '<div class="uv-card uv-blue stack"><b>Connexion au site du club</b><div class="small">Une fois sur cet appareil : ton pseudo du club, le code joueur et ton code perso (les mêmes que sur le site).</div>' +
+        '<label class="small stack" style="gap:4px">Pseudo<input id="evP" class="inp" style="width:100%" value="' + esc(pseudoGuess()) + '" autocomplete="username"></label><label class="small stack" style="gap:4px">Code joueur<input id="evC" class="inp" style="width:100%" type="password" autocomplete="current-password"></label><label class="small stack" style="gap:4px">Ton code perso (4 chiffres ou plus, choisi à ta première connexion)<input id="evK" class="inp" style="width:100%" type="password" inputmode="numeric" autocomplete="off"></label>' +
         '<button class="btn uv-btn-blue" data-evact="login">' + (E.busy ? 'Connexion…' : 'Se connecter') + '</button>' + (E.err ? '<div class="small" style="color:#ff8a8f">' + esc(E.err) + '</div>' : '') +
         '<div class="small muted">Sans connexion, tu peux aussi ouvrir le site : <button class="btn" data-evact="site">Ouvrir le site Étude Viroise</button></div></div>';
       return U().shell('club', o + bareme() + '</div>');

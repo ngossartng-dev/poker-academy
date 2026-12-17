@@ -104,6 +104,7 @@
     if (m.t === 'lobby') { S.ev = null; S.lobby = m; S.skew = m.now - Date.now(); S.roster = m.roster; S.role = m.role; checkReminders(); if (route().name !== 't') render(); else renderTop(); return; }
     if (m.t === 'yohand') { if (P.yo !== 'off' && S.tour && m.tid === S.tour.id) needYo(() => { try { const R = window.PA_YO_LIVE.analyzeHand(m.rec), notes = []; m.rec.actions.forEach((a, i) => { if (a.seat === m.me && R.notes[i]) R.notes[i].forEach(n => { if (n.tag !== 'auto') notes.push(n); }); }); const me = m.rec.players.find(q => q.seat === m.me); S.yoTip = { no: m.rec.no, notes, cards: me ? me.cards : [], code: me ? window.PA_YO_LIVE.handCode(me.cards) : '', pos: me ? me.pos : '' }; if (route().name === 't') render(); } catch (e) {} }); return; }
     if (m.t === 'tour') { const prev = S.tour; S.tour = m; S.skew = m.now - Date.now(); onTour(prev, m); if (route().name === 't') render(); return; }
+    if (m.t === 'pins') { S.pins = m.list; S.pinsAsked = 0; if (route().name === 'club') render(); return; }
     if (m.t === 'archives') { S.archives = m.list; if (route().name === 'archives') render(); return; }
     if (m.t === 'chatlog') { S.chat[m.ch] = m.msgs; renderChat(); return; }
     if (m.t === 'chat') { (S.chat[m.ch] = S.chat[m.ch] || []).push(m.msg); if (!S.chatOpen || chatChannel() !== m.ch) { if (m.msg.who !== S.pseudo) S.unread[m.ch] = (S.unread[m.ch] || 0) + 1; } renderChat(); renderBadges(); return; }
@@ -172,6 +173,7 @@
       <p class="muted">Le tournoi en ligne des membres du club, sur PC, Android et iPhone.</p>
       <label class="stack"><b>Ton pseudo</b><select id="lgP"><option value="">Choisis ton pseudo…</option></select></label>
       <label class="stack"><b>Code d’accès</b><input id="lgC" type="password" autocomplete="current-password" placeholder="Donné par l’organisateur"></label>
+      <label class="stack"><b>Ton code perso</b><input id="lgK" type="password" inputmode="numeric" autocomplete="off" placeholder="4 chiffres ou plus, choisi la 1re fois"></label>
       <button class="btn gold block" data-a="login">Entrer</button><div class="small" id="lgE" style="color:#ff8a8f">${esc(S.err)}</div></div></main>`;
     fetch('/api/roster', { cache: 'no-store' }).then(r => r.json()).then(j => {
       const sel = document.getElementById('lgP'), er = document.getElementById('lgE'); if (!sel) return;
@@ -180,9 +182,9 @@
     }).catch(() => { const er = document.getElementById('lgE'); if (er) er.textContent = 'Impossible de joindre le croupier. Vérifie ta connexion puis recharge la page.'; });
   }
   async function doLogin() {
-    const p = document.getElementById('lgP').value, c = document.getElementById('lgC').value;
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pseudo: p, code: c }) }).then(x => x.json()).catch(() => ({ err: 'Pas de connexion.' }));
-    if (r.err) { S.err = r.err; renderLogin(); return; }
+    const p = document.getElementById('lgP').value, c = document.getElementById('lgC').value, k = (document.getElementById('lgK') || {}).value || '';
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pseudo: p, code: c, pin: k }) }).then(x => x.json()).catch(() => ({ err: 'Pas de connexion.' }));
+    if (r.err) { S.err = r.err; renderLogin(); const keep = (id, v) => { const i = document.getElementById(id); if (i) i.value = v; }; keep('lgC', c); keep('lgK', r.needPin ? '' : k); const f = document.getElementById(r.needPin ? 'lgK' : 'lgC'); if (f) f.focus(); setTimeout(() => { const sel = document.getElementById('lgP'); if (sel && p) sel.value = p; }, 400); return; }
     S.err = ''; S.token = r.token; S.pseudo = r.pseudo; S.role = r.role; save(); connect(); render();
   }
 
@@ -224,7 +226,7 @@
     const d0 = new Date(t ? t.startAt : Date.now() + 6 * 3600e3); d0.setSeconds(0, 0); if (!t) d0.setMinutes(0);
     const dIn = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`, tIn = `${pad(d0.getHours())}:${pad(d0.getMinutes())}`;
     const struct = (t ? t.struct : WED).map(x => x[2] ? `${x[0]}/${x[1]}/${x[2]}` : `${x[0]}/${x[1]}`).join('\n');
-    const v = t || { name: 'Tournoi du club', levelMin: 7, stack: 20000, pauseEvery: 10, pauseMin: 5, lateLevels: 3, fillTo: 0, school: false, actSec: 25 };
+    const v = t || { name: 'Étude Viroise', levelMin: 7, stack: 20000, pauseEvery: 10, pauseMin: 5, lateLevels: 3, fillTo: 0, school: false, actSec: 25 };
     return `<h1>${t ? 'Modifier le tournoi' : 'Créer un tournoi'}</h1><div class="card stack lv-form">
       <label><b>Nom</b><input id="fN" value="${esc(v.name)}"></label>
       <div class="row lv-gap"><label><b>Date</b><input id="fD" type="date" value="${dIn}"></label><label><b>Heure</b><input id="fH" type="time" value="${tIn}"></label></div>
@@ -245,7 +247,7 @@
     send(id ? { t: 'edit', tid: id, data } : { t: 'create', data }); toast(id ? 'Tournoi modifié.' : 'Tournoi annoncé.'); go('#/');
   }
   function viewClassement() {
-    if (!S.ev) { fetch('/api/ev?token=' + encodeURIComponent(S.token || '')).then(r => r.json()).then(j => { S.ev = j; render(); }).catch(() => {}); return '<h1>Classement Étude Viroise</h1><div class="card">Chargement…</div>'; }
+    if (!S.ev) { fetch('/api/ev', { headers: { authorization: 'Bearer ' + (S.token || '') } }).then(r => r.json()).then(j => { S.ev = j; render(); }).catch(() => {}); return '<h1>Classement Étude Viroise</h1><div class="card">Chargement…</div>'; }
     const ys = Object.keys(S.ev.classement || {}).sort().reverse(), y = S.evY && ys.includes(S.evY) ? S.evY : ys[0];
     let h = `<h1>Classement Étude Viroise</h1><div class="card small muted">Même barème que le championnat du club : points de place (le dernier marque 1 point, l’avant-dernier 2…) + podium 5 / 3 / 1. Pas de prime. Ce classement ne compte pas pour le championnat du club.</div>`;
     if (!y) return h + '<div class="card muted">Aucun tournoi classé pour l’instant.</div>';
@@ -269,7 +271,9 @@
   }
   function viewRoster() {
     if (S.role !== 'admin') return '<div class="card">Réservé à l’organisateur.</div>';
-    return `<h1>Joueurs du club</h1><div class="card stack"><div class="small muted">Un pseudo par ligne. Seuls ces pseudos peuvent entrer avec le code d’accès.</div><textarea id="rT" rows="16">${esc((S.roster || []).join('\n'))}</textarea><button class="btn gold block" data-a="saveRoster">Enregistrer la liste</button></div>`;
+    if (!S.pinsAsked) { S.pinsAsked = 1; setTimeout(() => send({ t: 'pins' }), 50); }
+    return `<h1>Joueurs du club</h1><div class="card stack"><div class="small muted">Un pseudo par ligne. Seuls ces pseudos peuvent entrer avec le code d’accès.</div><textarea id="rT" rows="16">${esc((S.roster || []).join('\n'))}</textarea><button class="btn gold block" data-a="saveRoster">Enregistrer la liste</button></div>
+      <div class="card stack"><b>Codes perso</b><div class="small muted">Chaque joueur choisit son code perso à sa première connexion : il protège son pseudo. S’il l’oublie ou change d’appareil sans s’en souvenir, remets-le à zéro : il en choisira un nouveau.</div>${S.pins ? (S.pins.length ? S.pins.map(n => `<div class="row lv-gap" style="justify-content:space-between"><span>${esc(n)}</span><button class="btn" data-a="pinReset" data-v="${esc(n)}">Remettre à zéro</button></div>`).join('') : '<div class="small">Aucun code perso choisi pour l’instant.</div>') : '<div class="small">Chargement…</div>'}</div>`;
   }
 
   /* ---------- le tournoi ---------- */
@@ -498,7 +502,7 @@
   }
   async function loadHands(id) {
     S.replay = { id, hands: [], loading: true };
-    const r = await fetch(`/api/t/${id}/hands?token=${encodeURIComponent(S.token)}`).then(x => x.json()).catch(() => ({ err: 'Pas de connexion.' }));
+    const r = await fetch(`/api/t/${id}/hands`, { headers: { authorization: 'Bearer ' + S.token } }).then(x => x.json()).catch(() => ({ err: 'Pas de connexion.' }));
     S.replay = { id, hands: (r.hands || []).sort((a, b) => a.no - b.no), err: r.err || null, no: null, step: 0 };
     if (S.replay.hands.length) { S.replay.no = S.replay.hands[0].no; S.replay.step = S.replay.hands[0].actions.length; }
     render();
@@ -655,6 +659,7 @@
       case 'seg': e.preventDefault(); el.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); el.classList.add('on'); break;
       case 'pick': e.preventDefault(); el.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('on')); el.classList.add('on'); document.getElementById(el.dataset.f).value = v; break;
       case 'saveTour': saveTour(t); break;
+      case 'pinReset': if (confirm('Remettre à zéro le code perso de ' + v + ' ?')) send({ t: 'pinreset', name: v }); break;
       case 'saveRoster': send({ t: 'roster', list: document.getElementById('rT').value.split(/\n/) }); toast('Liste enregistrée.'); break;
       case 'tab': S.tab = v; if (v === 'chat' && tour) S.unread['t:' + tour.id] = 0; render(); break;
       case 'watch': send({ t: 'open', tid: tour.id, table: +v }); break;
