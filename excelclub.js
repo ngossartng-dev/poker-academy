@@ -114,7 +114,7 @@
   /* ---------- le classeur ---------- */
   function build(year) {
     resetStyles();
-    var D = data(year), CAP = Math.max(40, D.list.length + 15), R0 = 8, R1 = R0 + CAP - 1, FC = 9, BW = 5, NE = 25, ENDC = 'AZZ';
+    var D = data(year), CAP = Math.max(30, D.list.length + 12), R0 = 8, R1 = R0 + CAP - 1, FC = 9, BW = 5, NE = 10, ENDC = 'AZZ';
     var blocks = D.blocks.concat([]); for (var e = 0; e < NE; e++) blocks.push(null);
     var maxPts = D.list.length ? Math.max.apply(null, D.list.map(function (o) { return o.tot; })) : 0;
     var st = {
