@@ -6,6 +6,14 @@
   var DEF = ['25/50', '50/100', '75/150', '100/200 bbante 200', '150/300 bbante 300', 'pause 10', '200/400 bbante 400', '300/600 bbante 600', '400/800 bbante 800', '500/1000 bbante 1000', 'pause 10', '600/1200 bbante 1200', '800/1600 bbante 1600', '1000/2000 bbante 2000', '1500/3000 bbante 3000', '2000/4000 bbante 4000'].join('\n');
   var ST = load(), EDIT = false, lock = null, lastBeep = -1;
   function load() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.text) return s; } catch (e) {} return { text: DEF, mins: 20, idx: 0, rem: 20 * 60, since: null }; }
+  function sendCard(t) {
+    var D = t.sent || {}, PC = !!(window.PA_SYNC && window.PA_SYNC.isPC), ok = function (k) { return D[k] ? ' <b style="color:#0d5c2a">✓ fait</b>' : ''; };
+    var h = '<div class="card stack" style="gap:8px;border-color:var(--gold)"><b>📤 Envoyer au groupe Messenger</b>';
+    if (PC) return h + '<div class="small muted">Sur le PC : un seul bouton range les 2 images et le PDF dans un dossier qui s’ouvre, copie le résumé et ouvre Messenger. Il ne reste qu’à coller le résumé et glisser les 3 fichiers dans le groupe.</div><button class="btn gold block" data-tmact="sendPC">📤 Tout préparer pour Messenger' + ok('pc') + '</button></div>';
+    return h + '<div class="small muted">Trois envois, dans l’ordre ; à chaque fois choisis Messenger, puis le groupe.</div>' +
+      '<button class="btn gold block" data-tmact="shareSum">1. 📝 Le résultat (texte)' + ok('txt') + '</button>' +
+      (window.PA_EXPORT ? '<button class="btn gold block" data-tmact="sendImgs">2. 🖼️ Les 2 images : tournoi et classement général' + ok('img') + '</button><button class="btn gold block" data-tmact="sendPdf">3. 📄 Le PDF du championnat' + ok('pdf') + '</button>' : '') + '</div>';
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   /* ---------- Sauvegarde automatique du tournoi en cours (toutes les 3 minutes) ----------
      Copies horodatées gardées à part (clé pa2tbak, 20 dernières) : en cas de plantage, de fausse manœuvre
@@ -471,7 +479,7 @@
     var ui = U(), LG = window.PA_LEAGUE, pay = payout(t), pod = [alivePl()[0]].concat(t.players.filter(function (x) { return x.out; }).sort(function (a, b) { return a.place - b.place; }).slice(0, 2));
     var h = '<div class="card stack tn-fin"><div class="tn-fin-t">🏆 Fin du tournoi</div><div class="tn-pod">' + pod.map(function (x, i) { return '<div class="tp' + (i + 1) + '"><i>' + ['🥇', '🥈', '🥉'][i] + '</i><b>' + ui.esc(x.name) + '</b><span>' + (i + 1) + (i ? 'e' : 'er') + (pay[i] ? ' · ' + eur(pay[i].amt) : '') + '</span></div>'; }).join('') + '</div>';
     if (LG && t.saved && t.dirty) h += '<div class="tn-msg">Le tournoi a été corrigé depuis l’enregistrement.</div><button class="btn gold block" data-tmact="saveLeague">Mettre à jour le classement</button>';
-    if (LG) h += t.saved ? '<div class="tn-done">✓ Tournoi enregistré au classement</div><button class="btn gold block" data-tmact="shareSum">📤 Envoyer le résultat au groupe (WhatsApp…)</button>' + (window.PA_EXPORT ? '<button class="btn block" data-tmact="shareTnImg">🖼️ Image du tournoi</button><button class="btn block" data-tmact="shareImg">🖼️ Image du classement général</button>' : '')
+    if (LG) h += t.saved ? '<div class="tn-done">✓ Tournoi enregistré au classement</div>' + sendCard(t)
       : '<button class="btn gold block" data-tmact="saveLeague">1. Enregistrer au classement</button><div class="small muted" style="text-align:center">Ensuite : 2. envoyer le résultat au groupe.</div>';
     return h + '<button class="btn block" data-tmact="newT">Nouveau tournoi</button></div>';
   }
@@ -954,7 +962,9 @@
     else if (a === 'saveLeague') { var ts = T(), wasFix = !!(ts.saved && ts.dirty); if (ts.saved && ts.dirty && window.PA_LEAGUE && ts.recId) { window.PA_LEAGUE.remove(ts.recId); ts.saved = false; ts.dirty = false; } if (!ts.saved && window.PA_LEAGUE) { ts.payout = payout(ts); var rec = window.PA_LEAGUE.record(ts); ts.recId = rec.id; ts.saved = true; ts.msg = 'Tournoi enregistré : ' + rec.winner + ' gagne ' + (rec.rows[0] ? String(rec.rows[0].total).replace('.', ',') : '') + ' points. Le classement est à jour.';  // PDF du classement nommé et horodaté : menu de partage sur téléphone, Drive sur le PC
       if (window.PA_EXPORT && window.PA_EXPORT.afterChange && rec.type !== 'libre') window.PA_EXPORT.afterChange(rec, wasFix ? 'fix' : 'new', function (m) { var t2 = T(); t2.msg = (t2.msg ? t2.msg + ' ' : '') + '📄 ' + m; save(); U().render(); });
     } }
-    else if (a === 'shareSum') { var tz = T(); if (tz.recId && window.PA_LEAGUE) window.PA_LEAGUE.shareText(window.PA_LEAGUE.summary(tz.recId), function (m) { T().msg = m; save(); U().render(); }); return; }
+    else if (a === 'shareSum') { var tz = T(); if (tz.recId && window.PA_LEAGUE) { (tz.sent = tz.sent || {}).txt = 1; window.PA_LEAGUE.shareText(window.PA_LEAGUE.summary(tz.recId), function (m) { T().msg = m; save(); U().render(); }); } return; }
+    else if (a === 'sendImgs' || a === 'sendPdf') { var tg = T(); if (!tg.recId || !window.PA_EXPORT) return; (tg.sent = tg.sent || {})[a === 'sendImgs' ? 'img' : 'pdf'] = 1; tg.msg = 'Préparation…'; save(); U().render(); window.PA_EXPORT[a](tg.recId, function (m) { T().msg = m; save(); U().render(); }); return; }
+    else if (a === 'sendPC') { var tp = T(); if (!tp.recId || !window.PA_EXPORT) return; (tp.sent = tp.sent || {}).pc = 1; tp.msg = 'Préparation…'; save(); U().render(); window.PA_EXPORT.sendAllPC(tp.recId, window.PA_LEAGUE ? window.PA_LEAGUE.summary(tp.recId) : '', function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'shareTnImg') { var tq = T(); if (tq.recId) window.PA_EXPORT.tournament(tq.recId, 'png', function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'shareImg') { window.PA_EXPORT.image((T().date || '').slice(0, 4) || String(new Date().getFullYear()), function (m) { T().msg = m; save(); U().render(); }); return; }
     else if (a === 'editFromT') { EDIT = true; save(); location.hash = '#minuteur'; return; }

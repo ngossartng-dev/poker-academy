@@ -596,15 +596,18 @@
     return cv;
   }
   function canvasPng(cv) { var d = cv.toDataURL('image/png'), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
-  function withFonts(go) { try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('700 30px "IBM Plex Sans"'), document.fonts.load('400 30px "IBM Plex Sans"')]).then(go, go); return; } } catch (e) {} go(); }
+  function withFonts(go) {
+    var done = false, once = function () { if (done) return; done = true; go(); };
+    try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('700 30px "IBM Plex Sans"'), document.fonts.load('400 30px "IBM Plex Sans"')]).then(once, once); setTimeout(once, 1500); return; } } catch (e) {}
+    once();
+  }
   function rankImage(year, done) {
     var go = function () {
       var cv = rankCanvas(year), d = cv.toDataURL('image/png'), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       deliver(u8, 'Classement-' + year + '-' + L().week(L().today()).slice(5) + '.png', done);
     };
-    try { if (document.fonts && document.fonts.load) { Promise.all([document.fonts.load('800 60px "Big Shoulders Display"'), document.fonts.load('700 30px "IBM Plex Sans"'), document.fonts.load('400 30px "IBM Plex Sans"')]).then(go, go); return; } } catch (e) {}
-    go();
+    withFonts(go);
   }
 
   /* ---------- Envoi du fichier ---------- */
@@ -622,6 +625,49 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 30000);
     done('Fichier créé : ' + name);
+  }
+  /* ---------- Fin de tournoi : tout envoyer au groupe (Messenger, WhatsApp…) ---------- */
+  function groupFiles(id, done) {
+    var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn) { done(null); return; }
+    var y = tn.date.slice(0, 4);
+    withFonts(function () {
+      try {
+        done({ tn: tn, year: y,
+          imgs: [{ name: 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.png', bytes: canvasPng(tnCanvas(tn)), mime: 'image/png' },
+                 { name: 'Classement-' + y + '-' + L().week(tn.date).slice(5) + '.png', bytes: canvasPng(rankCanvas(y)), mime: 'image/png' }],
+          pdf: { name: 'Championnat-club-' + y + '.pdf', bytes: yearPdf(y), mime: 'application/pdf' } });
+      } catch (e) { done(null, e); }
+    });
+  }
+  function shareMany(files, text, done) {
+    if (window.PAAndroid && window.PAAndroid.shareFiles) {
+      window.PAAndroid.shareFiles(JSON.stringify(files.map(function (f) { return { name: f.name, mime: f.mime, b64: b64(f.bytes) }; })), text || '');
+      done('Choisis Messenger, puis le groupe.'); return;
+    }
+    try {
+      var fl = files.map(function (f) { return new File([f.bytes], f.name, { type: f.mime }); });
+      if (navigator.canShare && navigator.canShare({ files: fl })) { navigator.share({ files: fl }).then(function () { done('Envoyé.'); }, function () { done(''); }); return; }
+    } catch (e) {}
+    var k = 0; (function next() { if (k >= files.length) { done(files.length > 1 ? 'Fichiers créés : ' + files.map(function (f) { return f.name; }).join(', ') : 'Fichier créé : ' + files[0].name); return; } var f = files[k++]; deliver(f.bytes, f.name, function () { setTimeout(next, 400); }); })();
+  }
+  function sendImgs(id, done) { groupFiles(id, function (G, e) { if (!G) { done('Images impossibles' + (e ? ' : ' + e.message : '.')); return; } shareMany(G.imgs, '', done); }); }
+  function sendPdf(id, done) { groupFiles(id, function (G, e) { if (!G) { done('PDF impossible' + (e ? ' : ' + e.message : '.')); return; } if (window.PAAndroid && window.PAAndroid.shareFile) { deliver(G.pdf.bytes, G.pdf.name, function () { done('Choisis Messenger, puis le groupe.'); }); return; } shareMany([G.pdf], '', done); }); }
+  // sur le PC : les 3 fichiers rangés ensemble, le dossier s'ouvre, le résumé est copié, Messenger s'ouvre
+  function sendAllPC(id, text, done) {
+    groupFiles(id, function (G, e) {
+      if (!G) { done('Préparation impossible' + (e ? ' : ' + e.message : '.')); return; }
+      var all = G.imgs.concat([G.pdf]), sub = 'A envoyer ' + G.tn.date.split('-').reverse().join('-'), k = 0, path = '';
+      (function next() {
+        if (k >= all.length) {
+          try { if (text && navigator.clipboard) navigator.clipboard.writeText(text); } catch (e2) {}
+          fetch('/api/open?u=' + encodeURIComponent('https://www.messenger.com/'));
+          done('Prêt : le dossier « ' + sub + ' » est ouvert avec les 2 images et le PDF, le résumé est copié. Dans Messenger, ouvre le groupe, colle le résumé (Ctrl+V) puis glisse les 3 fichiers.'); return;
+        }
+        var f = all[k++];
+        fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, b64: b64(f.bytes), dir: 'Classement', sub: sub, reveal: k === all.length }) })
+          .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { path = j.path; next(); }).catch(function () { done('Enregistrement impossible.'); });
+      })();
+    });
   }
   function hhmm(d) { return ('0' + d.getHours()).slice(-2) + ' h ' + ('0' + d.getMinutes()).slice(-2); }
   /* Après chaque tournoi enregistré ou corrigé : le PDF complet du championnat (classement général, semaine après semaine,
@@ -685,5 +731,5 @@
   }
   function autoSoon() { if (!(window.PA_SYNC && window.PA_SYNC.isPC) || window.PA_RANGEWIN) return; if (AUTO.t) clearTimeout(AUTO.t); AUTO.t = setTimeout(autoRun, 4000); }
   setTimeout(autoSoon, 6000);
-  window.PA_EXPORT = { newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx };
+  window.PA_EXPORT = { newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
 })();
