@@ -736,6 +736,17 @@
   /* v4.1 : le tableau Excel du club (formules, Classement / Saisie / Barème), voir excelclub.js */
   function clubXl(y) { return { name: window.PA_XLCLUB.fileName(y), bytes: window.PA_XLCLUB.bytes(y), mime: MIME.xlsx }; }
   function clubXlsx(y, done) { try { var f = clubXl(y); deliver(f.bytes, f.name, done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
+  // v4.3 : tous les classements d'un coup (image du tournoi, image du classement général, PDF, tableau Excel) + le résumé en texte
+  function sendEverything(id, text, done) {
+    groupFiles(id, function (G, e) {
+      if (!G) { done('Préparation impossible' + (e ? ' : ' + e.message : '.')); return; }
+      var all = G.imgs.concat([G.pdf]); try { if (window.PA_XLCLUB) all.push(clubXl(G.year)); } catch (e2) {}
+      try { if (text && navigator.clipboard) navigator.clipboard.writeText(text).catch(function () {}); } catch (e3) {}
+      shareMany(all, text || '', function (m) { done(m === 'Choisis Messenger, puis le groupe.' ? 'Choisis Messenger, puis le groupe : les ' + all.length + ' fichiers partent ensemble. Le résumé est aussi copié : colle-le dans le groupe s’il n’apparaît pas.' : m); });
+    });
+  }
+  function lastId(y) { var l = L().load().list.filter(function (x) { return x.date.slice(0, 4) === y && x.type !== 'libre'; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; }); return l.length ? l[l.length - 1].id : null; }
+  function sendLatest(y, done) { var id = lastId(y); if (!id) { done('Aucun tournoi enregistré cette année.'); return; } var tx = ''; try { tx = L().summary(id); } catch (e) {} if (window.PA_SYNC && window.PA_SYNC.isPC) { sendAllPC(id, tx, done); return; } sendEverything(id, tx, done); }
   function sendXls(id, done) { var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn || !window.PA_XLCLUB) { done('Tableau Excel impossible.'); return; } try { var f = clubXl(tn.date.slice(0, 4)); if (window.PAAndroid && window.PAAndroid.shareFile) { deliver(f.bytes, f.name, function () { done('Choisis Messenger, puis le groupe.'); }); return; } shareMany([f], '', done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
-  window.PA_EXPORT = { _zip: zip, clubXlsx: clubXlsx, sendXls: sendXls, newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
+  window.PA_EXPORT = { _zip: zip, sendEverything: sendEverything, sendLatest: sendLatest, clubXlsx: clubXlsx, sendXls: sendXls, newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
 })();
