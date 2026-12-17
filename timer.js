@@ -989,7 +989,7 @@
         // les joueurs sortis après lui remontent d'une place, et les lots suivent
         tu.players.forEach(function (q) { if (q.out && q !== pu && oldPl && q.place < oldPl) q.place++; });
         var pay2 = payout(tu); tu.players.forEach(function (q) { q.prize = q.out && pay2[q.place - 1] ? pay2[q.place - 1].amt : null; }); pu.koBy = null; pu.koAt = null; pu.koLevel = null; if (a === 'reentry') { tu.re++; pu.entries = (pu.entries || 1) + 1; } var sn1 = snap(); delete sn1[pu.name]; seatSomewhere(pu); noteMoves(sn1, 'retour en jeu'); tu.msg = (a === 'reentry' && !reOpen(live()) ? '⚠️ Les re-entry sont fermées (fin du niveau ' + cfg().reEnd + '), enregistrée quand même. ' : '') + pu.name + (a === 'reentry' ? ' fait une re-entry' : ' revient (élimination annulée)') + ' : table ' + pu.table + ', siège ' + pu.seat + '.'; } }
-    else if (a === 'newT') { bakNow(true); if (typeof confirm !== 'function' || confirm('Effacer les inscrits, les tables et les compteurs ?')) { ST.t = null; bakSkip(); TAB = null; } }
+    else if (a === 'newT') { bakNow(true); if (typeof confirm !== 'function' || confirm('Effacer les inscrits, les tables et les compteurs ? Le chrono repart au niveau 1.')) { ST.t = null; ST.brk = null; ST.wedAnteFrom = 0; ST.idx = 0; ST.rem = L.length ? L[0].min * 60 : 0; ST.since = null; ST.shown = 0; awake(false); bakSkip(); TAB = null; } }
     else if (a === 'print') { try { if (window.PAAndroid && window.PAAndroid.print) window.PAAndroid.print(); else window.print(); } catch (e3) {} return; }
     else if (a === 'entPlus') { T().entrants++; T().left++; }
     else if (a === 'entMinus') { if (T().entrants > 0) { T().entrants--; T().left = Math.max(0, T().left - 1); } }
