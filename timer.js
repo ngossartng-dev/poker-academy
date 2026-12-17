@@ -9,10 +9,10 @@
   function sendCard(t) {
     var D = t.sent || {}, PC = !!(window.PA_SYNC && window.PA_SYNC.isPC), ok = function (k) { return D[k] ? ' <b style="color:#0d5c2a">✓ fait</b>' : ''; };
     var h = '<div class="card stack" style="gap:8px;border-color:var(--gold)"><b>📤 Envoyer au groupe Messenger</b>';
-    if (PC) return h + '<div class="small muted">Sur le PC : un seul bouton range les images, le PDF et le tableau Excel dans un dossier qui s’ouvre, copie le résumé et ouvre Messenger. Il ne reste qu’à coller le résumé et glisser les fichiers dans le groupe.</div><button class="btn gold block" data-tmact="sendPC">📤 Tout préparer pour Messenger' + ok('pc') + '</button></div>';
+    if (PC) return h + '<div class="small muted">Sur le PC : un seul bouton range les 2 images, le PDF et le tableau Excel dans un dossier qui s’ouvre, copie le résumé et ouvre Messenger. Il ne reste qu’à coller le résumé et glisser les fichiers dans le groupe.</div><button class="btn gold block" data-tmact="sendPC">📤 Tout préparer pour Messenger' + ok('pc') + '</button></div>';
     return h + '<div class="small muted">' + (window.PA_XLCLUB ? 'Quatre' : 'Trois') + ' envois, dans l’ordre ; à chaque fois choisis Messenger, puis le groupe.</div>' +
       '<button class="btn gold block" data-tmact="shareSum">1. 📝 Le résultat (texte)' + ok('txt') + '</button>' +
-      (window.PA_EXPORT ? '<button class="btn gold block" data-tmact="sendImgs">2. 🖼️ Les images : tournoi, classement général et tableau Excel' + ok('img') + '</button><button class="btn gold block" data-tmact="sendPdf">3. 📄 Le PDF du championnat' + ok('pdf') + '</button>' + (window.PA_XLCLUB ? '<button class="btn gold block" data-tmact="sendXls">4. 📊 Le tableau Excel du championnat' + ok('xls') + '</button>' : '') : '') + '</div>';
+      (window.PA_EXPORT ? '<button class="btn gold block" data-tmact="sendImgs">2. 🖼️ Les 2 images : tournoi et classement général' + ok('img') + '</button><button class="btn gold block" data-tmact="sendPdf">3. 📄 Le PDF du championnat' + ok('pdf') + '</button>' + (window.PA_XLCLUB ? '<button class="btn gold block" data-tmact="sendXls">4. 📊 Le tableau Excel du championnat' + ok('xls') + '</button>' : '') : '') + '</div>';
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} }
   /* ---------- Sauvegarde automatique du tournoi en cours (toutes les 3 minutes) ----------
