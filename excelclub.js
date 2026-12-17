@@ -239,5 +239,5 @@
     return Z(files);
   }
   function fileName(year) { return 'Championnat-ASVIP-' + year + '.xlsx'; }
-  window.PA_XLCLUB = { bytes: bytes, fileName: fileName, data: data };
+  window.PA_XLCLUB = { bytes: bytes, fileName: fileName, data: data, nice: nice };
 })();

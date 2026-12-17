@@ -634,7 +634,7 @@
       try {
         done({ tn: tn, year: y,
           imgs: [{ name: 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.png', bytes: canvasPng(tnCanvas(tn)), mime: 'image/png' },
-                 { name: 'Classement-' + y + '-' + L().week(tn.date).slice(5) + '.png', bytes: canvasPng(rankCanvas(y)), mime: 'image/png' }],
+                 { name: 'Classement-' + y + '-' + L().week(tn.date).slice(5) + '.png', bytes: canvasPng(rankCanvas(y)), mime: 'image/png' }].concat(window.PA_XLCLUB && window.PA_XLCLUB.data(y).blocks.length ? [xlImgFile(y)] : []),
           pdf: { name: 'Championnat-club-' + y + '.pdf', bytes: yearPdf(y), mime: 'application/pdf' } });
       } catch (e) { done(null, e); }
     });
@@ -661,7 +661,7 @@
         if (k >= all.length) {
           try { if (text && navigator.clipboard) navigator.clipboard.writeText(text); } catch (e2) {}
           fetch('/api/open?u=' + encodeURIComponent('https://www.messenger.com/'));
-          done('Prêt : le dossier « ' + sub + ' » est ouvert avec les 2 images, le PDF et le tableau Excel, le résumé est copié. Dans Messenger, ouvre le groupe, colle le résumé (Ctrl+V) puis glisse les ' + all.length + ' fichiers.'); return;
+          done('Prêt : le dossier « ' + sub + ' » est ouvert avec les images, le PDF et le tableau Excel, le résumé est copié. Dans Messenger, ouvre le groupe, colle le résumé (Ctrl+V) puis glisse les ' + all.length + ' fichiers.'); return;
         }
         var f = all[k++];
         fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, b64: b64(f.bytes), dir: 'Classement', sub: sub, reveal: k === all.length }) })
@@ -677,7 +677,7 @@
   function saveImgs(tn, y, lab) {
     withFonts(function () {
       try {
-        var base = lab.replace(/[\\/:*?"<>|]/g, '-'), files = [['Resultat-' + base + '.png', canvasPng(tnCanvas(tn))], ['Classement-general-' + y + ' - apres ' + base + '.png', canvasPng(rankCanvas(y))]];
+        var base = lab.replace(/[\\/:*?"<>|]/g, '-'), files = [['Resultat-' + base + '.png', canvasPng(tnCanvas(tn))], ['Classement-general-' + y + ' - apres ' + base + '.png', canvasPng(rankCanvas(y))]]; try { if (window.PA_XLCLUB) files.push(['Tableau-Excel-' + y + ' - apres ' + base + '.png', canvasPng(xlCanvas(y))]); } catch (e2) {}
         files.forEach(function (f) { fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f[0], b64: b64(f[1]), open: false, dir: 'Classement' }) }).catch(function () {}); });
       } catch (e) {}
     });
@@ -733,9 +733,62 @@
   }
   function autoSoon() { if (!(window.PA_SYNC && window.PA_SYNC.isPC) || window.PA_RANGEWIN) return; if (AUTO.t) clearTimeout(AUTO.t); AUTO.t = setTimeout(autoRun, 4000); }
   setTimeout(autoSoon, 6000);
+
+  /* v4.2 : l’image du tableau Excel du club, comme à l’écran : le classement général à gauche (top 3 en vert, bleu, orange)
+     et les 3 derniers tournois à droite, du 1er au dernier, avec les 3 premiers du général colorés à leur place. */
+  function xlCanvas(year) {
+    var D = window.PA_XLCLUB.data(year), B = D.blocks.slice(-3), N = D.list.length, rank = {};
+    D.list.forEach(function (o) { rank[o.k] = o.rank; });
+    var C3 = { 1: '#70AD47', 2: '#00B0F0', 3: '#FFC000' }, GOLDc = '#E8B84A', DK = '#1F1F23', LINE = '#BFBFBF';
+    var LW = [44, 140, 64, 62, 74, 66, 76], BWp = [44, 132, 58, 54, 56], GAP = 18, RH = 22, PAD = 20;
+    var lwSum = LW.reduce(function (a, b) { return a + b; }, 0), bwSum = BWp.reduce(function (a, b) { return a + b; }, 0);
+    var W = PAD * 2 + lwSum + (GAP + bwSum) * Math.max(1, B.length), maxN = Math.max(N, B.reduce(function (a, b) { return Math.max(a, b.n); }, 0));
+    var TOP = 60, HB = 4 * RH, HH = 34, H = PAD + TOP + HB + HH + maxN * RH + 46;
+    var sc = 2, cv = document.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; var g = cv.getContext('2d'); g.scale(sc, sc);
+    var F = '"IBM Plex Sans", Arial, sans-serif';
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+    function cell(x, y, w, h, txt, o) {
+      o = o || {}; if (o.fill) { g.fillStyle = o.fill; g.fillRect(x, y, w, h); }
+      g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w, h);
+      if (txt !== '' && txt !== undefined && txt !== null) { g.fillStyle = o.color || '#111'; g.font = (o.it ? 'italic ' : '') + (o.b ? '700 ' : '400 ') + (o.sz || 12) + 'px ' + F; g.textBaseline = 'middle';
+        var t = String(txt); while (g.measureText(t).width > w - 8 && t.length > 2) t = t.slice(0, -2) + '…';
+        if (o.al === 'left') { g.textAlign = 'left'; g.fillText(t, x + 5, y + h / 2 + 1); } else { g.textAlign = 'center'; g.fillText(t, x + w / 2, y + h / 2 + 1); } }
+    }
+    function thick(x, y, h) { g.fillStyle = '#000'; g.fillRect(x - 1, y, 2, h); }
+    var f1x = function (v) { return v === '' || v === undefined ? '' : String(Math.round(v * 100) / 100).replace('.', ','); };
+    var f1d = function (v) { return v === '' || v === undefined ? '' : (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); };
+    g.fillStyle = '#DDEBF7'; g.fillRect(PAD, PAD, lwSum, 30); g.fillStyle = '#111'; g.font = '700 18px ' + F; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('Classement des tournois de l’ASVIP · saison ' + year, PAD + 8, PAD + 16);
+    g.font = 'italic 400 11px ' + F; g.fillStyle = '#555'; g.fillText('À égalité de points, la meilleure place moyenne passe devant' + (D.rep ? ' · reprise au ' + D.rep.split('-').reverse().join('/') : ''), PAD + 8, PAD + 44);
+    // légende
+    var lx = PAD, ly = PAD + TOP + 34; [1, 2, 3].forEach(function (k, i) { g.fillStyle = C3[k]; g.fillRect(lx + i * 74, ly, 70, 16); g.fillStyle = '#111'; g.font = '700 10px ' + F; g.textAlign = 'center'; g.fillText(['1er', '2e', '3e'][i] + ' général', lx + i * 74 + 35, ly + 9); });
+    var y0 = PAD + TOP + HB, x = PAD;
+    ['Rang', 'Pseudonyme', 'Points', 'Écart', 'Tournois', 'Moyenne', 'Place moy.'].forEach(function (h, i) { cell(x, y0, LW[i], HH, h, { fill: DK, color: '#fff', b: 1, sz: 11 }); x += LW[i]; });
+    var mx = N ? D.list[0].tot : 0;
+    D.list.forEach(function (o, j) {
+      var y = y0 + HH + j * RH, f = o.rank <= 3 ? C3[o.rank] : null, xx = PAD, vals = [o.rank, o.name, f1x(o.tot), f1x(o.tot - mx), o.n, o.n ? f1d(o.tot / o.n) : '', o.n ? f1d(o.avg) : ''];
+      vals.forEach(function (v, i) { cell(xx, y, LW[i], RH, v, { fill: f, b: !!f || i === 1 || i === 2, al: i === 1 ? 'left' : 'center' }); xx += LW[i]; });
+    });
+    B.forEach(function (b, bi) {
+      var bx = PAD + lwSum + GAP + bi * (GAP + bwSum), deep = b.type === 'Deep', hf = deep ? GOLDc : (bi % 2 ? '#EDEDED' : '#FFFFFF');
+      var hdr = [b.date.split('-').reverse().join('/').replace(/^(\d\d\/\d\d\/)\d\d(\d\d)$/, '$1$2'), deep ? 'DEEP · points ×1,5' : b.type, b.holder ? 'Prime sur : ' + b.holder : '', b.n + ' joueurs'];
+      hdr.forEach(function (t, i) { cell(bx, PAD + TOP + i * RH, bwSum, RH, t, { fill: hf, b: i < 2, it: i === 2, sz: 12 }); });
+      var xx = bx; ['Place', 'Pseudo', 'Points', 'Bonus', 'Total'].forEach(function (h, i) { cell(xx, y0, BWp[i], HH, h, deep ? { fill: GOLDc, color: '#1A1405', b: 1, sz: 11 } : { fill: DK, color: '#fff', b: 1, sz: 11 }); xx += BWp[i]; });
+      Object.keys(b.rows).sort(function (a, z) { return b.rows[a].place - b.rows[z].place; }).forEach(function (k, j) {
+        var r = b.rows[k], y = y0 + HH + j * RH, gr = rank[k], f = gr && gr <= 3 ? C3[gr] : null, x2 = bx;
+        [r.place, nice2(k), f1x(r.pts), f1x(r.pod + (b.mult > 0 ? r.prime * (L().BONUS || 2) : 0)), f1x(r.tot)].forEach(function (v, i) { cell(x2, y, BWp[i], RH, v, { fill: f, b: !!f, al: i === 1 ? 'left' : 'center' }); x2 += BWp[i]; });
+      });
+      thick(bx, PAD + TOP, HB + HH + b.n * RH); thick(bx + bwSum, PAD + TOP, HB + HH + b.n * RH);
+    });
+    g.fillStyle = '#777'; g.font = 'italic 400 10px ' + F; g.textAlign = 'left'; g.fillText('Poker Academy · tableau Excel du club · les 3 derniers tournois · ' + new Date().toLocaleDateString('fr-FR'), PAD, H - 16);
+    return cv;
+  }
+  function nice2(k) { var D = window.PA_XLCLUB; return D && D.nice ? D.nice(k) : k; }
+  function xlImgFile(y) { return { name: 'Tableau-Excel-' + y + '-3-derniers-tournois.png', bytes: canvasPng(xlCanvas(y)), mime: 'image/png' }; }
+  function xlImage(y, done) { withFonts(function () { try { var f = xlImgFile(y); deliver(f.bytes, f.name, done); } catch (e) { done('Image impossible : ' + e.message); } }); }
   /* v4.1 : le tableau Excel du club (formules, Classement / Saisie / Barème), voir excelclub.js */
   function clubXl(y) { return { name: window.PA_XLCLUB.fileName(y), bytes: window.PA_XLCLUB.bytes(y), mime: MIME.xlsx }; }
   function clubXlsx(y, done) { try { var f = clubXl(y); deliver(f.bytes, f.name, done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
   function sendXls(id, done) { var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn || !window.PA_XLCLUB) { done('Tableau Excel impossible.'); return; } try { var f = clubXl(tn.date.slice(0, 4)); if (window.PAAndroid && window.PAAndroid.shareFile) { deliver(f.bytes, f.name, function () { done('Choisis Messenger, puis le groupe.'); }); return; } shareMany([f], '', done); } catch (e) { done('Tableau Excel impossible : ' + e.message); } }
-  window.PA_EXPORT = { _zip: zip, clubXlsx: clubXlsx, sendXls: sendXls, newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
+  window.PA_EXPORT = { _zip: zip, clubXlsx: clubXlsx, xlImage: xlImage, sendXls: sendXls, newDoc: function (t) { return Doc(t); }, deliver: deliver, PDF: { M: M, CW: CW, PH: PH, PW: PW, GOLD: GOLD, INK: INK, GREY: GREY, RED: RED, PALE: PALE, ZEB: ZEB, DARK: DARK }, _tnCanvas: tnCanvas, afterChange: afterChange, autoSoon: autoSoon, autoInfo: function () { return AUTO; }, awards: awards, _awardsPdf: awardsPdf, year: year, tournament: tournament, _yearXlsx: yearXlsx, _yearPdf: yearPdf, image: rankImage, _canvas: rankCanvas, _tnPdf: tnPdf, _tnXlsx: tnXlsx, sendImgs: sendImgs, sendPdf: sendPdf, sendAllPC: sendAllPC, _groupFiles: groupFiles };
 })();
