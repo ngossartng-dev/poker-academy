@@ -367,7 +367,7 @@
     texts.forEach(function (t) {
       var sm = parseSummary(t); if (sm) { db.sum[sm.id] = sm; return; }
       parseFile(t).forEach(function (h) {
-        read++; heroes[h.hero] = (heroes[h.hero] || 0) + 1;
+        read++; if (src !== 'etude') heroes[h.hero] = (heroes[h.hero] || 0) + 1;
         if (have[h.id]) {
           var old = byId[h.id];
           if (old && old.src !== 'club' && !old.mv) { try { old.mv = moves(h); } catch (e) { old.mv = {}; } }
@@ -381,7 +381,7 @@
           return;
         }
         have[h.id] = true;
-        db.hands.push(compact(h)); added++; try { oppStats(h, db); } catch (e) {}
+        var cx = compact(h); if (src === 'etude') cx.etu = 1; db.hands.push(cx); added++; if (src !== 'etude') { try { oppStats(h, db); } catch (e) {} }
       });
     });
     var best = null; Object.keys(heroes).forEach(function (k) { if (!best || heroes[k] > heroes[best]) best = k; });
@@ -433,7 +433,7 @@
       P.n++; P.v += x.v; P.r += x.r; P.net += x.net;
       var c = compare(profileId, { hand: x.h }, { pos: x.p, ctx: x.cx, act: x.a, openerPos: x.op, bbStack: x.st });
       if (c) { P.cmp++; P[c.verdict === 'other' ? 'ok' : c.verdict]++; if (c.verdict === 'tight' || c.verdict === 'loose') S.dev.push({ x: x, c: c }); }
-      var tk = x.ti || x.t, T = S.tours[tk] || (S.tours[tk] = { n: 0, net: 0, d: x.d, bi: x.bi, name: x.t, ti: x.ti });
+      var tk = x.ti || x.t, T = S.tours[tk] || (S.tours[tk] = { n: 0, net: 0, d: x.d, bi: x.bi, name: x.t, ti: x.ti, etu: x.etu });
       T.n++; T.net += x.net;
     });
     return S;
@@ -504,7 +504,7 @@
   function ymLabel(ym, cap) { var t = MOIS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); return cap ? t.charAt(0).toUpperCase() + t.slice(1) : t; }
   function deM(ym) { return /^[aeiouéèêâ]/.test(MOIS[+ym.slice(5, 7) - 1]) ? 'd’' + ymLabel(ym) : 'de ' + ymLabel(ym); }
   function perYM() { return AV.per === 'cur' ? ymNow() : AV.per === 'prev' ? ymPrev(ymNow()) : (/^\d{4}-\d{2}$/.test(AV.per) ? AV.per : null); }
-  function srcHands(db) { var src = AV.src || 'all'; return db.hands.filter(function (x) { return src === 'all' || (src === 'club' ? x.src === 'club' : src === 'app' ? x.src === 'app' : (x.src !== 'club' && x.src !== 'app')); }); }
+  function srcHands(db) { var src = AV.src || 'all'; return db.hands.filter(function (x) { return src === 'all' || (src === 'club' ? x.src === 'club' : src === 'app' ? x.src === 'app' : src === 'etu' ? !!x.etu : (x.src !== 'club' && x.src !== 'app' && !x.etu)); }); }
   function inMonth(H, ym) { return H.filter(function (x) { return (x.d || '').slice(0, 7) === ym; }); }
   function monthsOf(H) { var o = {}; H.forEach(function (x) { var m = (x.d || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) o[m] = 1; }); return Object.keys(o).sort().reverse(); }
   function filtered(db) {
@@ -607,7 +607,7 @@
     return '<div class="seg">' + T.map(function (t) { return '<button class="' + (AV.tab === t[0] ? 'on' : '') + '" data-hact="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' || AV.tab === 'progres' ? '' : '<div class="seg">' + [['cur', 'Ce mois-ci'], ['prev', 'Mois dernier'], ['all', 'Tout']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
         (AV.months && AV.months.length ? '<select data-hsel="per" aria-label="Choisir un mois" style="background:var(--panel2);color:#fff;border:1px solid ' + (/^\d{4}-\d{2}$/.test(AV.per) ? 'var(--gold)' : 'var(--line)') + ';border-radius:10px;padding:6px 8px;font:inherit"><option value="">Un autre mois…</option>' + AV.months.map(function (m) { return '<option value="' + m + '"' + (AV.per === m ? ' selected' : '') + '>' + ymLabel(m, true) + '</option>'; }).join('') + '</select>' : '') + '</div><div class="seg">' +
-        [['all', 'Tout'], ['wina', 'Winamax'], ['club', 'Club'], ['app', 'Appli']].map(function (t) { return '<button class="' + ((AV.src || 'all') === t[0] ? 'on' : '') + '" data-hact="src" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>');
+        [['all', 'Tout'], ['etu', 'Étude Viroise'], ['wina', 'Winamax'], ['club', 'Club'], ['app', 'Appli']].map(function (t) { return '<button class="' + ((AV.src || 'all') === t[0] ? 'on' : '') + '" data-hact="src" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>');
   }
 
   // repères (profil TAG, ranges de l’appli et solveur) et renvois aux chapitres
@@ -803,7 +803,7 @@
   }
   function tourGroups(db) {
     var sum = db.sum || {}, seen = {}, G = [];
-    db.hands.forEach(function (x) { if (x.src === 'club' || x.src === 'app') return; var k = x.ti || x.t; if (!k || seen[k]) return; seen[k] = 1; });
+    db.hands.forEach(function (x) { if (x.src === 'club' || x.src === 'app') return; if (AV.src === 'etu' && !x.etu || AV.src === 'wina' && x.etu) return; var k = x.ti || x.t; if (!k || seen[k]) return; seen[k] = 1; });
     Object.keys(seen).forEach(function (k) { var H = tourHands(db, k); if (H.length >= 10) G.push({ k: k, name: H[0].t, d: H[0].d, H: H, sm: sum[H[0].ti] || null }); });
     return G.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
   }
@@ -814,7 +814,7 @@
     return (G.length ? window.PA_BILAN.compareHtml(G.slice(0, 15)) : '') + '<div class="card stack"><b>Par tournoi</b><table class="tbl"><tr><th>Tournoi</th><th>Mains</th><th>Jetons</th><th>Place</th></tr>' + T.map(function (t) {
       var sm = t.ti && sum[t.ti];
       var place = sm && sm.place ? sm.place + '<sup>e</sup>' + (sm.players ? ' / ' + sm.players : '') + (sm.won ? '<div class="small" style="color:#4fe08f">+' + String(sm.won).replace('.', ',') + ' €</div>' : '') : '<span class="muted">—</span>';
-      return '<tr data-hact="tour" data-v="' + U().esc(t.ti || t.name) + '" style="cursor:pointer"><td><b style="color:var(--gold)">›</b> ' + U().esc(t.name) + '<div class="small muted">' + t.d.slice(0, 10).split('-').reverse().join('/') + (t.bi ? ' · ' + String(t.bi).replace('.', ',') + ' €' : '') + (sm && sm.dur ? ' · ' + U().esc(sm.dur.replace(/\s*\d+s\s*$/, '')) : '') + '</div></td><td>' + t.n + '</td><td style="color:' + (t.net >= 0 ? '#4fe08f' : '#ff8080') + '">' + fmtBB(t.net) + '</td><td>' + place + '</td></tr>';
+      return '<tr data-hact="tour" data-v="' + U().esc(t.ti || t.name) + '" style="cursor:pointer"><td><b style="color:var(--gold)">›</b> ' + U().esc(t.name) + ' ' + (window.PA_BILAN ? window.PA_BILAN.badge(t.etu) : '') + '<div class="small muted">' + t.d.slice(0, 10).split('-').reverse().join('/') + (t.bi ? ' · ' + String(t.bi).replace('.', ',') + ' €' : '') + (sm && sm.dur ? ' · ' + U().esc(sm.dur.replace(/\s*\d+s\s*$/, '')) : '') + '</div></td><td>' + t.n + '</td><td style="color:' + (t.net >= 0 ? '#4fe08f' : '#ff8080') + '">' + fmtBB(t.net) + '</td><td>' + place + '</td></tr>';
     }).join('') + '</table><div class="small muted">Touche un tournoi pour ouvrir son bilan détaillé. Jetons gagnés ou perdus, en BB, sur les mains jouées. La place vient du fichier « summary » de Winamax : importe-le avec les mains.</div></div>';
   }
   /* ---------- Bilan détaillé d'un tournoi ---------- */
@@ -911,7 +911,7 @@
     AV.months = monthsOf(srcHands(db));
     var H = filtered(db), S = stats(H, prof);
     var nc = db.hands.filter(function (x) { return x.src === 'club'; }).length, na = db.hands.filter(function (x) { return x.src === 'app'; }).length;
-    body += '<div class="muted small">' + (db.hands.length - nc - na) + ' mains Winamax' + (db.hero ? ' (<b>' + ui.esc(db.hero) + '</b>)' : '') + ' · ' + nc + ' mains du club · ' + na + ' mains jouées dans l’appli</div>' + tabs();
+    var ne = db.hands.filter(function (x) { return x.etu; }).length; body += '<div class="muted small">' + (db.hands.length - nc - na - ne) + ' mains Winamax' + (db.hero ? ' (<b>' + ui.esc(db.hero) + '</b>)' : '') + (ne ? ' · <span class="uv-tblue">' + ne + ' mains Étude Viroise</span>' : '') + ' · ' + nc + ' mains du club · ' + na + ' mains jouées dans l’appli</div>' + tabs();
     if (AV.tab === 'resume') body += (AV.src === 'app' ? '' : importInfo(db)) + (perYM() ? bilanCard(db, perYM(), prof) : '') + (H.length ? resume(H, S, prof) : '');
     else if (perYM() && !H.length && AV.tab !== 'progres' && AV.tab !== 'club' && AV.tab !== 'adv' && AV.tab !== 'import') body += ui.yo('Pas de mains en ' + ymLabel(perYM()) + ' avec ce filtre. Choisis un autre mois ou « Tout ».');
     else if (AV.tab === 'positions') body += positionsTab(S);

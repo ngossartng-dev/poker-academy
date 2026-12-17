@@ -20,12 +20,14 @@ async function readToken(env, tok) {
   if (await hmac(secretOf(env), body) !== sig) return null;
   try { return JSON.parse(unb64u(body)); } catch (e) { return null; }
 }
-const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type, authorization' };
+const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, CORS) });
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const stub = env.CLUB.get(env.CLUB.idFromName('club'));
     if (url.pathname === '/api/roster') { try { const r = await stub.fetch('https://club/roster'); const j = await r.json(); j.codes = !!(env.ACCESS_CODE && env.ADMIN_CODE); return json(j); } catch (e) { return json({ err: 'Le croupier ne répond pas : ' + (e && e.message || e), roster: [] }, 500); } }
     if (!env.ACCESS_CODE || !env.ADMIN_CODE) return json({ err: 'Les codes ne sont pas encore réglés dans Cloudflare (ACCESS_CODE et ADMIN_CODE).' }, 500);
@@ -44,7 +46,10 @@ export default {
     const who = await readToken(env, tok);
     if (!who) return json({ err: 'Reconnecte-toi.' }, 401);
     const fwd = new URL('https://club' + url.pathname + url.search); fwd.searchParams.set('_p', who.p); fwd.searchParams.set('_r', who.r);
-    return stub.fetch(new Request(fwd, req));
+    const res = await stub.fetch(new Request(fwd, req));
+    if (url.pathname === '/api/ws') return res;
+    const h = new Headers(res.headers); Object.keys(CORS).forEach(k => h.set(k, CORS[k]));
+    return new Response(res.body, { status: res.status, headers: h });
   }
 };
 
@@ -83,17 +88,41 @@ export class Club {
     if ((m = /^\/api\/t\/([\w-]+)\/export$/.exec(url.pathname))) {
       const T = this.T[m[1]]; if (!T) return json({ err: 'tournoi inconnu' }, 404);
       if (T.status !== 'finished') return json({ err: 'Export disponible à la fin du tournoi.' }, 403);
-      const txt = winamaxExport(T, await this.hands(T, false));
+      const txt = winamaxExport(T, await this.hands(T, false), url.searchParams.get('mine') ? p : null);
       return new Response(txt, { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-disposition': `attachment; filename="poker-academy-live-${T.id}.txt"` } });
     }
+    if (url.pathname === '/api/ev') return json(this.evInfo(p));
     if ((m = /^\/api\/t\/([\w-]+)\/ics$/.exec(url.pathname))) {
       const T = this.T[m[1]]; if (!T) return json({ err: 'tournoi inconnu' }, 404);
       const d = t => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poker Academy Live//FR', 'BEGIN:VEVENT', 'UID:' + T.id + '@pa-live', 'DTSTAMP:' + d(Date.now()), 'DTSTART:' + d(T.startAt), 'DTEND:' + d(T.startAt + 3 * 3600e3),
-        'SUMMARY:' + T.name + ' (Poker Academy Live)', 'URL:' + url.origin, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Le tournoi commence dans 15 minutes', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Etude Viroise//FR', 'BEGIN:VEVENT', 'UID:' + T.id + '@pa-live', 'DTSTAMP:' + d(Date.now()), 'DTSTART:' + d(T.startAt), 'DTEND:' + d(T.startAt + 3 * 3600e3),
+        'SUMMARY:' + T.name + ' (Étude Viroise)', 'URL:' + url.origin, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'DESCRIPTION:Le tournoi commence dans 15 minutes', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       return new Response(ics, { headers: { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': `attachment; filename="tournoi-${T.id}.ics"` } });
     }
     return json({ err: 'inconnu' }, 404);
+  }
+
+  /* Étude Viroise : prochains tournois, classement (même barème que le championnat du club, sans prime), derniers résultats.
+     Comptent : les tournois terminés, ni « école », ni retirés du classement ; seuls les joueurs du club sont classés (pas les adversaires simulés). */
+  evRanked(T) { return T.status === 'finished' && !T.school && T.ranked !== false && T.run && Array.isArray(T.run.places); }
+  evRows(T) {
+    const hum = T.run.places.filter(x => !x.bot).sort((a, b) => a.place - b.place), n = hum.length;
+    return hum.map((x, i) => { const place = i + 1, pod = place === 1 ? 5 : place === 2 ? 3 : place === 3 ? 1 : 0; return { name: x.name, place, pts: n - place + 1 + pod }; });
+  }
+  evInfo(me) {
+    const now = Date.now(), all = Object.values(this.T);
+    const next = all.filter(T => ['announced', 'running', 'paused'].includes(T.status) && !T.school).sort((a, b) => a.startAt - b.startAt)
+      .map(T => ({ id: T.id, name: T.name, startAt: T.startAt, status: T.status, nReg: (T.reg || []).length, reg: T.reg || [], mine: (T.reg || []).includes(me), stack: T.stack, levelMin: T.levelMin }));
+    const done = all.filter(T => this.evRanked(T)).sort((a, b) => b.startAt - a.startAt), years = {};
+    const recent = done.map(T => { const rows = this.evRows(T), meRow = rows.find(r => r.name === me); return { id: T.id, name: T.name, date: new Date(T.startAt).toISOString().slice(0, 10), n: rows.length, podium: rows.slice(0, 3), me: meRow || null }; });
+    done.forEach(T => {
+      const y = new Date(T.startAt).toISOString().slice(0, 4), Y = years[y] || (years[y] = {});
+      this.evRows(T).forEach(r => { const o = Y[r.name] || (Y[r.name] = { name: r.name, pts: 0, n: 0, wins: 0, pod: 0, best: 99 }); o.pts += r.pts; o.n++; if (r.place === 1) o.wins++; if (r.place <= 3) o.pod++; o.best = Math.min(o.best, r.place); });
+    });
+    const classement = {};
+    Object.keys(years).forEach(y => { classement[y] = Object.values(years[y]).sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.best - b.best || a.name.localeCompare(b.name)); });
+    const unranked = all.filter(T => T.status === 'finished' && !T.school && T.ranked === false).map(T => ({ id: T.id, name: T.name, date: new Date(T.startAt).toISOString().slice(0, 10) }));
+    return { me, now, next, recent, classement, unranked };
   }
 
   async hands(T, onlyFinishedTables) {
@@ -137,7 +166,8 @@ export class Club {
           if (msg.t === 'edit' && (!X || X.status !== 'announced')) return err('Ce tournoi ne se modifie plus.');
           if (!X) { const id = String(Date.now()).slice(-8); X = { id, reg: [], status: 'announced', createdAt: now, muted: [] }; this.T[id] = X; await this.st.put('tours', Object.keys(this.T)); }
           this._last = X;
-          X.name = String(d.name || 'Tournoi du club').slice(0, 60);
+          X.name = String(d.name || 'Étude Viroise').slice(0, 60);
+          X.ranked = d.ranked !== false && d.ranked !== 'false';
           X.startAt = +d.startAt || now + 3600e3;
           X.levelMin = Math.max(1, Math.min(60, Math.round(+d.levelMin) || 7));
           X.stack = Math.max(500, Math.min(1000000, Math.round(+d.stack) || 20000));
@@ -148,6 +178,7 @@ export class Club {
           X.school = !!d.school; X.actSec = Math.max(10, Math.min(60, +d.actSec || 25));
           break;
         }
+        case 'rank': { if (!admin || !T) return err('Réservé à l’organisateur.'); T.ranked = !!msg.on; break; }
         case 'cancel': { if (!admin || !T) return err('Réservé à l’organisateur.'); if (T.status === 'announced') T.status = 'cancelled'; break; }
         case 'delete': { if (!admin || !T) return err('Réservé à l’organisateur.'); if (T.status === 'running' || T.status === 'paused') return err('Tournoi en cours.'); delete this.T[T.id]; await this.st.delete('T:' + T.id); await this.st.put('tours', Object.keys(this.T)); const hk = await this.st.list({ prefix: 'h:' + T.id + ':' }); await this.st.delete([...hk.keys()]); this.broadcastLobby(); return; }
         case 'startnow': { if (!admin || !T) return err('Réservé à l’organisateur.'); if (T.status !== 'announced') return; T.startAt = now; this.start(T, now); break; }
@@ -359,7 +390,7 @@ export class Club {
   lobbyView(a) {
     const act = T => T.status === 'announced' || T.status === 'running' || T.status === 'paused', all = Object.values(this.T);
     const tours = all.filter(act).sort((x, y) => x.startAt - y.startAt).concat(all.filter(T => !act(T)).sort((x, y) => (y.run && y.run.startedAt || y.startAt) - (x.run && x.run.startedAt || x.startAt)).slice(0, 15)).map(T => ({
-      id: T.id, name: T.name, startAt: T.startAt, status: T.status, levelMin: T.levelMin, stack: T.stack, reg: T.reg, school: T.school, fillTo: T.fillTo, actSec: T.actSec,
+      id: T.id, name: T.name, startAt: T.startAt, status: T.status, levelMin: T.levelMin, stack: T.stack, reg: T.reg, school: T.school, ranked: T.ranked !== false, fillTo: T.fillTo, actSec: T.actSec,
       lateLevels: T.lateLevels, pauseEvery: T.pauseEvery, pauseMin: T.pauseMin, struct: T.struct, level: T.run ? T.run.level + 1 : 0,
       lateOpen: !!(T.run && T.run.level < T.lateLevels && (T.status === 'running' || T.status === 'paused')),
       left: T.run ? Object.values(T.run.players).filter(P => P.stack > 0).length : 0, winner: T.run && T.status === 'finished' ? (T.run.places.find(x => x.place === 1) || {}).name : null }));

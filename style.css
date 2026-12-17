@@ -1210,3 +1210,16 @@ details.hd-leg[open]{padding-bottom:4px}
 @media(min-width:1500px) and (min-height:860px){.rvp .felt2{zoom:1.4}}
 @media(min-width:1800px) and (min-height:1000px){.rvp .felt2{zoom:1.65}}
 @media(min-width:2300px) and (min-height:1300px){.rvp .felt2{zoom:2.1}}
+
+/* v3.28 : trois univers, trois couleurs — or : tournoi du club, bleu : Étude Viroise, vert : entraînement */
+.uv-card{border:2px solid #333;border-radius:16px;padding:14px 16px;background:var(--panel)}
+.uv-card.uv-blue{border-color:#5aa9ff;background:#0b1526}
+.uv-badge{font-weight:700;font-size:11.5px;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+.uv-bblue{background:#5aa9ff;color:#06223f}.uv-bgold{background:#ffd23f;color:#1a1400}.uv-bgreen{background:#4fe08f;color:#06331a}.uv-bgrey{background:#c9c4b6;color:#1b1b1d}
+.uv-tblue{color:#8cc4ff}.uv-tgold{color:#ffd23f}.uv-tgreen{color:#4fe08f}
+.uv-btn-blue{background:#5aa9ff!important;color:#06223f!important;border-color:#5aa9ff!important;font-weight:700}
+.uv-btn-line{border-color:#5aa9ff!important;color:#8cc4ff!important}
+.uv-cta{display:flex;align-items:center;gap:14px;border-radius:16px;padding:16px;text-decoration:none!important;min-height:64px}
+.uv-cta,.uv-cta div{color:#06223f}.uv-cta .cta-t{font-weight:800;font-size:1.2em}.uv-cta .cta-d{font-weight:500}
+.uv-ico{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.uv-sec{font-size:12px;font-weight:700;letter-spacing:.08em;margin-top:6px}

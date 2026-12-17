@@ -241,11 +241,13 @@
     o += '<b class="small">Ce que tu as bien joué</b>' + (B.good.length ? B.good.slice(0, 4).map(function (q) { return item(q); }).join('') : '<div class="small muted">Pas de coup gagnant marquant après le flop.</div>');
     return o + '</div>';
   }
+  // badge de l'univers du tournoi : bleu Étude Viroise (en ligne, club), gris Winamax
+  function badge(etu) { return etu ? '<span class="uv-badge uv-bblue">ÉTUDE VIROISE</span>' : '<span class="uv-badge uv-bgrey">WINAMAX</span>'; }
   function compareHtml(groups) {
     var rows = groups.map(function (g) { var S = tourStats(g.H); return { g: g, S: S }; });
     var msg = trends(groups);
     var t = '<div class="card stack"><b>Comparaison de tes tournois</b><div style="overflow-x:auto"><table class="tbl" style="font-size:13px"><tr><th>Tournoi</th><th>Mains</th><th>Joué</th><th>Relancé</th><th>C-bet</th><th>Abattages gagnés</th><th>Donk</th><th>Coups chers</th></tr>' +
-      rows.map(function (r) { var S = r.S; return '<tr data-hact="tour" data-v="' + esc(r.g.k) + '" style="cursor:pointer"><td style="white-space:nowrap"><b style="color:var(--gold)">›</b> ' + esc(r.g.name) + '<div class="small muted">' + r.g.d.slice(0, 10).split('-').reverse().join('/') + '</div></td><td>' + S.n + '</td><td>' + S.vp + ' %</td><td>' + S.pr + ' %</td><td>' + (S.cb ? S.cb[0] + '/' + S.cb[1] : '—') + '</td><td>' + S.sd[0] + '/' + S.sd[1] + '</td><td>' + (S.dk === null ? '—' : S.dk) + '</td><td>' + (S.bad === null ? '—' : S.bad) + '</td></tr>'; }).join('') +
+      rows.map(function (r) { var S = r.S; return '<tr data-hact="tour" data-v="' + esc(r.g.k) + '" style="cursor:pointer"><td style="white-space:nowrap"><b style="color:var(--gold)">›</b> ' + esc(r.g.name) + ' ' + badge(r.g.H[0] && r.g.H[0].etu) + '<div class="small muted">' + r.g.d.slice(0, 10).split('-').reverse().join('/') + '</div></td><td>' + S.n + '</td><td>' + S.vp + ' %</td><td>' + S.pr + ' %</td><td>' + (S.cb ? S.cb[0] + '/' + S.cb[1] : '—') + '</td><td>' + S.sd[0] + '/' + S.sd[1] + '</td><td>' + (S.dk === null ? '—' : S.dk) + '</td><td>' + (S.bad === null ? '—' : S.bad) + '</td></tr>'; }).join('') +
       '</table></div><div class="small muted">Joué / Relancé : part des mains jouées et relancées avant le flop. C-bet : mises de continuation faites / occasions. Donk : donk bets que tu as faites. Coups chers : erreurs coûteuses repérées par Yo. « — » : tournoi importé avant la v3.27, réimporte-le.</div></div>';
     return (msg.length && window.PA_UI ? window.PA_UI.yo(msg.join(' ')) : '') + t;
   }
@@ -292,5 +294,5 @@
     if (window.PAAndroid && PAAndroid.openUrl) { PAAndroid.openUrl(u); return; }
     window.open(u, '_blank', 'noopener');
   }
-  window.PA_BILAN = { tags: tags, report: report, html: html, compareHtml: compareHtml, tourStats: tourStats, trends: trends, claudePack: claudePack, openUrl: openUrl, walk: walk, line: line };
+  window.PA_BILAN = { badge: badge, tags: tags, report: report, html: html, compareHtml: compareHtml, tourStats: tourStats, trends: trends, claudePack: claudePack, openUrl: openUrl, walk: walk, line: line };
 })();

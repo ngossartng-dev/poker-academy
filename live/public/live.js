@@ -1,4 +1,4 @@
-/* Poker Academy Live (bêta) — le site des joueurs : lobby, table en direct, chat, résultats, mains cartes sur table */
+/* Étude Viroise (ex-Poker Academy Live) — le site des joueurs : lobby, table en direct, chat, résultats, mains cartes sur table */
 (function () {
   'use strict';
   // places des sièges sur le boudin de la table 3D (calculées au rendu de l'image, comme dans l'appli)
@@ -101,7 +101,7 @@
   function onMsg(m) {
     if (m.t === 'pong') return;
     if (m.t === 'err') { toast(m.msg); return; }
-    if (m.t === 'lobby') { S.lobby = m; S.skew = m.now - Date.now(); S.roster = m.roster; S.role = m.role; checkReminders(); if (route().name !== 't') render(); else renderTop(); return; }
+    if (m.t === 'lobby') { S.ev = null; S.lobby = m; S.skew = m.now - Date.now(); S.roster = m.roster; S.role = m.role; checkReminders(); if (route().name !== 't') render(); else renderTop(); return; }
     if (m.t === 'yohand') { if (P.yo !== 'off' && S.tour && m.tid === S.tour.id) needYo(() => { try { const R = window.PA_YO_LIVE.analyzeHand(m.rec), notes = []; m.rec.actions.forEach((a, i) => { if (a.seat === m.me && R.notes[i]) R.notes[i].forEach(n => { if (n.tag !== 'auto') notes.push(n); }); }); const me = m.rec.players.find(q => q.seat === m.me); S.yoTip = { no: m.rec.no, notes, cards: me ? me.cards : [], code: me ? window.PA_YO_LIVE.handCode(me.cards) : '', pos: me ? me.pos : '' }; if (route().name === 't') render(); } catch (e) {} }); return; }
     if (m.t === 'tour') { const prev = S.tour; S.tour = m; S.skew = m.now - Date.now(); onTour(prev, m); if (route().name === 't') render(); return; }
     if (m.t === 'archives') { S.archives = m.list; if (route().name === 'archives') render(); return; }
@@ -151,6 +151,7 @@
     if (r.name === 't' && r.id && r.sub === 'mains') body = viewReplay(r.id);
     else if (r.name === 't' && r.id && r.sub === 'yo') body = viewYo(r.id);
     else if (r.name === 't' && r.id) body = viewTour(r.id);
+    else if (r.name === 'classement') body = viewClassement();
     else if (r.name === 'new' || r.name === 'edit') body = viewForm(r.name === 'edit' ? r.id : null);
     else if (r.name === 'club') body = viewRoster();
     else if (r.name === 'archives') body = viewArchives();
@@ -162,12 +163,12 @@
   }
   function topBar() {
     const r = route();
-    return `<a class="lv-logo" href="#/">♠ <b>Poker Academy</b> <span>Live · bêta</span></a><span class="lv-who">${S.wsOk ? '<i class="dot on"></i>' : '<i class="dot"></i>'}${esc(S.pseudo || '')}${S.role === 'admin' ? ' · orga' : ''}</span>${r.name !== 'lobby' ? '<a class="lv-back" href="#/">‹ Lobby</a>' : '<button class="lv-back" data-a="logout" title="Changer de joueur">Changer</button>'}`;
+    return `<a class="lv-logo" href="#/">♠ <b>Étude Viroise</b> <span>en ligne · VIPoker</span></a><span class="lv-who">${S.wsOk ? '<i class="dot on"></i>' : '<i class="dot"></i>'}${esc(S.pseudo || '')}${S.role === 'admin' ? ' · orga' : ''}</span>${r.name !== 'lobby' ? '<a class="lv-back" href="#/">‹ Lobby</a>' : '<button class="lv-back" data-a="logout" title="Changer de joueur">Changer</button>'}`;
   }
   function renderTop() { const el = document.getElementById('lvTop'); if (el) el.innerHTML = topBar(); }
 
   function renderLogin() {
-    $app.innerHTML = `<main class="lv-main lv-login"><div class="card stack"><img class="lv-club" src="img/club-logo.webp" alt="VIPoker Vire Normandie"><div class="lv-logo big">♠ <b>Poker Academy</b> <span>Live · bêta</span></div>
+    $app.innerHTML = `<main class="lv-main lv-login"><div class="card stack"><img class="lv-club" src="img/club-logo.webp" alt="VIPoker Vire Normandie"><div class="lv-logo big">♠ <b>Étude Viroise</b> <span>le tournoi en ligne du club</span></div>
       <p class="muted">Le tournoi en ligne des membres du club, sur PC, Android et iPhone.</p>
       <label class="stack"><b>Ton pseudo</b><select id="lgP"><option value="">Choisis ton pseudo…</option></select></label>
       <label class="stack"><b>Code d’accès</b><input id="lgC" type="password" autocomplete="current-password" placeholder="Donné par l’organisateur"></label>
@@ -189,7 +190,7 @@
     const L = S.lobby; if (!L) return '<div class="card">Connexion…</div>';
     const admin = S.role === 'admin';
     const act = L.tours.filter(t => t.status !== 'cancelled' && t.status !== 'finished'), old = L.tours.filter(t => t.status === 'finished' || t.status === 'cancelled');
-    let h = `<h1>Lobby</h1>`;
+    let h = `<div class="row lv-between" style="align-items:center"><h1>Étude Viroise</h1><a class="btn" href="#/classement">🏆 Classement Étude Viroise</a></div>`;
     if (admin) h += `<div class="row lv-gap"><a class="btn gold" href="#/new">+ Créer un tournoi</a><a class="btn" href="#/club">Joueurs du club</a></div>`;
     h += act.length ? act.map(tourCard).join('') : '<div class="card muted">Aucun tournoi annoncé pour l’instant.</div>';
     if (old.length) h += `<div class="row lv-between" style="align-items:center"><h2>Tournois passés</h2><a class="btn" href="#/archives">📚 Archives de la saison${L.nPast ? ' (' + L.nPast + ')' : ''}</a></div>` + old.slice(0, 5).map(tourCard).join('');
@@ -233,14 +234,27 @@
       <div class="row lv-gap"><label><b>Pause tous les</b><input id="fPE" type="number" value="${v.pauseEvery}"> niveaux</label><label><b>Durée de la pause</b><input id="fPM" type="number" value="${v.pauseMin}"> min</label></div>
       <div class="row lv-gap"><label><b>Inscription tardive</b><input id="fLL" type="number" value="${v.lateLevels}"> niveaux</label><label><b>Temps pour parler</b><input id="fA" type="number" value="${v.actSec}"> s (+ 60 s de réserve)</label></div>
       <label><b>Compléter avec des adversaires simulés jusqu’à</b><input id="fF" type="number" min="0" max="9" value="${v.fillTo}"> joueurs (0 = jamais)</label>
+      <label class="row lv-gap"><input id="fRk" type="checkbox" ${v.ranked !== false ? 'checked' : ''}> <span><b>Compte au classement Étude Viroise</b> : points de place + podium 5 / 3 / 1, comme le championnat du club, sans prime (décoche pour un tournoi d’essai)</span></label>
       <label class="row lv-gap"><input id="fE" type="checkbox" ${v.school ? 'checked' : ''}> <span><b>Mode école</b> : les cartes de tout le monde sont montrées après chaque main</span></label>
       <button class="btn gold block" data-a="saveTour" data-t="${t ? t.id : ''}">${t ? 'Enregistrer' : 'Annoncer le tournoi'}</button></div>`;
   }
   function saveTour(id) {
     const g = x => document.getElementById(x).value;
     const [y, mo, da] = g('fD').split('-').map(Number), [hh, mi] = g('fH').split(':').map(Number);
-    const data = { name: g('fN'), startAt: new Date(y, mo - 1, da, hh, mi).getTime(), levelMin: +g('fLm') || 7, stack: +g('fS'), struct: g('fT'), pauseEvery: +g('fPE'), pauseMin: +g('fPM'), lateLevels: +g('fLL'), actSec: +g('fA'), fillTo: +g('fF'), school: document.getElementById('fE').checked };
+    const data = { name: g('fN'), startAt: new Date(y, mo - 1, da, hh, mi).getTime(), levelMin: +g('fLm') || 7, stack: +g('fS'), struct: g('fT'), pauseEvery: +g('fPE'), pauseMin: +g('fPM'), lateLevels: +g('fLL'), actSec: +g('fA'), fillTo: +g('fF'), school: document.getElementById('fE').checked, ranked: document.getElementById('fRk').checked };
     send(id ? { t: 'edit', tid: id, data } : { t: 'create', data }); toast(id ? 'Tournoi modifié.' : 'Tournoi annoncé.'); go('#/');
+  }
+  function viewClassement() {
+    if (!S.ev) { fetch('/api/ev?token=' + encodeURIComponent(S.token || '')).then(r => r.json()).then(j => { S.ev = j; render(); }).catch(() => {}); return '<h1>Classement Étude Viroise</h1><div class="card">Chargement…</div>'; }
+    const ys = Object.keys(S.ev.classement || {}).sort().reverse(), y = S.evY && ys.includes(S.evY) ? S.evY : ys[0];
+    let h = `<h1>Classement Étude Viroise</h1><div class="card small muted">Même barème que le championnat du club : points de place (le dernier marque 1 point, l’avant-dernier 2…) + podium 5 / 3 / 1. Pas de prime. Ce classement ne compte pas pour le championnat du club.</div>`;
+    if (!y) return h + '<div class="card muted">Aucun tournoi classé pour l’instant.</div>';
+    if (ys.length > 1) h += `<div class="seg">${ys.map(k => `<button class="${k === y ? 'on' : ''}" data-a="evY" data-v="${k}">${k}</button>`).join('')}</div>`;
+    h += `<div class="card"><table class="lv-tbl"><tr><th>#</th><th style="text-align:left">Joueur</th><th>Tournois</th><th>Victoires</th><th>Points</th></tr>${S.ev.classement[y].map((o, i) => `<tr${o.name === S.pseudo ? ' class="me"' : ''}><td>${i + 1}</td><td style="text-align:left">${esc(o.name)}</td><td>${o.n}</td><td>${o.wins}</td><td><b>${String(o.pts).replace('.', ',')}</b></td></tr>`).join('')}</table></div>`;
+    const rec = (S.ev.recent || []).filter(t => t.date.slice(0, 4) === y);
+    if (rec.length) h += `<h2>Les tournois</h2>` + rec.map(t => `<div class="card small"><b>${esc(t.name)}</b> · ${t.date.split('-').reverse().join('/')} · ${t.n} joueurs<br>${t.podium.map((r, i) => ['🥇', '🥈', '🥉'][i] + ' ' + esc(r.name) + ' (' + r.pts + ' pts)').join(' · ')}${S.role === 'admin' ? `<div style="margin-top:6px"><button class="btn" data-a="evRank" data-t="${t.id}" data-v="0">Retirer du classement (tournoi d’essai)</button></div>` : ''}</div>`).join('');
+    if (S.role === 'admin' && (S.ev.unranked || []).length) h += `<h2>Hors classement</h2>` + S.ev.unranked.map(t => `<div class="card small"><b>${esc(t.name)}</b> · ${t.date.split('-').reverse().join('/')} <button class="btn" data-a="evRank" data-t="${t.id}" data-v="1">Remettre au classement</button></div>`).join('');
+    return h;
   }
   function viewArchives() {
     if (!S.archives) { send({ t: 'archives' }); return '<h1>Archives de la saison</h1><div class="card">Chargement…</div>'; }
@@ -629,6 +643,8 @@
     const a = el.dataset.a, v = el.dataset.v, t = el.dataset.t, tour = S.tour;
     switch (a) {
       case 'login': doLogin(); break;
+      case 'evY': S.evY = el.dataset.v; render(); break;
+      case 'evRank': send({ t: 'rank', tid: t, on: v === '1' }); S.ev = null; setTimeout(render, 400); break;
       case 'logout': logout(); break;
       case 'reg': send({ t: 'reg', tid: t }); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); break;
       case 'unreg': send({ t: 'unreg', tid: t }); break;

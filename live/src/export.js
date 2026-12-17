@@ -54,8 +54,8 @@ function handText(T, h, heroSeat) {
   return out.join('\n');
 }
 
-export function winamaxExport(T, hands) {
+export function winamaxExport(T, hands, only) {
   const blocks = [];
-  hands.sort((a, b) => a.no - b.no).forEach(h => h.players.forEach(p => blocks.push(handText(T, h, p.seat))));
+  hands.sort((a, b) => a.no - b.no).forEach(h => h.players.forEach(p => { if (!only || p.name === only) blocks.push(handText(T, h, p.seat)); }));
   return blocks.join('\n\n\n') + '\n';
 }
