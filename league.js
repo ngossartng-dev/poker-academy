@@ -11,7 +11,11 @@
   function setRoster(list) { var d = load(), seen = {}; d.roster = list.map(function (x) { return String(x || '').trim().slice(0, 30); }).filter(function (x) { var k = x.toLowerCase(); if (!x || seen[k]) return false; seen[k] = 1; return true; }); d.rosterAt = Date.now(); save(d); return d.roster; }
   // les points se recalculent à chaque lecture avec le barème en vigueur (deep passé de ×1,4 à ×1,5 ; bonus podium 5/3/1 depuis le 26/11/2026, appliqué à toute la saison)
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.list) { d.list.forEach(function (tn) { if (!TYPES[tn.type]) return; tn.rows.forEach(function (r) { r.pts = placePts(tn.n, r.place, tn.type); r.total = Math.round((r.pts + (r.bonus || 0)) * 100) / 100; }); }); return d; } } catch (e) {}
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.list) {
+      // v3.27.3 : nettoyage des tournois de test (« t0 » à « t9 », joueurs fictifs) arrivés par erreur dans le championnat réel.
+      // Leur numéro passe dans « deleted » : la synchro les retire du serveur du club et de tous les appareils.
+      var bad = d.list.filter(function (tn) { return /^t\d+$/.test(tn.id || ''); }).map(function (tn) { return tn.id; });
+      if (bad.length) { d.list = d.list.filter(function (tn) { return bad.indexOf(tn.id) < 0; }); d.deleted = (d.deleted || []).concat(bad.filter(function (id) { return (d.deleted || []).indexOf(id) < 0; })); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e0) {} } d.list.forEach(function (tn) { if (!TYPES[tn.type]) return; tn.rows.forEach(function (r) { r.pts = placePts(tn.n, r.place, tn.type); r.total = Math.round((r.pts + (r.bonus || 0)) * 100) / 100; }); }); return d; } } catch (e) {}
     return { list: [] };
   }
   function saveRaw(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} if (window.PA_EXPORT && window.PA_EXPORT.autoSoon) window.PA_EXPORT.autoSoon(); }

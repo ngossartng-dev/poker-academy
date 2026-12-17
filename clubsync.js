@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   function U() { return window.PA_UI; }
+  var TESTBOT = !!(typeof navigator !== 'undefined' && navigator.webdriver) || /[?&]test=1/.test(location.search);
   var IS_PC = location.hostname === '127.0.0.1' && (location.port === '47816' || location.port === '47826');
   var IS_ANDROID = !!(window.PAAndroid && window.PAAndroid.clubRead);
   var CS = { busy: false, at: 0, msg: '', err: '', path: '', remoteAt: 0, timer: null };
@@ -72,6 +73,7 @@
   function pqSet(q) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-4))); } catch (e) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-1))); } catch (e2) {} } }
   function queuePdf(name, b64) { var q = pq().filter(function (x) { return x.name !== name; }); q.push({ name: name, b64: b64, at: Date.now(), tries: 0 }); pqSet(q); CS.pdfMsg = 'PDF en route vers le Drive : ' + name; dirty(); }
   function srvSync(manual) {
+    if (TESTBOT) return;
     CS.busy = true; CS.err = '';
     var loc = localData(), before = loc.league.list.length, sl = sig(loc), q = pq(), pdf = q[0] || null;
     var body = { code: SRV_CODE, data: loc }; if (pdf) body.pdf = { name: pdf.name, b64: pdf.b64 };
@@ -105,6 +107,8 @@
       .catch(function () { CS.busy = false; CS.err = navigator.onLine === false ? 'Pas d’internet : la synchro reprendra toute seule.' : 'Serveur du club injoignable pour le moment : la synchro reprendra toute seule.'; if (manual) U().render(); });
   }
   function sync(manual) {
+    // v3.27.3 : un navigateur piloté par un robot de test (navigator.webdriver) ne touche jamais au championnat réel du club
+    if (TESTBOT) return;
     if (league() && !CS.busy && srvUrl()) return srvSync(manual);
     if (!league() || CS.busy || !configured()) { if (manual) { CS.msg = configured() ? '' : 'Choisis d’abord le fichier partagé.'; U() && U().render(); } return; }
     CS.busy = true; CS.err = '';
