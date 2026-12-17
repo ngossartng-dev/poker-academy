@@ -87,7 +87,7 @@
   function data(year) {
     var lg = L(), d = lg.load(), cy = lg.carryOf ? lg.carryOf(year) : null, rep = cy ? cy.date : '';
     var TN = d.list.filter(function (t) { return t.date.slice(0, 4) === year && t.type !== 'libre' && (!rep || t.date > rep); }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    var carry = {}, before = BEFORE[year] || {}, players = [];
+    var carry = {}, before = (lg.BEFORE || BEFORE)[year] || {}, players = [];
     (cy ? cy.rows : []).forEach(function (r) { var k = up(r.name); carry[k] = r.pts; if (players.indexOf(k) < 0) players.push(k); });
     TN.forEach(function (t) { t.rows.forEach(function (r) { var k = up(r.name); if (players.indexOf(k) < 0) players.push(k); }); });
     var P = {};

@@ -123,19 +123,23 @@
     d.list.push(rec); d.list.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); save(d);
     return rec;
   }
+  // v4.1 : tournois joués et place moyenne avant la reprise du 18/11/2026 (tableau du club) — pour le départage à la place moyenne
+  var BEFORE = { 2026: { MONPIERROT: [10, 5.2], YO: [10, 6.3], VILVOORD: [10, 6.4], ENFANT2FISH: [9, 7.0], JR: [7, 5.3], ENFANT2GUETTO: [8, 6.6], ENFANT2COEUR: [9, 6.9], BASTOSS: [10, 8.8], NARUTI: [7, 7.7], TA_1_PB: [6, 7.0], POOLSHARKS: [9, 8.7], SIM: [7, 8.1], KAKTUSSE: [7, 8.4], JOHNY: [6, 8.0], BANEEST: [5, 6.6], VINCENT: [7, 9.6], UNDERTAKER: [6, 8.2], PALLIX: [5, 9.8], GREG: [3, 4.3], AIGLEFOUR: [7, 11.1], JUJU: [1, 11.0], NARDOS: [1, 11.0], ROBIN: [1, 16.0], MACHINEGUN: [1, 12.0], ANNAELLE: [1, 17.0] } };
+  // place moyenne de la saison : places avant la reprise + places des tournois enregistrés depuis
+  function avgPlace(o, year) { var b = (BEFORE[year] || {})[String(o.name).toUpperCase()] || [0, 0], n = b[0] + (o.plN || 0); return n ? (b[0] * b[1] + (o.plSum || 0)) / n : 99; }
   function standings(list, year) {
     var m = {}, cy = year ? carryOf(year) : null;
     // un tournoi joué jusqu'à la date de la reprise (comprise) est déjà dans ses points : on ne le recompte pas
     list.forEach(function (tn) { if (tn.type === 'libre' || (cy && cy.date && tn.date <= cy.date)) return; tn.rows.forEach(function (r) {
       var k = key(r.name), o = m[k] = m[k] || { name: r.name, total: 0, pts: 0, mer: 0, deep: 0, bonus: 0, n: 0, nT: 0, bty: 0, wins: 0, pod: 0, best: 99, kos: 0, places: 0 };
-      o.total += r.total; o.pts += r.pts; if (tn.type === 'deep') o.deep += r.pts; else o.mer += r.pts; o.bonus += r.bonus; if (r.bonus) o.bty += Math.max(1, Math.round(r.bonus / BONUS)); o.n++; o.nT++; if (r.place === 1) o.wins++; if (r.place <= 3) o.pod++; o.places += r.place / tn.n; o.best = Math.min(o.best, r.place);
+      o.total += r.total; o.pts += r.pts; if (tn.type === 'deep') o.deep += r.pts; else o.mer += r.pts; o.bonus += r.bonus; if (r.bonus) o.bty += Math.max(1, Math.round(r.bonus / BONUS)); o.n++; o.nT++; if (r.place === 1) o.wins++; if (r.place <= 3) o.pod++; o.places += r.place / tn.n; o.plSum = (o.plSum || 0) + r.place; o.plN = (o.plN || 0) + 1; o.best = Math.min(o.best, r.place);
     }); tn.rows.forEach(function (r) { if (r.koBy && m[key(r.koBy)]) m[key(r.koBy)].kos++; }); });
     if (cy) cy.rows.forEach(function (r) {
       var k = key(r.name), o = m[k] = m[k] || { name: r.name, total: 0, pts: 0, mer: 0, deep: 0, bonus: 0, n: 0, nT: 0, bty: 0, wins: 0, pod: 0, best: 99, kos: 0, places: 0 };
       o.total += r.pts; o.pts += r.pts; o.carry = r.pts; if (r.n) { o.n += r.n; o.carryN = r.n; } if (r.b) { o.bty += r.b; o.bonus += r.b * BONUS; o.carryB = r.b; }
     });
-    return Object.keys(m).map(function (k) { var o = m[k]; o.total = Math.round(o.total * 100) / 100; o.mer = Math.round(o.mer * 100) / 100; o.deep = Math.round(o.deep * 100) / 100; o.bonus = Math.round(o.bonus * 100) / 100; o.moy = o.n ? Math.round((o.total - (o.carry && !o.carryN ? o.carry : 0)) / o.n * 100) / 100 : 0; o.cls = Math.round((o.total - o.bonus) * 100) / 100; return o; }).sort(function (a, b) { return b.total - a.total || b.wins - a.wins || a.best - b.best; })
-      .map(function (o, i, a) { o.rank = i && a[i - 1].total === o.total ? a[i - 1].rank : i + 1; return o; }); // même total = même rang (ex aequo)
+    return Object.keys(m).map(function (k) { var o = m[k]; o.total = Math.round(o.total * 100) / 100; o.mer = Math.round(o.mer * 100) / 100; o.deep = Math.round(o.deep * 100) / 100; o.bonus = Math.round(o.bonus * 100) / 100; o.moy = o.n ? Math.round((o.total - (o.carry && !o.carryN ? o.carry : 0)) / o.n * 100) / 100 : 0; o.cls = Math.round((o.total - o.bonus) * 100) / 100; return o; }).map(function (o) { o.avgPl = avgPlace(o, year); return o; }).sort(function (a, b) { return b.total - a.total || a.avgPl - b.avgPl || b.wins - a.wins || a.best - b.best; })
+      .map(function (o, i, a) { o.rank = i && a[i - 1].total === o.total && Math.abs(a[i - 1].avgPl - o.avgPl) < 1e-9 ? a[i - 1].rank : i + 1; return o; }); // même total : la meilleure place moyenne passe devant (règle du club)
   }
 
   /* ---------- Trophées de la saison ---------- */
@@ -454,7 +458,7 @@
     if (V.pl) return ui.shell('club', playerView(V.pl));
     var out = '<div class="stack"><a class="back" href="#tournoi">‹ Tournoi du club</a><h1>Championnat du club</h1>' +
       (window.PA_GUIDE ? '<div style="text-align:right">' + window.PA_GUIDE.link('championnat') + '</div>' : '') +
-      ui.yo('Barème : le 1er marque autant de points qu’il y a de joueurs, le 2e un de moins… le dernier 1 point. Deep du vendredi : points ×1,5. Bonus podium à chaque tournoi : +5 points au 1er, +3 au 2e, +1 au 3e (pareil au deep). Prime : celui qui élimine le vainqueur du tournoi précédent du même type (mercredi ou deep) gagne ' + BONUS + ' points. Les 3 premiers du classement annuel sont récompensés.') +
+      ui.yo('Barème : le 1er marque autant de points qu’il y a de joueurs, le 2e un de moins… le dernier 1 point. Deep du vendredi : points ×1,5. Bonus podium à chaque tournoi : +5 points au 1er, +3 au 2e, +1 au 3e (pareil au deep). Prime : celui qui élimine le vainqueur du tournoi précédent du même type (mercredi ou deep) gagne ' + BONUS + ' points. Les 3 premiers du classement annuel sont récompensés. À égalité de points, la meilleure place moyenne passe devant.') +
       '<div class="row" style="gap:8px;flex-wrap:wrap"><div class="seg">' + [['annuel', 'Classement'], ['semaine', 'Semaines'], ['tournois', 'Tournois'], ['trophees', 'Trophées']].map(function (o) { return '<button class="' + (V.tab === o[0] ? 'on' : '') + '" data-lgact="tab" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (ys.length > 1 ? '<div class="seg">' + ys.map(function (y) { return '<button class="' + (V.year === y ? 'on' : '') + '" data-lgact="year" data-v="' + y + '">' + y + '</button>'; }).join('') + '</div>' : '') + '</div>';
     if (V.tab === 'annuel') {
@@ -569,5 +573,5 @@
   // retirer un tournoi du classement (il sera réenregistré corrigé)
   function removeRec(id) { var d = load(); d.list = d.list.filter(function (x) { return x.id !== id; }); d.deleted = (d.deleted || []).concat([id]); save(d); }
   seedClub();
-  window.PA_LEAGUE = { moves: moves, lastMoves: lastMoves, rename: renameInRec, remove: removeRec, hands: hands, saveHand: saveHand, delHand: delHand, holderInfo: holderInfo, holderChain: holderChain, saveRaw: saveRaw, roster: roster, setRoster: setRoster, openPlayer: function (n) { V.pl = n; V.year = String(new Date().getFullYear()); if (years().indexOf(V.year) < 0) V.year = years()[0]; if (location.hash === '#classement') U().render(); else location.hash = '#classement'; }, trophies: trophies, palmares: palmares, summary: summary, shareText: shareText, closedInfo: closedInfo, playerData: playerData, years: years, TYPES: TYPES, BONUS: BONUS, PODIUM: PODIUM, podiumPts: podiumPts, holder: holder, record: record, recordManual: recordManual, carryOf: carryOf, covered: covered, setCarry: setCarry, standings: standings, week: week, weekLabel: weekLabel, load: load, today: today, view: view };
+  window.PA_LEAGUE = { BEFORE: BEFORE, avgPlace: avgPlace, moves: moves, lastMoves: lastMoves, rename: renameInRec, remove: removeRec, hands: hands, saveHand: saveHand, delHand: delHand, holderInfo: holderInfo, holderChain: holderChain, saveRaw: saveRaw, roster: roster, setRoster: setRoster, openPlayer: function (n) { V.pl = n; V.year = String(new Date().getFullYear()); if (years().indexOf(V.year) < 0) V.year = years()[0]; if (location.hash === '#classement') U().render(); else location.hash = '#classement'; }, trophies: trophies, palmares: palmares, summary: summary, shareText: shareText, closedInfo: closedInfo, playerData: playerData, years: years, TYPES: TYPES, BONUS: BONUS, PODIUM: PODIUM, podiumPts: podiumPts, holder: holder, record: record, recordManual: recordManual, carryOf: carryOf, covered: covered, setCarry: setCarry, standings: standings, week: week, weekLabel: weekLabel, load: load, today: today, view: view };
 })();
