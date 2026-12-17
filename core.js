@@ -158,7 +158,7 @@
   // règle du club : sous 40 BB, pas de call ni de petit 3-bet (blindes, cold call, squeeze, isolement) : tapis ou se coucher
   function isClub(id) { return id === 'club' || (id === 'perso' && persoBase() === 'club'); }
   function prof(id) { return D.profiles[id === 'perso' ? persoBase() : id]; }
-  function depthKey(bb) { return bb > 40 ? 'deep' : (bb >= 20 ? 'mid' : 'push'); }
+  function depthKey(bb) { return bb >= 40 ? 'deep' : (bb >= 20 ? 'mid' : 'push'); } // cours de Yo : 40 BB et plus = les ranges du cours
   function nearestPush(bb) { var best = 15; PUSH_DEPTHS.forEach(function (d) { if (Math.abs(d - bb) < Math.abs(best - bb)) best = d; }); return best; }
   // situation : {type:'open'|'def'|'vs3bet'|'push'|'callshove', pos, opener, bb, scen}
   /* Petite blinde qui ouvre, grosse blinde qui sur-relance (blinde contre blinde).
@@ -621,9 +621,37 @@
     return { ok: false, kind: 'error', note: n };
   }
   // classement d'une erreur : écart de style ou erreur que tous les profils évitent
+  /* ---------- Les règles simplifiées des cours de Yo (v3.30) ----------
+     Face à un 3-bet : rouge = tapis (AA, KK, QQ, JJ, AKs, AQs, AKo) ; TT et 99 = 50/50 (tapis s'il 3-bet souvent, call s'il 3-bet rarement) ;
+     vert = call seulement s'il 3-bet souvent, sinon fold. En BB face à une ouverture : une seule range face à toutes les places,
+     variante 1 (resserrée) ou 2 (élargie) ; 3-bet AA, KK, QQ, JJ, AKs, AQs, AKo ; AQo et TT en 50/50. */
+  var YO_GREEN = toSet(['AJs', 'ATs', 'KQs', 'KJs', 'KTs', 'QJs', 'QTs', 'JTs', 'AQo']), YO_5050 = toSet(['TT', '99']);
+  var YO_BB3 = toSet(['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AQs', 'AKo']), YO_BB5050 = toSet(['AQo', 'TT']);
+  var YO_V1 = toSet(expand('22+,A2s+,K2s+,QTs+,J9s+,T8s+,97s+,86s+,75s+,64s+,53s+,42s+,32s,A2o+,K2o+,QJo,JTo,T9o,98o,87o,76o,65o,54o'));
+  var YO_V2 = toSet(expand('22+,A2s+,K2s+,Q2s+,J2s+,T2s+,92s+,82s+,72s+,62s+,52s+,42s+,32s,A2o+,K6o+,Q7o+,J7o+,T7o+,97o+,87o'));
+  function yoJudge(q, given) {
+    var s = q.sit, h = q.hand, a = q.answer;
+    if (s.type === 'vs3bet' && s.scen !== 'bvb' && s.bb >= 40) {
+      var agg = { fourbet: 1, allin: 1 };
+      if (YO_5050[h] && (agg[given] || given === 'call') && (agg[a] || a === 'call')) return { ok: true, note: 'Cours de Yo : ' + h + ' est un 50/50. Tapis (4-bet) s’il 3-bet souvent, call s’il 3-bet rarement ; joueur inconnu : comme s’il 3-bet rarement.' };
+      if (YO_GREEN[h] && ((given === 'fold' && a === 'call') || (given === 'call' && a === 'fold'))) return { ok: true, note: 'Cours de Yo : ' + h + ' est une main verte. Call seulement s’il 3-bet souvent (tu l’as vu 3-bet au moins deux fois dans la soirée) ; sinon, fold.' };
+    }
+    if (s.type === 'def' && s.pos === 'BB' && !s.bvb && s.bb >= 40) {
+      var yo3 = YO_BB3[h] ? 'raise' : null, five = YO_BB5050[h];
+      var inV1 = YO_V1[h], inV2 = YO_V2[h];
+      var okYo = (yo3 && given === 'raise') || (five && (given === 'raise' || given === 'call')) || (!yo3 && !five && given === 'call' && (inV1 || inV2)) || (!yo3 && !five && given === 'fold' && !(inV1 && inV2));
+      if (okYo && given !== a) {
+        var v = given === 'call' ? (inV1 && inV2 ? 'les deux variantes du cours de Yo la défendent' : inV2 ? 'la variante 2 (élargie) du cours de Yo la défend' : 'la variante 1 (resserrée) du cours de Yo la défend') : given === 'fold' ? (inV1 ? 'la variante 2 (élargie) du cours de Yo ne la défend pas' : 'la variante 1 (resserrée) du cours de Yo ne la défend pas') : (five ? 'c’est un 50/50 du cours de Yo (3-bet s’il ouvre beaucoup, call s’il ouvre peu)' : 'c’est le 3-bet du cours de Yo');
+        return { ok: true, note: 'Accepté : ' + v + ', avec une seule range face à toutes les places. La range détaillée du coach face à ce joueur dit : ' + ({ fold: 'se coucher', call: 'payer', raise: '3-bet', allin: 'tapis' }[a] || a) + '.' };
+      }
+    }
+    return null;
+  }
   function judge(profileId, q, given) {
     if (given === q.answer) return { ok: true };
     if (q.sit.bvb) return bvbJudge(q, given);
+    // v3.30 : les cours de Yo (cours 1 et 3) donnent des règles simplifiées ; une réponse conforme à Yo est acceptée, avec la nuance du coach
+    var yo = isClub(profileId) ? yoJudge(q, given) : null; if (yo) return yo;
     // 15 à 19 BB : ouvrir à 2 BB puis tapis ou fold est aussi le plan du cours (chapitre 36) ; sous 15 BB, tapis ou rien
     if (q.sit.type === 'open' && q.sit.bb >= 15 && q.sit.bb < 20 && q.answer === 'allin' && given === 'raise') return { ok: true, note: 'Entre 15 et 20 BB, ouvrir à 2 BB puis tapis ou fold est aussi une bonne ligne (chapitre 36).' };
     // règle du club sous 40 BB : la sur-relance (3-bet, squeeze, isolement) se fait à tapis ; en blinde, on paie plus serré

@@ -229,7 +229,8 @@
     out += '<button class="btn" data-syact="check">Vérifier maintenant</button></div>';
     return out;
   }
-  function updAvail() { var u = ST.upd; return u && U() && cmpV(u.version, U().version) > 0 && !IS_WEB ? u.version : null; }
+  // v3.30 : la version Google Play ne se met jamais à jour elle-même (règle du Play Store) : c'est le Play Store qui s'en charge
+  function updAvail() { if (window.PA_STORE === 'play') return null; var u = ST.upd; return u && U() && cmpV(u.version, U().version) > 0 && !IS_WEB ? u.version : null; }
   function majView() {
     var out = '<div class="stack"><button class="back" data-act="nav" data-v="' + (CLUB ? 'reglages' : 'moi') + '">‹ ' + (CLUB ? 'Réglages' : 'Moi') + '</button><h1>Mettre à jour l’appli</h1>';
     closeBanner();
