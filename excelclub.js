@@ -195,7 +195,7 @@
       put(K, r, 6, { f: 'IF(OR($B' + r + '="",N($E' + r + ')=0),"",$C' + r + '/$E' + r + ')', v: o && o.n ? o.tot / o.n : '', s: cs({ nf: 'n1' }) });
       put(K, r, 7, { f: 'IF(OR($B' + r + '="",N($E' + r + ')=0),"",IFERROR(' + lk('G', r) + ',0)/$E' + r + ')', v: o && o.n ? o.avg : '', s: cs({ nf: 'n1' }) });
     }
-    K.cf.push({ ref: 'A' + KA + ':G' + KB, rules: [{ f: '$A' + KA + '=1', dxf: DXF[1], stop: 1 }, { f: '$A' + KA + '=2', dxf: DXF[2], stop: 1 }, { f: '$A' + KA + '=3', dxf: DXF[3], stop: 1 }, { f: 'AND($A' + KA + '<>"",$A' + KA + '>3)', dxf: DXF.white, stop: 1 }] });
+    // couleurs écrites dans les cases (pas de mise en forme conditionnelle : certaines versions d’Excel la lisent mal) ; l’appli refait le fichier après chaque tournoi
     var byRank = {}; D.list.forEach(function (o2) { byRank[o2.k] = o2.rank; });
     blocks.forEach(function (b, bi) {
       var c0 = bcols[bi], k0 = KC + bi * KW, sr = col(c0), sp = col(c0 + 1), sd = col(c0 + 2), spr = col(c0 + 3), stt = col(c0 + 4), kr = col(k0), kn = col(k0 + 1);
@@ -218,8 +218,6 @@
         put(K, rw, k0 + 3, { f: 'IF(' + kr + rw + '="","",IFERROR(N(' + gi(sd) + ')+IF(Saisie!' + sr + '$4>0,N(' + gi(spr) + ')*Barème!$B$8,0),""))', v: x ? x.pod + (b.mult > 0 ? x.prime * (L().BONUS || 2) : 0) : '', s: cs2(3) });
         put(K, rw, k0 + 4, { f: 'IF(' + kr + rw + '="","",IFERROR(' + gi(stt) + ',""))', v: x ? x.tot : '', s: cs2(4) });
       }
-      var GRk = 'IFERROR(INDEX($A$' + KA + ':$A$' + KB + ',MATCH($' + kn + KA + ',$B$' + KA + ':$B$' + KB + ',0)),0)';
-      K.cf.push({ ref: kr + KA + ':' + col(k0 + KW - 1) + KB, rules: [{ f: GRk + '=1', dxf: DXF[1], stop: 1 }, { f: GRk + '=2', dxf: DXF[2], stop: 1 }, { f: GRk + '=3', dxf: DXF[3], stop: 1 }, { f: GRk + '>3', dxf: DXF.white, stop: 1 }] });
       for (k = 0; k < KW; k++) K.widths[k0 + k] = 7; K.widths[k0 + 1] = 14;
     });
     K.widths[1] = 6; K.widths[2] = 17; K.widths[3] = 9; K.widths[4] = 8; K.widths[5] = 10; K.widths[6] = 9; K.widths[7] = 10; K.widths[8] = 2; K.widths[9] = 2;
