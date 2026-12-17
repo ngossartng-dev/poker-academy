@@ -37,15 +37,15 @@
     function lx(t) { return window.PA_LEX ? window.PA_LEX.link(t, seen) : t; }
     var h = '<div class="stack"><button class="back" data-act="nav" data-v="lecons">‹ Leçons</button>' +
       '<div class="small muted">Chapitre ' + c.n + ' sur ' + LS.CHAPTERS.length + ' · partie ' + c.part + ' · ' + c.minutes + ' min</div><h1>' + c.title + '</h1>' +
-      (c.deep ? '<div class="card small" style="border-color:#4da3ff">↳ Pour aller plus loin : ce chapitre approfondit le <a href="#lecon-' + c.deep + '" style="color:#ffd23f">chapitre ' + c.deep + ' (' + LS.get(c.deep).title + ')</a>. Lis-le d’abord.</div>' : '') +
+      (c.deep ? '<div class="card small" style="border-color:#4da3ff">↳ Pour aller plus loin : ce chapitre approfondit le <a href="#lecon-' + c.deep + '" style="color:#e8b84a">chapitre ' + c.deep + ' (' + LS.get(c.deep).title + ')</a>. Lis-le d’abord.</div>' : '') +
       '<div class="row"><button class="btn gold" data-lact="listen" data-v="' + n + '">' + (POD.n === n && POD.playing ? 'Pause' : 'Écouter la leçon') + '</button>' + (c.range ? '<button class="btn" data-lact="range" data-v="' + n + '">Voir dans ma range</button>' : '') + (c.sit ? '<button class="btn" data-act="startSit" data-v="' + c.sit + '">S’entraîner sur ce point</button>' : '') + (c.link ? '<a class="btn" href="' + c.link.href + '">' + c.link.label + '</a>' : '') + (c.links ? c.links.map(function (k) { return '<a class="btn" href="' + k.href + '">' + k.label + '</a>'; }).join('') : '') + '</div>' +
       (POD.n === n ? podControls() : '') +
       (c.v2 ? '<div class="lx-key"><span>L’essentiel</span>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>' + (c.plan ? '<div class="lx-plan">' + c.sections.map(function (s, i) { return '<a href="#lx-' + c.n + '-' + i + '" data-lact="lxgo" data-v="lx-' + c.n + '-' + i + '"><b>' + (i + 1) + '</b>' + s.h + '</a>'; }).join('') + '</div>' : '')
-        : '<div class="card stack" style="border-color:#ffd23f"><b style="color:#ffd23f">L’idée clé</b>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>') +
+        : '<div class="card stack" style="border-color:#e8b84a"><b style="color:#e8b84a">L’idée clé</b>' + c.key.map(function (k) { return '<p>' + lx(k) + '</p>'; }).join('') + '</div>') +
       c.sections.map(function (s, i) { return c.v2 ? secV2(s, lx, 'lx-' + c.n + '-' + i, i + 1) : '<div class="stack" style="gap:8px"><h3>' + s.h + '</h3>' + paras(s, lx) + '</div>'; }).join('') +
       '<div class="card fb-err stack"><b>L’erreur fréquente</b><p>' + lx(c.mistake) + '</p></div>' +
       '<div class="card stack"><b>À retenir</b>' + c.retain.map(function (r) { return '<div>• ' + lx(r) + '</div>'; }).join('') + '</div>' +
-      '<div class="small muted">Les mots soulignés en pointillés s’ouvrent d’un appui. Tous les termes sont dans le <a href="#lexique" style="color:#ffd23f">lexique</a>.</div>' +
+      '<div class="small muted">Les mots soulignés en pointillés s’ouvrent d’un appui. Tous les termes sont dans le <a href="#lexique" style="color:#e8b84a">lexique</a>.</div>' +
       quizHtml(c, st) + nextHtml(c) + '</div>';
     return ui.shell('apprendre', h);
   }
@@ -114,9 +114,9 @@
     var line = POD.lines[POD.i] || ['Y', ''];
     var info = POD.audio && AU ? ' · ' + mmss(AU.currentTime) + ' / ' + mmss((window.PA_AUDIO[POD.n] || {}).d || AU.duration || 0) : ' · réplique ' + Math.min(POD.i + 1, POD.lines.length) + ' / ' + POD.lines.length;
     var c = LS.get(POD.n) || { n: '', title: '' }, ch = chainOn();
-    return '<div class="card stack" id="podbox" style="border-color:#ffd23f"><div class="row" style="justify-content:space-between;gap:8px"><a href="#lecon-' + c.n + '" style="color:#ffd23f;text-decoration:none"><b>' + c.n + '. ' + c.title + '</b></a><span class="small muted">' + (POD.playing ? 'Lecture' : 'En pause') + info + '</span></div>' +
+    return '<div class="card stack" id="podbox" style="border-color:#e8b84a"><div class="row" style="justify-content:space-between;gap:8px"><a href="#lecon-' + c.n + '" style="color:#e8b84a;text-decoration:none"><b>' + c.n + '. ' + c.title + '</b></a><span class="small muted">' + (POD.playing ? 'Lecture' : 'En pause') + info + '</span></div>' +
       '<div class="seg"><button data-lact="podprev"' + (prevEp(POD.n) ? '' : ' disabled') + '>‹ Épisode précédent</button><button class="on" data-lact="podtoggle">' + (POD.playing ? 'Pause' : 'Lecture') + '</button><button data-lact="podnext"' + (nextEp(POD.n) ? '' : ' disabled') + '>Épisode suivant ›</button></div>' +
-      '<div>' + (line[0] === 'P' ? '<i>Pause : réfléchis…</i>' : '<b style="color:#ffd23f">' + (line[0] === 'Y' ? 'Yo' : 'Le joueur') + ' :</b> ' + line[1]) + '</div>' +
+      '<div>' + (line[0] === 'P' ? '<i>Pause : réfléchis…</i>' : '<b style="color:#e8b84a">' + (line[0] === 'Y' ? 'Yo' : 'Le joueur') + ' :</b> ' + line[1]) + '</div>' +
       '<div class="seg">' + [1, 1.25, 1.5].map(function (r) { return '<button class="' + (POD.rate === r ? 'on' : '') + '" data-lact="rate" data-v="' + r + '">' + String(r).replace('.', ',') + '×</button>'; }).join('') + '<button data-lact="back10">Réplique précédente</button><button data-lact="stop">Arrêter</button></div>' + '<div class="small muted">' + (ch ? 'Enchaînement automatique activé : l’épisode suivant démarre tout seul.' : 'Enchaînement automatique désactivé.') + '</div></div>';
   }
   function mmss(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }

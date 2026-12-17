@@ -700,8 +700,8 @@
       var x = function (i) { return 44 + i * (W - 84) / (pts.length - 1); }, y = function (v) { return Hh - 20 - (v - 50) / 50 * (Hh - 34); };
       svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;max-width:520px" role="img" aria-label="Part de décisions conformes à ta range, mois par mois">' +
         [50, 75, 100].map(function (g) { return '<line x1="30" x2="' + (W - 10) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#2e2e35"/><text x="2" y="' + (y(g) + 4) + '" fill="#a9a9b3" font-size="10">' + g + ' %</text>'; }).join('') +
-        '<polyline fill="none" stroke="#ffd23f" stroke-width="2.5" points="' + pts.map(function (r, i) { return x(i) + ',' + y(Math.max(50, r.conf)); }).join(' ') + '"/>' +
-        pts.map(function (r, i) { return '<circle cx="' + x(i) + '" cy="' + y(Math.max(50, r.conf)) + '" r="3.5" fill="' + (r.small ? '#77777f' : '#ffd23f') + '"/><text x="' + x(i) + '" y="' + (Hh - 4) + '" fill="#a9a9b3" font-size="9" text-anchor="middle">' + lab(r.m) + '</text>'; }).join('') + '</svg>';
+        '<polyline fill="none" stroke="#e8b84a" stroke-width="2.5" points="' + pts.map(function (r, i) { return x(i) + ',' + y(Math.max(50, r.conf)); }).join(' ') + '"/>' +
+        pts.map(function (r, i) { return '<circle cx="' + x(i) + '" cy="' + y(Math.max(50, r.conf)) + '" r="3.5" fill="' + (r.small ? '#77777f' : '#e8b84a') + '"/><text x="' + x(i) + '" y="' + (Hh - 4) + '" fill="#a9a9b3" font-size="9" text-anchor="middle">' + lab(r.m) + '</text>'; }).join('') + '</svg>';
     }
     var last = rows[rows.length - 1], prev = rows.length > 1 ? rows[rows.length - 2] : null, msg;
     if (prev && last.conf !== null && prev.conf !== null) {
@@ -898,11 +898,11 @@
     var qm = /[?&](club|adv)\b/.exec(location.hash); if (qm && AV._q !== location.hash) { AV.tab = qm[1]; } if (/[?&]app\b/.test(location.hash) && AV._q !== location.hash) { AV.src = 'app'; AV.tab = 'resume'; } var qb = /[?&]bilan=(\d{4}-\d{2})/.exec(location.hash); if (qb && AV._q !== location.hash) { AV.per = qb[1] === ymNow() ? 'cur' : qb[1] === ymPrev(ymNow()) ? 'prev' : qb[1]; AV.tab = 'resume'; AV.src = 'all'; var pb = window.PA.player(); if (pb) { pb.bilanSeen = qb[1]; window.PA.save(); } }
     AV._q = location.hash;
     var ui = U(), db = loadDB(), p = window.PA.player(), prof = p.profile || 'perso';
-    var body = '<div class="stack"><h1>Analyser</h1>';
-    body += '<div class="stack">' + [['bankroll', 'Bankroll', 'Résultats, ROI, variance, buy-ins : monter ou redescendre.'], ['review', 'Review de tournoi', 'Les fichiers de plusieurs membres, rejoués main par main.'], ['mestournois', 'Mes tournois d’entraînement', 'Les parties jouées dans l’appli.']].map(function (x) { return '<a class="tile" href="#' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></a>'; }).join('') + '</div>';
+    var body = '<div class="stack"><a class="back" href="#progres">‹ Progrès</a><h1>Mes mains</h1>';
+    body += '<div class="stack" style="display:none">' + [['bankroll', 'Bankroll', 'Résultats, ROI, variance, buy-ins : monter ou redescendre.'], ['review', 'Review de tournoi', 'Les fichiers de plusieurs membres, rejoués main par main.'], ['mestournois', 'Mes tournois d’entraînement', 'Les parties jouées dans l’appli.']].map(function (x) { return '<a class="tile" href="#' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></a>'; }).join('') + '</div>';
     if (!db.hands.length) {
-      if (AV.tab === 'club') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Analyser</button>' + clubTab(db) + '</div>');
-      if (AV.tab === 'adv') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Analyser</button><h2>Adversaires du club</h2>' + carnetTab() + '</div>');
+      if (AV.tab === 'club') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Mes mains</button>' + clubTab(db) + '</div>');
+      if (AV.tab === 'adv') return ui.shell('analyser', body + '<button class="back" data-hact="tab" data-v="resume">‹ Mes mains</button><h2>Adversaires du club</h2>' + carnetTab() + '</div>');
       body += syncPanel();
       body += ui.yo('Envoie-moi tes mains Winamax ou note tes mains du club : je calcule tes statistiques, je les compare à ta range et je te montre où tu perds des jetons. Tout reste sur cet appareil.') + importPanel(true) +
         '<button class="btn gold" data-hact="tab" data-v="club">Noter une main du club</button><button class="btn" data-hact="tab" data-v="adv">Carnet des adversaires du club</button>';

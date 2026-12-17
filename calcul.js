@@ -50,7 +50,7 @@
     var el = document.getElementById('calc-bar'); if (!el || !Q || Q.ans !== null) { TIMER = null; return; }
     var left = LIMIT - (Date.now() - Q.t0) / 1000;
     if (left <= 0) { Q.ans = -1; window.PA_UI.render(); return; }
-    el.style.width = (left / LIMIT * 100) + '%'; el.style.background = left < 5 ? '#ff6b6b' : '#ffd23f';
+    el.style.width = (left / LIMIT * 100) + '%'; el.style.background = left < 5 ? '#ff6b6b' : '#e8b84a';
     var tx = document.getElementById('calc-t'); if (tx) tx.textContent = Math.ceil(left) + ' s';
     TIMER = requestAnimationFrame(tick);
   }
@@ -63,7 +63,7 @@
       '<div class="small muted">Question ' + (Q.i + 1) + ' sur ' + Q.list.length + ' · ' + Q.ok + ' bonne' + (Q.ok > 1 ? 's' : '') + ' réponse' + (Q.ok > 1 ? 's' : '') + '</div>' +
       '<div class="card stack"><div class="small muted">' + q.t + '</div><div style="font-size:1.15em">' + q.q + '</div></div>';
     if (Q.ans === null) {
-      out += '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;border-radius:6px;background:#26262c;overflow:hidden"><div id="calc-bar" style="height:100%;width:100%;background:#ffd23f"></div></div><b id="calc-t">' + LIMIT + ' s</b></div>';
+      out += '<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:10px;border-radius:6px;background:#26262c;overflow:hidden"><div id="calc-bar" style="height:100%;width:100%;background:#e8b84a"></div></div><b id="calc-t">' + LIMIT + ' s</b></div>';
       out += '<div class="grid2">' + q.o.map(function (v) { return '<button class="btn block" style="font-size:1.3em" data-calc="' + v + '">' + v + ' %</button>'; }).join('') + '</div>';
       setTimeout(function () { Q.t0 = Date.now(); tick(); }, 0);
     } else {

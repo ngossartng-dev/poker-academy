@@ -192,9 +192,9 @@
     var X = function (i) { return P + i / (c.length - 1) * (W - 2 * P); }, Y = function (v) { return H - P - v / max * (H - 2 * P); };
     var pts = c.map(function (x, i) { return X(i).toFixed(1) + ',' + Y(x.pts).toFixed(1); }).join(' ');
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Points cumulés semaine après semaine">' +
-      '<polyline points="' + X(0) + ',' + (H - P) + ' ' + pts + ' ' + X(c.length - 1) + ',' + (H - P) + '" fill="rgba(255,210,63,.12)" stroke="none"/>' +
-      '<polyline points="' + pts + '" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round"/>' +
-      c.map(function (x, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.pts).toFixed(1) + '" r="4" fill="#ffd23f"/>' + (x.rank && (i === c.length - 1 || i % Math.ceil(c.length / 8) === 0) ? '<text x="' + X(i).toFixed(1) + '" y="' + (Y(x.pts) - 9).toFixed(1) + '" fill="#fff" font-size="13" text-anchor="middle">' + x.rank + (x.rank === 1 ? 'er' : 'e') + '</text>' : '') + '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" fill="#999" font-size="11" text-anchor="middle">' + (i % Math.ceil(c.length / 8) === 0 || i === c.length - 1 ? 'S' + x.w.slice(6) : '') + '</text>'; }).join('') + '</svg>';
+      '<polyline points="' + X(0) + ',' + (H - P) + ' ' + pts + ' ' + X(c.length - 1) + ',' + (H - P) + '" fill="rgba(232,184,74,.12)" stroke="none"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#e8b84a" stroke-width="3" stroke-linejoin="round"/>' +
+      c.map(function (x, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.pts).toFixed(1) + '" r="4" fill="#e8b84a"/>' + (x.rank && (i === c.length - 1 || i % Math.ceil(c.length / 8) === 0) ? '<text x="' + X(i).toFixed(1) + '" y="' + (Y(x.pts) - 9).toFixed(1) + '" fill="#fff" font-size="13" text-anchor="middle">' + x.rank + (x.rank === 1 ? 'er' : 'e') + '</text>' : '') + '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" fill="#999" font-size="11" text-anchor="middle">' + (i % Math.ceil(c.length / 8) === 0 || i === c.length - 1 ? 'S' + x.w.slice(6) : '') + '</text>'; }).join('') + '</svg>';
   }
   function playerView(name) {
     var ui = U(), D = playerData(name, V.year), o = D.me, esc = ui.esc;

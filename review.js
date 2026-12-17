@@ -449,7 +449,7 @@
     if (window.PA_STORE && !window.PA_STORE.ready()) { window.PA_STORE.whenReady(function () { ui.render(); }); return ui.shell('analyser', '<div class="stack"><h1>Review de tournoi</h1><div class="skel-w" role="status"><p class="muted">Chargement…</p><div class="skel"></div><div class="skel"></div><div class="skel s2"></div></div></div>'); }
     var p = PA.player(), prof = (p && p.profile) || 'perso', d = load(), T = RV.tid && d.tours[RV.tid];
     if (T && RV.play) { var M0 = build(T, prof); var html = replayer(T, M0, nameMap(M0)); if (html) { setTimeout(tick, 0); return ui.shell('analyser', html); } }
-    var body = '<div class="stack"><a class="back" href="#analyser">‹ Analyser</a><h1>Review de tournoi</h1>' + (T ? tourView(T, prof) : listView()) + '</div>';
+    var body = '<div class="stack"><a class="back" href="#progres">‹ Progrès</a><h1>Review de tournoi</h1>' + (T ? tourView(T, prof) : listView()) + '</div>';
     return ui.shell('analyser', body);
   }
 

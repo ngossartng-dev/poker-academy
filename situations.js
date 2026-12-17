@@ -36,7 +36,7 @@
   /* ---------- Rendu commun ---------- */
   function stackTable(rows, heroIdx, extra) {
     return '<div class="card" style="padding:10px 12px"><table class="tbl">' + '<tr><th>Joueur</th><th>Tapis</th>' + (extra ? '<th>' + extra.title + '</th>' : '') + '</tr>' +
-      rows.map(function (r, i) { return '<tr' + (i === heroIdx ? ' style="color:#ffd23f;font-weight:700"' : '') + '><td>' + r.name + '</td><td>' + r.stack + '</td>' + (extra ? '<td>' + (extra.vals[i] || '') + '</td>' : '') + '</tr>'; }).join('') + '</table></div>';
+      rows.map(function (r, i) { return '<tr' + (i === heroIdx ? ' style="color:#e8b84a;font-weight:700"' : '') + '><td>' + r.name + '</td><td>' + r.stack + '</td>' + (extra ? '<td>' + (extra.vals[i] || '') + '</td>' : '') + '</tr>'; }).join('') + '</table></div>';
   }
   function cardsOf(code) {
     var s1 = ri(0, 3), s2; if (code.length === 2 || code[2] === 'o') s2 = (s1 + ri(1, 3)) % 4; else s2 = s1;

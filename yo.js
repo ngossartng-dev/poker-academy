@@ -624,7 +624,7 @@
   }
   function view() {
     var ui = U(), V = window.PA_VOICE;
-    var body = '<div class="stack"><button class="back" data-act="nav" data-v="home">‹ Accueil</button><h1>Pose ta question à Yo</h1>' +
+    var body = '<div class="stack"><button class="back" data-act="nav" data-v="home">‹ ' + (window.PA_CLUB ? 'Accueil' : 'Aujourd’hui') + '</button><h1>Pose ta question à Yo</h1>' +
       (Y.Q ? '' : ui.yo('Raconte-moi le coup comme à table : ta main, ta position, combien t’ont payé, le flop, ce qu’il a fait. Je te dis check ou quelle taille, avec la raison. Tu peux aussi parler : touche le micro.')) +
       '<textarea id="yoQ" rows="3" placeholder="Ex. : j’ai raté mon flop, hauteur as sur 7-5-2, au bouton, la grosse blinde checke" style="width:100%;min-height:96px;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-family:inherit">' + ui.esc(Y.text) + '</textarea>' +
       '<div class="row" style="gap:8px"><button class="btn gold" data-ya="ask" style="flex:1">Demander à Yo</button>' + (V && V.ok() ? '<button class="btn" data-ya="mic" aria-label="Dicter ta question" style="min-width:64px">' + (Y.listening ? 'J’écoute…' : '🎤') + '</button>' : '') + '</div>' +

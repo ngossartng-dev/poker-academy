@@ -2,24 +2,25 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '3.31.0';
+  var VERSION = '4.0.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- Icônes ---------- */
   var IC = {
     clock: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>',
-    home: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 4L21 11V20H15V14H9V20H3Z" fill="currentColor"/></svg>',
-    book: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5C15.5 4.5 18.5 4.5 21 5.5V19C18.5 18 15.5 18 12 20C8.5 18 5.5 18 3 19Z M12 6.5V20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>',
-    cards: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2" transform="rotate(-10 8.5 12.5)" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="10" y="4" width="11" height="15" rx="2" transform="rotate(8 15.5 11.5)" stroke="currentColor" stroke-width="1.8" fill="#131316"/></svg>',
-    chart: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20V13M22 20H2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>',
+    book: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2zM20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg>',
+    cards: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="10" height="15" rx="2"/><path d="M14 7.5l4.2 1.6a1.5 1.5 0 0 1 .9 1.9l-3.6 9"/></svg>',
+    club: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9.3 5 2.5 5 5.8"/></svg>',
+    chart: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     user: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 21C4 16.5 7.5 14 12 14C16.5 14 20 16.5 20 21" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
     grid: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1" fill="#2f9e44"/><rect x="8" y="1" width="6" height="6" rx="1" fill="#2f9e44"/><rect x="15" y="1" width="6" height="6" rx="1" fill="#1c7ed6"/><rect x="1" y="8" width="6" height="6" rx="1" fill="#e03131"/><rect x="8" y="8" width="6" height="6" rx="1" fill="#2f9e44"/><rect x="15" y="8" width="6" height="6" rx="1" fill="#adb5bd"/><rect x="1" y="15" width="6" height="6" rx="1" fill="#1c7ed6"/><rect x="8" y="15" width="6" height="6" rx="1" fill="#adb5bd"/><rect x="15" y="15" width="6" height="6" rx="1" fill="#adb5bd"/></svg>',
     arrow: '<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    play: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19L19 12Z" fill="#ffd23f"/></svg>',
+    play: '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5V19L19 12Z" fill="#e8b84a"/></svg>',
     spade: '<svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1C10 1 1 8.5 1 13.2C1 16 3.2 18 5.8 18C7.4 18 8.7 17.2 9.4 16L8 21H12L10.6 16C11.3 17.2 12.6 18 14.2 18C16.8 18 19 16 19 13.2C19 8.5 10 1 10 1Z" fill="#0b0b0d"/></svg>'
   };
-  var YO_SVG = '<svg width="44" height="44" viewBox="0 0 40 40" role="img" aria-label="Yo, le coach"><path d="M9 17C9 10.5 14 7 20 7C26 7 31 10.5 31 17Z" fill="#ffd23f"/><path d="M29 16.5H36" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="8" fill="#e8c9a8"/><rect x="13" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><rect x="21" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><path d="M19 21.5H21" stroke="#0b0b0d" stroke-width="1.5"/><path d="M8 38C8 31.5 13.5 29 20 29C26.5 29 32 31.5 32 38Z" fill="#2e2e35"/></svg>';
+  var YO_SVG = '<svg width="44" height="44" viewBox="0 0 40 40" role="img" aria-label="Yo, le coach"><path d="M9 17C9 10.5 14 7 20 7C26 7 31 10.5 31 17Z" fill="#e8b84a"/><path d="M29 16.5H36" stroke="#e8b84a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="22" r="8" fill="#e8c9a8"/><rect x="13" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><rect x="21" y="19.5" width="6" height="4" rx="1.5" fill="#0b0b0d"/><path d="M19 21.5H21" stroke="#0b0b0d" stroke-width="1.5"/><path d="M8 38C8 31.5 13.5 29 20 29C26.5 29 32 31.5 32 38Z" fill="#2e2e35"/></svg>';
   function yo(msg) { return '<div class="yo"><div class="av">' + YO_SVG + '</div><div class="stack" style="gap:4px;min-width:0"><span class="who">Yo</span><span>' + msg + '</span></div></div>'; }
   function logo() { return '<img class="club-medal" src="img/club-medal.png" alt="VIPoker Vire Normandie" width="46" height="46">'; } // médaillon du club (VIPoker Vire Normandie)
 
@@ -86,10 +87,11 @@
   /* ---------- Coquille ---------- */
   var CLUB = !!window.PA_CLUB;
   var NAV = CLUB ? [['home', 'Accueil', 'home'], ['tournoi', 'Tournoi', 'cards'], ['minuteur', 'Chrono', 'clock'], ['classement', 'Championnat', 'chart'], ['reglages', 'Réglages', 'user']]
-    : [['home', 'Accueil', 'home'], ['apprendre', 'Apprendre', 'book'], ['entrainer', 'S’entraîner', 'cards'], ['club', 'Club', 'clock'], ['analyser', 'Analyser', 'chart']];
+    : [['home', 'Aujourd’hui', 'home'], ['apprendre', 'Apprendre', 'book'], ['entrainer', 'S’entraîner', 'cards'], ['progres', 'Progrès', 'chart'], ['club', 'Club', 'club']];
   var SHORT = { 'S’entraîner': 'Entraîner', 'Championnat': 'Classement' }; // libellés courts sur petit écran
   function shell(active, body, noFab) {
     if (CLUB) { active = (location.hash || '#home').slice(1).split('?')[0] || 'home'; if (active === 'sauvegarde' || active === 'maj' || active === 'merci' || active === 'guide') active = 'reglages'; noFab = noFab || false; }
+    if (!CLUB && /^(analyser|bankroll|review|mestournois|mesfuites|bilan)$/.test(active)) active = 'progres';
     var focus = !!noFab;
     var side = '<nav class="side" aria-label="Navigation principale"><div class="row" style="padding:0 8px 22px">' + logo() + '<span class="disp" style="font-size:26px">Poker<br>Academy</span></div>' +
       (CLUB ? NAV : NAV.concat([['moi', 'Moi', 'user']])).map(function (n) { return '<a href="#' + n[0] + '" class="' + (active === n[0] ? 'on' : '') + '">' + IC[n[2]] + n[1] + '</a>'; }).join('') + '</nav>';
@@ -99,7 +101,7 @@
     // barre du haut (appli complète) : marque, recherche, avatar → Moi
     var top = '';
     if (!CLUB && !focus) { var pp = PA.player && PA.player(); var ini = pp && pp.pseudo ? esc(pp.pseudo.trim().charAt(0).toUpperCase()) : '?';
-      top = '<header class="topbar"><a class="tb-brand" href="#home">' + IC.spade + '<span>Poker Academy</span></a><span style="flex:1"></span><button class="tb-ic tb-rg" data-act="range" aria-label="Ma range" title="Ma range">' + IC.grid + '<span>Ma range</span></button><a class="tb-ic" href="#recherche" aria-label="Rechercher" title="Rechercher"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a><a class="tb-av' + (active === 'moi' ? ' on' : '') + '" href="#moi" aria-label="Moi : mon profil, mes progrès, mes réglages" title="Moi">' + ini + '</a></header>'; }
+      top = '<header class="topbar"><a class="tb-brand" href="#home"><img src="img/club-medal.png" alt="" width="34" height="34"><span class="tb-bt"><span>Poker <em>Academy</em></span><small>VIPoker Vire Normandie</small></span></a><span style="flex:1"></span><a class="tb-ic tb-yo" href="#yo" aria-label="Demander à Yo" title="Demander à Yo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-7 0v-4A3.5 3.5 0 0 1 12 3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></a><button class="tb-ic tb-rg" data-act="range" aria-label="Ma range" title="Ma range">' + IC.grid + '<span>Ma range</span></button><a class="tb-ic" href="#recherche" aria-label="Rechercher" title="Rechercher"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a><a class="tb-av' + (active === 'moi' ? ' on' : '') + '" href="#moi" aria-label="Moi : mon profil, mes progrès, mes réglages" title="Moi">' + ini + '</a></header>'; }
     return '<div class="app' + (focus ? ' focus' : '') + '">' + side + '<main class="main">' + top + body + '</main></div>' + pm + (focus ? '' : nav) + (CLUB || noFab || top || /^#(tournoi|classement|minuteur|club|ecran|guide|drill|preflop|apresflop|taille|facemise|turnriver|lecture|cas|calcul|choix3b|planquiz|partie|bulle|icm|pko|outs|test|seance|yo|review|arbres)/.test(location.hash) ? '' : fab) + (window.PA_FX && /^#(tournoi|classement|minuteur)/.test(location.hash) ? '<a class="fx-fab" href="#rire" aria-label="Animations pour rire" title="Animations pour rire">🎉</a>' : '');
   }
 
@@ -111,7 +113,7 @@
     try { t = JSON.parse(localStorage.getItem('pa2timer') || '{}').t; } catch (e) {}
     var live = t && t.players && t.players.length ? t.players.filter(function (x) { return !x.out; }).length + ' joueurs en jeu sur ' + t.players.length : 'Inscrire les joueurs, tirer les tables, lancer le chrono';
     var st = null, yr = String(new Date().getFullYear()); if (LG) { var list = LG.load().list.filter(function (x) { return x.date.slice(0, 4) === yr; }); st = { n: list.length, top: LG.standings(list, yr)[0] }; }
-    var body = '<div class="stack"><div class="row" style="gap:12px;align-items:center">' + logo() + '<div><div class="disp" style="font-size:30px">Poker Academy</div><div class="disp" style="font-size:20px;color:var(--gold);letter-spacing:.2em">Club</div></div></div>' +
+    var body = '<div class="stack"><div class="row" style="gap:12px;align-items:center">' + logo() + '<div class="tb-bt club-bt"><span>Poker <em>Academy</em> · Club</span><small>VIPoker Vire Normandie</small></div></div>' +
       (window.PA_EV ? window.PA_EV.homeCard() : '') +
       '<a class="big-cta" href="#tournoi" style="text-decoration:none"><div><div class="disp" style="font-size:1.45em">Tournoi du club</div><div style="font-weight:500">' + esc(live) + '</div></div>' + IC.arrow + '</a>' +
       '<a class="uv-cta uv-bblue" href="#etude"><span class="uv-ico" style="background:#06223f">' + GLOBE + '</span><div><div class="disp" style="font-size:1.3em">Étude Viroise</div><div style="font-weight:500">Le tournoi en ligne du club · classement à part</div></div></a>' +
@@ -141,7 +143,7 @@
     // ta semaine (plan de 7 jours)
     var wk = '';
     if (window.PA_WEEK) { try { var W = window.PA_WEEK.get(p), nd = Object.keys(W.done).filter(function (k) { return W.done[k]; }).length, C = 2 * Math.PI * 21;
-      wk = '<a class="h-week" href="#semaine"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="21" fill="none" stroke="#2e2e35" stroke-width="6"/><circle cx="28" cy="28" r="21" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * nd / 7).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">' + nd + '/7</text></svg>' +
+      wk = '<a class="h-week" href="#semaine"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="21" fill="none" stroke="#2e2e35" stroke-width="6"/><circle cx="28" cy="28" r="21" fill="none" stroke="#e8b84a" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * nd / 7).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">' + nd + '/7</text></svg>' +
         '<div style="flex:1;min-width:0"><b>Ta semaine</b><div class="small muted">Plan : ' + esc(W.focus.slice(0, 2).map(function (k) { return (PA.NOTIONS[k] || k).toLowerCase(); }).join(', ')) + '</div><div class="h-dots">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i class="' + (i < nd ? 'on' : '') + '"></i>'; }).join('') + '</div></div><span class="chev">›</span></a>'; } catch (e) {} }
     // dernier tournoi du club et championnat
     var LG = window.PA_LEAGUE, tnCard = '', chCard = '';
@@ -159,7 +161,7 @@
       (window.PA_SYNC && window.PA_SYNC.updAvail() ? window.PA_SYNC.updLink('btn block') : '') + (window.PA_HH && window.PA_HH.homeBilan ? window.PA_HH.homeBilan(p) : '') +
       '<div class="h-cols"><div class="stack">' + hero + last + '</div><div class="stack">' + (window.PA_EV ? window.PA_EV.homeCard() : '') + wk +
       (tnCard || chCard ? '<div class="grid2">' + tnCard + chCard + '</div>' : '') +
-      '<div class="shortcuts s4"><a href="#yo"><span class="sc-i">💬</span><span>Demande à Yo' + V + '</span></a><a href="#mesfuites"><span class="sc-i">🎯</span><span>Mes vraies mains</span></a><a href="#review"><span class="sc-i">📈</span><span>Review de tournoi</span></a><a href="#podcasts"><span class="sc-i">🎧</span><span>Podcasts</span></a></div></div></div>' +
+      '<div class="shortcuts"><a href="#mesfuites"><span class="sc-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></svg></span><span>Mes vraies mains</span></a><a href="#review"><span class="sc-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg></span><span>Review de tournoi</span></a><a href="#podcasts"><span class="sc-i"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span>Podcasts</span></a></div></div></div>' +
       '</div>';
     return shell('home', body);
   }
@@ -171,7 +173,7 @@
     var body;
     if (st.step === 1) {
       body = '<div class="stack" style="max-width:560px;margin:0 auto;padding-top:16px">' +
-        '<div class="row">' + logo() + '<h1>Poker Academy</h1></div>' +
+        '<div class="onb-scene" aria-hidden="true"><div class="onb-lamp"></div><div class="onb-felt"></div><img class="onb-logo" src="img/club-logo.webp" alt=""></div><h1 class="onb-wel">Bienvenue au club</h1>' +
         yo('Salut, moi c’est Yo. Lionel de mon vrai prénom, mais au club tout le monde m’appelle Yo. Je serai ton coach : on va trouver ton style, puis le muscler, main après main.') +
         '<div class="card stack"><label for="ps">Ton pseudo</label><input id="ps" type="text" autocomplete="nickname" value="' + esc(st.pseudo || '') + '" placeholder="Ton pseudo">' +
         '<label for="ag">Ta date de naissance</label><input id="ag" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="JJ/MM/AAAA" value="' + esc(st.birth || '') + '" style="letter-spacing:.08em"><div class="small muted">Jour, mois, année : par exemple 14/07/1980.</div><div class="err" id="onbErr"></div>' +
@@ -276,7 +278,7 @@
     keys.forEach(function (k) { if (C[k] && C[k][h] !== undefined) { if (accept) { p.perso[k] = p.perso[k] || {}; p.perso[k][h] = C[k][h]; } delete C[k][h]; if (!Object.keys(C[k]).length) delete C[k]; } });
     if (!Object.keys(C).length) delete p.persoProp;
   }
-  var GLOBAL_COLORS = [['#26215C', '#fff'], ['#3C3489', '#fff'], ['#534AB7', '#fff'], ['#7F77DD', '#fff'], ['#854F0B', '#fff'], ['#BA7517', '#fff'], ['#EF9F27', '#1a1400'], ['#FAC775', '#1a1400']];
+  var GLOBAL_COLORS = [['#26215C', '#fff'], ['#3C3489', '#fff'], ['#534AB7', '#fff'], ['#7F77DD', '#fff'], ['#854F0B', '#fff'], ['#BA7517', '#fff'], ['#EF9F27', '#1a1405'], ['#FAC775', '#1a1405']];
   function rangeBody(full) {
     var prof = RS.profile, pr = PA.PROFILES[prof];
     var out = '<div class="row" style="justify-content:space-between"><h2>Ma range</h2><span class="chip">' + pr.short + '</span></div>';
@@ -1002,7 +1004,35 @@
       PA.save();
       vibrate(j.ok ? 20 : [60, 40, 60]);
     }
-    d.fb = fb; render();
+    if (d.mode !== 'test' && j.ok) { p.xp = (p.xp || 0) + 10; PA.save(); }
+    d.fb = fb; render(); answerFx(j.ok, d.mode !== 'test');
+  }
+  /* ---------- v4 : petits sons et animations des réponses ---------- */
+  var SFX = null;
+  function sfxOn() { var st = (PA.player() || {}).settings || {}; return st.tableSnd !== false; }
+  function sfx(kind) {
+    if (!sfxOn()) return;
+    try {
+      SFX = SFX || new (window.AudioContext || window.webkitAudioContext)(); if (SFX.state === 'suspended') SFX.resume();
+      var c = SFX, t = c.currentTime, notes = kind === 'ok' ? [[880, 0, .16], [1318.5, .07, .22]] : kind === 'xp' ? [[1567.98, 0, .08], [2093, .05, .1]] : [[196, 0, .16]];
+      notes.forEach(function (n) {
+        var o = c.createOscillator(), g = c.createGain(); o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(n[0], t + n[1]);
+        if (kind === 'bad') o.frequency.exponentialRampToValueAtTime(130, t + n[1] + n[2]);
+        g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(kind === 'bad' ? 0.22 : 0.16, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + n[2]);
+        o.connect(g); g.connect(c.destination); o.start(t + n[1]); o.stop(t + n[1] + n[2] + 0.02);
+      });
+    } catch (e) {}
+  }
+  function answerFx(ok, xp) {
+    try {
+      sfx(ok ? 'ok' : 'bad');
+      var el = document.querySelector('.fb-ok, .fb-err, .fb-style'); if (!el) return;
+      el.classList.add(ok ? 'fb-ok-pop' : 'fb-bad-shake'); if (ok) el.classList.add('fb-ok-ring');
+      if (ok && xp && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var x = document.createElement('div'); x.className = 'xp-pop'; x.textContent = '+10 XP'; document.body.appendChild(x);
+        setTimeout(function () { sfx('xp'); }, 180); setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 1100);
+      }
+    } catch (e) {}
   }
   function bilanHtml() {
     var d = ui.drill, p = PA.player();
@@ -1056,6 +1086,43 @@
     return shell('analyser', '<div class="stack"><h1>Analyser</h1>' + yo('Ici arriveront l’import de tes historiques Winamax, la saisie rapide (et vocale) de tes mains du club, tes statistiques, tes fuites et le rejeu de tes mains. Ce sera la v2.2 : j’aurai besoin de quelques historiques Winamax pour la construire.') + '</div>');
   }
 
+  /* ---------- Progrès (v4) : tes chiffres, ta semaine, tes notions à travailler, tes mains ---------- */
+  function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function streakOf(p) {
+    var days = {}; (p.sessions || []).forEach(function (x) { days[dayKey(x.at)] = 1; });
+    var n = 0, d = new Date(); if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function progresView() {
+    var p = PA.player(), S = p.sessions || [], now = Date.now();
+    var wk = S.filter(function (x) { return now - x.at < 7 * 864e5; }), ok = 0, n = 0; wk.forEach(function (x) { ok += x.ok || 0; n += x.n || 0; });
+    var acc = n ? Math.round(ok / n * 100) : null, st = streakOf(p);
+    var D = []; for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); D.push({ k: dayKey(d), l: 'DLMMJVS'.charAt(d.getDay()), v: 0, today: i === 0 }); }
+    S.forEach(function (x) { D.forEach(function (o) { if (o.k === dayKey(x.at)) o.v += x.n || 0; }); });
+    var mx = Math.max.apply(null, D.map(function (o) { return o.v; }).concat([1]));
+    var chart = '<div class="pr-chart" role="img" aria-label="Décisions par jour sur 7 jours">' + D.map(function (o) { return '<div class="pr-col"><span class="pr-v">' + (o.v || '') + '</span><i style="height:' + Math.max(4, Math.round(o.v / mx * 100)) + '%"' + (o.today ? ' class="on"' : '') + '></i><span class="pr-l">' + o.l + '</span></div>'; }).join('') + '</div>';
+    var nk = Object.keys(PA.NOTIONS), worked = nk.filter(function (k) { return p.notions[k] && p.notions[k].n > 0; });
+    var weak = worked.map(function (k) { return { k: k, lv: PA.level(p.notions[k].r), st: p.notions[k] }; }).sort(function (a, b) { return a.lv - b.lv || a.st.ok / Math.max(1, a.st.n) - b.st.ok / Math.max(1, b.st.n); }).slice(0, 3);
+    var leaks = weak.length ? '<div class="lst">' + weak.map(function (w) { return '<div class="pr-leak"><div style="min-width:0;flex:1"><b>' + esc(PA.NOTIONS[w.k]) + '</b><div class="pg-bar"><i style="width:' + (w.lv * 20) + '%' + (w.lv <= 2 ? ';background:#f59e3b' : '') + '"></i></div><span class="small muted">niveau ' + w.lv + '/5 · ' + w.st.ok + '/' + w.st.n + ' bonnes réponses</span></div><button class="btn sm" data-act="seance">Travailler</button></div>'; }).join('') + '</div>'
+      : '<div class="card muted">Fais quelques séances : tes notions à travailler apparaîtront ici.</div>';
+    var bar = function (k) { var x = p.notions[k], lv = x ? PA.level(x.r) : 0; return '<div class="pg-row"><div class="pg-top"><span>' + PA.NOTIONS[k] + '</span><span class="small muted">' + (x ? 'niveau ' + lv + '/5 · ' + x.ok + '/' + x.n : 'pas encore travaillé') + '</span></div><div class="pg-bar"><i style="width:' + (lv * 20) + '%' + (lv <= 2 && x ? ';background:#f59e3b' : '') + '"></i></div></div>'; };
+    var sess = S.slice(0, 8).map(function (x) { return '<tr><td>' + new Date(x.at).toLocaleDateString('fr-FR') + '</td><td>' + esc(x.label) + '</td><td>' + x.ok + '/' + x.n + '</td></tr>'; }).join('') || '<tr><td class="muted">Aucune séance pour l’instant.</td></tr>';
+    var body = '<div class="stack"><h1>Progrès</h1>' +
+      '<div class="pr-stats"><div class="pr-stat"><b>' + st + '</b><span>jour' + (st > 1 ? 's' : '') + ' de suite</span></div><div class="pr-stat"><b>' + (acc === null ? '–' : acc + ' %') + '</b><span>bonnes réponses (7 j)</span></div><div class="pr-stat"><b>' + (p.xp || 0) + '</b><span>XP · ' + n + ' décisions (7 j)</span></div></div>' +
+      '<div class="card stack"><b>Ta semaine</b>' + chart + '</div>' +
+      '<div class="sec">À travailler</div>' + leaks +
+      (window.PA_WEEK ? window.PA_WEEK.bilanCard(p, true) : '') +
+      '<div class="sec">Tes mains</div><div class="lst">' +
+      '<a class="tile" href="#analyser"><b>Analyser mes mains</b><span>Historiques Winamax, mains du club, statistiques, fuites et bilan de Yo.</span></a>' +
+      '<a class="tile" href="#review"><b>Review de tournoi</b><span>Les fichiers de plusieurs membres, rejoués main par main.</span></a>' +
+      '<a class="tile" href="#mestournois"><b>Mes tournois d’entraînement</b><span>Places, décisions avant et après le flop, courbe de progression.</span></a>' +
+      '<a class="tile" href="#bankroll"><b>Bankroll</b><span>Résultats, ROI, variance, buy-ins : monter ou redescendre.</span></a></div>' +
+      '<details class="card pg-more"><summary><b>Toutes les notions</b></summary>' + nk.map(bar).join('') + '<div class="muted small">Mains à revoir en attente : ' + Object.keys(p.srs).length + '</div></details>' +
+      '<details class="card pg-more"><summary><b>Mon journal</b> <span class="small muted">· tes 8 dernières séances</span></summary><table class="tbl">' + sess + '</table></details></div>';
+    return shell('progres', body);
+  }
+
   /* ---------- Moi ---------- */
   function moiView() {
     var p = PA.player(), pr = PA.PROFILES[p.profile || 'perso'];
@@ -1068,9 +1135,7 @@
       '<div class="seg">' + Object.keys(PA.PROFILES).map(function (k) { return '<button class="' + (p.profile === k ? 'on' : '') + '" data-act="setProf" data-v="' + k + '">' + PA.PROFILES[k].short + '</button>'; }).join('') + '</div>' +
       '<button class="btn" data-act="testMenu">Refaire le test de profil</button></div>' +
       (window.PA_WEEK ? window.PA_WEEK.bilanCard(p, true) : '') +
-      '<div class="sec">Mes progrès</div><div class="card stack"><b>Ma progression par notion</b>' + (notions || '<div class="muted">Fais quelques séances : tes niveaux apparaîtront ici.</div>') + '<div class="muted small">Mains à revoir en attente : ' + Object.keys(p.srs).length + '</div></div>' +
-      '<details class="card pg-more"><summary><b>Mon journal</b> <span class="small muted">· tes 8 dernières séances</span></summary><table class="tbl">' + sess + '</table></details>' +
-      '<div class="lst"><a class="tile" href="#mestournois"><b>📈 Mes tournois d’entraînement</b><span>Places, décisions avant et après le flop, courbe de progression.</span></a></div>' +
+      '<div class="lst"><a class="tile" href="#progres"><b>Mes progrès</b><span>Ta série, ta semaine, tes notions à travailler, ton journal et tes mains.</span></a></div>' +
       '<div class="sec">L’appli</div><div class="lst">' +
       '<a class="tile" href="#guide"><b>❓ Mode d’emploi</b><span>Les guides pas à pas : tournoi, télécommande, écran télé, championnat, synchronisation, mises à jour.</span></a>' +
       '<a class="tile" href="#reglages"><b>⚙️ Réglages</b><span>Taille du texte, mode gaucher, vibration, remise à zéro, tout effacer.</span></a>' +
@@ -1127,7 +1192,7 @@
       '<b>Chrono par défaut</b>' + seg('chrono', [[false, 'Sans'], [true, '8 secondes']]) +
       '<b>Style de la table</b>' + seg('tableTheme', [['vert', 'Casino vert'], ['noir', 'Noir et or'], ['sombre', 'Bleu nuit']]) +
       '<b>Table en 3D</b>' + seg('table3d', [[true, 'Oui'], [false, 'Non (table simple)']]) + '<b>Animations de la table</b>' + seg('tableFx', [[true, 'Oui'], [false, 'Non']]) + '<div class="small muted">Cartes distribuées, flop, turn et river qui se retournent, jetons qui glissent vers le pot. Coupe aussi l’animation d’ouverture (une fois par jour).</div>' +
-      '<b>Sons de la table</b>' + seg('tableSnd', [[true, 'Oui'], [false, 'Non']]) +
+      '<b>Sons</b>' + seg('tableSnd', [[true, 'Oui'], [false, 'Non']]) + '<div class="small muted">Cartes et jetons à la table, petit « ding » pour une bonne réponse, son sourd pour une erreur. « Non » coupe tout.</div>' +
       '<b>Décor de saison</b>' + seg('season', [['auto', 'Selon la date'], ['classique', 'Toujours classique'], ['halloween', 'Halloween'], ['noel', 'Noël'], ['hiver', 'Hiver']]) + '<div class="small muted">« Selon la date » : Halloween fin octobre, Noël en décembre, Hiver en janvier et février, classique le reste de l’année.</div>' +
       '<b>Taille d’ouverture</b>' + seg('openSize', [['club', '2 BB (habitude du club)'], ['std', '2,2 à 2,5 BB']]) + '<div class="small muted">Utilisée dans les exercices et proposée en premier à la table. Depuis la SB : 3 BB.</div></div>' +
       '<a class="card stack" href="#sauvegarde" style="text-decoration:none;color:inherit"><b>Sauvegarde, synchronisation et mises à jour ›</b><span class="small muted">Sauvegarde automatique (Google Drive sur PC), passage PC ↔ téléphone, nouvelle version, journal des erreurs.</span></a>' +
@@ -1158,6 +1223,14 @@
     try { applyCtx(JSON.parse(e.newValue)); } catch (x) {} render(); window.scrollTo(0, 0);
   });
   function pcRange(act, on) { try { return fetch('/api/rangewin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ act: act, on: !!on }) }); } catch (e) { return null; } }
+  // v4 : titres sans émojis (icônes au trait) et petite entrée de page
+  var EMO = /^(?:[\u2190-\u2BFF\u2600-\u27BF\uFE0F\u200D ]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDD00-\uDFFF])+/;
+  function v4Polish(app, fresh) {
+    try {
+      app.querySelectorAll('.tile > b, .cta-t, .lst .tile b').forEach(function (b) { var n = b.firstChild; if (n && n.nodeType === 3) { var t = n.nodeValue.replace(EMO, ''); if (t !== n.nodeValue && t) n.nodeValue = t; } });
+      if (fresh) { var m = app.querySelector('.main'); if (m) { m.classList.remove('page-in'); void m.offsetWidth; m.classList.add('page-in'); } }
+    } catch (e) {}
+  }
   function render() {
     applySettings();
     var app = $('#root');
@@ -1165,7 +1238,7 @@
     var r = (location.hash || '#home').slice(1).split('?')[0];
     if (window.PA_RANGEWIN) { if (r !== 'rangewin') { try { history.replaceState(null, '', '#rangewin'); } catch (e) {} } r = 'rangewin'; }
     // on ne remonte en haut que si l’on change de page : un rafraîchissement en arrière-plan (mise à jour, synchronisation, téléchargement) garde la position
-    var hk = location.hash || '#home', keepY = hk === ui.lastHash ? (window.scrollY || 0) : 0; ui.lastHash = hk;
+    var hk = location.hash || '#home', pageChanged = hk !== ui.lastHash, keepY = hk === ui.lastHash ? (window.scrollY || 0) : 0; ui.lastHash = hk;
     function top() { window.scrollTo(0, keepY); }
     if (CLUB) {
       if (!p) { p = PA.newPlayer('Club', 0); }
@@ -1173,7 +1246,7 @@
       ui.welcomed = true;
       var ALLOW = { etude: 1, rire: 1, mainsclub: 1, home: 1, tournoi: 1, minuteur: 1, classement: 1, ecran: 1, reglages: 1, sauvegarde: 1, maj: 1, merci: 1, guide: 1, recherche: 0 };
       if (!ALLOW[r]) r = 'home';
-      if (r === 'home') { app.innerHTML = clubHomeView(); top(); return; }
+      if (r === 'home') { app.innerHTML = clubHomeView(); v4Polish(app, pageChanged); top(); return; }
     }
     if (r === 'pick') { app.innerHTML = pickPlayerView(); return; }
     if (r === 'rangewin') { app.innerHTML = rangeWinView(); return; }
@@ -1184,8 +1257,9 @@
     if (!ui.welcomed) { app.innerHTML = welcomeView(); return; }
     var GV = (window.PA_GAME && window.PA_GAME.views) || {}, LV = (window.PA_LEARN && window.PA_LEARN.views) || {};
     if (/^lecon-\d+$/.test(r) && window.PA_LEARN) { app.innerHTML = window.PA_LEARN.lesson(parseInt(r.slice(6), 10)); top(); return; }
-    var views = { lecons: LV.lecons, podcasts: LV.podcasts, examens: LV.examens, 'cours-imprimable': LV['cours-imprimable'], partie: GV.partie, jeu: GV.jeu, mestournois: GV.mestournois, home: homeView, apprendre: apprendreView, ranges: rangesView, cours: coursView, entrainer: entrainerView, preflop: preflopView, situations: avantFlopView, testmenu: testMenuView, drill: drillView, analyser: analyserView, moi: moiView, reglages: reglagesView, merci: merciView, outils: function () { return window.PA_TOOLS ? window.PA_TOOLS.view() : homeView(); }, fiche: function () { return window.PA_TOOLS ? window.PA_TOOLS.fiche() : homeView(); }, bankroll: function () { return window.PA_BANK ? window.PA_BANK.view() : homeView(); }, review: function () { return window.PA_REVIEW ? window.PA_REVIEW.view() : homeView(); }, arbres: function () { return window.PA_ARBRES ? window.PA_ARBRES.view() : homeView(); }, mesfuites: function () { return window.PA_REVIEW ? window.PA_REVIEW.mesfuites() : homeView(); }, cartes: function () { return window.PA_CARDS ? window.PA_CARDS.view() : homeView(); }, solveur: function () { return window.PA_SOLVER ? window.PA_SOLVER.explorer() : homeView(); }, planquiz: function () { return window.PA_PLAN ? window.PA_PLAN.quiz() : homeView(); }, cas: function () { return window.PA_CASES ? window.PA_CASES.view() : homeView(); }, choix3b: function () { return window.PA_CHOIX ? window.PA_CHOIX.view() : homeView(); }, taille: function () { return window.PA_TAILLE ? window.PA_TAILLE.view() : homeView(); }, facemise: function () { return window.PA_TAILLE ? window.PA_TAILLE.faceView() : homeView(); }, turnriver: function () { return window.PA_TAILLE ? window.PA_TAILLE.trView() : homeView(); }, lecture: function () { return window.PA_LECTURE ? window.PA_LECTURE.view() : homeView(); }, mainsclub: function () { return window.PA_MAINSCLUB ? window.PA_MAINSCLUB.view() : homeView(); }, calcul: function () { return window.PA_CALC ? window.PA_CALC.view() : homeView(); }, coach: function () { return window.PA_COACH ? window.PA_COACH.compose() : homeView(); }, memo: function () { return window.PA_MEMO ? window.PA_MEMO.view() : homeView(); }, lexique: function () { return window.PA_LEX ? window.PA_LEX.view() : homeView(); }, apf: function () { return window.PA_APF ? window.PA_APF.view() : homeView(); }, yo: function () { return window.PA_YO ? window.PA_YO.view() : homeView(); }, rire: function () { return window.PA_FX ? window.PA_FX.view() : homeView(); }, 'plan-imprimable': function () { return window.PA_PLAN ? window.PA_PLAN.sheet() : homeView(); }, apresflop: function () { return window.PA_SOLVER ? window.PA_SOLVER.quiz() : homeView(); }, sauvegarde: function () { return window.PA_SYNC ? window.PA_SYNC.view() : homeView(); }, maj: function () { return window.PA_SYNC ? window.PA_SYNC.majView() : homeView(); }, minuteur: function () { return window.PA_TIMER ? window.PA_TIMER.view() : homeView(); }, club: clubView, zone: zoneView, avantflop: avantFlopView, apresflophub: apresFlopHubView, calculs: calculsView, classement: function () { return window.PA_LEAGUE ? window.PA_LEAGUE.view() : homeView(); }, recherche: function () { return window.PA_VOICE ? window.PA_VOICE.search() : homeView(); }, tournoi: function () { return window.PA_TIMER ? window.PA_TIMER.tournoi() : homeView(); }, etude: function () { return window.PA_EV ? window.PA_EV.view() : homeView(); }, ecran: function () { return window.PA_TIMER ? window.PA_TIMER.ecran() : homeView(); }, semaine: function () { return window.PA_WEEK ? window.PA_WEEK.view() : homeView(); }, guide: function () { return window.PA_GUIDE ? window.PA_GUIDE.view() : homeView(); } };
+    var views = { lecons: LV.lecons, podcasts: LV.podcasts, examens: LV.examens, 'cours-imprimable': LV['cours-imprimable'], partie: GV.partie, jeu: GV.jeu, mestournois: GV.mestournois, home: homeView, progres: progresView, apprendre: apprendreView, ranges: rangesView, cours: coursView, entrainer: entrainerView, preflop: preflopView, situations: avantFlopView, testmenu: testMenuView, drill: drillView, analyser: analyserView, moi: moiView, reglages: reglagesView, merci: merciView, outils: function () { return window.PA_TOOLS ? window.PA_TOOLS.view() : homeView(); }, fiche: function () { return window.PA_TOOLS ? window.PA_TOOLS.fiche() : homeView(); }, bankroll: function () { return window.PA_BANK ? window.PA_BANK.view() : homeView(); }, review: function () { return window.PA_REVIEW ? window.PA_REVIEW.view() : homeView(); }, arbres: function () { return window.PA_ARBRES ? window.PA_ARBRES.view() : homeView(); }, mesfuites: function () { return window.PA_REVIEW ? window.PA_REVIEW.mesfuites() : homeView(); }, cartes: function () { return window.PA_CARDS ? window.PA_CARDS.view() : homeView(); }, solveur: function () { return window.PA_SOLVER ? window.PA_SOLVER.explorer() : homeView(); }, planquiz: function () { return window.PA_PLAN ? window.PA_PLAN.quiz() : homeView(); }, cas: function () { return window.PA_CASES ? window.PA_CASES.view() : homeView(); }, choix3b: function () { return window.PA_CHOIX ? window.PA_CHOIX.view() : homeView(); }, taille: function () { return window.PA_TAILLE ? window.PA_TAILLE.view() : homeView(); }, facemise: function () { return window.PA_TAILLE ? window.PA_TAILLE.faceView() : homeView(); }, turnriver: function () { return window.PA_TAILLE ? window.PA_TAILLE.trView() : homeView(); }, lecture: function () { return window.PA_LECTURE ? window.PA_LECTURE.view() : homeView(); }, mainsclub: function () { return window.PA_MAINSCLUB ? window.PA_MAINSCLUB.view() : homeView(); }, calcul: function () { return window.PA_CALC ? window.PA_CALC.view() : homeView(); }, coach: function () { return window.PA_COACH ? window.PA_COACH.compose() : homeView(); }, memo: function () { return window.PA_MEMO ? window.PA_MEMO.view() : homeView(); }, lexique: function () { return window.PA_LEX ? window.PA_LEX.view() : homeView(); }, apf: function () { return window.PA_APF ? window.PA_APF.view() : homeView(); }, yo: function () { return window.PA_YO ? window.PA_YO.view() : homeView(); }, rire: function () { return window.PA_FX ? window.PA_FX.view() : homeView(); }, 'plan-imprimable': function () { return window.PA_PLAN ? window.PA_PLAN.sheet() : homeView(); }, apresflop: function () { return window.PA_SOLVER ? window.PA_SOLVER.quiz() : homeView(); }, sauvegarde: function () { return window.PA_SYNC ? window.PA_SYNC.view() : homeView(); }, maj: function () { return window.PA_SYNC ? window.PA_SYNC.majView() : homeView(); }, minuteur: function () { return window.PA_TIMER ? window.PA_TIMER.view() : homeView(); }, club: clubView, zone: zoneView, avantflop: avantFlopView, apresflophub: apresFlopHubView, calculs: calculsView, classement: function () { return window.PA_LEAGUE ? window.PA_LEAGUE.view() : homeView(); }, recherche: function () { return window.PA_VOICE ? window.PA_VOICE.search() : homeView(); }, tournoi: function () { return window.PA_TIMER ? window.PA_TIMER.tournoi() : homeView(); }, etude: function () { return window.PA_EV ? window.PA_EV.view() : homeView(); }, ecran: function () { return window.PA_TIMER ? window.PA_TIMER.ecran() : homeView(); }, semaine: function () { return window.PA_WEEK ? window.PA_WEEK.view() : homeView(); }, guide: function () { return window.PA_GUIDE ? window.PA_GUIDE.view() : homeView(); } };
     app.innerHTML = (views[r] || homeView)();
+    v4Polish(app, pageChanged);
     if (r === 'drill') startTimer(); else clearInterval(timerH);
     if (r === 'jeu' && window.PA_GAME) { var pl = PA.player(); }
     window.scrollTo(0, r === 'drill' ? window.scrollY : keepY);

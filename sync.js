@@ -27,7 +27,7 @@
   function banner(text, btn, href) {
     if (window.PA_RANGEWIN) return;
     var b = document.getElementById('paBanner');
-    if (!b) { b = document.createElement('div'); b.id = 'paBanner'; b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#1b1b20;border:2px solid var(--gold,#ffd23f);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #000a;font-size:.95em'; document.body.appendChild(b); }
+    if (!b) { b = document.createElement('div'); b.id = 'paBanner'; b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#1b1b20;border:2px solid var(--gold,#e8b84a);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #000a;font-size:.95em'; document.body.appendChild(b); }
     b.innerHTML = '<span style="flex:1;min-width:180px">' + text + '</span>' + (btn ? '<a class="btn gold" href="' + href + '" data-syact="close" style="min-height:40px">' + btn + '</a>' : '') + '<button class="btn" data-syact="close" style="min-height:40px">Fermer</button>';
   }
   function closeBanner() { var b = document.getElementById('paBanner'); if (b) b.remove(); }
@@ -153,7 +153,7 @@
     if (syncConfigured()) out += '<div class="small muted">Dernière synchronisation : ' + dt(m.syncedAt) + (SY2.info ? ' · dans le fichier : ' + ui.esc(SY2.info.device) + ', ' + dt(SY2.info.at) : '') + '.</div>';
     if (SY2.conflict) {
       var c = SY2.conflict, other = c.device === 'PC' ? 'du PC' : 'du téléphone';
-      out += '<div class="card stack" style="border-color:var(--gold,#ffd23f)"><b>' + (c.pull ? 'Ta progression a avancé ailleurs' : 'Quelle progression garder ?') + '</b><div class="small">Celle ' + other + ' : ' + dt(c.at) + '. Celle de cet appareil : ' + dt(c.local) + '.</div>' +
+      out += '<div class="card stack" style="border-color:var(--gold,#e8b84a)"><b>' + (c.pull ? 'Ta progression a avancé ailleurs' : 'Quelle progression garder ?') + '</b><div class="small">Celle ' + other + ' : ' + dt(c.at) + '. Celle de cet appareil : ' + dt(c.local) + '.</div>' +
         '<div class="row"><button class="btn gold" data-syact="syncremote">Garder celle ' + other + '</button>' + (c.pull ? '' : '<button class="btn" data-syact="synclocal">Garder celle-ci</button>') + '</div><div class="small muted">L’autre n’est pas perdue : elle reste dans les sauvegardes horodatées.</div></div>';
     }
     return out + '</div>';

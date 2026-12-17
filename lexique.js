@@ -229,7 +229,7 @@
     return out;
   }
   function card(o) {
-    return '<b style="color:#ffd23f;font-size:1.1em">' + o.t + '</b><div style="margin-top:6px">' + o.d + '</div>' + (o.x ? '<div class="small muted" style="margin-top:6px">Exemple : ' + o.x + '</div>' : '') + (o.ch ? '<div style="margin-top:10px"><a class="btn" href="#lecon-' + o.ch + '">Chapitre ' + o.ch + '</a> <a class="btn" href="#lexique">Le lexique</a></div>' : '');
+    return '<b style="color:#e8b84a;font-size:1.1em">' + o.t + '</b><div style="margin-top:6px">' + o.d + '</div>' + (o.x ? '<div class="small muted" style="margin-top:6px">Exemple : ' + o.x + '</div>' : '') + (o.ch ? '<div style="margin-top:10px"><a class="btn" href="#lecon-' + o.ch + '">Chapitre ' + o.ch + '</a> <a class="btn" href="#lexique">Le lexique</a></div>' : '');
   }
   function pop(id) {
     var o = T[id]; if (!o) return;

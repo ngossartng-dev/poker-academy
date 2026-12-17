@@ -67,7 +67,7 @@
   }
   function view() {
     var ui = U();
-    var body = '<div class="stack"><button class="back" data-act="nav" data-v="home">‹ Accueil</button><h1>Rechercher</h1>' +
+    var body = '<div class="stack"><button class="back" data-act="nav" data-v="home">‹ ' + (window.PA_CLUB ? 'Accueil' : 'Aujourd’hui') + '</button><h1>Rechercher</h1>' +
       '<div class="row" style="gap:8px"><input id="gsQ" type="search" placeholder="Leçon, terme, outil…" value="' + ui.esc(Q.q) + '" style="flex:1;min-height:48px;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font:inherit;font-size:1.1em">' + micBtn('data-vact="gs"', Q.listening) + '</div>' +
       (Q.msg ? '<div class="small" style="color:var(--gold)">' + ui.esc(Q.msg) + '</div>' : '') + '<div id="gsRes" class="stack" style="gap:8px">' + resHtml() + '</div></div>';
     setTimeout(function () { var el = document.getElementById('gsQ'); if (el && !Q.listening) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }, 0);

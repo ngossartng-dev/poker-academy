@@ -1431,7 +1431,7 @@
         return ui.shell('entrainer', o2);
       }
     }
-    var out = '<div class="stack"><button class="back" data-act="nav" data-v="partie">‹ Jouer une partie</button><h1>Mes tournois d’entraînement</h1>';
+    var out = '<div class="stack"><button class="back" data-act="nav" data-v="progres">‹ Progrès</button><h1>Mes tournois d’entraînement</h1>';
     if (!T.length) return ui.shell('entrainer', out + ui.yo('Joue un tournoi complet (S’entraîner › Jouer une partie) : il apparaîtra ici avec ta place, tes décisions avant et après le flop, et la courbe de ta progression d’un tournoi à l’autre.') + '</div>');
     var done = T.filter(function (t) { return !t.abandoned; }), last = done.slice(0, 10), prev = done.slice(10, 20);
     var avg = function (L, f) { var v = L.map(f).filter(function (x) { return x !== null && x !== undefined; }); return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null; };
@@ -1865,7 +1865,7 @@
     G.fast = false;
   }
 
-  window.PA_GAME = { dealSound: function (a, b) { dealSound(a, b); },
+  window.PA_GAME = { dealSound: function (a, b) { dealSound(a, b); }, introSound: function (k) { if (!sndOn()) return; if (k === 'deal') { for (var i = 0; i < 5; i++) sCard(i * 0.08); } else if (k === 'flip') sBoard(0); else sWin(0); },
     views: { partie: setupView, jeu: tableView, mestournois: tourneysView },
     leaks: leaks, leaksCard: leaksCard,
     heroRangeCtx: function () { if (!G || !G.hand) return null; var hs = heroSit(); if (G.stats) G.stats.consult++; return hs; },

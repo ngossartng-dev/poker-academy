@@ -15,7 +15,7 @@
     b4: ['#f08a24', '#1a1000'],
     c4: ['#7c3aed', '#fff'],
     call: ['#1f9d55', '#fff'],
-    open: ['#e8c547', '#1a1400'],
+    open: ['#e8c547', '#1a1405'],
     fold: ['#2a2a30', '#77777f']
   };
 
@@ -148,7 +148,7 @@
   function seg(k, opts, cur) { return '<div class="seg">' + opts.map(function (o) { return '<button class="' + (String(cur) === String(o[0]) ? 'on' : '') + '" data-act="plan" data-k="' + k + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   // couleur = ce que tu fais maintenant (mêmes couleurs que le reste de l'appli) ; symbole = la suite si on te relance
   var NOW = { open: ['#2f9e44', 'Ouvrir'], three: ['#e03131', '3-bet'], call: ['#1c7ed6', 'Payer'], fold: ['#2a2a30', 'Se coucher'] };
-  var BAR = { '▲': '#ffd23f', '=': '#ffffff', '4✕': '#ff8a1f' };
+  var BAR = { '▲': '#e8b84a', '=': '#ffffff', '4✕': '#ff8a1f' };
   function look(cat) {
     var first = ST.mode === 'first';
     if (cat === 'fold') return { now: 'fold', sym: '' };
@@ -323,7 +323,7 @@
       '<div class="small muted">Une page par position : quoi faire, et la suite si on te sur-relance. Profil ' + prof + '.</div>' +
       '<div class="row plan-stack"><span class="small muted">Tapis</span>' + ['25', '40', '60', '100'].map(function (v) { return '<button class="btn' + (String(SHEET.stack) === v ? ' gold' : '') + '" data-fp="' + v + '">' + (v === '25' ? '20-40' : v) + ' BB</button>'; }).join('') + '</div>' +
       '<button class="btn gold block" data-act="print">Imprimer ou enregistrer en PDF</button>' +
-      '<div class="fp-leg"><span><i style="background:#2f9e44"></i>Ouvrir</span><span><i style="background:#e03131"></i>3-bet</span><span><i style="background:#1c7ed6"></i>Payer</span><span><i style="background:#2a2a30"></i>Coucher</span><span><i class="bar" style="background:#ffd23f"></i>puis tapis</span><span><i class="bar" style="background:#fff;border:1px solid #999"></i>puis payer</span><span><i class="bar" style="background:#ff8a1f"></i>4-bet puis couche</span><span>pas de barre : puis coucher</span></div>';
+      '<div class="fp-leg"><span><i style="background:#2f9e44"></i>Ouvrir</span><span><i style="background:#e03131"></i>3-bet</span><span><i style="background:#1c7ed6"></i>Payer</span><span><i style="background:#2a2a30"></i>Coucher</span><span><i class="bar" style="background:#e8b84a"></i>puis tapis</span><span><i class="bar" style="background:#fff;border:1px solid #999"></i>puis payer</span><span><i class="bar" style="background:#ff8a1f"></i>4-bet puis couche</span><span>pas de barre : puis coucher</span></div>';
     POS.forEach(function (p) {
       var blocks = [];
       if (p !== 'BB') { ST.mode = 'first'; ST.pos = p; blocks.push(['Personne n’a ouvert', miniGrid()]); }

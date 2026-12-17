@@ -49,7 +49,7 @@
     var ui = U(), m = /[?&]d=([^&]+)/.exec(location.hash);
     if (m && m[1] !== A.key) { A.key = m[1]; A.d = dec(m[1]); A.ans = null; }
     var d = A.d, standalone = !window.PA.player();
-    var head = '<div class="stack">' + (standalone ? '' : '<button class="back" data-act="nav" data-v="home">‹ Accueil</button>') + '<h1>Quiz du club</h1>';
+    var head = '<div class="stack">' + (standalone ? '' : '<button class="back" data-act="nav" data-v="home">‹ ' + (window.PA_CLUB ? 'Accueil' : 'Aujourd’hui') + '</button>') + '<h1>Quiz du club</h1>';
     if (!d || !d.f || !d.o) return wrap(head + ui.yo('Ce lien de quiz est incomplet. Demande à ton coach de te le renvoyer.') + '</div>', standalone);
     var cards = function (s) { var o = ''; for (var i = 0; i < s.length; i += 2) o += cardH(s.substr(i, 2)); return o; };
     var out = head + '<div class="small muted">Une main proposée par ' + esc(d.by || 'ton coach') + '.</div>' +
@@ -68,7 +68,7 @@
   }
   function wrap(html, standalone) { return standalone ? '<main class="main" style="max-width:720px;margin:0 auto;padding:16px">' + html + '</main>' : U().shell('home', html); }
 
-  function toast(t) { var b = document.createElement('div'); b.textContent = t; b.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b1b20;border:2px solid #ffd23f;border-radius:10px;padding:8px 14px;z-index:9999'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
+  function toast(t) { var b = document.createElement('div'); b.textContent = t; b.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b1b20;border:2px solid #e8b84a;border-radius:10px;padding:8px 14px;z-index:9999'; document.body.appendChild(b); setTimeout(function () { b.remove(); }, 2200); }
   document.addEventListener('input', function (e) {
     var f = e.target.getAttribute && e.target.getAttribute('data-cof'); if (!f) return;
     if (f[0] === 'o' && f.length === 2) C.o[+f[1]] = e.target.value; else C[f] = e.target.value; C.link = '';
