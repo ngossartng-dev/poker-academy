@@ -613,7 +613,7 @@
 
   /* ---------- Envoi du fichier ---------- */
   function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
-  var MIME = { png: 'image/png', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pdf: 'application/pdf' };
+  var MIME = { png: 'image/png', jpg: 'image/jpeg', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pdf: 'application/pdf' };
   function deliver(bytes, name, done) {
     var ext = name.split('.').pop(), mime = MIME[ext];
     if (window.PAAndroid && window.PAAndroid.shareFile) { window.PAAndroid.shareFile(b64(bytes), name, mime); done('Fichier prêt : choisis l’appli pour l’ouvrir ou l’envoyer.'); return; }
@@ -634,8 +634,8 @@
     withFonts(function () {
       try {
         done({ tn: tn, year: y,
-          imgs: [{ name: 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.png', bytes: canvasPng(tnCanvas(tn)), mime: 'image/png' },
-                 { name: 'Classement-' + y + '-' + L().week(tn.date).slice(5) + '.png', bytes: canvasPng(rankCanvas(y)), mime: 'image/png' }],
+          imgs: [{ name: 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.jpg', bytes: canvasJpg(tnCanvas(tn)), mime: 'image/jpeg' },
+                 { name: 'Classement-' + y + '-' + L().week(tn.date).slice(5) + '.jpg', bytes: canvasJpg(rankCanvas(y)), mime: 'image/jpeg' }],
           pdf: { name: 'Championnat-club-' + y + '.pdf', bytes: yearPdf(y), mime: 'application/pdf' } });
       } catch (e) { done(null, e); }
     });
@@ -678,7 +678,7 @@
   function saveImgs(tn, y, lab) {
     withFonts(function () {
       try {
-        var base = lab.replace(/[\\/:*?"<>|]/g, '-'), files = [['Resultat-' + base + '.png', canvasPng(tnCanvas(tn))], ['Classement-general-' + y + ' - apres ' + base + '.png', canvasPng(rankCanvas(y))]];
+        var base = lab.replace(/[\\/:*?"<>|]/g, '-'), files = [['Resultat-' + base + '.jpg', canvasJpg(tnCanvas(tn))], ['Classement-general-' + y + ' - apres ' + base + '.jpg', canvasJpg(rankCanvas(y))]];
         files.forEach(function (f) { fetch('/api/share', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f[0], b64: b64(f[1]), open: false, dir: 'Classement' }) }).catch(function () {}); });
       } catch (e) {}
     });
@@ -719,7 +719,7 @@
   function year(y, fmt, done) { deliver(fmt === 'pdf' ? yearPdf(y) : yearXlsx(y), 'Championnat-' + y + '.' + fmt, done); }
   function tournament(id, fmt, done) {
     var tn = L().load().list.filter(function (x) { return x.id === id; })[0]; if (!tn) { done('Tournoi introuvable.'); return; }
-    if (fmt === 'png') { withFonts(function () { deliver(canvasPng(tnCanvas(tn)), 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.png', done); }); return; }
+    if (fmt === 'png') { withFonts(function () { deliver(canvasJpg(tnCanvas(tn)), 'Resultat-' + slug(L().TYPES[tn.type].short + '-' + tn.date) + '.jpg', done); }); return; }
     deliver(fmt === 'pdf' ? tnPdf(tn) : tnXlsx(tn), slug(L().TYPES[tn.type].short + '-' + tn.date) + '.' + fmt, done);
   }
   /* Sur le PC : le PDF du championnat se refait tout seul après chaque changement (tournoi enregistré, ajouté à la main,
