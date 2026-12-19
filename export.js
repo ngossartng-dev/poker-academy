@@ -595,6 +595,7 @@
     c.font = F(TXT, 20, 700); txt('♥', W - 60, fy + 20, F(TXT, 20, 700), RD, 'right'); var hw = c.measureText('♥').width; txt('Merci à tous', W - 66 - hw, fy + 20, F(TXT, 20, 400), '#999', 'right');
     return cv;
   }
+  function canvasJpg(cv) { var d = cv.toDataURL('image/jpeg', 0.9), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
   function canvasPng(cv) { var d = cv.toDataURL('image/png'), bin = atob(d.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
   function withFonts(go) {
     var done = false, once = function () { if (done) return; done = true; go(); };
@@ -694,6 +695,15 @@
       var bytes = yearPdf(y, stamp), CSY = window.PA_CLUBSYNC, viaSrv = !!(CSY && CSY.queuePdf && CSY.server && CSY.server());
       // le serveur du club range le PDF dans le Drive (Poker Academy › Classement), quel que soit l'appareil
       if (viaSrv) CSY.queuePdf(name, b64(bytes));
+      // v4.4 : depuis le téléphone, l'image du tournoi, l'image du classement (JPG) et le tableau Excel partent aussi vers le Drive (serveur du club)
+      if (viaSrv && !(window.PA_SYNC && window.PA_SYNC.isPC)) {
+        var base = lab.replace(/[\\/:*?"<>|]/g, '-');
+        withFonts(function () {
+          try { CSY.queuePdf('Resultat-' + base + '.jpg', b64(canvasJpg(tnCanvas(tn)))); } catch (e1) {}
+          try { CSY.queuePdf('Classement-general-' + y + ' - apres ' + base + '.jpg', b64(canvasJpg(rankCanvas(y)))); } catch (e2) {}
+          try { if (window.PA_XLCLUB) { var xf = clubXl(y); CSY.queuePdf(xf.name, b64(xf.bytes)); } } catch (e3) {}
+        });
+      }
       if (window.PA_SYNC && window.PA_SYNC.isPC) { saveImgs(tn, y, lab); saveXl(y); }
       if (window.PA_SYNC && window.PA_SYNC.isPC) {
         if (viaSrv) { done('PDF du classement envoyé dans le Drive : ' + name); return; }

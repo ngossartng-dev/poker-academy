@@ -70,8 +70,8 @@
      mis en file après chaque tournoi enregistré ou corrigé, envoyé avec la synchro suivante, gardé tant qu'il n'est pas rangé. */
   var PQ = 'pa2pdfq';
   function pq() { try { var q = JSON.parse(localStorage.getItem(PQ) || '[]'); return q.filter(function (x) { return x && x.name && x.b64 && Date.now() - (x.at || 0) < 14 * 864e5; }); } catch (e) { return []; } }
-  function pqSet(q) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-4))); } catch (e) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-1))); } catch (e2) {} } }
-  function queuePdf(name, b64) { var q = pq().filter(function (x) { return x.name !== name; }); q.push({ name: name, b64: b64, at: Date.now(), tries: 0 }); pqSet(q); CS.pdfMsg = 'PDF en route vers le Drive : ' + name; dirty(); }
+  function pqSet(q) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-8))); } catch (e0) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-4))); } catch (e) { try { localStorage.setItem(PQ, JSON.stringify(q.slice(-1))); } catch (e2) {} } } }
+  function queuePdf(name, b64) { var q = pq().filter(function (x) { return x.name !== name; }); q.push({ name: name, b64: b64, at: Date.now(), tries: 0 }); pqSet(q); CS.pdfMsg = (/\.pdf$/i.test(name) ? 'PDF' : 'Fichier') + ' en route vers le Drive : ' + name; dirty(); }
   // v3.29 : code organisateur, tapé une fois sur l'appareil de l'organisateur ; il n'est jamais dans le code de l'appli
   // ce qui compte pour « en attente » : tournois, effacements, liste des joueurs, mains du club (pas la structure du chrono, propre à chaque appareil)
   function psig(x) { try { var L = x.league; return JSON.stringify([L.list.map(function (t) { return t.id + ':' + (t.editAt || 0); }).sort(), (L.deleted || []).slice().sort(), L.rosterAt || 0, (L.hands || []).map(function (h) { return h.id + ':' + (h.editAt || 0); }).sort(), (L.handsDel || []).slice().sort()]); } catch (e) { return ''; } }
@@ -81,7 +81,7 @@
     if (TESTBOT) return;
     CS.busy = true; CS.err = '';
     var loc = localData(), before = loc.league.list.length, sl = sig(loc), q = pq(), pdf = q[0] || null;
-    var body = { code: SRV_CODE, data: loc }, oc = orga(); if (oc) body.orga = oc; if (pdf && oc) body.pdf = { name: pdf.name, b64: pdf.b64 };
+    var body = { code: SRV_CODE, data: loc }, oc = orga(); if (oc) body.orga = oc; if (pdf && oc) { body.pdf = { name: pdf.name, b64: pdf.b64 }; var more = q.slice(1, 5); if (more.length) body.files = more.map(function (x) { return { name: x.name, b64: x.b64 }; }); }
     fetch(srvUrl(), { method: 'POST', body: JSON.stringify(body), redirect: 'follow', cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .then(function (j) {
@@ -106,9 +106,12 @@
           else {
             var drop = typeof res === 'string' && res !== 'err' || (q2[0] && q2[0].name === pdf.name && ++q2[0].tries >= 5);
             if (drop) q2 = q2.filter(function (x) { return x.name !== pdf.name; });
+            // v4.4 : les images et le tableau Excel envoyés avec (serveur mis à jour)
+            if (body.files && j.files && j.files.length) body.files.forEach(function (f, k) { var r = j.files[k]; if (typeof r === 'string' && r !== 'err') q2 = q2.filter(function (x) { return x.name !== f.name; }); });
+            if (body.files && !j.files && !/\.pdf$/i.test(pdf.name)) q2 = q2.filter(function (x) { return x.name !== pdf.name; });
             pqSet(q2);
-            if (res === 'refus') CS.pdfMsg = 'Le serveur a refusé le PDF ' + pdf.name + '.';
-            else if (res !== 'err') CS.pdfMsg = '✓ PDF rangé dans le Drive (Poker Academy › Classement) : ' + pdf.name;
+            if (res === 'refus') CS.pdfMsg = /\.pdf$/i.test(pdf.name) ? 'Le serveur a refusé le PDF ' + pdf.name + '.' : 'Le serveur du club ne range pas encore les images et le tableau Excel : mets son code à jour (mode d’emploi).';
+            else if (res !== 'err') CS.pdfMsg = '✓ Rangé dans le Drive (Poker Academy › Classement) : ' + pdf.name + (j.files && j.files.length ? ' + ' + j.files.filter(function (r) { return typeof r === 'string' && r !== 'err' && r !== 'refus'; }).length + ' fichier(s)' : '');
             if (q2.length) setTimeout(function () { srvSync(false); }, 1500);
           }
           if (U() && /^#(classement|tournoi|minuteur)/.test(location.hash || '')) U().render();
