@@ -31,7 +31,7 @@
     },
     function () { // 3-bet light
       var y = pick([6, 6.5, 7, 8, 9]), ans = y / (y + 4.5);
-      return { t: '3-bet light', q: 'Ouverture à 2 BB, ante de grosse blinde (4,5 BB au milieu). Tu 3-bet en bluff à ' + f1(y) + ' BB au bouton. L’ouvreur doit se coucher plus de…', ans: pc(ans), why: y + ' ÷ (' + f1(y) + ' + 4,5) ≈ ' + pc(ans) + ' % (chapitre 11).', ch: 11 };
+      return { t: '3-bet light', q: 'Ouverture à 2 BB, ante de grosse blinde (4,5 BB au milieu). Tu 3-bet en bluff à ' + f1(y) + ' BB au bouton. L’ouvreur doit se coucher plus de…', ans: pc(ans), why: f1(y) + ' ÷ (' + f1(y) + ' + 4,5) ≈ ' + pc(ans) + ' % (chapitre 11). Au club : 6,5 BB de 40 à 70 BB, 7 BB à 70 BB et plus.', ch: 11 };
     },
     function () { // tapis à payer
       var c = pick([10, 12, 15, 20, 25, 30]), dead = pick([3, 4.5, 6, 8, 10]), ans = c / (2 * c + dead);

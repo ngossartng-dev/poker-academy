@@ -87,8 +87,8 @@
       var before = pre.slice(0, pre.indexOf(first)), rb = before.filter(function (e) { return e.a.a === 'raise' || e.a.a === 'bet'; });
       if (rb.length === 1 && !first.a.allin && first.a.to < start * 0.6 && stBB >= 25) {
         var op = rb[0], callers = before.slice(before.indexOf(op) + 1).filter(function (e) { return e.a.a === 'call'; }).length;
-        var oop = ORD.indexOf(pos) < ORD.indexOf(h.pos[op.a.p]), want = (oop ? 4 : 3) + callers, ratio = first.a.to / op.a.to;
-        if (ratio < want - 0.6) E('small3b', '3-bet à ' + String(Math.round(ratio * 10) / 10).replace('.', ',') + ' fois l’ouverture ' + (oop ? 'hors de position' : 'en position') + (callers ? ' avec ' + callers + ' payeur' + (callers > 1 ? 's' : '') : '') + ' : la règle du club donne ' + want + ' fois (' + bbf(op.a.to * want / bb) + '). Trop petit, tu donnes une bonne cote et tu joues le coup sans initiative claire.', Math.max(0, -net) * 0.3 + 1, 2);
+        var oop = ORD.indexOf(pos) < ORD.indexOf(h.pos[op.a.p]), want = (stBB >= 70 ? (oop ? 5 : 3.5) : (oop ? 4 : 3.25)) + callers, ratio = first.a.to / op.a.to;
+        if (ratio < want - 0.6) E('small3b', '3-bet à ' + String(Math.round(ratio * 10) / 10).replace('.', ',') + ' fois l’ouverture ' + (oop ? 'hors de position' : 'en position') + (callers ? ' avec ' + callers + ' payeur' + (callers > 1 ? 's' : '') : '') + ' : la règle du club donne ' + String(want).replace('.', ',') + ' fois (' + bbf(op.a.to * want / bb) + '). Trop petit, tu donnes une bonne cote et tu joues le coup sans initiative claire.', Math.max(0, -net) * 0.3 + 1, 2);
       }
       // sous 20 BB : relancer puis payer un 3-bet, au lieu du tapis direct
       if (rb.length === 0 && stBB <= 20 && !first.a.allin && first.a.to < start * 0.6) {
@@ -256,7 +256,7 @@
   var RULES = [
     'Règles et habitudes du club VIPoker Vire Normandie (à prendre en compte) :',
     '- Ouverture standard à 2 BB (2,5 BB plus rare). Pas de limp, sauf petite blinde contre grosse blinde.',
-    '- 3-bet : 3 fois l’ouverture en position, 4 fois hors de position, plus 1 fois par payeur.',
+    '- 3-bet : face à 2 BB, 7 BB en position et 10 BB hors de position à 70 BB et plus ; 6,5 BB et 8 BB de 40 à 70 BB ; tapis sous 40 BB ; plus 1 fois l’ouverture par payeur.',
     '- Sous 40 BB, pas de défense des blindes en payant : resteal à tapis ou se coucher (payer un tapis reste permis).',
     '- Face à une grosse relance, les petites paires (2-2 à 5-5) se couchent.',
     '- Tapis au bouton à 10 BB (range de Lionel « Yo », dès 11 BB) : 22+, A2s+, K2s+, Q4s+, J7s+, T7s+, 97s+, 87s, 76s, 65s, A2o+, K8o+, Q9o+, J9o+, T9o.'

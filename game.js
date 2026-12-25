@@ -526,10 +526,12 @@
   function keyOf(P) { var k = 'reg'; Object.keys(OPP).forEach(function (x) { if (OPP[x] === P) k = x; }); return k; }
   // ce que les adversaires savent de toi : tes stats de la partie (au moins 15 mains)
   function heroRead() { var h = G.players[0] && G.players[0].hs; if (!h || h.n < 15) return null; return { v: h.v / h.n, r: h.r / h.n }; }
+  // chapitre 10 : à 70 BB et plus, le 3-bet grossit (7 BB en position, 10 BB des blindes face à 2 BB)
+  function deep3(effBB, ip) { return effBB >= 70 ? (ip ? 0.5 : 0.9) : 0; }
   function sizeTo(i, P, mult3, callers) {
     var H = G.hand, p = G.players[i], pos = H.pos[i], L = H.L, S = ST(P);
-    var to = H.preRaises >= 2 ? H.cur * S.four : (H.cur * (mult3 || (pos === 'BTN' || pos === 'CO' ? S.three[0] : S.three[1])) + (callers || 0) * H.cur + (i === H.bbSeat || pos === 'SB' ? L.bb : 0));
-    var effBB = (p.stack + H.bets[i]) / L.bb;
+    var effBB = (p.stack + H.bets[i]) / L.bb, ip3 = pos === 'BTN' || pos === 'CO';
+    var to = H.preRaises >= 2 ? H.cur * S.four : (H.cur * ((mult3 || (ip3 ? S.three[0] : S.three[1])) + deep3(effBB, ip3)) + (callers || 0) * H.cur + (i === H.bbSeat || pos === 'SB' ? L.bb : 0));
     if (effBB <= 30 && H.preRaises === 1) to = p.stack + H.bets[i];
     if (to > (p.stack + H.bets[i]) * 0.4) to = p.stack + H.bets[i];
     return ['raise', Math.round(to)];
@@ -718,7 +720,8 @@
       var light = lightOK && Math.random() < P.light * (callers > 0 ? 1.15 : 1);
       if (hp < threeP || light) {
         if (H.preRaises >= 3 && hp > 0.02) return hp < callP * 0.3 ? ['call'] : (tc === 0 ? ['check'] : ['fold']); // 5-bet : seulement les monstres
-        var to = H.preRaises >= 2 ? H.cur * ST(P).four : (H.cur * (pos === 'BTN' || pos === 'CO' ? ST(P).three[0] : ST(P).three[1]) + callers * H.cur + (i === H.bbSeat || pos === 'SB' ? L.bb : 0));
+        var ip3b = pos === 'BTN' || pos === 'CO';
+        var to = H.preRaises >= 2 ? H.cur * ST(P).four : (H.cur * ((ip3b ? ST(P).three[0] : ST(P).three[1]) + deep3(effBB, ip3b)) + callers * H.cur + (i === H.bbSeat || pos === 'SB' ? L.bb : 0));
         if (effBB <= 30 && H.preRaises === 1) to = p.stack + H.bets[i]; // 20-30 BB : 3-bet et squeeze à tapis
         if (to > (p.stack + H.bets[i]) * 0.4) to = p.stack + H.bets[i]; return ['raise', Math.round(to)];
       }
@@ -1742,12 +1745,14 @@
       if (tc > 0 && !(limpNow && noLimp())) btns.push(['call', (tc >= me.stack ? 'Payer tapis ' : limpNow ? (H.pos[0] === 'SB' ? 'Compléter (limp) ' : 'Limper ') : 'Payer ') + money(tc), 'a-call', 'call']);
       var sizes = [], blind = H.pos[0] === 'SB' || H.pos[0] === 'BB';
       if (H.street === 0) {
-        // tailles du cours : isolement 3 BB en position, 4 BB des blindes, +1 par limper ; 3-bet ×3 en position, ×4 hors position (+1 ouverture par payeur) ; 4-bet ×2,2 à ×2,5
+        // tailles du cours : isolement 3 BB en position, 4 BB des blindes, +1 par limper ; 3-bet (chapitre 10) : de 40 à 70 BB ×3,25 en position et ×4 hors position, à 70 BB et plus ×3,5 et ×5 (+1 ouverture par payeur) ; 4-bet ×2,2 à ×2,5
         var nCall = 0; if (H.preRaises === 1) Object.keys(H.inHand).forEach(function (k) { k = +k; if (k !== 0 && k !== H.opener && !H.folded[k] && H.bets[k] === H.cur) nCall++; });
         var iso = blind ? 4 : 3;
         if (H.cur <= L.bb && H.limpers > 0) sizes = [[(iso + H.limpers) * L.bb, String(iso + H.limpers) + ' BB'], [(iso + 1 + H.limpers) * L.bb, String(iso + 1 + H.limpers) + ' BB']];
         else if (H.cur <= L.bb) sizes = H.pos[0] === 'SB' ? [[2.5 * L.bb, '2,5 BB'], [3 * L.bb, '3 BB']] : [[2 * L.bb, '2 BB'], [2.2 * L.bb, '2,2 BB'], [2.5 * L.bb, '2,5 BB'], [3 * L.bb, '3 BB']];
-        else if (H.preRaises === 1) sizes = [3, 4].map(function (m) { var v = H.cur * m + nCall * H.cur; return [v, (nCall ? 'Squeeze ' : '3-bet ') + bbTxt(v) + ' BB']; });
+        else if (H.preRaises === 1) { var effH = Math.min(me.stack + H.bets[0], Math.max.apply(null, Object.keys(H.inHand).filter(function (k) { return +k !== 0 && !H.folded[k]; }).map(function (k) { return G.players[k].stack + H.bets[k]; }).concat([0]))) / L.bb, d70 = effH >= 70;
+          var m3 = nCall ? [4] : (blind ? (d70 ? [5] : [4]) : (d70 ? [3.5] : [3.25])); m3.push(m3[0] + (blind ? 1 : 0.75));
+          sizes = m3.map(function (m) { var v = H.cur * m + nCall * H.cur; return [v, (nCall ? 'Squeeze ' : '3-bet ') + bbTxt(v) + ' BB']; }); }
         else sizes = [2.2, 2.5].map(function (m) { var v = H.cur * m; return [v, (H.preRaises === 2 ? '4-bet ' : 'Relancer ') + bbTxt(v) + ' BB']; });
       } else {
         if (H.cur === 0) sizes = [[pot / 3, '1/3 pot'], [pot / 2, '1/2 pot'], [pot * 2 / 3, '2/3 pot'], [pot, 'Pot']];

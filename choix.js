@@ -76,6 +76,7 @@
       var lightBase = base.raise.filter(function (x) { return !inList(x, valueCore); });
       var value = base.raise.filter(function (x) { return inList(x, valueCore); }), light = lightBase.slice(), call = base.call.slice();
       if (prof === 'nit') {
+        if (!late) light = []; // chapitre 11 : contre un serré qui ouvre en début de table, aucun bluff
         value = expand('QQ+,AKs,AKo'); var mid = valueCore.filter(function (x) { return !inList(x, value) && inList(x, base.raise); });
         call = extra ? call.concat(mid) : call;
       } else if (prof === 'voleur') {
@@ -122,7 +123,7 @@
     return '3-bet de valeur : cette main est dans le haut de ta range face à ' + POSFR[q.opener] + '.';
   }
   function lightWhy(q) {
-    return '3-bet light : ' + (q.prof === 'voleur' ? 'le voleur lâche plus de 59 % de ses ouvertures face à ta relance, ' : q.prof === 'nit' ? 'le joueur serré lâche les trois quarts de ses ouvertures, ' : 'l’ouvreur se couche souvent, ') + 'et ta main a un bloqueur ou de la jouabilité si on te paie.';
+    return '3-bet light : ' + (q.prof === 'voleur' ? 'le voleur lâche plus de 61 % de ses ouvertures face à ta relance (le seuil de rentabilité à 7 BB), ' : q.prof === 'nit' ? 'le joueur serré qui vole en fin de table lâche les trois quarts de ses ouvertures, ' : 'l’ouvreur se couche souvent, ') + 'et ta main a un bloqueur ou de la jouabilité si on te paie.';
   }
   function callWhy(q) {
     if (q.hero === 'SB') return 'Un des rares calls de la petite blinde : une petite paire qui cherche le brelan. Tout le reste, c’est 3-bet ou couche.';
@@ -133,6 +134,7 @@
   function foldWhy(q) {
     if (q.hero === 'SB') return 'Depuis la petite blinde, c’est 3-bet ou couche, et cette main n’est assez bonne ni pour la valeur ni pour un bluff.';
     if (q.opener === 'UTG') return 'Face à UTG, sa range est forte : pas de 3-bet light, et cette main serait souvent dominée en payant.';
+    if (q.prof === 'nit' && !LATE[q.opener]) return 'Contre un joueur très serré qui ouvre en début de table, aucun bluff : sa range est trop forte. Et cette main est trop faible pour payer.';
     if (q.prof === 'station') return 'Contre un récréatif qui paie tout, pas de bluff, et cette main est trop faible pour la valeur.';
     return 'Trop faible pour relancer, et pas assez jouable pour payer : couche-toi.';
   }

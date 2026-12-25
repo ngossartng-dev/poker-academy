@@ -34,7 +34,7 @@
 
   // tailles (ouverture du club à 2 BB)
   function openSize() { return ST.stack <= 60 ? 2 : 2.3; }
-  function threeSize(oop) { return openSize() * (oop ? 4 : 3); }
+  function threeSize(oop) { return ST.stack >= 70 ? (oop ? 10 : 7) : openSize() * (oop ? 4 : 3.25); } // chapitre 10 : 7 / 10 BB à 70 BB et plus, 6,5 / 8 BB de 40 à 70 BB
   function fourSize(b3) { var b4 = b3 * 2.2; return b4 > ST.stack * 0.3 ? ST.stack : b4; }
   // équité qu'il faut pour payer un tapis quand on a déjà mis « mine » dans le pot
   function needJam(mine) { return (ST.stack - mine) / (2 * ST.stack + DEAD); }

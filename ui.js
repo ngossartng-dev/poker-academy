@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var PA = window.PA, $ = function (s, r) { return (r || document).querySelector(s); };
-  var VERSION = '4.4.2';
+  var VERSION = '4.5.0';
   var EMBED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -449,7 +449,7 @@
       if (RS.hero && plan3[RS.hero] && plan3[RS.hero].lbl) out += '<div class="small" style="color:var(--gold)">' + RS.hero + ' : ' + plan3[RS.hero].lbl + '.</div>';
     } else if (s.type === 'def' && (s.pos === 'BB' || s.pos === 'SB') && PA.depthKey(s.bb) === 'deep' && !RS.bubble && !s.bubble && !s.bvb && !RS.edit) {
       var REDB = ['AA', 'KK', 'QQ', 'JJ', 'AKs', 'AKo'], DOTB = ['TT', '99', '88', '77', 'AQs', 'AQo'];
-      var PB = { red: { bg: '#c62828', fg: '#ffffff', lbl: '3-bet à 4 fois l’ouverture, puis tapis ou payer son tapis' }, blue: { bg: '#a9d2f7', fg: '#0a2340', lbl: '3-bet à 4 fois l’ouverture, puis se coucher face au 4-bet' }, green: { bg: '#63e083', fg: '#06280f', lbl: 'payer l’ouverture' } };
+      var PB = { red: { bg: '#c62828', fg: '#ffffff', lbl: '3-bet (4 fois l’ouverture, 5 fois à 70 BB et plus), puis tapis ou payer son tapis' }, blue: { bg: '#a9d2f7', fg: '#0a2340', lbl: '3-bet (4 fois l’ouverture, 5 fois à 70 BB et plus), puis se coucher face au 4-bet' }, green: { bg: '#63e083', fg: '#06280f', lbl: 'payer l’ouverture' } };
       var cntB = { red: [], blue: [], green: [] }; plan3 = {};
       PA.HANDS.forEach(function (h) { var a = cm[h]; if (a === 'raise' || a === 'allin' || a === 'fourbet') { var k = REDB.indexOf(h) >= 0 ? 'red' : 'blue'; plan3[h] = PB[k]; cntB[k].push(h); } else if (a === 'call') { plan3[h] = PB.green; cntB.green.push(h); } else plan3[h] = a; });
       var pcB = function (l) { return String(PA.pct(l)).replace('.', ',') + ' %'; };

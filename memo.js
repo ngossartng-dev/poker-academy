@@ -16,7 +16,7 @@
     var sizes = tbl(['Coup', 'Taille'], [
       ['Ouverture (club)', '2 BB · petite blinde 3 BB'],
       ['Isolement d’un limper', '3 BB du hijack, du cut-off ou du bouton (en position), 4 BB des blindes (hors position), +1 BB par limper'],
-      ['3-bet', '3 × l’ouverture en position (cut-off ou bouton face à une ouverture plus tôt), 4 × hors position (petite ou grosse blinde) ; face à 2 BB : 6 à 6,5 BB en position, 8 BB hors position'],
+      ['3-bet', 'face à 2 BB : à 70 BB et plus, 7 BB en position et 10 BB hors position (blindes) ; de 40 à 70 BB, 6,5 BB et 8 BB ; sous 40 BB, tapis. Même taille en valeur et en bluff'],
       ['Squeeze', '4 × l’ouverture + 1 BB par payeur (+1 à 2 BB des blindes)'],
       ['4-bet (100 BB)', '2,2 × le 3-bet si tu parles après lui au flop, 2,5 × si tu parles avant (ex. : tu as ouvert au cut-off, le bouton 3-bet → 2,5 ×)'],
       ['5-bet (100 BB)', 'tapis'],
@@ -32,8 +32,8 @@
       ['Grosse blinde face à 2,5 BB / 3 BB', '23 % / 27 %'],
       ['Vol à 2 BB (ante BB)', 'tout le monde couché 44 %'],
       ['Vol de la petite blinde à 3 BB', 'grosse blinde couchée 50 %'],
-      ['3-bet light du bouton à 6,5 BB', 'ouvreur couché 59 %'],
-      ['3-bet light de la petite blinde à 8 BB', 'ouvreur couché 62 %'],
+      ['3-bet light du bouton à 6,5 BB (7 BB à 100 BB)', 'ouvreur couché 59 % (61 %)'],
+      ['3-bet light de la petite blinde à 8 BB (10 BB à 100 BB)', 'ouvreur couché 62 % (68 %)'],
       ['Squeeze de la grosse blinde à 11 BB', 'tout le monde couché 61 %'],
       ['Face au 4-bet (100 BB, 7,5 → 18 BB)', '27 % d’équité'],
       ['Tapis après ton 3-bet à 8 BB (40 BB)', '39 % d’équité']
@@ -55,8 +55,9 @@
       'Check-raise : mains très fortes et tirages avec des outs, jamais sans rien.'
     ].map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
     var pre = '<ul class="memo-l">' + [
-      '3-bet linéaire depuis la petite blinde et contre ceux qui paient trop.',
-      '3-bet polarisé au cut-off, au bouton et en grosse blinde : valeur + As assortis.',
+      '3-bet mergé (linéaire) quand le coup se jouera après le flop : petite blinde, joueur qui paie, 100 BB face à un joueur qui paie en position (98s, KTs plutôt que A3o).',
+      '3-bet polarisé quand tu peux payer le milieu ou que le coup s’arrête avant le flop (40 à 60 BB, joueur qui se couche) : valeur + bluffs à bloqueurs (A5s ; A3o vers 50 BB). Débloqueur : K5s plutôt que K8s.',
+      'Contre un serré : des bluffs s’il vole en fin de table, aucun s’il ouvre en début de table.',
       'Petite blinde : 3-bet ou couche. Cold call surtout au bouton.',
       'Pas de 3-bet light contre UTG ni contre une calling station.',
       'Ordre de parole après le flop : SB, BB, UTG, UTG+1, MP, LJ, HJ, CO, BTN. Le dernier à parler est « en position ».'
