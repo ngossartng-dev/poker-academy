@@ -29,6 +29,8 @@
     { b: 'Jc2s2h', t: 'paire', h: { monstre: [['As2d', 'brelan de 2'], ['JsJd', 'full aux valets']], forte: [['AhJd', 'top paire, kicker as'], ['QsQh', 'overpaire']], moyenne: [['9s9d', 'paire de 9 sous le valet'], ['7s7h', 'paire de 7']], tirage: [['QhTh', 'tirage quinte bilatéral'], ['Td9d', 'tirage quinte bilatéral']], rien: [['AsKh', 'rien : as-roi'], ['Ah5h', 'as hauteur']] } },
     { b: 'Kd3d3h', t: 'paire', h: { monstre: [['As3s', 'brelan de 3'], ['KsKh', 'full aux rois']], forte: [['AhKs', 'top paire, kicker as'], ['KcQc', 'top paire, kicker dame']], moyenne: [['8s8h', 'paire de 8 sous le roi'], ['7c7s', 'paire de 7']], tirage: [['Ad9d', 'tirage couleur max'], ['Qd8d', 'tirage couleur']], rien: [['QsJs', 'rien : dame-valet'], ['As5c', 'as hauteur']] } },
     { b: 'Ah4s2c', t: 'sec', h: { monstre: [['4h4d', 'brelan de 4'], ['5s3s', 'quinte']], forte: [['AsKd', 'top paire, kicker roi'], ['AdTd', 'top paire, kicker 10']], moyenne: [['9s9h', 'paire de 9 sous l’as'], ['Kc4c', 'paire de 4']], tirage: [['6s3s', 'tirage quinte ventrale'], ['Kh5h', 'tirage quinte ventrale']], rien: [['KsQs', 'rien : roi-dame'], ['JhTh', 'rien : valet-10']] } },
+    { b: 'Qs9h7h', t: 'mouille', h: { monstre: [['9s9d', 'brelan de 9'], ['7s7d', 'brelan de 7']], forte: [['KsKd', 'overpaire'], ['AdQc', 'top paire, kicker as']], moyenne: [['8s8c', 'paire de 8 sous la dame'], ['As9s', 'deuxième paire']], tirage: [['Ah4h', 'tirage couleur max'], ['Kh8h', 'tirage couleur']], rien: [['AdKc', 'rien : as-roi'], ['4s3s', 'rien']] } },
+    { b: 'AdJc9s', t: 'mouille', h: { monstre: [['JsJh', 'brelan de valets'], ['9h9d', 'brelan de 9']], forte: [['AsKh', 'top paire, kicker roi'], ['AhQd', 'top paire, kicker dame']], moyenne: [['TsTh', 'paire de 10 sous le valet'], ['Kc9c', 'paire de 9']], tirage: [['QsTs', 'tirage quinte par les deux bouts'], ['Tc8c', 'tirage quinte par les deux bouts']], rien: [['6h5h', 'rien'], ['7d4d', 'rien']] } },
     { b: 'Kh8c4c', t: 'sec', h: { monstre: [['8s8d', 'brelan de 8'], ['KsKd', 'brelan de rois']], forte: [['AsKd', 'top paire, kicker as'], ['AhAd', 'overpaire']], moyenne: [['9s9h', 'paire de 9 sous le roi'], ['Ts8s', 'deuxième paire']], tirage: [['Ac5c', 'tirage couleur max'], ['Qc9c', 'tirage couleur']], rien: [['QsJh', 'rien : dame-valet'], ['JsTs', 'rien : valet-10']] } },
   ];
   var TEX = { sec: 'board sec et haut', paire: 'board pairé', mono: 'board de trois cartes de la même couleur', mouille: 'board connecté, à tirages', bas: 'board bas et connecté' };
@@ -37,7 +39,7 @@
   var WET = { mouille: 1, bas: 1 };
   /* v3.30 : le classement de Yo, face à la grosse blinde (cours 2, chapitre 17).
      Low card = de 2 à 5. Flop pairé : seule la hauteur de la paire compte (8 et plus : dry ; 2 ou 3 : intermédiaire ; 4 à 7 : drawy).
-     Sinon : rien au-dessus du 7 → drawy ; au plus une low card et pas de tirage couleur → dry ; sinon intermédiaire. */
+     Sinon : rien au-dessus du 7 → drawy ; v4.9 : carte du haut de 9 ou plus et 5 crans au plus entre la plus haute et la plus basse → haut et dynamique ; au plus une low card et pas de tirage couleur → dry ; sinon intermédiaire. */
   var RV = { A: 14, K: 13, Q: 12, J: 11, T: 10 };
   function rv(c) { return RV[c] || +c; }
   function yoTex(b) {
@@ -46,14 +48,16 @@
     var pr = Object.keys(cnt).filter(function (k) { return cnt[k] >= 2; }).map(Number)[0];
     if (pr) return pr >= 8 ? 'dry' : pr <= 3 ? 'inter' : 'drawy';
     if (Math.max.apply(null, r) <= 7) return 'drawy';
+    // v4.9 : haut et dynamique (vidéo « c-bet au bouton » + solveur de l’appli) : une carte de 9 ou plus en haut, 5 crans au plus entre la plus haute et la plus basse
+    if (Math.max.apply(null, r) >= 9 && Math.max.apply(null, r) - Math.min.apply(null, r) <= 5) return 'dyn';
     var low = r.filter(function (x) { return x >= 2 && x <= 5; }).length, fd = Object.keys(su).some(function (k) { return su[k] >= 2; });
     return low <= 1 && !fd ? 'dry' : 'inter';
   }
-  var YO = { dry: 'Flop dry', inter: 'Flop intermédiaire', drawy: 'Flop drawy' };
-  var YOW = { dry: 'flop dry : il t’aide', inter: 'flop intermédiaire : il aide un peu la grosse blinde', drawy: 'flop drawy : il aide la grosse blinde' };
+  var YO = { dry: 'Flop dry', inter: 'Flop intermédiaire', drawy: 'Flop drawy', dyn: 'Flop haut et dynamique' };
+  var YOW = { dry: 'flop dry : il t’aide', inter: 'flop intermédiaire : il aide un peu la grosse blinde', drawy: 'flop drawy : il aide la grosse blinde', dyn: 'flop haut et dynamique : il t’aide, mais beaucoup de ses mains continuent' };
   // taille de Yo : selon la texture et la profondeur effective (70 BB et plus, ou 30 à 70 BB)
-  function yoSize(tex, eff) { var deep = eff >= 70; return { dry: deep ? 'p33' : 'p25', inter: deep ? 'p50' : 'p33', drawy: deep ? 'p66' : 'p50' }[tex]; }
-  var YOP = { p25: [0.25, '25 %, un quart du pot'], p33: [0.33, '33 %, un tiers du pot'], p50: [0.5, '50 %, la moitié du pot'], p66: [0.66, '66 %, deux tiers du pot'] };
+  function yoSize(tex, eff) { var deep = eff >= 70; return { dry: deep ? 'p33' : 'p25', inter: deep ? 'p50' : 'p33', drawy: deep ? 'p66' : 'p50', dyn: deep ? 'p75' : 'p66' }[tex]; }
+  var YOP = { p25: [0.25, '25 %, un quart du pot'], p33: [0.33, '33 %, un tiers du pot'], p50: [0.5, '50 %, la moitié du pot'], p66: [0.66, '66 %, deux tiers du pot'], p75: [0.75, '75 %, trois quarts du pot'] };
 
   // ---- les situations ----
   var CBET = [
@@ -66,8 +70,8 @@
     ['HJ', 'Tu ouvres à 2 BB au hijack, le cut-off et la grosse blinde paient. La grosse blinde checke, tu parles avant le cut-off.']];
   var DONK = [['BTN', 'le bouton'], ['CO', 'le cut-off'], ['HJ', 'le hijack']];
 
-  var SIZE = { check: 0, petit: 1, moitie: 2, gros: 3, surmise: 4, fold: -1, call: 0, crs: 1, crb: 2, p25: 1, p33: 2, p50: 3, p66: 4 };
-  function yoOpts(pot) { return [['check', 'Check']].concat(['p25', 'p33', 'p50', 'p66'].map(function (k) { return [k, YOP[k][1].replace(', ', ' · ') + ' (' + f1(pot * YOP[k][0]) + ' BB)']; })); }
+  var SIZE = { check: 0, petit: 1, moitie: 2, gros: 3, surmise: 4, fold: -1, call: 0, crs: 1, crb: 2, p25: 1, p33: 2, p50: 3, p66: 4, p75: 5 };
+  function yoOpts(pot) { return [['check', 'Check']].concat(['p25', 'p33', 'p50', 'p66', 'p75'].map(function (k) { return [k, YOP[k][1].replace(', ', ' · ') + ' (' + f1(pot * YOP[k][0]) + ' BB)']; })); }
   function f1(x) { return (Math.round(x * 2) / 2).toString().replace('.', ','); }
   function betOpts(pot) {
     return [['check', 'Check'], ['petit', 'Petit : 25 à 35 % (' + f1(pot * 0.25) + ' à ' + f1(pot * 0.35) + ' BB)'], ['moitie', 'La moitié : 50 à 66 % (' + f1(pot * 0.5) + ' à ' + f1(pot * 0.66) + ' BB)'], ['gros', 'Gros : 66 à 75 % (' + f1(pot * 0.66) + ' à ' + f1(pot * 0.75) + ' BB)'], ['surmise', 'Surmise : 100 à 125 % (' + f1(pot) + ' à ' + f1(pot * 1.25) + ' BB)']];
@@ -81,6 +85,14 @@
       // v3.30 : la méthode de Yo, en trois questions : pourquoi je mise ? quelle texture ? combien ?
       var yt = q.yt, sz = yoSize(yt, q.eff), szt = YOP[sz][1] + ' (' + f1(q.pot * YOP[sz][0]) + ' BB)', line = q.eff >= 70 ? 'à 70 BB et plus' : 'entre 30 et 70 BB';
       var t3 = ' C’est un ' + YOW[yt] + '. ' + cap(line) + ', la taille de Yo est ' + szt + '.';
+      if (yt === 'dyn') {
+        // v4.9 : moins souvent, mais cher. Les deux raisons : valoriser et faire coucher l’équité
+        var td = ' C’est un ' + YOW.dyn + '. ' + cap(line) + ', la taille est ' + szt + ' : on mise une fois sur deux environ, mais cher.';
+        if (c === 'monstre' || c === 'forte') return { a: sz, why: 'Les deux raisons à la fois : des mains moins bonnes paient (une paire plus faible, un tirage), et tu fais coucher l’équité de ses tirages.' + td };
+        if (c === 'tirage') return { a: sz, why: 'Semi-bluff : tu fais coucher ses mains qui ont des outs, et tu peux encore toucher.' + td };
+        if (c === 'moyenne') return { a: 'check', why: 'Main moyenne : peu de mains moins bonnes paient une grosse mise, et les meilleures paient toutes. Aucune des deux raisons : check.' };
+        return { a: 'check', why: 'Rien, sans tirage : au quart du pot, ses tirages et ses paires paient tous ; une grosse mise payée te laisse sans équité. Sur ce flop, on mise moins souvent : check.' };
+      }
       if (c === 'monstre' || c === 'forte') return { a: sz, why: (yt === 'dry' ? 'Value bet : des mains moins bonnes peuvent payer.' : 'Value bet et protection : des mains moins bonnes paient, et les tirages paient cher ou se couchent.') + t3 };
       if (c === 'tirage') return { a: sz, why: 'Semi-bluff : s’il se couche, le pot est à toi ; s’il paie, tu peux encore toucher.' + t3 + ' Même taille que la valeur : il ne peut pas deviner ta main.' };
       if (c === 'rien' && yt === 'dry') return { a: sz, why: 'Bluff : la grosse blinde rate souvent ce flop, une petite mise suffit pour la faire coucher.' + t3 };

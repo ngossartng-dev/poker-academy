@@ -271,5 +271,52 @@
     if (a === 'again') CQ = null; else if (!CQ) return; else if (a === 'next') { CQ.i++; CQ.ans = null; } else if (CQ.ans === null) { CQ.ans = a; if (a === CQ.list[CQ.i].fam) CQ.ok++; }
     window.PA_UI.render(); window.scrollTo(0, 0);
   });
-  window.PA_CHOIX = { view: view, viewCbet: viewCbet, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; } };
+  /* ---- 4.9 : « Miser ou checker ? » : la règle des deux raisons (chapitre 21), vérifiée avec le solveur de l’appli (btn-bb, 40 BB) ---- */
+  var MC_OPTS = [['bet', 'Miser'], ['mix', 'Mixer : tantôt miser, tantôt checker'], ['check', 'Checker']];
+  var MC_LAB = { bet: 'tu mises', mix: 'tu mixes', check: 'tu checkes' };
+  var MC = [
+    { b: '7s4s3h', t: 'bas et connecté', h: '8h8d', v: 'oui : 6-6, 5-5, un 4 ou un 3 la paient', e: 'oui : Q-10 a 25 à 30 % contre elle', a: 'bet', sol: 'mise 99 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: '9d9c', v: 'oui : les paires plus petites, un 4, un 3', e: 'oui : les cartes hautes ont encore des outs', a: 'bet', sol: 'mise 100 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'AhAd', v: 'oui', e: 'peu : Q-10 est presque morte contre elle', a: 'mix', sol: 'checke 18 %, mise le reste en variant la taille' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'Ac5d', v: 'peu : rien de fait', e: 'oui : un tirage ventral, et elle fait coucher les mains plus hautes', a: 'mix', sol: 'checke 61 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'Ad6d', v: 'peu : rien de fait', e: 'oui : un tirage ventral et un as', a: 'mix', sol: 'checke 43 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'KcQd', v: 'non : seules les meilleures mains paient', e: 'non : elle ne fait coucher que ce qu’elle domine', a: 'check', sol: 'checke 90 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'KhJc', v: 'non', e: 'non : les mains qui se couchent sont déjà battues', a: 'check', sol: 'checke 96 %' },
+    { b: '7s4s3h', t: 'bas et connecté', h: 'QdJd', v: 'non', e: 'non', a: 'check', sol: 'checke 71 %' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: 'KsKd', v: 'oui : les dames et les 9 la paient', e: 'oui : un as ou un roi peut tomber, et ses tirages ont des outs', a: 'bet', sol: 'mise 1,25 fois le pot 95 %' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: 'AcAd', v: 'oui', e: 'oui : ses dames, ses tirages ont de l’équité', a: 'bet', sol: 'mise 100 %, surtout 1,25 fois le pot' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: 'KcQd', v: 'oui : les dames plus faibles, les 9 la paient', e: 'oui : ses tirages se couchent', a: 'bet', sol: 'mise 100 %, surtout 1,25 fois le pot' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: 'AdKc', v: 'non : seules les meilleures mains paient', e: 'non : les mains qui se couchent sont déjà battues', a: 'check', sol: 'checke 100 %' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: '8s8c', v: 'non : seules 6-6, 5-5 sont moins bonnes', e: 'peu', a: 'check', sol: 'checke 100 %' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: 'JcJd', v: 'peu : sous la dame', e: 'peu', a: 'check', sol: 'checke 85 %' },
+    { b: 'Qs9h7h', t: 'haut et dynamique', h: '6s6c', v: 'non', e: 'non', a: 'check', sol: 'checke 100 %' },
+    { b: 'As7d2c', t: 'haut et sec', h: 'JcTd', sec: 1, a: 'bet', sol: 'mise 90 %, surtout un tiers du pot' },
+    { b: 'As7d2c', t: 'haut et sec', h: '6h5h', sec: 1, a: 'bet', sol: 'mise 89 %' },
+    { b: 'As7d2c', t: 'haut et sec', h: '8s8h', sec: 1, a: 'bet', sol: 'mise 97 %' }];
+  var MQ = null;
+  function mcSeries() { var l = MC.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10); return { list: l, i: 0, ok: 0, ans: null }; }
+  function viewMiseCheck() {
+    var ui = window.PA_UI; if (!MQ) MQ = mcSeries();
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Miser ou checker ?</h1>';
+    if (MQ.i >= MQ.list.length) return ui.shell('entrainer', head + ui.yo(MQ.ok + (MQ.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + MQ.list.length + '. ' + (MQ.ok >= 8 ? 'Tu appliques bien la règle des deux raisons.' : 'Relis le chapitre 21 : elle valorise et elle fait coucher de l’équité, tu mises ; une seule des deux, tu mixes ; aucune, tu checkes.')) + '<button class="btn gold block" data-mcx="again">Nouvelle série</button><a class="btn block" href="#lecon-21">Chapitre 21 : le flop, c-bet et défense</a></div>');
+    var q = MQ.list[MQ.i];
+    var out = head + (MQ.i === 0 && MQ.ans === null ? '<div class="small muted">Tu ouvres au bouton, la grosse blinde paie, 40 BB. Elle checke. Pose deux questions à ta main : elle valorise (des mains moins bonnes paient) ? elle fait coucher de l’équité (des mains qui ont encore des chances) ? Les deux : tu mises. Une seule : tu mixes. Aucune : tu checkes.</div>' : '') +
+      '<div class="small muted">Main ' + (MQ.i + 1) + ' sur ' + MQ.list.length + ' · ' + MQ.ok + ' bonne' + (MQ.ok > 1 ? 's' : '') + ' réponse' + (MQ.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>Flop ' + q.t + ' :</div><div class="pq-hand">' + cards(q.b) + '</div><div>Ta main :</div><div class="pq-hand">' + cards(q.h) + '</div></div>';
+    if (MQ.ans === null) out += '<div class="stack">' + MC_OPTS.map(function (o) { return '<button class="btn block" data-mcx="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    else {
+      var good = MQ.ans === q.a;
+      var why = q.sec ? 'Flop haut et sec : la grosse blinde le rate souvent et jette beaucoup face au quart du pot. Ici, pas besoin de la règle des deux raisons : tu mises presque toute ta range, petit.' :
+        'Elle valorise ? ' + q.v + '. Elle fait coucher de l’équité ? ' + q.e + '. ' + (q.a === 'bet' ? 'Les deux raisons : tu mises.' : q.a === 'mix' ? 'Une seule des deux : tu mixes.' : 'Aucune des deux : tu checkes.') + (q.t === 'haut et dynamique' && q.a === 'bet' ? ' Et sur ce flop, cher : les trois quarts du pot ou plus.' : '');
+      out += '<div class="pq-res ' + (good ? 'ok' : 'ko') + '">' + (good ? 'Oui : ' : 'Non : ') + MC_LAB[q.a] + '.</div>' + ui.yo(why + ' Le solveur de l’appli ' + q.sol + '.') + '<button class="btn gold block" data-mcx="next">' + (MQ.i + 1 >= MQ.list.length ? 'Voir mon score' : 'Main suivante') + '</button>';
+    }
+    return ui.shell('entrainer', out + '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-mcx]') : null; if (!t) return;
+    var a = t.getAttribute('data-mcx');
+    if (a === 'again') MQ = null; else if (!MQ) return; else if (a === 'next') { MQ.i++; MQ.ans = null; } else if (MQ.ans === null) { MQ.ans = a; if (a === MQ.list[MQ.i].a) MQ.ok++; }
+    window.PA_UI.render(); window.scrollTo(0, 0);
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; } };
 })();
