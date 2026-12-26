@@ -10,8 +10,8 @@
     CO: [['co-bb', 'ip', 'J’ai ouvert, la grosse blinde a payé'], ['co-btn', 'oop', 'J’ai ouvert, le bouton a payé'], ['btn3b-co', 'oop', 'J’ai ouvert, le bouton a relancé (3-bet), j’ai payé · 40 BB'], ['btn3b-co-60', 'oop', 'J’ai ouvert, le bouton a relancé (3-bet), j’ai payé · 60 BB'], ['sb3b-co', 'ip', 'J’ai ouvert, la petite blinde a relancé (3-bet), j’ai payé'], ['co4b-btn', 'oop', '100 BB : j’ai ouvert, le bouton a 3-bet, j’ai 4-bet, il a payé']],
     HJ: [['hj-bb', 'ip', 'J’ai ouvert, la grosse blinde a payé'], ['hj-btn', 'oop', 'J’ai ouvert, le bouton a payé'], ['btn3b-hj', 'oop', 'J’ai ouvert, le bouton a relancé (3-bet), j’ai payé']],
     UTG: [['utg-bb', 'ip', 'J’ai ouvert, la grosse blinde a payé'], ['limp-iso', 'oop', 'J’ai limpé, le bouton a relancé, j’ai payé']],
-    SB: [['sb-bb', 'oop', 'J’ai ouvert à 3 BB, la grosse blinde a payé'], ['sb3b-btn', 'oop', 'Le bouton a ouvert, j’ai relancé (3-bet), il a payé'], ['sb3b-co', 'oop', 'Le cut-off a ouvert, j’ai relancé (3-bet), il a payé'], ['sb-limp', 'oop', 'J’ai complété (limp), la grosse blinde a checké']],
-    BB: [['btn-bb', 'oop', 'Le bouton a ouvert, j’ai payé'], ['co-bb', 'oop', 'Le cut-off a ouvert, j’ai payé'], ['hj-bb', 'oop', 'Le hijack a ouvert, j’ai payé'], ['utg-bb', 'oop', 'UTG a ouvert, j’ai payé'], ['sb-bb', 'ip', 'La petite blinde a ouvert, j’ai payé'], ['bb3b-btn', 'oop', 'Le bouton a ouvert, j’ai relancé (3-bet), il a payé'], ['sb-limp', 'ip', 'La petite blinde a complété, j’ai checké']]
+    SB: [['sb-bb-35', 'oop', 'J’ai ouvert à 3,5 BB, la grosse blinde a payé'], ['sb-bb', 'oop', 'J’ai ouvert à 3 BB avec la range de Lionel, la grosse blinde a payé'], ['sb3b-btn', 'oop', 'Le bouton a ouvert, j’ai relancé (3-bet), il a payé'], ['sb3b-co', 'oop', 'Le cut-off a ouvert, j’ai relancé (3-bet), il a payé'], ['sb-limp', 'oop', 'J’ai complété (limp), la grosse blinde a checké']],
+    BB: [['btn-bb', 'oop', 'Le bouton a ouvert, j’ai payé'], ['co-bb', 'oop', 'Le cut-off a ouvert, j’ai payé'], ['hj-bb', 'oop', 'Le hijack a ouvert, j’ai payé'], ['utg-bb', 'oop', 'UTG a ouvert, j’ai payé'], ['sb-bb-35', 'ip', 'La petite blinde a ouvert à 3,5 BB, j’ai payé'], ['sb-bb', 'ip', 'La petite blinde a ouvert à 3 BB (range de Lionel), j’ai payé'], ['bb3b-btn', 'oop', 'Le bouton a ouvert, j’ai relancé (3-bet), il a payé'], ['sb-limp', 'ip', 'La petite blinde a complété, j’ai checké']]
   };
   // tapis de 25 BB : variantes quand elles existent
   var V25 = { 'btn-bb': 'btn-bb-25', 'co-bb': 'co-bb-25', 'sb-bb': 'sb-bb-25' };
@@ -19,7 +19,7 @@
   function hasSpot(id) { var D = window.PA_SOLVER.data(); return !!(D && D.spots.some(function (s) { return s.id === id; })); }
   function scList(pos) { return SC[pos].filter(function (s) { return hasSpot(s[0]); }); }
   var ST = { pos: null, sc: null, opp: '', cards: [], res: null, busy: false };
-  var SIZE = { b33: 'un tiers du pot', b50: 'la moitié du pot', b66: 'deux tiers du pot', b75: 'trois quarts du pot', b100: 'la taille du pot', b125: '1,25 fois le pot', ai: 'tapis' };
+  var SIZE = { b25: 'un quart du pot', b33: 'un tiers du pot', b50: 'la moitié du pot', b66: 'deux tiers du pot', b75: 'trois quarts du pot', b100: 'la taille du pot', b125: '1,25 fois le pot', ai: 'tapis' };
   function actName(a) { return a === 'x' ? 'Check' : a === 'f' ? 'Se coucher' : a === 'c' ? 'Payer' : a === 'r' ? 'Relancer' : a === 'ai' ? 'Tapis' : 'Miser ' + SIZE[a]; }
   function cardH(c, sel) { var red = c[1] === 'h' || c[1] === 'd'; return '<span class="apf-c' + (red ? ' red' : '') + (sel ? ' ' + sel : '') + '">' + (c[0] === 'T' ? '10' : c[0]) + SU[c[1]] + '</span>'; }
   function U() { return window.PA_UI; }
@@ -61,6 +61,7 @@
     if (side === 'oop' && !sp.oopBets) return { first: null, vsBet: ['x-b33', 'x-b75'], note: 'Ici, tu checkes au flop vers celui qui a relancé : c’est ce que fait le solveur avec toutes ses mains.' };
     if (side === 'ip' && !sp.oopBets) return { first: 'x', vsBet: [] };
     if (side === 'oop') return { first: '', vsBet: [] };
+    if (sp.id === 'sb-bb-35') return { first: 'x', vsBet: ['b25', 'b75'] };
     return { first: 'x', vsBet: ['b33', 'b75'] };
   }
   function describe(r, title) {

@@ -62,7 +62,7 @@
     if (t === 'bvb') {
       var B = window.PA_BVB; if (!B) return '';
       var node = f.node || 'sb', band = f.band || 'deep', str = node === 'sb' ? B.sb[band] : B.bb[band][node];
-      var LB = { sb: { F: ['gris', 'Se coucher'], L: ['vert', 'Compléter'], R: ['orange', 'Relancer 3 BB'], A: ['cyan', 'Tapis'] }, limp: { C: ['vert', 'Checker'], R: ['orange', 'Relancer'], A: ['cyan', 'Tapis'] }, raise: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'], R: ['orange', '3-bet'], A: ['cyan', 'Tapis'] }, shove: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'] } }[node];
+      var LB = { sb: { F: ['gris', 'Se coucher'], L: ['vert', 'Compléter'], R: ['orange', band === 'deep' ? 'Relancer 3,5 BB' : 'Relancer'], A: ['cyan', 'Tapis'] }, limp: { C: ['vert', 'Checker'], R: ['orange', 'Relancer'], A: ['cyan', 'Tapis'] }, raise: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'], R: ['orange', '3-bet'], A: ['cyan', 'Tapis'] }, shove: { F: ['gris', 'Se coucher'], C: ['vert', 'Payer'] } }[node];
       var R2 = 'AKQJT98765432', pc = (B.pct[band] || {})[node] || {}, g2 = '';
       for (var a = 0; a < 13; a++) for (var b2 = 0; b2 < 13; b2++) {
         var hd2 = a === b2 ? R2[a] + R2[b2] : (a < b2 ? R2[a] + R2[b2] + 's' : R2[b2] + R2[a] + 'o'), k = str.charAt(B.hands.indexOf(hd2)), cc = col((LB[k] || ['gris'])[0]);

@@ -318,5 +318,63 @@
     if (a === 'again') MQ = null; else if (!MQ) return; else if (a === 'next') { MQ.i++; MQ.ans = null; } else if (MQ.ans === null) { MQ.ans = a; if (a === MQ.list[MQ.i].a) MQ.ok++; }
     window.PA_UI.render(); window.scrollTo(0, 0);
   });
-  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; } };
+  /* ---- 4.10 : « Bataille des blindes : la méthode » (chapitre 51) : grilles du solveur revu (bvb.js, 30 BB et plus) ---- */
+  var BV_SBBLUFF = ['Q9o', 'K7o', 'K6o', 'K5o', 'K4o', 'K3o', 'A3o', 'A2o'];
+  var BV_BBTRASH = ['K2s', 'Q9o', 'K7o', '53s', '52s', '43s', '42s', '63o', '53o', '43o', '32s', '72o', '62o', '52o', '42o', '32o'];
+  var BV_BB3B = ['65s', '64s', '54s', '53s', '43s'];
+  var BV_SPOT = {
+    sb: { node: 'sb', title: 'Petite blinde, 40 BB : tout le monde s’est couché', opts: [['F', 'Se coucher'], ['L', 'Compléter (limp)'], ['R', 'Relancer à 3,5 BB']] },
+    limp: { node: 'limp', title: 'Grosse blinde, 40 BB : la petite blinde a complété', opts: [['C', 'Checker'], ['R', 'Relancer à 4 BB']] },
+    raise: { node: 'raise', title: 'Grosse blinde, 40 BB : la petite blinde relance à 3,5 BB', opts: [['F', 'Se coucher'], ['C', 'Payer'], ['R', '3-bet à 10,5 BB']] } };
+  var BV_ORD = { sb: 'FLRA', limp: 'CRA', raise: 'FCRA' };
+  function bvWhy(sp, a, h) {
+    if (sp === 'sb') {
+      if (a === 'F') return 'Une des 15 à 17 % pires mains : une petite dépareillée sans as ni roi. Tu ne perds qu’une demi-blinde ; la compléter puis payer sa relance serait la pire option.';
+      if (a === 'L') return 'Main moyenne : compléter coûte une demi-blinde. Si elle relance, paie avec les mains correctes, couche-toi avec ce que tu n’aurais pas ouvert au bouton.';
+      if (BV_SBBLUFF.indexOf(h) >= 0) return 'Bluff : trop faible pour compléter puis payer sa relance, et ta carte haute bloque ses mains fortes. Si elle sur-relance, tu te couches.';
+      return 'Valeur : tu veux un gros pot. Hors de position, relance au moins 3 fois la blinde, 3,5 BB à ce tapis.';
+    }
+    if (sp === 'limp') {
+      if (a === 'C') return 'Main moyenne : le flop est gratuit, et en position. Ta relance ne ferait coucher que des mains plus faibles, et payer les meilleures (ses dames, ses valets).';
+      if (BV_BBTRASH.indexOf(h) >= 0) return 'Poubelle : tu es déjà dans le coup. Ta relance attaque ses « compléter puis se coucher », des mains juste meilleures que la tienne.';
+      return 'Valeur : relance, ne piège rien. Face à un complément, l’argent se gagne en faisant payer tes mains fortes.';
+    }
+    if (a === 'F') return 'Petite main sans connexion : il te faut 31 % d’équité, et elle en réalise trop peu, même en position.';
+    if (a === 'C') return 'Assez de valeur pour voir le flop, en position pour tout le coup. Pas de 3-bet « mergé » avec une main moyenne.';
+    if (BV_BB3B.indexOf(h) >= 0) return '3-bet en bluff : un petit connecteur assorti, qui joue bien s’il est payé. Le 3-bet est polarisé (une leçon de spécialistes prend plutôt A6o à A2o).';
+    return '3-bet de valeur, petit (environ 3 fois sa relance) : sa valeur paie de toute façon.';
+  }
+  var BV = null;
+  function bvPick() {
+    var B = window.PA_BVB, H = B.hands, sp = pick(['sb', 'sb', 'limp', 'raise']), node = BV_SPOT[sp].node;
+    var str = node === 'sb' ? B.sb.deep : B.bb.deep[node], mix = B.mix.deep[node], h, i, tries = 0;
+    do { i = Math.floor(Math.random() * H.length); h = H[i]; tries++; } while (tries < 40 && Math.max.apply(null, mix[i]) >= 97 && Math.random() < 0.7);
+    var best = str.charAt(i), ok = {}; BV_ORD[sp].split('').forEach(function (a, k) { if ((mix[i][k] || 0) >= 30 || a === best) ok[a] = 1; });
+    var suits = 'shdc', s1 = pick(suits.split('')), s2 = h.length === 2 || h[2] === 'o' ? pick(suits.replace(s1, '').split('')) : s1;
+    return { sp: sp, h: h, best: best, ok: ok, cards: h[0] + s1 + h[1] + s2, freq: BV_ORD[sp].split('').map(function (a, k) { return [a, mix[i][k] || 0]; }).filter(function (x) { return x[1] >= 5; }) };
+  }
+  function viewBvb() {
+    var ui = window.PA_UI; if (!window.PA_BVB) return ui.shell('entrainer', '<div class="stack">Grilles indisponibles.</div>');
+    if (!BV) { var l = []; for (var k = 0; k < 12; k++) l.push(bvPick()); BV = { list: l, i: 0, ok: 0, ans: null }; }
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Avant le flop</button><h1>Bataille des blindes : la méthode</h1>';
+    if (BV.i >= BV.list.length) return ui.shell('entrainer', head + ui.yo(BV.ok + (BV.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + BV.list.length + '. ' + (BV.ok >= 9 ? 'Tu as la méthode.' : 'Relis le chapitre 51 : en petite blinde, relance ta valeur et tes bluffs, complète tes mains moyennes, jette les pires ; en grosse blinde, relance ta valeur et tes poubelles face au complément.')) + '<button class="btn gold block" data-bvx="again">Nouvelle série</button><a class="btn block" href="#lecon-51">Chapitre 51 : la bataille des blindes</a></div>');
+    var q = BV.list[BV.i], S = BV_SPOT[q.sp];
+    var out = head + '<div class="small muted">Main ' + (BV.i + 1) + ' sur ' + BV.list.length + ' · ' + BV.ok + ' bonne' + (BV.ok > 1 ? 's' : '') + ' réponse' + (BV.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>' + S.title + '. Ante de grosse blinde, pot de 2,5 BB.</div><div class="pq-hand">' + cards(q.cards) + '</div></div>';
+    if (BV.ans === null) out += '<div class="stack">' + S.opts.map(function (o) { return '<button class="btn block" data-bvx="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    else {
+      var good = !!q.ok[BV.ans], lab = S.opts.filter(function (o) { return o[0] === q.best; })[0], L = { F: 'se coucher', L: 'compléter', R: q.sp === 'raise' ? '3-bet' : 'relancer', C: q.sp === 'limp' ? 'checker' : 'payer', A: 'tapis' };
+      out += '<div class="pq-res ' + (good ? 'ok' : 'ko') + '">' + (good ? 'Oui' : 'Non') + ' : le solveur choisit surtout « ' + (lab ? lab[1].charAt(0).toLowerCase() + lab[1].slice(1) : L[q.best]) + ' ».</div>' +
+        ui.yo(bvWhy(q.sp, q.best, q.h) + ' Fréquences du solveur : ' + q.freq.map(function (x) { return L[x[0]] + ' ' + x[1] + ' %'; }).join(', ') + '.') +
+        '<button class="btn gold block" data-bvx="next">' + (BV.i + 1 >= BV.list.length ? 'Voir mon score' : 'Main suivante') + '</button>';
+    }
+    return ui.shell('entrainer', out + '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-bvx]') : null; if (!t) return;
+    var a = t.getAttribute('data-bvx');
+    if (a === 'again') BV = null; else if (!BV) return; else if (a === 'next') { BV.i++; BV.ans = null; } else if (BV.ans === null) { BV.ans = a; if (BV.list[BV.i].ok[a]) BV.ok++; }
+    window.PA_UI.render(); window.scrollTo(0, 0);
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; } };
 })();

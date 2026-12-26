@@ -1777,7 +1777,7 @@
         var nCall = 0; if (H.preRaises === 1) Object.keys(H.inHand).forEach(function (k) { k = +k; if (k !== 0 && k !== H.opener && !H.folded[k] && H.bets[k] === H.cur) nCall++; });
         var iso = blind ? 4 : 3;
         if (H.cur <= L.bb && H.limpers > 0) sizes = [[(iso + H.limpers) * L.bb, String(iso + H.limpers) + ' BB'], [(iso + 1 + H.limpers) * L.bb, String(iso + 1 + H.limpers) + ' BB']];
-        else if (H.cur <= L.bb) sizes = H.pos[0] === 'SB' ? [[2.5 * L.bb, '2,5 BB'], [3 * L.bb, '3 BB']] : [[2 * L.bb, '2 BB'], [2.2 * L.bb, '2,2 BB'], [2.5 * L.bb, '2,5 BB'], [3 * L.bb, '3 BB']];
+        else if (H.cur <= L.bb) sizes = H.pos[0] === 'SB' ? [[3 * L.bb, '3 BB'], [3.5 * L.bb, '3,5 BB']] : [[2 * L.bb, '2 BB'], [2.2 * L.bb, '2,2 BB'], [2.5 * L.bb, '2,5 BB'], [3 * L.bb, '3 BB']];
         else if (H.preRaises === 1) { var effH = Math.min(me.stack + H.bets[0], Math.max.apply(null, Object.keys(H.inHand).filter(function (k) { return +k !== 0 && !H.folded[k]; }).map(function (k) { return G.players[k].stack + H.bets[k]; }).concat([0]))) / L.bb, d70 = effH >= 70;
           var m3 = nCall ? [4] : (blind ? (d70 ? [5] : [4]) : (d70 ? [3.5] : [3.25])); m3.push(m3[0] + (blind ? 1 : 0.75));
           sizes = m3.map(function (m) { var v = H.cur * m + nCall * H.cur; return [v, (nCall ? 'Squeeze ' : '3-bet ') + bbTxt(v) + ' BB']; }); }
