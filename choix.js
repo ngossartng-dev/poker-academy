@@ -376,5 +376,73 @@
     if (a === 'again') BV = null; else if (!BV) return; else if (a === 'next') { BV.i++; BV.ans = null; } else if (BV.ans === null) { BV.ans = a; if (BV.list[BV.i].ok[a]) BV.ok++; }
     window.PA_UI.render(); window.scrollTo(0, 0);
   });
-  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; } };
+  /* ---- 4.11 : tapis courts (chapitres 35 à 37, vidéo « maîtriser le jeu short stack ») ---- */
+  var CO_OPTS = [['open', 'Ouvrir à 2 BB'], ['ai', 'Tapis'], ['fold', 'Se coucher']];
+  var CO_LAB = { open: 'ouvrir à 2 BB', ai: 'tapis', fold: 'se coucher', call: 'payer' };
+  var CO = [
+    { pos: 'cut-off', bb: 14, h: 'KsKd', a: 'open', why: 'Le haut de ta range : tu ouvres à 2 BB pour provoquer un tapis, et tu le paies avec plaisir.' },
+    { pos: 'cut-off', bb: 14, h: 'AsAh', a: 'open', why: 'Le haut de ta range : ouvre à 2 BB. Faire tapis avec toutes tes grosses mains rendrait ta range lisible.' },
+    { pos: 'cut-off', bb: 14, h: 'Ks7s', a: 'open', why: 'Le bas de ta range d’ouverture à 13-14 BB : tu ouvres, et sur un tapis la décision est facile : tu te couches.' },
+    { pos: 'cut-off', bb: 14, h: 'Qh8h', a: 'open', why: 'Le bas de ta range : ouvrir à 2 BB, puis te coucher sans regret sur un tapis.' },
+    { pos: 'cut-off', bb: 14, h: 'Kd9c', a: 'open', why: 'Le bas de ta range : tu voles les blindes, et tu jettes sur un tapis.' },
+    { pos: 'cut-off', bb: 14, h: 'AcQd', a: 'ai', why: 'Le milieu : elle paraît assez forte pour ouvrir puis payer, mais elle joue mal après le flop. Ouverte, elle finit souvent face à un tapis avec un call indifférent. Tapis direct.' },
+    { pos: 'cut-off', bb: 14, h: 'QsJs', a: 'ai', why: 'Le milieu : trop forte pour te coucher sur un tapis, pas assez pour aimer le payer. Pousse directement : la fold equity te rapporte souvent 15 % de ton tapis sans combat.' },
+    { pos: 'cut-off', bb: 14, h: 'KhJd', a: 'ai', why: 'Le milieu : tu n’aimerais pas recevoir un tapis après avoir ouvert. Tapis direct.' },
+    { pos: 'cut-off', bb: 14, h: '5h5d', a: 'ai', why: 'Les petites paires sont fragiles au flop : tapis direct.' },
+    { pos: 'cut-off', bb: 14, h: 'Ad7c', a: 'ai', why: 'Les as dépareillés jouent mal après le flop et gagnent bien à tapis : tapis direct.' },
+    { pos: 'hijack', bb: 17, h: 'KcQd', a: 'open', why: 'Au-dessus de 15 BB, aucun tapis d’ouverture avant le cut-off : tu ouvres à 2 BB. Se coucher serait bien trop serré.' },
+    { pos: 'hijack', bb: 17, h: 'As7d', a: 'open', why: 'A7o devient le bas de ta range au hijack quand tu es court : ouvre à 2 BB. Pas de tapis avant le cut-off au-dessus de 15 BB.' },
+    { pos: 'hijack', bb: 17, h: '9h8h', a: 'fold', why: 'Court, la range est serrée en assorties : pas de 9-8s au hijack à 17 BB. Tu veux de l’équité à tapis, pas de la jouabilité.' },
+    { pos: 'hijack', bb: 17, h: 'Ks5s', a: 'fold', why: 'Les petites assorties sortent de la range courte : K5s se jette au hijack à 17 BB.' },
+    { pos: 'cut-off', bb: 17, h: 'QdTd', a: 'ai', why: 'Au cut-off, les premiers tapis d’ouverture apparaissent à 17 BB, toujours dans la même région : Q-J, Q-10, J-10 et les petites paires.' },
+    { pos: 'cut-off', bb: 17, h: '4s4c', a: 'ai', why: 'Au cut-off à 17 BB, les petites paires font partie des rares tapis : elles perdent à ouvrir puis se coucher.' },
+    { pos: 'cut-off', bb: 19, h: 'Ac8d', a: 'open', why: 'Au cut-off, pas de tapis d’ouverture au-dessus de 17 BB. A8o est le bas de ta range : ouvre, et couche-toi sur un tapis.' },
+    { pos: 'bouton', bb: 19, h: 'Ac8d', a: 'ai', why: 'Au bouton, tapis possible jusqu’à 19-20 BB : A8o fait partie des rares tapis.' },
+    { pos: 'bouton', bb: 19, h: '2h2c', a: 'ai', why: 'Au bouton à 19 BB, 22 et 33 vont à tapis : ouvertes puis jetées sur un tapis, elles perdent.' },
+    { pos: 'petite blinde', bb: 25, h: '3s3d', a: 'ai', why: 'En petite blinde, le tapis d’ouverture va jusqu’à 25 BB : 22, 33, A9o, A8o.' },
+    { pos: 'petite blinde', bb: 25, h: 'As9c', a: 'ai', why: 'En petite blinde à 25 BB, A9o est un tapis simple : tu évites un coup difficile hors de position.' },
+    { pos: 'bouton', bb: 8, h: '6s5s', a: 'fold', why: 'À 8 BB, tapis ou rien. Les petites assorties se comportent mal à tapis : 6-5s est toujours dominé ou en flip. Une leçon de spécialistes la jette au bouton (la range de Lionel la garde).' },
+    { pos: 'bouton', bb: 8, h: 'AhKs', a: 'ai', why: 'À 8 BB et moins, en ouverture : tapis ou rien. Tu as la meilleure main, pousse.' },
+    { pos: 'bouton', bb: 6, h: 'Kd3c', a: 'ai', why: 'À 6 BB, on élargit vers les cartes hautes : K3o contre J9, c’est 55 %. Ta main veut juste faire une paire ou gagner à la hauteur.' }];
+  var CF_OPTS = [['call', 'Payer'], ['ai', 'Tapis'], ['fold', 'Se coucher']];
+  var CF = [
+    { pos: 'bouton', bb: 8, op: 'le hijack ouvre à 2 BB (23 BB)', h: 'JsTs', a: 'call', why: 'À 8 BB, aucune fold equity : il paiera ton tapis, et tu ne bats que J9s, T9s, 98s. La main est trop forte pour te coucher : paye, et réalise ton équité.' },
+    { pos: 'bouton', bb: 8, op: 'le hijack ouvre à 2 BB (23 BB)', h: 'QhJh', a: 'call', why: 'Les broadways assorties sont les meilleurs calls à 8 BB : faciles à jouer (paire, tirage ventral, top paire).' },
+    { pos: 'bouton', bb: 8, op: 'le hijack ouvre à 2 BB (23 BB)', h: 'AsAc', a: 'ai', why: 'Il ne peut pas se coucher : tu veux qu’il paie. Tes grosses mains vont à tapis ; ta range de call est plafonnée, et ce n’est pas grave.' },
+    { pos: 'bouton', bb: 8, op: 'le hijack ouvre à 2 BB (23 BB)', h: 'Td4c', a: 'fold', why: 'Trop faible pour payer, et à tapis tu es payé par mieux : couche-toi.' },
+    { pos: 'cut-off', bb: 8, op: 'le lojack ouvre à 2 BB', h: 'JsTs', a: 'fold', why: 'Du cut-off, trop de joueurs derrière : les calls à 8 BB ne se font qu’au bouton et en petite blinde. Et à tapis, J-10 est payé par mieux : couche-toi.' },
+    { pos: 'petite blinde', bb: 14, op: 'le lojack ouvre à 2 BB', h: 'AcQd', a: 'ai', why: 'À 14 BB, la fold equity revient : plus de call. Tapis : il se couche souvent, et payé tu as encore une bonne équité.' },
+    { pos: 'petite blinde', bb: 14, op: 'le lojack ouvre à 2 BB', h: '2s2d', a: 'ai', why: '22 devient un tapis à 14 BB : s’il se couche, tu passes de 14 à 18 BB ; payé, tu as environ 38 à 40 %. Le plus important : dénier son équité.' },
+    { pos: 'petite blinde', bb: 14, op: 'le lojack ouvre à 2 BB', h: 'KhTc', a: 'fold', why: 'Face à un lojack, KTo est dominée par trop de mains qui paient : couche-toi. Payer à 14 BB serait l’erreur la plus fréquente.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: 'Kd6d', a: 'ai', why: 'K6s fait coucher ses K9, Q9, Q8, qui ont une bonne équité contre toi, et payé tu n’es pas mort. Tapis.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: 'Th9h', a: 'ai', why: 'T9s fait coucher K-10, Q-10, J-10, et payé par 77 ou A3, tu es en flip. Tapis.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: '7c7d', a: 'ai', why: 'Les paires moyennes vont à tapis contre un bouton qui ouvre large.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: 'JhJs', a: 'ai', why: 'Au club, sous 40 BB, pas de petit 3-bet : tapis. En ligne, les spécialistes sur-relancent aussi à environ 5 BB pour provoquer un tapis.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: 'KsJs', a: 'call', why: 'À tapis, KJs n’accomplit rien : s’il paie, tu es derrière (KQ) ; s’il se couche, tu étais devant. Paye, et garde ses K7, K8 dans sa range.' },
+    { pos: 'grosse blinde', bb: 22, op: 'le bouton ouvre à 2 BB', h: 'Kc5d', a: 'fold', why: 'Au club, sous 40 BB, la grosse blinde paie plus serré : K5o se couche. En ligne, les spécialistes en font un 3-bet en bluff à 5 BB (un roi bloqueur).' },
+    { pos: 'hijack', bb: 20, op: 'le lojack ouvre à 2 BB', h: 'KsQs', a: 'ai', why: 'Sous 25 BB, on ne paie plus une ouverture. KQs n’aimerait pas recevoir un tapis après un 3-bet : elle pousse directement.' },
+    { pos: 'hijack', bb: 20, op: 'le lojack ouvre à 2 BB', h: 'Ah9h', a: 'fold', why: 'Sous 25 BB, pas de call hors grosse blinde. Au club, pas de petit 3-bet : A9s se couche face à un lojack.' }];
+  var CQ2 = {};
+  function crtSeries(kind) { var src = kind === 'open' ? CO : CF; return { kind: kind, list: src.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 10), i: 0, ok: 0, ans: null }; }
+  function viewCourt(kind) {
+    var ui = window.PA_UI, Q = CQ2[kind] || (CQ2[kind] = crtSeries(kind)), title = kind === 'open' ? 'Ouvrir petit, tapis ou se coucher ?' : 'Face à une ouverture, tapis court', opts = kind === 'open' ? CO_OPTS : CF_OPTS, ev = 'crt' + kind;
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="situations">‹ Avant le flop</button><h1>' + title + '</h1>';
+    if (Q.i >= Q.list.length) return ui.shell('entrainer', head + ui.yo(Q.ok + (Q.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + Q.list.length + '. ' + (Q.ok >= 8 ? 'Tu maîtrises les tapis courts.' : (kind === 'open' ? 'Relis le chapitre 36 : la range coupée en trois, et l’escalier des tapis d’ouverture.' : 'Relis les chapitres 35 et 37 : le call à 8 BB, le tapis ou rien à 9-15 BB, et pas de call sous 25 BB hors grosse blinde.'))) + '<button class="btn gold block" data-' + ev + '="again">Nouvelle série</button><a class="btn block" href="#lecon-36">Chapitre 36 : tapis de 15 à 20 BB</a></div>');
+    var q = Q.list[Q.i];
+    var out = head + '<div class="small muted">Main ' + (Q.i + 1) + ' sur ' + Q.list.length + ' · ' + Q.ok + ' bonne' + (Q.ok > 1 ? 's' : '') + ' réponse' + (Q.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>' + (q.pos.charAt(0).toUpperCase() + q.pos.slice(1)) + ', ' + q.bb + ' BB. ' + (q.op ? cap1(q.op) + '.' : 'Tout le monde s’est couché jusqu’à toi.') + '</div><div class="pq-hand">' + cards(q.h) + '</div></div>';
+    if (Q.ans === null) out += '<div class="stack">' + opts.map(function (o) { return '<button class="btn block" data-' + ev + '="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    else out += '<div class="pq-res ' + (Q.ans === q.a ? 'ok' : 'ko') + '">' + (Q.ans === q.a ? 'Oui' : 'Non') + ' : ' + CO_LAB[q.a] + '.</div>' + ui.yo(q.why) + '<button class="btn gold block" data-' + ev + '="next">' + (Q.i + 1 >= Q.list.length ? 'Voir mon score' : 'Main suivante') + '</button>';
+    return ui.shell('entrainer', out + '</div>');
+  }
+  function cap1(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  ['open', 'face'].forEach(function (kind) {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-crt' + kind + ']') : null; if (!t) return;
+      var a = t.getAttribute('data-crt' + kind), Q = CQ2[kind];
+      if (a === 'again') CQ2[kind] = null; else if (!Q) return; else if (a === 'next') { Q.i++; Q.ans = null; } else if (Q.ans === null) { Q.ans = a; if (a === Q.list[Q.i].a) Q.ok++; }
+      window.PA_UI.render(); window.scrollTo(0, 0);
+    });
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, viewCourtOpen: function () { return viewCourt('open'); }, viewCourtFace: function () { return viewCourt('face'); }, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; CQ2 = {}; } };
 })();
