@@ -121,6 +121,7 @@
     { t: 'Tapis effectif', a: ['tapis effectif'], d: 'Le plus petit des tapis des joueurs dans le coup : c’est lui qui compte, car on ne peut pas perdre plus.', ch: 31 },
     { t: 'Tilt', a: ['tilt'], d: 'Jouer moins bien sous le coup de l’émotion (colère après un mauvais coup, envie de se refaire).', ch: 47 },
     { t: 'Tirage', a: ['tirage', 'tirages'], d: 'Une main pas encore faite, qui peut devenir une couleur ou une quinte avec les cartes à venir. Tirage couleur : 9 outs, environ 35 % du flop à la river. Quinte par les deux bouts : 8 outs, 31 %. Quinte ventrale : 4 outs, 16 %.', x: 'A♠ 5♠ sur K♠ 9♠ 2♦ : tirage couleur max.', ch: 16 },
+    { t: 'Tomber amoureux de sa main', a: ['tomber amoureux de sa main', 'tombe amoureux de ta main', 'amoureux de ta main', 'amoureux de sa main'], d: 'Continuer à jouer une main parce qu’elle était forte avant le flop, alors que le tableau, la range de l’adversaire ou l’ICM en ont fait une main moyenne.', x: 'As-roi qui rate sur Q-8-2 contre un joueur qui a payé ton 3-bet avec 99-JJ et AQ : check, puis abandon.', ch: 23 },
     { t: 'Top paire', a: ['top paire'], d: 'Une paire avec la plus haute carte du tableau.', x: 'K♠ 10♦ sur K♦ 8♠ 3♣.', ch: 19 },
     { t: 'Turn', a: [], d: 'La quatrième carte commune, et le tour d’enchères qui suit.', ch: 1, nl: 1 },
     { t: 'UTG+1', a: ['UTG+1'], d: 'La place juste à gauche d’UTG, deuxième à parler avant le flop. Après le flop, elle n’est en position que contre les blindes et UTG. On y ouvre presque aussi serré qu’UTG.', ch: 2 },
