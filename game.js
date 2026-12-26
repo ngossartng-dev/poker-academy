@@ -146,7 +146,7 @@
     names = names.filter(function (x) { return !mine.some(function (o) { return o.name === x; }); });
     for (var i = 0; i < n; i++) {
       if (i === 0) players.push({ id: 0, name: p.pseudo, hero: true, prof: null, stack: opts.chips, bounty: startBounty(opts) });
-      else if (mine[i - 1]) players.push({ id: i, name: mine[i - 1].name, hero: false, prof: mine[i - 1].prof, note: mine[i - 1].note || '', stack: opts.chips, bounty: startBounty(opts) });
+      else if (mine[i - 1]) players.push({ id: i, name: mine[i - 1].name, hero: false, prof: mine[i - 1].prof, f3: mine[i - 1].f3 || '', note: mine[i - 1].note || '', stack: opts.chips, bounty: startBounty(opts) });
       else players.push({ id: i, name: names[i - 1], hero: false, prof: mix[(i - 1) % mix.length], stack: opts.chips, bounty: startBounty(opts) });
     }
     var field = [];
@@ -902,6 +902,16 @@
     if (k === 'fan') return nm + ' mise au hasard : la taille ne veut rien dire, juge surtout ta main et la cote.';
     return nm + ' a des tailles cohérentes' + (big ? ' : une grosse mise montre une range forte (valeur et quelques bluffs).' : ' : petite mise = range large sur tableau sec.');
   }
+  /* 4.7 : face à une ouverture, Yo adapte le 3-bet au profil de l'ouvreur (chapitre 11) */
+  function threeBetTip() {
+    var H = G.hand; if (!H || H.street !== 0 || H.preRaises !== 1 || H.opener === 0 || H.opener === null || H.opener === undefined) return null;
+    var o = G.players[H.opener]; if (!o || o.hero) return null;
+    if (G.players[0].stack / H.L.bb < 25) return null; // court : c'est le jeu du tapis (chapitres 35 et 36)
+    var f = o.f3 || ({ station: 'paie', lp: 'paie', nit: 'jette', surv: 'jette' })[o.prof]; if (!f) return null;
+    var nm = '<b>' + U().esc(o.name) + '</b>';
+    if (f === 'paie') return '📞 ' + nm + ' paie trop les 3-bets : sur-relance seulement pour la valeur, mais plus large (AJo, KQo, ATs, 99, 88). Pas de bluff : tes petits as et rois assortis, paie-les ou couche-toi. S’il te 4-bet, garde JJ et mieux, et AK (chapitre 11).';
+    return '🧱 ' + nm + ' se couche trop face au 3-bet : sur-relance en bluff avec tes petits as et rois assortis (des mains présentables) ; tes mains moyennes (AQ, TT, 99) préfèrent payer. S’il relance, crois-le (chapitre 11).';
+  }
   /* 4.6 : en PKO et Space KO, Yo rappelle qui tu couvres (chapitre 53) */
   function bountyTip() {
     var H = G.hand; if (!H || G.opts.bounty === 'classique') return null;
@@ -918,7 +928,7 @@
   }
   function coachBefore() {
     var H = G.hand;
-    if (H.street === 0) { G.coachMsg = bountyTip(); return; }
+    if (H.street === 0) { var t1 = bountyTip(), t2 = threeBetTip(); G.coachMsg = t1 && t2 ? t1 + '<br>' + t2 : (t1 || t2); return; }
     var opp = activeCount() - 1, eq = equity(H.hole[0], H.board, Math.max(1, opp), 500), tc = toCall(0), pot = potTotal();
     var msg = 'Ta main : <b>' + catName(evalHand(H.hole[0].concat(H.board))) + '</b>. Équité estimée contre ' + opp + ' main' + (opp > 1 ? 's' : '') + ' au hasard : <b>' + Math.round(eq * 100) + ' %</b>.';
     if (tc > 0) { var need = tc / (pot + tc); msg += ' Pour payer ' + PA.fmt(tc) + ', il te faut <b>' + Math.round(need * 100) + ' %</b> (paye ÷ pot après ta paye). Attention : contre une relance, la range adverse est plus forte qu’une main au hasard.';

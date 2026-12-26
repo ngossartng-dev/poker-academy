@@ -9,7 +9,8 @@
     tag: ['un régulier', 'Un joueur régulier, ni trop serré ni trop large.'],
     nit: ['un joueur très serré', 'Il ouvre peu et ne continue qu’avec ses meilleures mains.'],
     voleur: ['un voleur', 'Il ouvre très large en fin de table et se couche souvent quand on le relance.'],
-    station: ['un récréatif qui paie tout', 'Il paie presque toutes les relances, même avec des mains moyennes.']
+    station: ['un récréatif qui paie tout', 'Il paie presque toutes les relances, même avec des mains moyennes.'],
+    weak: ['un joueur qui se couche trop', 'Il jette plus de 70 % de ses ouvertures quand on le sur-relance, et ne continue qu’avec ses grosses mains (et alors, tapis).']
   };
   // situations de 3-bet [héros, ouvreur] et de squeeze [héros, ouvreur, payeur]
   var S3 = [['BTN', 'CO'], ['BTN', 'HJ'], ['SB', 'BTN'], ['SB', 'CO'], ['BB', 'BTN'], ['BB', 'CO'], ['CO', 'HJ'], ['HJ', 'UTG']];
@@ -83,9 +84,14 @@
         value = value.concat(expand('77,ATo,KTs,QJs').filter(function (x) { return !inList(x, value); }));
         light = light.concat(expand('A9s-A2s,K9s-K6s,Q9s,J9s,T9s,98s,87s').filter(function (x) { return !inList(x, value) && !inList(x, light); }));
         call = call.filter(function (x) { return !inList(x, value) && !inList(x, light); });
+      } else if (prof === 'weak') {
+        // 4.7 (chapitre 11) : contre celui qui se couche trop, peu de valeur, beaucoup de bluffs présentables ; la valeur moyenne paie
+        value = expand('QQ+,AKs,AKo'); var midW = valueCore.filter(function (x) { return !inList(x, value); });
+        light = expand('A9s-A2s,K9s-K2s,Q9s,J9s,T9s,97s,87s,A9o-A5o,KTo').filter(function (x) { return !inList(x, value) && !inList(x, midW); });
+        call = call.concat(midW, lightBase).filter(function (x) { return !inList(x, value) && !inList(x, light); });
       } else if (prof === 'station') {
         value = value.concat(expand('77+,ATs+,KJs+,QJs,AJo+,KQo').filter(function (x) { return !inList(x, value); }));
-        call = extra ? call.concat(light.filter(function (x) { return x[0] === 'A' || /s$/.test(x); })).filter(function (x) { return !inList(x, value); }) : call.filter(function (x) { return !inList(x, value); });
+        call = extra ? call.concat(light.filter(function (x) { return x[0] === 'A' || /s$/.test(x); }), q.hero === 'BTN' ? expand('A9s-A2s,K8s-K4s,T8s,97s,86s,75s') : []).filter(function (x) { return !inList(x, value); }) : call.filter(function (x) { return !inList(x, value); });
         light = [];
       }
       if (inList(h, value)) return { a: 'value', why: valueWhy(q) };
@@ -118,20 +124,24 @@
   }
   function valueWhy(q) {
     if (q.prof === 'station') return '3-bet de valeur, linéaire : il paie trop, donc tes mains moyennes fortes gagnent de l’argent contre ses mains plus faibles.';
+    if (q.prof === 'weak') return 'Contre un joueur qui se couche trop, ta valeur se resserre à QQ+ et AK : il ne paiera qu’avec mieux que tes mains moyennes. Celle-ci en fait partie.';
     if (q.prof === 'nit') return 'Contre un joueur très serré, ta valeur se resserre à QQ+ et AK : celle-ci en fait partie.';
     if (q.prof === 'voleur') return '3-bet de valeur : contre une ouverture très large, cette main est loin devant sa range.';
     return '3-bet de valeur : cette main est dans le haut de ta range face à ' + POSFR[q.opener] + '.';
   }
   function lightWhy(q) {
+    if (q.prof === 'weak') return '3-bet en bluff : il jette plus de 70 % de ses ouvertures, et ta main est « présentable » (un as ou un roi qui bloque ses grosses mains). Tu fais coucher des mains qui te dominent, au lieu d’aller au flop avec un problème de kicker. S’il fait tapis, crois-le et couche-toi.';
     return '3-bet light : ' + (q.prof === 'voleur' ? 'le voleur lâche plus de 61 % de ses ouvertures face à ta relance (le seuil de rentabilité à 7 BB), ' : q.prof === 'nit' ? 'le joueur serré qui vole en fin de table lâche les trois quarts de ses ouvertures, ' : 'l’ouvreur se couche souvent, ') + 'et ta main a un bloqueur ou de la jouabilité si on te paie.';
   }
   function callWhy(q) {
     if (q.hero === 'SB') return 'Un des rares calls de la petite blinde : une petite paire qui cherche le brelan. Tout le reste, c’est 3-bet ou couche.';
     if (q.prof === 'nit') return 'Contre un joueur très serré, cette main est trop faible pour relancer pour la valeur, mais assez bonne pour payer' + (q.hero === 'BB' ? ' en grosse blinde.' : ' en position.');
     if (q.prof === 'station') return 'Contre un récréatif qui paie tout, pas de bluff : cette main assortie se paie' + (q.hero === 'BB' ? ' avec ta bonne cote.' : ', en position.');
+    if (q.prof === 'weak') return 'Contre un joueur qui se couche trop, une bonne main moyenne ne gagne rien à relancer : ton 3-bet ne ferait coucher que moins bien, et il ne paierait qu’avec mieux. Tu paies' + (q.hero === 'BB' ? ' avec ta cote.' : ', en position.');
     return 'Main du milieu (petite paire, assortie, figures) : elle joue bien en payant' + (q.hero === 'BB' ? ' avec ta cote de grosse blinde.' : ' en position.') + ' On ne la relance pas : le 3-bet est polarisé.';
   }
   function foldWhy(q) {
+    if (q.prof === 'weak') return 'Contre un joueur qui se couche trop, cette main n’est ni assez forte pour payer, ni « présentable » en bluff : si tu la montres à l’abattage, toute la table s’en souviendra.';
     if (q.hero === 'SB') return 'Depuis la petite blinde, c’est 3-bet ou couche, et cette main n’est assez bonne ni pour la valeur ni pour un bluff.';
     if (q.opener === 'UTG') return 'Face à UTG, sa range est forte : pas de 3-bet light, et cette main serait souvent dominée en payant.';
     if (q.prof === 'nit' && !LATE[q.opener]) return 'Contre un joueur très serré qui ouvre en début de table, aucun bluff : sa range est trop forte. Et cette main est trop faible pour payer.';
@@ -171,20 +181,48 @@
   var SU = { s: ['♠', 0], h: ['♥', 1], d: ['♦', 1], c: ['♣', 0] };
   function cards(str) { var o = ''; for (var i = 0; i < str.length; i += 2) { var r = str[i], s = SU[str[i + 1]]; o += '<span class="pq-card small' + (s[1] ? ' red' : '') + '">' + (r === 'T' ? '10' : r) + '<small>' + s[0] + '</small></span>'; } return o; }
 
-  var Q = null, N = 10;
-  function newSeries() { var l = []; for (var i = 0; i < N; i++) l.push(makeQ()); return { list: l, i: 0, ok: 0, ans: null }; }
+  var Q = null, N = 10, MODE = '';
+  // 4.7 : « 3-bet selon le profil » (chapitre 11) : la même main, au bouton face au cut-off, contre trois profils
+  var PROFS3 = ['tag', 'station', 'weak'];
+  var POOLP = expand('QQ,JJ,TT,99,88,77,55,AQs,AJs,ATs,A9s,A7s,A5s,A4s,A3s,KQs,KJs,KTs,K9s,K7s,K6s,K4s,QJs,QTs,JTs,T9s,97s,AQo,AJo,ATo,A7o,A5o,KQo,KJo,KTo,QJo');
+  function makeProfQ(hand, prof, k) {
+    var q = { kind: '3b', stack: 100, hand: hand, hero: 'BTN', opener: 'CO', prof: prof, pk: k };
+    q.res = decide(q);
+    q.opts = [['fold', 'Se coucher'], ['call', 'Payer'], ['value', '3-bet de valeur'], ['light', '3-bet en bluff']];
+    q.cards = deal(hand);
+    return q;
+  }
+  function newSeries() {
+    var l = [];
+    if (MODE === 'profil') {
+      var used = {};
+      while (l.length < 9) {
+        var h = pick(POOLP); if (used[h]) continue;
+        var rs = PROFS3.map(function (p) { return decide({ kind: '3b', stack: 100, hand: h, hero: 'BTN', opener: 'CO', prof: p }).a; });
+        if (rs[0] === rs[1] && rs[1] === rs[2] && Math.random() < 0.8) continue; // on garde surtout les mains qui changent selon le profil
+        used[h] = 1; var c = deal(h);
+        PROFS3.forEach(function (p, k) { var q = makeProfQ(h, p, k); q.cards = c; l.push(q); });
+      }
+      return { list: l, i: 0, ok: 0, ans: null };
+    }
+    for (var i = 0; i < N; i++) l.push(makeQ()); return { list: l, i: 0, ok: 0, ans: null };
+  }
   function view() {
     var ui = window.PA_UI;
+    var want = (location.hash || '').indexOf('choixprofil') >= 0 ? 'profil' : '';
+    if (want !== MODE) { MODE = want; Q = null; }
     if (!Q) Q = newSeries();
-    var head = '<div class="stack"><button class="back" data-act="nav" data-v="avantflop">‹ Avant le flop</button><h1>3-bet, squeeze ou pas ?</h1>';
-    if (Q.i >= Q.list.length) return ui.shell('entrainer', head + ui.yo(Q.ok + (Q.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + Q.list.length + '. ' + (Q.ok >= 8 ? 'Tu choisis bien entre valeur, bluff et call.' : 'Relis les chapitres 11 et 14 : qui ouvre, qui paie, et combien de jetons il te reste changent tout.')) + '<button class="btn gold block" data-chx="again">Nouvelle série</button><a class="btn block" href="#lecon-11">Chapitre 11 : 3-bet linéaire, polarisé et light</a><a class="btn block" href="#lecon-14">Chapitre 14 : le squeeze</a></div>');
-    var q = Q.list[Q.i], out = head + (Q.i === 0 && Q.ans === null ? '<div class="small muted">Avant le flop, face à une ouverture (et parfois un payeur) : relancer pour la valeur, bluffer, payer ou se coucher ? Les réponses suivent les ranges de l’appli (profil TAG) et les règles des chapitres 11, 14 et 15.</div>' : '') +
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="avantflop">‹ Avant le flop</button><h1>' + (MODE === 'profil' ? '3-bet selon le profil' : '3-bet, squeeze ou pas ?') + '</h1>';
+    if (Q.i >= Q.list.length) return ui.shell('entrainer', head + ui.yo(Q.ok + (Q.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + Q.list.length + '. ' + (Q.ok >= 8 ? 'Tu choisis bien entre valeur, bluff et call.' : (MODE === 'profil' ? 'Relis le chapitre 11, section « Adapter ton 3-bet au profil » : contre celui qui paie trop, que de la valeur ; contre celui qui se couche trop, des bluffs.' : 'Relis les chapitres 11 et 14 : qui ouvre, qui paie, et combien de jetons il te reste changent tout.'))) + '<button class="btn gold block" data-chx="again">Nouvelle série</button><a class="btn block" href="#lecon-11">Chapitre 11 : 3-bet linéaire, polarisé et light</a><a class="btn block" href="#lecon-14">Chapitre 14 : le squeeze</a></div>');
+    var q = Q.list[Q.i], out = head + (Q.i === 0 && Q.ans === null && MODE === 'profil' ? '<div class="small muted">Tu es au bouton, 100 BB, le cut-off ouvre. La même main revient trois fois, contre trois profils : un régulier, un joueur qui paie trop, un joueur qui se couche trop. Que fais-tu à chaque fois ? (À 100 BB, contre un régulier, K9s, JTs et T9s peuvent servir de bluffs ; à 40 BB, ils préfèrent payer : chapitre 10.)</div>' : '') + (Q.i === 0 && Q.ans === null && MODE !== 'profil' ? '<div class="small muted">Avant le flop, face à une ouverture (et parfois un payeur) : relancer pour la valeur, bluffer, payer ou se coucher ? Les réponses suivent les ranges de l’appli (profil TAG) et les règles des chapitres 11, 14 et 15.</div>' : '') +
       '<div class="small muted">Question ' + (Q.i + 1) + ' sur ' + Q.list.length + ' · ' + Q.ok + ' bonne' + (Q.ok > 1 ? 's' : '') + ' réponse' + (Q.ok > 1 ? 's' : '') + '</div>' +
       '<div class="card stack"><div>' + story(q) + '</div><div class="small muted">Ta main</div><div class="pq-hand">' + cards(q.cards) + '</div></div>';
     if (Q.ans === null) out += '<div class="stack">' + q.opts.map(function (o) { return '<button class="btn block" data-chx="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
     else {
       var good = Q.ans === q.res.a, lab = q.opts.filter(function (o) { return o[0] === q.res.a; })[0][1];
-      out += '<div class="pq-res ' + (good ? 'ok' : 'ko') + '">' + (good ? 'Oui : ' : 'Non : ') + lab.toLowerCase() + '.</div>' + ui.yo(q.res.why) + '<button class="btn gold block" data-chx="next">' + (Q.i + 1 >= Q.list.length ? 'Voir mon score' : 'Question suivante') + '</button>';
+      var cmp = '';
+      if (MODE === 'profil' && q.pk === 2) cmp = '<div class="card stack" style="gap:4px"><b>La même main, trois profils</b>' + Q.list.slice(Q.i - 2, Q.i + 1).map(function (x) { return '<div class="row" style="justify-content:space-between"><span>' + cap(PROF[x.prof][0]) + '</span><b>' + x.opts.filter(function (o) { return o[0] === x.res.a; })[0][1] + '</b></div>'; }).join('') + '</div>';
+      out += '<div class="pq-res ' + (good ? 'ok' : 'ko') + '">' + (good ? 'Oui : ' : 'Non : ') + lab.toLowerCase() + '.</div>' + ui.yo(q.res.why) + cmp + '<button class="btn gold block" data-chx="next">' + (Q.i + 1 >= Q.list.length ? 'Voir mon score' : 'Question suivante') + '</button>';
     }
     return ui.shell('entrainer', out + '</div>');
   }

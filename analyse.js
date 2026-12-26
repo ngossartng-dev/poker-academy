@@ -1031,6 +1031,9 @@
     ['fan', 'Récréatif fantasque', 'variable', 'Reste simple, lis ses tailles, mise pour la valeur.'],
     ['surv', 'Survivant', '~12/10', 'Vole-le à la bulle, respecte son tapis.']];
   var OPPI = {}; OPP.forEach(function (o) { OPPI[o[0]] = o; });
+  // 4.7 : sa réaction face au 3-bet (chapitre 11)
+  var F3 = [['', 'Je ne sais pas'], ['paie', 'Il paie trop'], ['jette', 'Il se couche trop']];
+  var F3TIP = { paie: '3-bet contre lui : seulement pour la valeur, mais plus large (AJo, KQo, ATs, 99, 88). Aucun bluff : tes petits as et rois assortis, paie-les. S’il te 4-bet, garde JJ+ et AK.', jette: '3-bet contre lui : beaucoup de bluffs présentables (petits as et rois assortis, A5o, KTo) ; tes mains moyennes (AQ, TT, 99) paient. S’il relance, crois-le.' };
   var CA = { edit: null, q: '' };
   function opps() { var p = window.PA.player(); p.opps = p.opps || []; return p.opps; }
   function wmxOppCard() {
@@ -1048,11 +1051,12 @@
       '<label class="stack" style="gap:4px"><span class="small muted">Pseudo ou prénom</span><input id="opName" value="' + ui.esc(e.name) + '" style="min-height:44px;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:4px 10px;font:inherit"></label>' +
       '<div class="small muted">Son profil</div><div class="seg">' + OPP.map(function (o) { return '<button class="' + (CA.prof === o[0] ? 'on' : '') + '" data-hact="opProf" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (CA.prof ? '<div class="small muted">Mains jouées / relance : ' + OPPI[CA.prof][2] + ' · ' + OPPI[CA.prof][3] + '</div>' : '') +
+      '<div class="small muted">Quand on le sur-relance (3-bet)</div><div class="seg">' + F3.map(function (o) { return '<button class="' + ((CA.f3 || '') === o[0] ? 'on' : '') + '" data-hact="opF3" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<label class="stack" style="gap:4px"><span class="small muted">Note libre (ce qu’il a montré, ses habitudes, ses tailles)</span><textarea id="opNote" rows="3" style="background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px;font:inherit">' + ui.esc(e.note || '') + '</textarea></label>' +
       '<div class="row"><button class="btn gold" data-hact="opSave" style="flex:1">Enregistrer</button><button class="btn" data-hact="opCancel">Annuler</button>' + (e.id !== 'new' ? '<button class="btn" data-hact="opDel" style="border-color:#e03131;color:#ff8080">' + (CA.armDel ? 'Confirmer' : 'Supprimer') + '</button>' : '') + '</div></div>' : '';
     var list = L.length ? L.map(function (o) {
       var P = OPPI[o.prof] || OPPI.fan;
-      return '<div class="card stack" style="gap:6px"><div class="row" style="justify-content:space-between"><b class="disp" style="font-size:1.3em">' + ui.esc(o.name) + '</b><span class="chip">' + P[1] + '</span></div><div class="small">' + P[3] + '</div>' + (o.note ? '<div class="small muted">' + ui.esc(o.note) + '</div>' : '') + '<div class="row" style="justify-content:space-between"><span class="small muted">Mis à jour le ' + new Date(o.upd).toLocaleDateString('fr-FR') + '</span><button class="btn" data-hact="opEdit" data-v="' + o.id + '" style="min-height:40px;padding:4px 12px">Modifier</button></div></div>';
+      return '<div class="card stack" style="gap:6px"><div class="row" style="justify-content:space-between"><b class="disp" style="font-size:1.3em">' + ui.esc(o.name) + '</b><span class="chip">' + P[1] + '</span></div><div class="small">' + P[3] + '</div>' + (o.f3 && F3TIP[o.f3] ? '<div class="small"><b>' + (o.f3 === 'paie' ? 'Paie trop les 3-bets' : 'Se couche trop face au 3-bet') + '</b> · ' + F3TIP[o.f3] + '</div>' : '') + (o.note ? '<div class="small muted">' + ui.esc(o.note) + '</div>' : '') + '<div class="row" style="justify-content:space-between"><span class="small muted">Mis à jour le ' + new Date(o.upd).toLocaleDateString('fr-FR') + '</span><button class="btn" data-hact="opEdit" data-v="' + o.id + '" style="min-height:40px;padding:4px 12px">Modifier</button></div></div>';
     }).join('') : '';
     return ui.yo(L.length ? 'Relis ces fiches avant une soirée au club : un seul ajustement par joueur suffit. Mets-les à jour quand quelqu’un montre ses cartes.' : 'Crée une fiche par habitué du club : son profil parmi les huit, et ce que tu as remarqué. Avant chaque soirée, tu relis ses fiches et tu sais comment jouer contre chacun.') +
       (e ? form : '<button class="btn gold" data-hact="opNew">Ajouter un adversaire</button>') + list +
@@ -1062,9 +1066,9 @@
     var name = (document.getElementById('opName').value || '').trim(), note = document.getElementById('opNote').value || '';
     if (!name) return;
     var L = opps();
-    if (CA.edit === 'new') L.push({ id: 'o' + Date.now(), name: name, prof: CA.prof || 'fan', note: note, upd: Date.now() });
-    else L.forEach(function (o) { if (o.id === CA.edit) { o.name = name; o.prof = CA.prof || o.prof; o.note = note; o.upd = Date.now(); } });
-    window.PA.save(); CA.edit = null; CA.prof = null; CA.tmpName = undefined; CA.tmpNote = undefined;
+    if (CA.edit === 'new') L.push({ id: 'o' + Date.now(), name: name, prof: CA.prof || 'fan', f3: CA.f3 || '', note: note, upd: Date.now() });
+    else L.forEach(function (o) { if (o.id === CA.edit) { o.name = name; o.prof = CA.prof || o.prof; o.f3 = CA.f3 || ''; o.note = note; o.upd = Date.now(); } });
+    window.PA.save(); CA.edit = null; CA.prof = null; CA.f3 = ''; CA.tmpName = undefined; CA.tmpNote = undefined;
   }
   /* ---------- Saisie rapide des mains du club ---------- */
   var CF = { pos: null, r1: null, r2: null, suited: false, st: 40, cx: 'unopened', op: null, a: null, res: 'pre', amt: '', note: '', fb: null };
@@ -1263,9 +1267,10 @@
     else if (a === 'shareClose') { var bx = document.getElementById('paShare'); if (bx) bx.remove(); return; }
     else if (a === 'shareAndroid') { try { window.PAAndroid.shareImage(AV.shareUrl.split(',')[1], AV.shareName); } catch (er) {} return; }
     else if (a === 'shareNative') { AV.shareCanvas.toBlob(function (bl) { var f = new File([bl], AV.shareName, { type: 'image/png' }); try { if (navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Une main de poker' }).catch(function () {}); } catch (er) {} }); return; }
-    else if (a === 'opNew') { CA.tmpName = undefined; CA.tmpNote = undefined; CA.edit = 'new'; CA.prof = 'fan'; CA.armDel = false; }
-    else if (a === 'opEdit') { CA.tmpName = undefined; CA.tmpNote = undefined; CA.edit = v; CA.prof = (opps().filter(function (o) { return o.id === v; })[0] || {}).prof; CA.armDel = false; }
+    else if (a === 'opNew') { CA.tmpName = undefined; CA.tmpNote = undefined; CA.edit = 'new'; CA.prof = 'fan'; CA.f3 = ''; CA.armDel = false; }
+    else if (a === 'opEdit') { CA.tmpName = undefined; CA.tmpNote = undefined; CA.edit = v; CA.prof = (opps().filter(function (o) { return o.id === v; })[0] || {}).prof; CA.f3 = (opps().filter(function (o) { return o.id === v; })[0] || {}).f3 || ''; CA.armDel = false; }
     else if (a === 'opProf') { var ne = document.getElementById('opName'), no = document.getElementById('opNote'); CA.prof = v; if (ne) CA.tmpName = ne.value; if (no) CA.tmpNote = no.value; }
+    else if (a === 'opF3') { var ne3 = document.getElementById('opName'), no3 = document.getElementById('opNote'); CA.f3 = v; if (ne3) CA.tmpName = ne3.value; if (no3) CA.tmpNote = no3.value; }
     else if (a === 'opCancel') { CA.edit = null; CA.prof = null; CA.tmpName = undefined; CA.tmpNote = undefined; }
     else if (a === 'opSave') opSave();
     else if (a === 'opDel') { if (!CA.armDel) CA.armDel = true; else { var p0 = window.PA.player(); p0.opps = opps().filter(function (o) { return o.id !== CA.edit; }); window.PA.save(); CA.edit = null; CA.armDel = false; } }
