@@ -444,5 +444,35 @@
       window.PA_UI.render(); window.scrollTo(0, 0);
     });
   });
-  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, viewCourtOpen: function () { return viewCourt('open'); }, viewCourtFace: function () { return viewCourt('face'); }, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; CQ2 = {}; } };
+  /* ---- 4.12 : « Barrel, abandon ou call ? » (chapitres 31 et 54, vidéo de Winda) ---- */
+  var B3 = [
+    { sit: 'Petite blinde, 3-bet contre le bouton, 50 BB. Flop K♣ 7♦ 7♠ : tu as misé un quart du pot, il a payé. Turn 2♦.', board: 'Kc7d7s2d', h: 'KhTh', opts: [['bet', 'Miser la moitié du pot'], ['check', 'Checker']], a: 'bet', why: 'Deuxième mise : ton roi bloque ses rois et ses K-10 qui paieraient, et ton cœur ne bloque pas ses tirages ratés (Q-J, J-10 de pique ou de carreau), qui vont se coucher. La moitié du pot : une demi-mise à la river mettra tout au milieu.' },
+    { sit: 'Même coup : K♣ 7♦ 7♠, tu as misé un quart, il a payé. Turn 2♦.', board: 'Kc7d7s2d', h: 'AdTc', opts: [['bet', 'Miser la moitié du pot'], ['check', 'Checker']], a: 'check', why: 'A-10 bloque A-J, A-10, les mains que tu veux faire coucher, et il est souvent devant : check.' },
+    { sit: 'Petite blinde, 3-bet contre le bouton, 95 BB. Q♠ 9♠ 4♦, A♣ : il a payé deux mises. River 8♠.', board: 'Qs9s4dAc8s', h: 'KsJd', opts: [['ai', 'Tapis'], ['check', 'Abandonner : check, puis se coucher']], a: 'ai', why: 'La couleur rentre, mais ton roi de pique bloque ses couleurs K-J, K-10 de pique : tapis.' },
+    { sit: 'Même coup : Q♠ 9♠ 4♦, A♣, il a payé deux mises. River 8♠.', board: 'Qs9s4dAc8s', h: 'KdJc', opts: [['ai', 'Tapis'], ['check', 'Abandonner : check, puis se coucher']], a: 'check', why: 'Sans pique, tu ne bloques aucune de ses couleurs : il paiera trop souvent. Savoir abandonner un gros pot : tu perds 37 BB au lieu de 100.' },
+    { sit: 'Petite blinde, 3-bet contre le bouton, 50 BB. Flop 7♠ 5♠ 3♦ : tu as misé un quart, il a payé. Turn J♠ : la couleur rentre.', board: '7s5s3dJs', h: 'AhAd', opts: [['bet', 'Miser'], ['check', 'Checker']], a: 'check', why: 'Protège ta range de check : tes AA sans pique bloquent ses mains qui misent pour la valeur, et ta range de check ne doit pas contenir que des mains faibles. Sinon, il bluffe chaque fois que tu checkes.' },
+    { sit: 'Petite blinde, 3-bet contre le bouton, 40 BB. Flop K♦ 9♣ 3♠ : tu as misé petit, il a payé. Turn 3♥ (le board se paire). Tu checkes, il mise la moitié du pot.', board: 'Kd9c3s3h', h: 'As6d', opts: [['call', 'Payer'], ['fold', 'Se coucher']], a: 'call', why: 'Ta paire de 6 bat ses petits bluffs, et ton as bloque ses A-J, A-10 qui checkeraient au lieu de bluffer : il a plus souvent Q-J, Q-10. Bon call.' },
+    { sit: 'Même coup, river 7♣ : la couleur ne rentre pas, il fait tapis (60 au milieu, 20 à payer).', board: 'Kd9c3s3h7c', h: 'As6d', opts: [['call', 'Payer'], ['fold', 'Se coucher']], a: 'call', why: 'Il te faut 25 % : 20 dans 60, un tiers, plus 1 au dénominateur, un quart. Une fois que tu as checké la turn, ta range est faible : il a beaucoup de bluffs, et tu n’en bloques aucun.' },
+    { sit: 'Tu ouvres au lojack (profond), le hijack sur-relance, tu paies. Flop J♣ 10♦ 8♣ : il checke. Turn 9♥ : il checke encore.', board: 'JcTd8c9h', h: 'AcQd', opts: [['bet', 'Miser gros (deux tiers du pot)'], ['check', 'Checker']], a: 'bet', why: 'Il a checké beaucoup de mains meilleures que la tienne, mais ta range a les brelans, les doubles paires, les quintes : il te faut des bluffs. Ta main a encore l’as de trèfle et une dame : bluffe cher.' },
+    { sit: 'Petite blinde, 3-bet contre le bouton, 40 BB. Flop K♥ 7♣ 2♦ : quelle mise avec presque toute ta range ?', board: 'Kh7c2d', h: 'QsJd', opts: [['small', 'Un quart du pot'], ['big', 'Deux tiers du pot'], ['check', 'Checker']], a: 'small', why: 'Flop sec, tu as l’avantage (overpaires, AK) : toute ta range, petit. Une grosse mise ne ferait coucher que les mêmes mains.' },
+    { sit: 'Petite blinde, 3-bet contre le bouton, 95 BB. Flop Q♠ 9♠ 4♦, tu as K♥K♦.', board: 'Qs9s4d', h: 'KhKd', opts: [['small', 'Un quart du pot'], ['big', 'Gros (deux tiers et plus)'], ['check', 'Checker']], a: 'big', why: 'Flop connecté avec plein de tirages : une petite mise ne fait pas coucher assez. KK ne bloque pas ses dames et veut grossir le pot avant que le tableau tourne : mise gros (et d’autres mains checkent).' }];
+  var BQ = null;
+  function viewBarrel() {
+    var ui = window.PA_UI; if (!BQ) BQ = { list: B3.slice().sort(function () { return Math.random() - 0.5; }), i: 0, ok: 0, ans: null };
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Barrel, abandon ou call ?</h1>';
+    if (BQ.i >= BQ.list.length) return ui.shell('entrainer', head + ui.yo(BQ.ok + (BQ.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + BQ.list.length + '. ' + (BQ.ok >= 8 ? 'Tu lis bien les bloqueurs.' : 'Relis le chapitre 31 : bloque ses mains qui paient, pas celles qui se couchent ; protège tes checks ; paie avec les mains qui ne bloquent pas ses bluffs.')) + '<button class="btn gold block" data-b3x="again">Nouvelle série</button><a class="btn block" href="#lecon-31">Chapitre 31 : SPR et pots 3-bet</a></div>');
+    var q = BQ.list[BQ.i];
+    var out = head + '<div class="small muted">Coup ' + (BQ.i + 1) + ' sur ' + BQ.list.length + ' · ' + BQ.ok + ' bonne' + (BQ.ok > 1 ? 's' : '') + ' réponse' + (BQ.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>' + q.sit + '</div><div class="small muted">Le tableau :</div><div class="pq-hand">' + cards(q.board) + '</div><div class="small muted">Ta main :</div><div class="pq-hand">' + cards(q.h) + '</div></div>';
+    if (BQ.ans === null) out += '<div class="stack">' + q.opts.map(function (o) { return '<button class="btn block" data-b3x="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    else { var lab = q.opts.filter(function (o) { return o[0] === q.a; })[0][1]; out += '<div class="pq-res ' + (BQ.ans === q.a ? 'ok' : 'ko') + '">' + (BQ.ans === q.a ? 'Oui' : 'Non') + ' : ' + lab.charAt(0).toLowerCase() + lab.slice(1) + '.</div>' + ui.yo(q.why) + '<button class="btn gold block" data-b3x="next">' + (BQ.i + 1 >= BQ.list.length ? 'Voir mon score' : 'Coup suivant') + '</button>'; }
+    return ui.shell('entrainer', out + '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-b3x]') : null; if (!t) return;
+    var a = t.getAttribute('data-b3x');
+    if (a === 'again') BQ = null; else if (!BQ) return; else if (a === 'next') { BQ.i++; BQ.ans = null; } else if (BQ.ans === null) { BQ.ans = a; if (a === BQ.list[BQ.i].a) BQ.ok++; }
+    window.PA_UI.render(); window.scrollTo(0, 0);
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, viewBarrel: viewBarrel, viewCourtOpen: function () { return viewCourt('open'); }, viewCourtFace: function () { return viewCourt('face'); }, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; CQ2 = {}; BQ = null; } };
 })();
