@@ -687,7 +687,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' ').replace(/ /g, ' '); }
 
   // révisions des podcasts réenregistrés : un nouveau nom force le re-téléchargement sur PC et Android
-  var AREV = { 1: 2, 2: 4, 3: 4, 4: 5, 5: 7, 6: 4, 7: 8, 8: 7, 9: 5, 10: 7, 11: 7, 12: 6, 13: 3, 14: 4, 15: 5, 16: 3, 17: 4, 18: 5, 19: 2, 20: 9, 21: 6, 22: 4, 23: 5, 24: 4, 25: 7, 26: 4, 27: 4, 28: 5, 29: 4, 30: 5, 31: 5, 32: 3, 33: 3, 34: 4, 35: 10, 36: 6, 37: 6, 38: 2, 39: 5, 40: 4, 41: 3, 43: 3, 45: 4, 46: 2, 47: 2, 48: 3, 49: 2, 50: 3, 51: 3, 52: 1, 53: 2, 54: 2 };
+  var AREV = { 1: 2, 2: 4, 3: 4, 4: 5, 5: 7, 6: 4, 7: 8, 8: 7, 9: 5, 10: 7, 11: 7, 12: 6, 13: 3, 14: 4, 15: 5, 16: 3, 17: 4, 18: 5, 19: 2, 20: 9, 21: 6, 22: 5, 23: 5, 24: 4, 25: 7, 26: 4, 27: 4, 28: 5, 29: 4, 30: 5, 31: 5, 32: 3, 33: 3, 34: 4, 35: 10, 36: 6, 37: 6, 38: 2, 39: 5, 40: 4, 41: 3, 43: 3, 45: 4, 46: 2, 47: 2, 48: 3, 49: 2, 50: 3, 51: 3, 52: 1, 53: 2, 54: 2 };
   function audioFile(n) { return 'audio/v4/pod' + (n < 10 ? '0' : '') + n + (AREV[n] ? '-r' + AREV[n] : '') + '.m4a'; }
   window.PA = {
     audioFile: audioFile, D: D, RANKS: RANKS, POS: POS, POS_LABEL: POS_LABEL, HANDS: HANDS, PROFILES: PROFILES, BASE_PROFILES: BASE_PROFILES, PUSH_DEPTHS: PUSH_DEPTHS,
