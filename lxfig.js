@@ -71,9 +71,68 @@
       var lg = Object.keys(LB).filter(function (k) { return pc[k] !== undefined && (pc[k] > 0 || k === 'F'); }).map(function (k) { var cc = col(LB[k][0]); return '<div><i style="background:' + cc[0] + '"></i><span>' + LB[k][1] + '</span><em>' + String(pc[k]).replace('.', ',') + ' %</em></div>'; }).join('');
       return '<figure class="lx-card">' + (f.title ? '<div class="lx-ft">' + f.title + '</div>' : '') + '<div class="lx-grid">' + g2 + '</div><div class="lx-chips">' + lg + '</div>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
     }
+    /* jauge animée : la barre passe de la valeur a à la valeur b (peut traverser le zéro) */
+    if (t === 'gauge') {
+      var gmin = f.min || 0, gmax = f.max || 100, span = gmax - gmin, z = (0 - gmin) / span * 100, gu = f.unit === undefined ? ' %' : f.unit;
+      var pos = function (v) { var x = (v - gmin) / span * 100; return v >= 0 ? [z, x - z] : [x, z - x]; };
+      var fmtv = function (v) { return (v > 0 && gmin < 0 ? '+' : '') + String(v).replace('.', ',') + gu; };
+      h = f.title ? '<div class="lx-ft">' + f.title + '</div>' : '';
+      h += f.rows.map(function (r, i) {
+        var a = pos(r.a), b = pos(r.b), c0 = col(r.c || 'rouge')[0], c1 = col(r.c2 || r.c || 'vert')[0];
+        return '<div class="lx-bar lx-gbar"><div class="lx-bl"><b>' + r.l + '</b>' + (r.s ? '<small>' + r.s + '</small>' : '') + '</div>' +
+          '<div class="lx-gt">' + (gmin < 0 ? '<u style="left:' + z.toFixed(1) + '%"></u>' : '') + '<i style="--l0:' + a[0].toFixed(1) + '%;--w0:' + Math.max(.6, a[1]).toFixed(1) + '%;--c0:' + c0 + ';--c1:' + c1 + ';left:' + b[0].toFixed(1) + '%;width:' + Math.max(.6, b[1]).toFixed(1) + '%;background:' + c1 + ';animation-delay:' + (0.4 + i * 0.5).toFixed(1) + 's"></i></div>' +
+          '<div class="lx-bv lx-gv"><s>' + fmtv(r.a) + '</s><b>' + fmtv(r.b) + '</b></div></div>';
+      }).join('');
+      if (f.legend) h += '<div class="lx-glg"><span><i style="background:' + col(f.legend[0][1])[0] + '"></i>' + f.legend[0][0] + '</span><span>→</span><span><i style="background:' + col(f.legend[1][1])[0] + '"></i>' + f.legend[1][0] + '</span></div>';
+      return '<figure class="lx-card lx-anim">' + h + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
+    }
+    /* courbe animée : une ou plusieurs séries qui se dessinent */
+    if (t === 'curve') {
+      var W = 640, Hc = 360, L0 = 58, R0 = 22, T0 = 30, B0 = 70, pw = W - L0 - R0, ph = Hc - T0 - B0, nx = f.x.length, ymax = f.ymax || 100, cu = f.unit === undefined ? ' %' : f.unit;
+      var X = function (i) { return L0 + (nx === 1 ? pw / 2 : i * pw / (nx - 1)); }, Y = function (v) { return T0 + ph - v / ymax * ph; };
+      var sv = '', step = f.ystep || ymax / 4;
+      for (var yv = 0; yv <= ymax + 1e-9; yv += step) sv += '<line x1="' + L0 + '" x2="' + (W - R0) + '" y1="' + Y(yv).toFixed(1) + '" y2="' + Y(yv).toFixed(1) + '" stroke="#3a3a44" stroke-width="1"/><text x="' + (L0 - 6) + '" y="' + (Y(yv) + 4).toFixed(1) + '" text-anchor="end" font-size="16" fill="#9a9aa2">' + String(Math.round(yv * 10) / 10).replace('.', ',') + cu + '</text>';
+      (f.zones || []).forEach(function (zn) { sv += '<rect x="' + X(zn.from).toFixed(1) + '" y="' + T0 + '" width="' + (X(zn.to) - X(zn.from)).toFixed(1) + '" height="' + ph + '" fill="' + col(zn.c || 'or')[0] + '" opacity=".12"/><text x="' + ((X(zn.from) + X(zn.to)) / 2).toFixed(1) + '" y="' + (T0 + ph - 8) + '" text-anchor="middle" font-size="16" font-weight="800" fill="' + col(zn.c || 'or')[0] + '">' + zn.t + '</text>'; });
+      f.x.forEach(function (lb, i) { var parts = String(lb).split('|'); sv += '<text x="' + X(i).toFixed(1) + '" y="' + (Hc - B0 + 22) + '" text-anchor="middle" font-size="16" font-weight="700" fill="#d4d4da">' + parts[0] + '</text>' + (parts[1] ? '<text x="' + X(i).toFixed(1) + '" y="' + (Hc - B0 + 42) + '" text-anchor="middle" font-size="14" fill="#9a9aa2">' + parts[1] + '</text>' : ''); });
+      f.series.forEach(function (se, k) {
+        var cc = col(se.c || 'or')[0], d = se.v.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+        sv += '<path d="' + d + ' L' + X(nx - 1).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z" fill="' + cc + '" opacity=".10" class="lx-fade" style="animation-delay:' + (1.2 + k * 1.4).toFixed(1) + 's"/>';
+        sv += '<path d="' + d + '" fill="none" stroke="' + cc + '" stroke-width="' + (k ? 3 : 4) + '" stroke-linejoin="round" stroke-linecap="round"' + (se.dash ? ' stroke-dasharray="7 6"' : '') + ' pathLength="1" class="' + (se.dash ? 'lx-fade' : 'lx-draw') + '" style="animation-delay:' + (k * 1.4).toFixed(1) + 's"/>';
+        se.v.forEach(function (v, i) { sv += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="5" fill="#111" stroke="' + cc + '" stroke-width="3" class="lx-fade" style="animation-delay:' + (k * 1.4 + 0.15 * i + 0.3).toFixed(2) + 's"/>' + (se.labels !== false ? '<text x="' + X(i).toFixed(1) + '" y="' + (Y(v) + (k ? 24 : -12)).toFixed(1) + '" text-anchor="middle" font-size="16" font-weight="800" fill="' + cc + '" class="lx-fade" style="animation-delay:' + (k * 1.4 + 0.15 * i + 0.4).toFixed(2) + 's">' + (se.lab ? se.lab[i] : String(v).replace('.', ',')) + '</text>' : ''); });
+      });
+      var lg2 = '<div class="lx-chips">' + f.series.map(function (se) { return '<div><i style="background:' + col(se.c || 'or')[0] + ';height:6px;border-radius:3px;width:34px"></i><span>' + se.l + '</span></div>'; }).join('') + '</div>';
+      return '<figure class="lx-card lx-anim">' + (f.title ? '<div class="lx-ft">' + f.title + '</div>' : '') + '<svg viewBox="0 0 ' + W + ' ' + Hc + '" style="width:100%;height:auto" role="img" aria-label="' + (f.title || '') + '">' + sv + '</svg>' + lg2 + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
+    }
+    /* grille en plusieurs couleurs, avec onglets pour comparer deux ranges */
+    if (t === 'mgrid') {
+      var uid = 'mg' + (++MGN), views = f.views, R3 = 'AKQJT98765432';
+      var tabs = views.length > 1 ? views.map(function (v, i) { return '<input type="radio" name="' + uid + '" id="' + uid + i + '"' + (i ? '' : ' checked') + '>'; }).join('') + '<div class="lx-mgt">' + views.map(function (v, i) { return '<label for="' + uid + i + '">' + v.l + '</label>'; }).join('') + '</div>' : '';
+      var body = views.map(function (v, vi) {
+        var own = {}, cnt = v.groups.map(function () { return 0; });
+        v.groups.forEach(function (g, gi) { window.PA.expand(g.h).forEach(function (x) { if (own[x] === undefined) own[x] = gi; }); });
+        var g3 = '';
+        for (var a = 0; a < 13; a++) for (var b = 0; b < 13; b++) {
+          var hd = a === b ? R3[a] + R3[b] : (a < b ? R3[a] + R3[b] + 's' : R3[b] + R3[a] + 'o'), gi = own[hd], st = '';
+          if (gi !== undefined) { var cc = col(v.groups[gi].c); st = 'background:' + cc[0] + ';color:' + cc[1] + ';'; cnt[gi] += a === b ? 6 : (a < b ? 4 : 12); }
+          g3 += '<i style="' + st + 'animation-delay:' + ((a + b) * 0.035).toFixed(3) + 's">' + hd.slice(0, 2).replace(/T/g, '10') + (hd.length > 2 ? '<sub>' + hd[2] + '</sub>' : '') + '</i>';
+        }
+        var lg3 = '<div class="lx-chips">' + v.groups.map(function (g, gi) { return '<div><i style="background:' + col(g.c)[0] + '"></i><span>' + g.l + '</span><em>' + String((cnt[gi] / 1326 * 100).toFixed(1)).replace('.', ',') + ' %</em></div>'; }).join('') + '</div>';
+        return '<div class="lx-mgv">' + (views.length > 1 ? '<div class="lx-mgn">' + v.l + '</div>' : '') + '<div class="lx-grid lx-wave">' + g3 + '</div>' + lg3 + (v.note ? '<div class="small muted">' + v.note + '</div>' : '') + '</div>';
+      }).join('');
+      return '<figure class="lx-card lx-mg">' + (f.title ? '<div class="lx-ft">' + f.title + '</div>' : '') + tabs + '<div class="lx-mgvs">' + body + '</div>' + (f.cap ? '<figcaption>' + f.cap + '</figcaption>' : '') + '</figure>';
+    }
     if (t === 'seats') return seatFig(f);
     return '';
   }
+  var MGN = 0;
   function cardsTxt(hd) { return hd.replace('T', '10'); }
+
+  /* animations des schémas : elles démarrent quand le schéma arrive à l’écran */
+  if (typeof document !== 'undefined' && document.body !== undefined && typeof MutationObserver !== 'undefined') {
+    var io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lx-on'); io.unobserve(e.target); } }); }, { threshold: 0.15 }) : null;
+    var scan = function () { var els = document.querySelectorAll('.lx-card:not(.lx-seen),.lx-cards:not(.lx-seen)'); for (var i = 0; i < els.length; i++) { els[i].classList.add('lx-seen'); if (io) io.observe(els[i]); else els[i].classList.add('lx-on'); } };
+    var start = function () { scan(); new MutationObserver(function () { scan(); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
   window.PA_LXFIG = { sec: secV2, fig: figHtml, seat: seatFig };
 })();

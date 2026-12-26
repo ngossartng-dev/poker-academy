@@ -401,9 +401,11 @@
       var w = G.players[k];
       if (G.opts.bounty !== 'classique' && p.bounty > 0) {
         var rr = Math.random(), mult = rr < 0.5 ? 0.5 : (rr < 0.8 ? 1 : (rr < 0.95 ? 2 : (rr < 0.99 ? 5 : 10)));
-        var cash = G.opts.bounty === 'space' ? p.bounty * mult : p.bounty / 2;
-        if (G.opts.bounty === 'pko') w.bounty += p.bounty / 2;
-        if (k === 0) { G.stats.bountyCash += cash; G.stats.kos++; H.koMsg = 'Tu élimines ' + p.name + ' : prime de ' + cash.toFixed(2).replace('.', ',') + ' €.'; }
+        // PKO comme Space KO : la moitié en poche tout de suite, l'autre moitié s'ajoute à la prime du gagnant.
+        // En Space KO, la roue tire un multiplicateur sur la part encaissée.
+        var cash = (G.opts.bounty === 'space' ? p.bounty * mult : p.bounty) / 2;
+        w.bounty += p.bounty / 2;
+        if (k === 0) { G.stats.bountyCash += cash; G.stats.kos++; H.koMsg = 'Tu élimines ' + p.name + ' : tu encaisses ' + cash.toFixed(2).replace('.', ',') + ' €' + (G.opts.bounty === 'space' ? ' (roue : ×' + String(mult).replace('.', ',') + ' sur la moitié de sa prime)' : ' (la moitié de sa prime)') + ', l’autre moitié s’ajoute à ta prime.'; }
       } else if (k === 0) { G.stats.kos++; }
     });
     var heroWon = H.winners[0] || 0, heroIn = H.total[0] || 0;
@@ -900,9 +902,23 @@
     if (k === 'fan') return nm + ' mise au hasard : la taille ne veut rien dire, juge surtout ta main et la cote.';
     return nm + ' a des tailles cohérentes' + (big ? ' : une grosse mise montre une range forte (valeur et quelques bluffs).' : ' : petite mise = range large sur tableau sec.');
   }
+  /* 4.6 : en PKO et Space KO, Yo rappelle qui tu couvres (chapitre 53) */
+  function bountyTip() {
+    var H = G.hand; if (!H || G.opts.bounty === 'classique') return null;
+    var me = G.players[0], tot = function (i) { return G.players[i].stack + ((H.total && H.total[i]) || 0); }, mine = tot(0), space = G.opts.bounty === 'space';
+    var live = []; G.players.forEach(function (p, i) { if (i && p.stack + ((H.total && H.total[i]) || 0) > 0 && H.inHand[i] && !H.folded[i]) live.push(i); });
+    if (!live.length || !me) return null;
+    var cov = live.filter(function (i) { return tot(i) <= mine && G.players[i].bounty > 0; }), clear = cov.filter(function (i) { return tot(i) < mine * 0.9; }), eur = function (v) { return v.toFixed(2).replace('.', ',').replace(',00', '') + ' €'; };
+    var tc = toCall(0), allin = live.filter(function (i) { return G.players[i].stack === 0 && cov.indexOf(i) >= 0; });
+    var half = space ? ' (prime moyenne ; tu en encaisserais la moitié, la roue décide du reste)' : ' (tu en encaisserais la moitié)';
+    if (tc > 0 && allin.length) { var v = G.players[allin[0]]; return '🎯 <b>' + U().esc(v.name) + '</b> est à tapis et tu le couvres : sa prime vaut <b>' + eur(v.bounty) + '</b>' + half + '. Elle fait baisser l’équité qu’il te faut : paie plus large qu’en tournoi classique, s’il ne reste pas un autre joueur qui peut sur-relancer derrière (chapitre 53).'; }
+    if (clear.length) return '🎯 Tu couvres ' + clear.slice(0, 3).map(function (i) { return '<b>' + U().esc(G.players[i].name) + '</b> (' + eur(G.players[i].bounty) + ')'; }).join(', ') + (clear.length > 3 ? '…' : '') + ' : ouvre et défends plus large qu’en tournoi classique, et après le flop, mise une taille au-dessus de d’habitude. C’est à toi d’aller chercher les primes (chapitre 53).';
+    if (live.every(function (i) { return tot(i) > mine * 1.1; })) return '🛡️ Tous les joueurs encore dans le coup te couvrent : ouvre un peu plus serré (retire les mains jouées en fréquence, comme KTo ou A9o), mais défends ta grosse blinde large. Si tu es court et qu’on te relance, ta prime fera payer les autres : attends une vraie main pour partir à tapis (chapitre 53).';
+    return null;
+  }
   function coachBefore() {
     var H = G.hand;
-    if (H.street === 0) { G.coachMsg = null; return; }
+    if (H.street === 0) { G.coachMsg = bountyTip(); return; }
     var opp = activeCount() - 1, eq = equity(H.hole[0], H.board, Math.max(1, opp), 500), tc = toCall(0), pot = potTotal();
     var msg = 'Ta main : <b>' + catName(evalHand(H.hole[0].concat(H.board))) + '</b>. Équité estimée contre ' + opp + ' main' + (opp > 1 ? 's' : '') + ' au hasard : <b>' + Math.round(eq * 100) + ' %</b>.';
     if (tc > 0) { var need = tc / (pot + tc); msg += ' Pour payer ' + PA.fmt(tc) + ', il te faut <b>' + Math.round(need * 100) + ' %</b> (paye ÷ pot après ta paye). Attention : contre une relance, la range adverse est plus forte qu’une main au hasard.';
@@ -1459,6 +1475,8 @@
     var heroAlive = G.players[0].stack > 0;
     G.place = heroAlive ? 1 : remaining() + 1;
     G.prize = prizeFor(G.place);
+    // le vainqueur d'un tournoi à primes encaisse aussi sa propre prime
+    if (G.place === 1 && G.opts.bounty !== 'classique' && G.players[0].bounty > 0) { G.stats.bountyCash += G.players[0].bounty; G.players[0].bounty = 0; }
     var pl = PA.player();
     var s = G.stats;
     var fname = fname0({ format: G.opts.format, seats: G.opts.seats }) + (G.opts.mtt ? ' (tables de ' + G.opts.seats + ')' : '') + (G.opts.bounty !== 'classique' ? ' ' + (G.opts.bounty === 'pko' ? 'PKO' : 'Space KO') : '');

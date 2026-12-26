@@ -111,7 +111,7 @@
     // en PKO, les tapis sont plus larges : on élargit un peu
     var wide = range.slice(); PA.D.order.forEach(function (h) { if (wide.length < range.length * 1.15 && wide.indexOf(h) < 0) wide.push(h); });
     var shove = vBB * bb, call = shove - bb, pot = shove + bb + ante + (vPos !== 'SB' ? bb / 2 : 0);
-    var cash = space ? bounty : bounty / 2, bChips = cash * chipPerEuro;
+    var cash = bounty / 2, bChips = cash * chipPerEuro;
     var needNo = call / (pot + call), needPKO = call / (pot + call + bChips);
     var want = Math.random() < 0.5 ? 'call' : 'fold';
     var cands = H.slice().sort(function () { return Math.random() - 0.5; }), hand, e, k3 = 0;
@@ -124,12 +124,12 @@
       label: (space ? 'Space KO' : 'PKO') + ' : BB face au tapis ' + vPos,
       visual: '<div class="small muted" style="text-align:center">' + (space ? 'Space KO' : 'PKO') + ' · buy-in 10 € (5 € de prix, 5 € de prime) · 20 000 jetons au départ · blindes 300 / 600, ante 600</div>' +
         stackTable(rows, 1, { title: 'Prime', vals: [eur(bounty), ''] }),
-      text: '<b>' + vPos + '</b> fait tapis pour ' + PA.fmt(shove) + ' (' + vBB + ' BB). Tu es en grosse blinde et tu le couvres. Sa prime : <b>' + eur(bounty) + '</b>' + (space ? ' (Space KO : prime tirée au sort, ici connue)' : '') + '. Payer ou se coucher ?',
-      help: '<div class="small muted">Rappel : la prime ne se gagne que si tu paies et élimines l’adversaire. Prime en jetons = part encaissée (moitié de la prime en PKO, toute la prime tirée en Space KO) × jetons par euro (20 000 jetons pour 5 € de prix, soit 4 000 jetons par euro). Équité requise = paye ÷ (pot final + prime en jetons).</div>',
+      text: '<b>' + vPos + '</b> fait tapis pour ' + PA.fmt(shove) + ' (' + vBB + ' BB). Tu es en grosse blinde et tu le couvres. Sa prime : <b>' + eur(bounty) + '</b>' + (space ? ' (Space KO : prime moyenne de son token)' : '') + '. Payer ou se coucher ?',
+      help: '<div class="small muted">Rappel : la prime ne se gagne que si tu paies et élimines l’adversaire. Prime en jetons = part encaissée (la moitié de la prime, en PKO comme en Space KO) × jetons par euro (20 000 jetons pour 5 € de prix, soit 4 000 jetons par euro). Équité requise = paye ÷ (pot final + prime en jetons).</div>',
       explain: function () {
-        return 'Si tu paies <b>et que tu gagnes le coup</b>, tu l’élimines et tu encaisses tout de suite ' + eur(cash) + (space ? ' (en Space KO, toute la prime tirée)' : ' (la moitié de sa prime ; l’autre moitié va sur ta tête)') + ', soit environ ' + PA.fmt(bChips) + ' jetons. Si tu te couches, tu ne touches rien. Sans prime, il te faudrait ' + pc(needNo) + ' de chances de gagner ; grâce à la prime, il t’en faut seulement <b>' + pc(needPKO) + '</b>. Contre sa range de tapis (plus large en PKO), ta main gagne <b>' + pc(e) + '</b> du temps' +
+        return 'Si tu paies <b>et que tu gagnes le coup</b>, tu l’élimines et tu encaisses tout de suite ' + eur(cash) + (space ? ' (la moitié de sa prime moyenne ; l’autre moitié va sur ta tête, comme en PKO)' : ' (la moitié de sa prime ; l’autre moitié va sur ta tête)') + ', soit environ ' + PA.fmt(bChips) + ' jetons. Si tu te couches, tu ne touches rien. Sans prime, il te faudrait ' + pc(needNo) + ' de chances de gagner ; grâce à la prime, il t’en faut seulement <b>' + pc(needPKO) + '</b>. Contre sa range de tapis (plus large en PKO), ta main gagne <b>' + pc(e) + '</b> du temps' +
           (e >= needPKO ? ' : c’est assez, <b>on paie</b>.' : ' : ce n’est pas assez, même avec la prime, donc <b>on se couche</b>.') +
-          (e >= needPKO && e < needNo ? '<br><b>C’est la prime qui rend ce call rentable :</b> sans elle, ce serait un fold.' : '') + (space ? '<br>En Space KO, quand la prime est cachée, on raisonne avec la prime moyenne.' : '');
+          (e >= needPKO && e < needNo ? '<br><b>C’est la prime qui rend ce call rentable :</b> sans elle, ce serait un fold.' : '') + (space ? '<br>En Space KO, la roue multiplie la valeur au moment de l’élimination : on raisonne donc avec la prime moyenne, et tu n’en encaisses que la moitié (chapitre 53).' : '');
       }
     };
   }

@@ -132,7 +132,7 @@
         '<tr><td>Prime encaissée (la moitié)</td><td><b>' + K.res.cash.toFixed(2).replace('.', ',') + ' €</b>, soit ' + f0(K.res.chips) + ' jetons</td></tr>' +
         '<tr><td>Équité requise sans la prime</td><td><b>' + pct(K.res.need0) + '</b></td></tr>' +
         '<tr><td>Équité requise avec la prime</td><td><b style="color:#4fe08f">' + pct(K.res.need1) + '</b></td></tr></table>' +
-        '<div class="small muted">La prime ne compte que si tu couvres l’adversaire. En Space KO, prends la valeur moyenne de la prime. Près de la bulle, l’ICM tire dans l’autre sens.</div></div>';
+        '<div class="small muted">La prime ne compte que si tu couvres l’adversaire. En Space KO, prends la valeur moyenne de la prime (tu en encaisses aussi la moitié). Près de la bulle, l’ICM tire dans l’autre sens, mais en KO sa pression est environ un tiers plus faible quand tu es couvert. En table finale, calcule la prime avec l’argent restant (chapitre 53).</div></div>';
     }
     return '<div class="card stack"><b>Convertisseur de prime PKO</b><div class="small muted">Chapitre 43 : jetons par euro = tapis de départ ÷ part du buy-in qui va aux prix ; équité requise = paye ÷ (pot final + prime en jetons).</div>' +
       field('Tapis de départ', 'pkS', K.start) + field('Part du buy-in pour les prix (€)', 'pkP', K.prize) + field('Prime de l’adversaire (€)', 'pkB', K.bounty, 120, 'tu en encaisses la moitié') +

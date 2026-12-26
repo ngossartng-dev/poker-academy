@@ -1,4 +1,4 @@
-/* Poker Academy — le cours en leçons (52 chapitres, dans l’ordre de lecture conseillé) */
+/* Poker Academy — le cours en leçons (53 chapitres, dans l’ordre de lecture conseillé) */
 (function () {
   'use strict';
   var PARTS = [
@@ -59,9 +59,10 @@
     [49, 'VI', 'Mains commentées', 176],
     [50, 'VI', 'Plan de progression', 189],
     [51, 'II', 'La bataille des blindes', 33],
-    [52, 'III', 'Paires moyennes et as-hauteur après le flop', 0]
+    [52, 'III', 'Paires moyennes et as-hauteur après le flop', 0],
+    [53, 'IV', 'Space KO avancé', 0]
   ];
-  var DEEP = { 51: 7, 6: 5, 9: 8, 11: 10, 12: 10, 14: 13, 15: 13, 18: 17, 22: 21, 23: 21, 24: 21, 26: 25, 27: 25, 29: 28, 30: 28, 39: 38, 42: 41, 45: 44, 49: 48, 40: 3, 52: 23 };
+  var DEEP = { 51: 7, 6: 5, 9: 8, 11: 10, 12: 10, 14: 13, 15: 13, 18: 17, 22: 21, 23: 21, 24: 21, 26: 25, 27: 25, 29: 28, 30: 28, 39: 38, 42: 41, 45: 44, 49: 48, 40: 3, 52: 23, 53: 43 };
 
   // Leçons rédigées au nouveau format. sections : {ask: question du joueur (podcast), h: titre, p: [paragraphes]}
   var L = {};
@@ -637,6 +638,7 @@
           { c: 'vert', k: '15 à 20 BB', t: 'Ouvrir à 2 BB', p: 'Les mains qui supportent une relance : puis tapis ou se coucher face à une relance.' },
           { c: 'cyan', k: 'Moins de 15 BB', t: 'Tapis ou rien', p: 'Les tables du chapitre 37 (au bouton à 11 BB et moins, la range de Lionel).' },
           { c: 'gris', k: 'Mains marginales en début de table', t: 'Se coucher', p: '' }] }],
+        after: ['Comment choisir entre ouvrir et tapis ? Pense au tapis que tu pourrais recevoir. Tes meilleures mains ouvrent pour être payées (elles paieront le tapis) ; tes mains du milieu, qui n’aimeraient pas recevoir un tapis, font tapis directement ; tes pires ouvertures se couchent sans regret face à un tapis (chapitre 39).'],
         retain: 'Se coucher après avoir ouvert face à un tapis, c’est le prix normal de la fold equity, pas une erreur.' },
       { ask: 'Comment choisir entre ouvrir et pousser ?', h: 'Ouvrir à 2 BB ou faire tapis directement ?',
         lead: 'La main qui veut être payée ouvre à 2 BB. La main qui fait un bon tapis mais ne veut pas en payer un pousse directement.',
@@ -728,11 +730,11 @@
         lead: 'Avec la prime, l’équité qu’il te faut passe de 42 % à 24 %.',
         p: ['Blindes 300/600, ante 600. Le cut-off pousse 6 000 jetons, il a 5 € de prime, et tu le couvres en grosse blinde. Tu paies 5 400 pour un pot final de 12 900.'],
         fig: [{ t: 'bars', title: 'Équité qu’il te faut pour payer', max: 50, rows: [{ l: 'Sans prime', s: '5 400 ÷ 12 900', v: 42, c: 'rouge' }, { l: 'Avec la prime', s: '5 400 ÷ 22 900', v: 24, c: 'vert' }] }],
-        after: ['Contre sa range de tapis, beaucoup de mains moyennes deviennent des payes rentables. Plus tard, quand les blindes grossissent, la même prime pèse moins lourd en jetons : son effet diminue.'],
+        after: ['Contre sa range de tapis, beaucoup de mains moyennes deviennent des payes rentables. Plus tard, quand les blindes grossissent, la même prime pèse moins lourd en jetons : son effet diminue. Sauf en fin de tournoi : la prime moyenne a grossi et les jetons ne valent plus leur prix de départ. En table finale, on calcule la prime avec l’argent qui reste en jeu, et elle peut valoir bien plus que ce calcul (chapitre 53).'],
         warn: 'Payer large pour une prime alors que tu ne couvres pas l’adversaire : si tu perds, tu es éliminé, et il n’y a pas de prime à gagner.' },
       { ask: 'Et le Space KO ?', h: 'Space KO et ICM',
-        lead: 'En Space KO, la prime est tirée au sort à l’élimination : on raisonne avec la valeur moyenne.',
-        p: ['Près de la bulle, la prime pousse à payer et l’ICM à se coucher : les deux effets se compensent en partie. Avec un tapis moyen à la bulle, reste prudent, sauf si la prime est grosse.', '<b>Et ton 3-bet ?</b> Quand tu couvres l’adversaire, il te paiera souvent pour la prime : sur-relance un peu moins en bluff, avec des mains qui jouent bien après le flop (chapitre 11). Avec une énorme prime sur ta tête, fais tapis directement avec tes bonnes mains.'] },
+        lead: 'En Space KO, tu encaisses aussi la moitié de la prime, mais une roue tire au sort un multiplicateur : on raisonne avec la prime moyenne.',
+        p: ['Près de la bulle, la prime pousse à payer et l’ICM à se coucher. Mais en KO, la pression de l’ICM est plus faible : la première place payée rapporte moins, et les jetons servent aussi à éliminer. Quand tu es couvert, ton « risk premium » est environ un tiers plus bas qu’en tournoi classique ; quand tu couvres, il peut même devenir négatif. Ne t’arrête donc pas de jouer à la bulle (chapitre 53).', '<b>Et ton 3-bet ?</b> Quand tu couvres l’adversaire, tu sur-relances plus souvent (surtout depuis les blindes), mais de façon plus linéaire : il te paiera souvent pour la prime, donc moins de bluffs purs et plus de mains qui jouent bien après le flop (chapitre 11). Avec une énorme prime sur ta tête, fais tapis directement avec tes bonnes mains.', '<b>Pour aller plus loin</b> : couvrir ou être couvert dès l’ouverture, le jeu après le flop, les tokens légendaires, la bulle et la table finale en Space KO sont au chapitre 53.'] },
       { ask: 'Et la tête mise à prix du club, c’est un PKO ?', h: 'La tête mise à prix du club : un petit PKO',
         lead: 'Même raisonnement : les 2 points font baisser l’équité qu’il te faut. Mais ils ne valent que deux places.',
         p: ['C’est une petite prime : paie son tapis d’un cran plus large qu’en temps normal, pas avec n’importe quoi (chapitre 40). Et si c’est toi, on te paiera plus large : pousse un peu plus serré, mise plus gros pour la valeur quand tu as une vraie main.'] }
@@ -1634,7 +1636,7 @@
   };
 
   L[38] = {
-    v2: true, plan: true, minutes: 14,
+    v2: true, plan: true, minutes: 17,
     key: ['En tournoi, <b>un jeton perdu vaut plus qu’un jeton gagné</b> : la valeur en euros d’un tapis n’est pas proportionnelle aux jetons.', 'L’ICM resserre surtout <b>tes payes</b> ; tes tapis en premier restent souvent rentables.'],
     sections: [
       { ask: 'C’est quoi l’ICM ?', h: 'Le principe',
@@ -1661,15 +1663,20 @@
         fig: [{ t: 'cards', items: [
           { c: 'rouge', k: 'Tournoi à prix', t: 'ICM fort', p: 'La 3e place peut valoir trois fois la 8e : on pousse à survivre.' },
           { c: 'vert', k: 'Championnat du club', t: 'ICM faible', p: 'Chaque place vaut un point de plus que la suivante, plus le bonus podium (+5, +3, +1) : la victoire rapporte bien plus que de grappiller une place (chapitre 40).' },
-          { c: 'or', k: 'Lots ou prix aux premiers', t: 'L’ICM revient', p: 'À l’approche des places qui reçoivent un lot, resserre tes payes.' }] }] }
+          { c: 'or', k: 'Lots ou prix aux premiers', t: 'L’ICM revient', p: 'À l’approche des places qui reçoivent un lot, resserre tes payes.' }] }] },
+      { ask: 'On parle aussi de « risk premium ». C’est quoi ?', h: 'Le risk premium : la pression ICM en pourcentage',
+        lead: 'Le risk premium, c’est le pourcentage de chances en plus qu’il te faut pour payer un tapis à cause de l’ICM. Avec 10 % de risk premium, un call qui demandait 40 % en demande 50 %.',
+        fig: [{ t: 'curve', title: 'Risk premium d’un tapis moyen contre un tapis moyen', ymax: 25, ystep: 5, x: ['Début', '50 %|du field', '30 %|du field', '20 %|du field', 'Bulle', 'Payé|10 % du field', '12|restants', 'Table|finale'], zones: [{ from: 3.5, to: 4.5, t: 'Bulle', c: 'rouge' }], series: [{ l: 'Tournoi classique', c: 'rouge', v: [1, 2.5, 5.5, 8.5, 22, 6, 12.5, 20] }, { l: 'KO ou Space KO, tu es couvert', c: 'cyan', v: [0.7, 1.7, 3.7, 5.7, 14.7, 4, 8.3, 13.3] }], cap: 'Il remonte avant chaque palier de gains et redescend après. À la bulle, jusqu’à 30 % avec 2 BB.' }],
+        p: ['C’est la même idée que le bubble factor, dite en pourcentage. Personne ne le calcule à la table : on l’estime avec ces repères.', '<b>Il dépend de chaque duel.</b> Exemple à 4 joueurs : cut-off 3 BB, bouton 10 BB, petite blinde 27 BB, grosse blinde 20 BB. Le cut-off n’a que 2 % contre le bouton ; le bouton a 17 % contre la petite blinde (sauter avant le joueur à 3 BB serait une catastrophe). Le plus gros de la table, c’est la grosse blinde, 2e, contre la petite blinde, 1re : quand les tapis sont très étirés, le 2e a une énorme pression contre le 1er.', '<b>La limite de l’ICM</b> : le modèle croit que le tournoi s’arrête après la main. Il ignore la valeur future : parfois, il paierait un tapis qu’il vaut mieux laisser passer, parce qu’une meilleure occasion viendra (exemple au chapitre 53).'],
+        retain: 'En KO et en Space KO, quand tu es couvert, ton risk premium est environ un tiers plus bas ; quand tu couvres, il peut devenir négatif (chapitre 53).' }
     ],
     mistake: "Payer un tapis « parce que la cote est bonne » à la bulle avec un tapis moyen : en euros, c’est souvent une erreur.",
-    retain: ["ICM : la valeur en euros n’est pas proportionnelle aux jetons.","Les tapis moyens subissent le plus la bulle.","L’ICM resserre surtout les calls ; les tapis en premier gagnent en fold equity."],
-    quiz: [{"q":"Trois joueurs à tapis égaux, prix 50/30/20 €. Valeur de chacun ?","o":["50 €","33,33 €","30 €","20 €"],"a":1,"why":"Symétrie : 100 € ÷ 3."},{"q":"Qui subit le plus la pression de la bulle ?","o":["Le gros tapis","Le tapis moyen","Le tout petit tapis","Personne"],"a":1,"why":"Il peut perdre beaucoup et gagne peu."},{"q":"À la bulle, l’ICM resserre surtout…","o":["tes tapis en premier","tes calls de tapis","tes c-bets","tes limps"],"a":1,"why":"Payer un tapis te met à risque d’élimination."},{"q":"Un bubble factor de 2 signifie que…","o":["tu dois payer deux fois plus","il te faut beaucoup plus d’avantage pour payer","tu as deux fois plus de jetons","rien de spécial"],"a":1,"why":"Perdre coûte deux fois plus que gagner ne rapporte."},{"q":"Un call rentable en jetons peut-il être un fold en euros ?","o":["Oui","Non"],"a":0,"why":"C’est l’effet de bulle."},{"q":"Quel tapis peut prendre le plus de risques à la bulle ?","o":["Le tapis moyen","Le gros tapis (et le tout petit, presque éliminé)","Personne","Celui qui a le moins de cartes"],"a":1,"why":"Les tapis moyens subissent le plus l’ICM."},{"q":"À la bulle, ta fold equity quand tu pousses…","o":["baisse","augmente","disparaît","ne change pas"],"a":1,"why":"Les autres joueurs se couchent davantage."},{"q":"Bubble factor d’un gros tapis ?","o":["Environ 1","Environ 2","Environ 5","0"],"a":0,"why":"1 pour un gros tapis, 1,5 à 2 pour un tapis moyen."},{"q":"Au championnat du club (1 point par place), la pression ICM est…","o":["très forte","faible : on joue presque comme en jetons","nulle sauf en heads-up","la même qu’en tournoi à prix"],"a":1,"why":"Chaque place ne vaut qu’un point : survivre rapporte peu."}]
+    retain: ["ICM : la valeur en euros n’est pas proportionnelle aux jetons.","Les tapis moyens subissent le plus la bulle.","L’ICM resserre surtout les calls ; les tapis en premier gagnent en fold equity.","Risk premium : environ 1 % en début de tournoi, 5 à 6 % à 30 % du field, plus de 20 % à la bulle ; il dépend de chaque duel."],
+    quiz: [{"q":"Il te faut 40 % pour payer un tapis en jetons. Ton risk premium est de 10 %. Il te faut…","o":["30 %","40 %","50 %","4 %"],"a":2,"why":"40 + 10 = 50 %."},{"q":"Quatre joueurs : 3, 10, 20 et 27 BB. Qui a le plus gros risk premium ?","o":["Le joueur à 3 BB contre celui à 10","Le 2e (20 BB) contre le 1er (27 BB)","Le 1er contre tout le monde","Personne"],"a":1,"why":"Le 2e ne doit surtout pas sauter avant les deux petits tapis."},{"q":"Trois joueurs à tapis égaux, prix 50/30/20 €. Valeur de chacun ?","o":["50 €","33,33 €","30 €","20 €"],"a":1,"why":"Symétrie : 100 € ÷ 3."},{"q":"Qui subit le plus la pression de la bulle ?","o":["Le gros tapis","Le tapis moyen","Le tout petit tapis","Personne"],"a":1,"why":"Il peut perdre beaucoup et gagne peu."},{"q":"À la bulle, l’ICM resserre surtout…","o":["tes tapis en premier","tes calls de tapis","tes c-bets","tes limps"],"a":1,"why":"Payer un tapis te met à risque d’élimination."},{"q":"Un bubble factor de 2 signifie que…","o":["tu dois payer deux fois plus","il te faut beaucoup plus d’avantage pour payer","tu as deux fois plus de jetons","rien de spécial"],"a":1,"why":"Perdre coûte deux fois plus que gagner ne rapporte."},{"q":"Un call rentable en jetons peut-il être un fold en euros ?","o":["Oui","Non"],"a":0,"why":"C’est l’effet de bulle."},{"q":"Quel tapis peut prendre le plus de risques à la bulle ?","o":["Le tapis moyen","Le gros tapis (et le tout petit, presque éliminé)","Personne","Celui qui a le moins de cartes"],"a":1,"why":"Les tapis moyens subissent le plus l’ICM."},{"q":"À la bulle, ta fold equity quand tu pousses…","o":["baisse","augmente","disparaît","ne change pas"],"a":1,"why":"Les autres joueurs se couchent davantage."},{"q":"Bubble factor d’un gros tapis ?","o":["Environ 1","Environ 2","Environ 5","0"],"a":0,"why":"1 pour un gros tapis, 1,5 à 2 pour un tapis moyen."},{"q":"Au championnat du club (1 point par place), la pression ICM est…","o":["très forte","faible : on joue presque comme en jetons","nulle sauf en heads-up","la même qu’en tournoi à prix"],"a":1,"why":"Chaque place ne vaut qu’un point : survivre rapporte peu."}]
   };
 
   L[41] = {
-    v2: true, plan: true, minutes: 16,
+    v2: true, plan: true, minutes: 18,
     key: ['En table finale, <b>chaque place vaut de l’argent</b> : on pense ICM avant chaque gros call.', 'À trois puis en heads-up, les ranges s’élargissent énormément : <b>la position et l’agression décident de tout</b>.'],
     sections: [
       { ask: 'Comment aborder la table finale ?', h: 'Les paliers de gains',
@@ -1703,11 +1710,15 @@
         p: ['Ses surmises typiques : relance préflop au tapis à 15-20 BB, surmise au flop sur un board qui le favorise, surmise à la river avec les nuts ou un bluff à bloqueurs.'] },
       { ask: 'Et le deal ?', h: 'Le deal ICM',
         lead: 'Partager les gains selon les tapis réduit la variance ; si tu es meilleur que tes adversaires, continuer rapporte plus.',
-        p: ['Deal ICM ou chip chop : c’est ton choix.'] }
+        p: ['Deal ICM ou chip chop : c’est ton choix.'] },
+      { ask: 'L’ICM a-t-il toujours raison ?', h: 'La limite de l’ICM : la valeur future',
+        lead: 'L’ICM croit que le tournoi s’arrête après la main. À trois joueurs, il paierait parfois un tapis qu’il vaut mieux laisser passer.',
+        fig: [{ t: 'ex', rows: [{ sit: 'Tournoi à primes, 3 restants, le bouton fait tapis 10 BB, tu le couvres en grosse blinde', hand: '9♣4♦', steps: ['Avec sa prime, il ne te faut qu’environ 25 %, et 94o les a', 'Mais la prime ne part nulle part : tu pourras payer plus tard avec mieux', 'À trois, l’essentiel de l’argent ira au vainqueur : on joue presque comme en heads-up'], ans: 'Se coucher', c: 'gris' }] }],
+        p: ['<b>Chip leader en table finale</b> : dans un tournoi classique, tes 3-bets sont gros (8 BB face à une ouverture) et polarisés, et tu paies peu ; le joueur couvert doit souvent se coucher, alors tu peux bluffer avec des as faibles. En Space KO, tu 3-bet plus souvent, un peu moins cher (7 BB), et tu paies beaucoup plus de mains (chapitre 53).'] }
     ],
     mistake: "Jouer le heads-up comme une table pleine : se coucher trop souvent et laisser l’adversaire voler les blindes à chaque main.",
     retain: ["Chaque palier réactive l’ICM : les tapis moyens évitent les coups entre eux.","Heads-up : joue 75 à 85 % au bouton, défends la BB très large.","Face à une surmise en heads-up, compte l’équité requise et paie plus large qu’en table pleine.","À trois : le bouton ouvre sa range de bouton, la petite blinde un tiers de ses mains ; élargis un peu, les blindes reviennent vite.","Heads-up à 10 BB : la petite blinde pousse 74 %, la grosse blinde paie 56 %."],
-    quiz: [{"q":"En heads-up, qui est la petite blinde ?","o":["Le joueur hors position","Le bouton","Personne","La grosse blinde"],"a":1,"why":"En heads-up, le bouton poste la petite blinde."},{"q":"Part de mains à ouvrir au bouton en heads-up à 30 BB ?","o":["20 %","40 %","75 à 85 %","100 %"],"a":2,"why":"Il ne reste qu’un adversaire, la position et les blindes poussent à ouvrir très large."},{"q":"En table finale, le petit tapis est encore là. Deux tapis moyens doivent…","o":["s’affronter","éviter les gros coups entre eux","pousser à chaque main","faire un deal"],"a":1,"why":"L’élimination du petit tapis rapporterait à tous les deux."},{"q":"Face à une surmise de 1,5 fois le pot en heads-up, équité requise ?","o":["25 %","33 %","37,5 %","50 %"],"a":2,"why":"1,5 ÷ (1 + 3) = 37,5 %."},{"q":"Un deal ICM…","o":["est obligatoire","partage les gains selon les tapis, c’est ton choix","donne tout au chip leader","est interdit en ligne"],"a":1,"why":"C’est un accord entre joueurs."},{"q":"À trois joueurs, le bouton ouvre environ comme…","o":["l’UTG à neuf","le bouton à neuf","la grosse blinde","personne"],"a":1,"why":"Il n’a que les deux blindes derrière lui, comme le bouton à neuf quand tout le monde s’est couché."},{"q":"Heads-up à 10 BB, la petite blinde pousse environ…","o":["un tiers des mains","la moitié","trois mains sur quatre","toutes"],"a":2,"why":"74 % des mains selon les tables d’équilibre."},{"q":"Heads-up à 10 BB, en grosse blinde avec roi-deux dépareillé face au tapis :","o":["tu te couches","tu paies","ça dépend de la couleur","tu relances"],"a":1,"why":"La grosse blinde paie 56 % des mains à 10 BB, roi-deux est dedans."}]
+    quiz: [{"q":"3 restants, tu couvres le bouton qui pousse 10 BB avec une prime ; il te faut 25 % et 94o les a. Tu…","o":["paies : la cote est bonne","te couches : la prime ne part nulle part, tu paieras plus tard avec mieux","fais tapis","proposes un deal"],"a":1,"why":"L’ICM paierait, mais il ignore la valeur future."},{"q":"En heads-up, qui est la petite blinde ?","o":["Le joueur hors position","Le bouton","Personne","La grosse blinde"],"a":1,"why":"En heads-up, le bouton poste la petite blinde."},{"q":"Part de mains à ouvrir au bouton en heads-up à 30 BB ?","o":["20 %","40 %","75 à 85 %","100 %"],"a":2,"why":"Il ne reste qu’un adversaire, la position et les blindes poussent à ouvrir très large."},{"q":"En table finale, le petit tapis est encore là. Deux tapis moyens doivent…","o":["s’affronter","éviter les gros coups entre eux","pousser à chaque main","faire un deal"],"a":1,"why":"L’élimination du petit tapis rapporterait à tous les deux."},{"q":"Face à une surmise de 1,5 fois le pot en heads-up, équité requise ?","o":["25 %","33 %","37,5 %","50 %"],"a":2,"why":"1,5 ÷ (1 + 3) = 37,5 %."},{"q":"Un deal ICM…","o":["est obligatoire","partage les gains selon les tapis, c’est ton choix","donne tout au chip leader","est interdit en ligne"],"a":1,"why":"C’est un accord entre joueurs."},{"q":"À trois joueurs, le bouton ouvre environ comme…","o":["l’UTG à neuf","le bouton à neuf","la grosse blinde","personne"],"a":1,"why":"Il n’a que les deux blindes derrière lui, comme le bouton à neuf quand tout le monde s’est couché."},{"q":"Heads-up à 10 BB, la petite blinde pousse environ…","o":["un tiers des mains","la moitié","trois mains sur quatre","toutes"],"a":2,"why":"74 % des mains selon les tables d’équilibre."},{"q":"Heads-up à 10 BB, en grosse blinde avec roi-deux dépareillé face au tapis :","o":["tu te couches","tu paies","ça dépend de la couleur","tu relances"],"a":1,"why":"La grosse blinde paie 56 % des mains à 10 BB, roi-deux est dedans."}]
   };
 
   L[45] = {
@@ -2786,7 +2797,9 @@
     ['J', 'Et l’ICM, ça joue aussi après le flop ?'],
     ['Y', 'Oui. On a ajouté dans le solveur de l’appli un coup « à la bulle » : bouton contre grosse blinde, quatre joueurs, trois payés. Sur un flop roi, huit, trois, le bouton mise plus souvent, mais plus petit, qu’en jetons purs. Il prend le pot sans trop engager de jetons.'],
     ['J', 'Et les primes PKO ? Elles vont dans l’autre sens, non ?'],
-    ['Y', 'Exactement. La prime pousse à payer, l’ICM pousse à se coucher. Près de la bulle, les deux effets se compensent en partie. Loin de la bulle, la prime domine : tu paies plus large contre un joueur que tu couvres.'],
+    ['Y', 'Exactement. La prime pousse à payer, l’ICM pousse à se coucher. En KO, l’ICM pèse environ un tiers de moins quand tu es couvert. Loin de la bulle, la prime domine : tu paies plus large contre un joueur que tu couvres.'],
+    ['J', 'On entend aussi parler de risque prémium. C’est pareil que le bubble factor ?'],
+    ['Y', 'C’est la même idée, en pourcentage : les chances en plus qu’il te faut pour payer un tapis. S’il te fallait quarante pour cent et que ton risque prémium est de dix, il t’en faut cinquante. Environ un pour cent en début de tournoi, cinq à six quand il reste trente pour cent du field, plus de vingt à la bulle. Et il dépend de chaque duel : le deuxième tapis contre le premier, quand les tapis sont très étirés, peut avoir le plus gros de la table.'],
     ['J', 'Je retiens quoi, en un mot ?'],
     ['Y', 'Prudence avec ton tapis quand il est moyen, agression quand il est gros. Et l’outil ICM de l’appli pour vérifier tes coups après la partie.'],
     ['J', 'Un dernier exemple ?'],
@@ -2903,9 +2916,9 @@
     ['J', 'Le risque, sans la récompense.'],
     ['Y', 'Exactement.'],
     ['J', 'Et le Space KO ?'],
-    ['Y', 'C’est la version où la prime est tirée au sort, au moment de l’élimination. Parfois petite, parfois énorme. Pour décider, tu prends la valeur moyenne. Pas le jackpot.'],
+    ['Y', 'C’est la version où une roue tire au sort un multiplicateur, au moment de l’élimination. Parfois petit, parfois énorme. Mais comme en PKO, tu n’encaisses que la moitié, l’autre moitié va sur ta tête. Pour décider, tu prends la valeur moyenne. Pas le jackpot.'],
     ['J', 'Et près de la bulle ?'],
-    ['Y', 'Deux forces s’opposent. La prime te pousse à payer. L’ICM, à te coucher. Avec un tapis moyen, reste prudent. Sauf si la prime est vraiment grosse.'],
+    ['Y', 'Deux forces s’opposent. La prime te pousse à payer. L’ICM, à te coucher. Mais en KO, l’ICM pèse moins : la première place payée rapporte moins, et les jetons servent aussi à éliminer. Quand tu es couvert, ton risque prémium est environ un tiers plus bas qu’en tournoi classique. Et quand tu couvres, il peut même devenir négatif. Donc à la bulle, tu continues à jouer. Tout le détail est au chapitre cinquante-trois.'],
     ['J', 'Il y a un outil ?'],
     ['Y', 'Oui, dans Outils : le convertisseur de prime. Tu entres les chiffres, il te donne le prix avec et sans la prime.'],
     ['J', 'Une main ?'],
@@ -2925,7 +2938,7 @@
     ['Y', 'Troisième question. La prime compte dans ta cote à quelle condition ?'],
     ['P', 5],
     ['J', 'Si je couvre l’adversaire.'],
-    ['Y', 'Parfait. On résume. Tu encaisses la moitié de la prime. Tu la transformes en jetons pour calculer ton prix. Elle ne compte que si tu couvres. En Space KO, tu prends la prime moyenne. Et près de la bulle, l’ICM reprend le dessus. À bientôt !']
+    ['Y', 'Parfait. On résume. Tu encaisses la moitié de la prime. Tu la transformes en jetons pour calculer ton prix. Elle ne compte que si tu couvres. En Space KO, tu prends la prime moyenne. Et près de la bulle, l’ICM pèse, mais moins qu’en tournoi classique. À bientôt !']
   ];
 
   L[44].podcast = [
@@ -4858,7 +4871,7 @@
   ];
 
   L[39] = {
-    v2: true, plan: true, minutes: 17, range: { type: 'callshove', pos: 'BB', opener: 'SB', bb: 10, bubble: 'moyen' }, sit: 'bulle', links: [{ href: '#ranges', label: 'Ma range › 🫧 Bulle (tapis moyen, gros ou petit)' }, { href: '#calculs', label: 'S’entraîner › Calculs : Jouer la bulle' }, { href: '#lecon-38', label: 'Chapitre 38 : L’ICM complet' }],
+    v2: true, plan: true, minutes: 20, range: { type: 'callshove', pos: 'BB', opener: 'SB', bb: 10, bubble: 'moyen' }, sit: 'bulle', links: [{ href: '#ranges', label: 'Ma range › 🫧 Bulle (tapis moyen, gros ou petit)' }, { href: '#calculs', label: 'S’entraîner › Calculs : Jouer la bulle' }, { href: '#lecon-38', label: 'Chapitre 38 : L’ICM complet' }],
     key: ['À la bulle, perdre ton tapis te coûte bien plus que doubler ne te rapporte : c’est ce qui oblige à resserrer. Et tout dépend de ton tapis : <b>le moyen resserre fort, le gros attaque, le petit pousse</b>.', 'On resserre surtout ce qui fait risquer son tapis : <b>payer un tapis, défendre, répondre à un 3-bet</b>. On resserre peu ses ouvertures en fin de table.'],
     sections: [
       { ask: 'Pourquoi la bulle change tout ?', h: 'Les jetons ne valent plus des euros',
@@ -4905,11 +4918,22 @@
         cards: [{ c: 'rouge', k: 'Tapis moyen', t: 'Tu les jettes', p: 'Ni ouverture, ni paye, ni paye d’un 3-bet : sortir maintenant coûte trop cher.' },
           { c: 'vert', k: 'Gros tapis', t: 'Tu les ouvres en fin de table', p: 'Pour mettre la pression sur les tapis moyens. Mais tu ne paies pas le tapis d’un autre gros tapis avec.' },
           { c: 'orange', k: 'Petit tapis', t: 'Tapis en premier, oui ; payer un tapis, non', p: 'En premier, les autres se couchent souvent. Payer le tapis d’un autre avec 2-2 à 5-5 te fait sortir trop souvent.' }],
-        warn: 'Payer un 3-bet avec 3-3 à la bulle avec un tapis moyen « pour toucher un brelan » : il ne reste pas assez de jetons derrière, et tu risques ta place payée.' }
+        warn: 'Payer un 3-bet avec 3-3 à la bulle avec un tapis moyen « pour toucher un brelan » : il ne reste pas assez de jetons derrière, et tu risques ta place payée.' },
+      { ask: 'Et avec un petit tapis, je relance ou je fais tapis ?', h: 'La range du petit tapis en trois morceaux',
+        lead: 'Avant d’ouvrir, demande-toi ce que tu feras face à un tapis. Décision facile pour payer : relance minimum, puis paie. Décision désagréable : tapis direct. Décision facile pour te coucher : relance minimum, puis couche-toi.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: 'Les meilleures', t: 'Relance minimum, puis payer', p: 'TT+, AK, AQs : tu « invites » l’adversaire à faire tapis.' },
+          { c: 'rouge', k: 'Le milieu', t: 'Tapis directement', p: '77, A6s, AJo… : les mains qui n’aimeraient pas recevoir un tapis après une relance. « Si tu n’es pas content, c’est que tu n’as pas pris la bonne décision. »' },
+          { c: 'gris', k: 'Les pires', t: 'Relance minimum, puis se coucher', p: 'QJo, K9s, Q9s… : elles équilibrent tes relances avec AA, et jouent bien si la grosse blinde paie.' }] }],
+        p: ['Si on lit tes AA quand tu relances petit, c’est que tu ne relances pas assez de mains faibles. La grille complète, et la version Space KO, sont au chapitre 53.'] },
+      { ask: 'Et dans un tournoi à primes ?', h: 'La bulle en KO et en Space KO',
+        lead: 'En KO, la pression de la bulle est environ un tiers plus faible : ne t’arrête pas de jouer.',
+        fig: [{ t: 'gauge', title: 'Risk premium à la bulle : tournoi classique (barré) → Space KO (en gras)', min: -10, max: 25, rows: [{ l: 'Le dernier', s: '15 BB, couvert par tous', a: 18.7, b: 13.5, c: 'rouge', c2: 'orange' }, { l: 'Le chip leader', s: 'face aux joueurs qu’il couvre', a: 1.5, b: -5, c: 'or', c2: 'vert' }] }],
+        p: ['La première place payée ne vaut qu’un buy-in (environ 1,5 dans un tournoi classique), et tes jetons servent aussi à éliminer des joueurs. Quand tu couvres, la prime de l’adversaire peut même rendre ton risk premium négatif. Les coupes de ce chapitre sont donc moins fortes en KO : détails au chapitre 53.'] }
     ],
     mistake: "Payer un tapis à la bulle, en tapis moyen, avec une main qui serait un « call » en temps normal (A5o, K9s, 44) : tu risques ta place payée pour quelques jetons.",
     retain: ["Tapis moyen : il te faut 1,5 à 2 fois plus d’avantage pour risquer ton tapis.","On resserre d’abord les payes de tapis, les défenses et les réponses au 3-bet ; peu les ouvertures en fin de table.","Mains jetées en premier : petites paires, as faibles, assorties moyennes, dépareillées comme KJ, QJ, AT ; plus de 3-bet de bluff.","Gros tapis : ouvre plus large en fin de table contre les tapis moyens. Petit tapis : continue de pousser, paie un peu moins.","Dans Ma range, le bouton « 🫧 Bulle » montre la range resserrée et les mains qui changent."],
-    quiz: [{"q":"À la bulle, quel tapis doit resserrer le plus ?","o":["Le plus gros tapis","Le tapis moyen","Le plus petit tapis","Personne"],"a":1,"why":"C’est lui qui a le plus à perdre : il peut sauter avant les petits tapis."},{"q":"Tapis moyen, 10 BB en grosse blinde, la petite blinde pousse. Tu as A4o. Hors bulle tu paies. À la bulle ?","o":["Je paie quand même","Je me couche","Je sur-relance","Ça dépend de la couleur"],"a":1,"why":"Les as faibles dépareillés font partie des payes qu’on jette en premier à la bulle."},{"q":"Quelles mains disparaissent en premier de tes ouvertures en début de table ?","o":["AA, KK","Les petites paires, les as faibles et les dépareillées comme KJ ou QJ","AK et AQ","Aucune"],"a":1,"why":"Elles gagnent de petits pots et perdent les gros : à la bulle, elles ne valent plus le risque."},{"q":"Tu es le plus gros tapis, au bouton, deux tapis moyens en blinde. Tu…","o":["ouvres plus large qu’à l’habitude","te couches avec tout sauf les paires","limpes","attends la fin de la bulle"],"a":0,"why":"Les tapis moyens ne peuvent pas te payer : c’est le moment de voler."},{"q":"En tapis moyen à la bulle, ton 3-bet de bluff avec A5s…","o":["reste une bonne idée","disparaît : tu ne sur-relances plus que pour la valeur","devient un tapis","devient une paye"],"a":1,"why":"Si on te 4-bet, tu dois te coucher et tu as perdu des jetons précieux ; la bulle supprime ces bluffs."},{"q":"Ce que la bulle touche le moins, c’est…","o":["payer un tapis","défendre sa grosse blinde","ouvrir au bouton","répondre à un 3-bet"],"a":2,"why":"Au bouton, les blindes ont peur elles aussi : le vol reste rentable."},{"q":"Tapis moyen à la bulle, face au 3-bet : tu paies…","o":["toutes tes paires","JJ, TT, AQs, et c’est presque tout","rien","tout ce qui est assorti"],"a":1,"why":"Et 4-bet seulement QQ+, AK."},{"q":"Petit tapis à la bulle : attendre d’avoir 3 BB pour pousser…","o":["est la bonne stratégie","est une erreur : pousse à 8 BB plutôt","est obligatoire","dépend de la couleur"],"a":1,"why":"À 3 BB, plus personne ne se couche."}]
+    quiz: [{"q":"Petit tapis à la bulle, tu ouvres A6s au bouton. Tu préfères…","o":["relance minimum, puis payer un tapis","tapis directement : elle n’aimerait pas recevoir un tapis après une relance","limp","te coucher"],"a":1,"why":"Les mains du milieu font tapis ; les meilleures relancent et paient, les pires relancent et se couchent."},{"q":"À la bulle, quel tapis doit resserrer le plus ?","o":["Le plus gros tapis","Le tapis moyen","Le plus petit tapis","Personne"],"a":1,"why":"C’est lui qui a le plus à perdre : il peut sauter avant les petits tapis."},{"q":"Tapis moyen, 10 BB en grosse blinde, la petite blinde pousse. Tu as A4o. Hors bulle tu paies. À la bulle ?","o":["Je paie quand même","Je me couche","Je sur-relance","Ça dépend de la couleur"],"a":1,"why":"Les as faibles dépareillés font partie des payes qu’on jette en premier à la bulle."},{"q":"Quelles mains disparaissent en premier de tes ouvertures en début de table ?","o":["AA, KK","Les petites paires, les as faibles et les dépareillées comme KJ ou QJ","AK et AQ","Aucune"],"a":1,"why":"Elles gagnent de petits pots et perdent les gros : à la bulle, elles ne valent plus le risque."},{"q":"Tu es le plus gros tapis, au bouton, deux tapis moyens en blinde. Tu…","o":["ouvres plus large qu’à l’habitude","te couches avec tout sauf les paires","limpes","attends la fin de la bulle"],"a":0,"why":"Les tapis moyens ne peuvent pas te payer : c’est le moment de voler."},{"q":"En tapis moyen à la bulle, ton 3-bet de bluff avec A5s…","o":["reste une bonne idée","disparaît : tu ne sur-relances plus que pour la valeur","devient un tapis","devient une paye"],"a":1,"why":"Si on te 4-bet, tu dois te coucher et tu as perdu des jetons précieux ; la bulle supprime ces bluffs."},{"q":"Ce que la bulle touche le moins, c’est…","o":["payer un tapis","défendre sa grosse blinde","ouvrir au bouton","répondre à un 3-bet"],"a":2,"why":"Au bouton, les blindes ont peur elles aussi : le vol reste rentable."},{"q":"Tapis moyen à la bulle, face au 3-bet : tu paies…","o":["toutes tes paires","JJ, TT, AQs, et c’est presque tout","rien","tout ce qui est assorti"],"a":1,"why":"Et 4-bet seulement QQ+, AK."},{"q":"Petit tapis à la bulle : attendre d’avoir 3 BB pour pousser…","o":["est la bonne stratégie","est une erreur : pousse à 8 BB plutôt","est obligatoire","dépend de la couleur"],"a":1,"why":"À 3 BB, plus personne ne se couche."}]
   };
 
   L[39].podcast = [
@@ -5348,6 +5372,165 @@
     ['P', 5],
     ['J', 'Je checke : pas de bluff à trois.'],
     ['Y', 'Exact. On résume. Situe ta paire. Board bas : ton overpaire est fragile. Board sec : petite mise avec presque tout. À trois : seulement tes mains faites. Et une paire paie une mise, rarement deux. À bientôt !']
+  ];
+
+  L[53] = {
+    v2: true, plan: true, minutes: 26, links: [{ href: '#lecon-43', label: 'Chapitre 43 : PKO et Space KO' }, { href: '#lecon-38', label: 'Chapitre 38 : L’ICM complet' }, { href: '#outils', label: 'Calculateurs : équité, ICM, prime PKO' }],
+    key: ['En Space KO, <b>tout dépend de qui couvre qui</b>, dès l’ouverture et jusqu’à la river : celui qui couvre attaque et « débloque » les primes ; celui qui est couvert resserre ses ouvertures mais défend large.', 'Sous ICM, la pression est <b>environ un tiers plus faible</b> qu’en tournoi classique quand tu es couvert, et elle peut devenir <b>négative</b> quand tu couvres. En table finale, une prime se calcule avec <b>l’argent qui reste en jeu</b>.'],
+    sections: [
+      { ask: 'Comment marche exactement une prime en Space KO ?', h: 'La mécanique : moitié en poche, moitié sur ta tête',
+        lead: 'Comme en PKO, tu encaisses la moitié de la prime tout de suite ; l’autre moitié s’ajoute à ton token. La roue tire au sort un multiplicateur sur la valeur.',
+        fig: [{ t: 'cards', items: [
+          { c: 'or', k: 'Tokens niveaux 1 à 10', t: 'Souvent petit, parfois énorme', p: 'Le multiplicateur ×0,4 tombe environ 60 % du temps, la valeur moyenne environ 22 % du temps, le ×100 une fois sur mille environ.' },
+          { c: 'rouge', k: 'Tokens légendaires (niveau 11 et plus)', t: 'Tirages plus serrés, montants énormes', p: 'Niveaux 11-12 : le minimum (×0,5) tombe 60 % du temps ; niveau 13 : ×0,6, 53 % du temps ; niveau 14 : 46 %. Un légendaire peut valoir plus que le premier prix.' },
+          { c: 'vert', k: 'Le vainqueur', t: 'Il encaisse aussi sa propre prime', p: 'En éliminant le dernier adversaire, il prend la moitié de sa prime et tout son propre token.' },
+          { c: 'cyan', k: 'Space KO contre PKO', t: 'La prime pèse un peu plus', p: 'Sur un buy-in de 100 €, la prime moyenne vaut 50 € en Space KO contre 45 € en PKO : environ 10 % de valeur en plus, donc on paie un tapis un peu plus large.' }] }],
+        after: ['On raisonne toujours avec la <b>prime moyenne</b> (affichée à côté du token), jamais avec la plus grosse possible. En début de tournoi : prime de départ = un quart du tapis de départ en jetons (100 € de buy-in, 20 000 jetons : 50 € de prime, dont 25 € encaissés, soit 5 000 jetons).'] },
+      { ask: 'Est-ce que ça change mes ouvertures ?', h: 'Couvrir ou être couvert, dès l’ouverture',
+        lead: 'L’erreur n°1 : n’adapter son jeu qu’au moment du tapis. C’est dès l’ouverture qu’on va chercher les primes.',
+        fig: [{ t: 'bars', title: 'Ouvertures au bouton, 100 BB, début de tournoi', max: 70, rows: [{ l: 'Tu es couvert par les blindes', v: 48, c: 'gris' }, { l: 'Tournoi classique', v: 53, c: 'bleu' }, { l: 'Tu couvres les blindes', s: 'leurs primes valent 17 BB chacune', v: 64, c: 'vert' }] },
+          { t: 'bars', title: 'Ouvertures au lowjack, 60 BB', max: 70, rows: [{ l: 'Tu es couvert', v: 19, c: 'gris' }, { l: 'Tournoi classique', v: 22, c: 'bleu' }, { l: 'Tu couvres', v: 29, c: 'vert' }] },
+          { t: 'cards', items: [
+            { c: 'bleu', k: 'Tapis à peu près égaux', t: 'Ne change rien', p: 'Tout le monde à 2-3 BB près : ranges habituelles.' },
+            { c: 'vert', k: 'Tu couvres ceux qui parlent après toi', t: 'Élargis', p: 'D’un cran pour tes mains dépareillées (J9o → J8o), de deux crans pour tes assorties (75s → 53s). Au bouton, presque toutes les assorties.' },
+            { c: 'gris', k: 'Tous ceux derrière te couvrent', t: 'Resserre un peu', p: 'Retire les mains que tu ouvres « en fréquence » (KTo, A9o, QJo) ; garde celles avec lesquelles tu es à l’aise.' }] }],
+        after: ['Une prime de niveau 1 en début de tournoi vaut environ <b>25 BB</b> : c’est énorme, à aller chercher tout de suite. Et ne joue pas trop de tables : rater un Q3s au cut-off quand tu couvres, ou jeter 86o face au tapis d’un joueur à 5 BB qui porte un gros token, coûte cher sur une session.'] },
+      { ask: 'Et dans les blindes ?', h: 'Défendre : très large, même quand tu es couvert',
+        lead: 'Quand tu couvres, tu paies et tu 3-bet beaucoup plus. Quand tu es couvert, tu défends quand même très large : les autres ouvrent plus large contre toi.',
+        fig: [{ t: 'bars', title: 'Défense de la grosse blinde face au bouton, 50 BB', max: 100, rows: [{ l: 'Tu es couvert', s: 'tu ne jettes que les 11 % pires', v: 89, c: 'bleu' }, { l: 'Tu couvres', s: 'jusqu’à 100 % si sa prime est grosse', v: 95, c: 'vert' }] },
+          { t: 'ex', rows: [
+            { sit: 'Petite blinde face au bouton, 95 BB, tu le couvres', hand: 'KJo', steps: ['Tu 3-bet environ 20 % de tes mains', 'Les broadways dépareillés (KJo, QJo, KTo, QTo) préfèrent le 3-bet : payer puis subir un squeeze est inconfortable', 'Les assorties faibles (K2s, Q3s, 53s, 96s) paient : elles touchent couleur ou deux paires et prennent son tapis'], ans: '3-bet', c: 'orange' },
+            { sit: 'Grosse blinde couverte, 50 BB, le bouton ouvre 64 %', hand: '7♠7♦', steps: ['Ses mains les plus faibles (93s…) n’ont que 32-33 % contre tes paires', 'Tu te fais payer par des mains que tu écrases'], ans: 'Tapis directement', c: 'cyan' }] }],
+        after: ['Face à une ouverture à 2,5 BB au lieu de 2 BB, ta cote est moins bonne : tu coupes le bas de ta défense (T4o, 95o) mais tu gardes tes 3-bets.'] },
+      { ask: 'Et après le flop ?', h: 'Après le flop : le gros tapis débloque les primes',
+        lead: 'Quand tu couvres : c-bet plus souvent et plus cher. Quand tu es couvert : laisse-toi attaquer, puis contre-attaque.',
+        fig: [{ t: 'bars', title: 'Donk bet de la grosse blinde sur 6♠ 4♦ 3♣ (le flop qui l’avantage)', max: 60, rows: [{ l: 'Tournoi classique', v: 43, c: 'bleu' }, { l: 'Space KO, la BB est couverte', s: 'elle checke et laisse le bouton miser', v: 17, c: 'gris' }, { l: 'Space KO, la BB couvre', v: 48, c: 'vert' }] },
+          { t: 'cards', items: [
+            { c: 'vert', k: 'Tu couvres', t: 'Une taille au-dessus', p: 'Prends la mise juste au-dessus de ta taille habituelle (40 % au lieu de 25-33 %). Sur 9-6-4 arc-en-ciel à 85 BB, la meilleure taille est un overbet de 135 % du pot (110 % en tournoi classique). Moins de check : environ un quart de la range sur Q-8-4.' },
+            { c: 'gris', k: 'Tu es couvert', t: 'Check beaucoup plus', p: 'Au bouton couvert par la BB, check environ la moitié de ta range sur Q-8-4 : celui qui couvre paie avec n’importe quoi. Donk très peu, défends un peu plus.' },
+            { c: 'cyan', k: '20 BB, tu es couvert', t: 'Donk tapis', p: 'Sur 6-4-3, avec un bon 6 ou 32s : tapis directement (3 fois le pot). Le bouton paiera très large pour la prime, même K7o.' }] }],
+        after: ['Contre un joueur passif qui ne s’adapte pas, oublie ces nuances : si tu veux donk ou check-raise, fais-le, et ne slowplay jamais.'] },
+      { ask: 'Et quand il y a un gros token sur la table ?', h: 'Gros token, légendaire, limp et late reg',
+        lead: 'Si tu couvres un légendaire, tu paies avec presque n’importe quoi. Si le gros token est sur ta tête, ne joue pas avec la peur.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Tournoi à 5 €, un légendaire niveau 10, prime moyenne 3 000 €, tu le couvres', steps: ['Tu encaisserais 1 500 €, soit 300 buy-ins', 'Avec 20 000 jetons de départ, c’est environ 60 BB de jetons morts', 'Tu paies environ 20 BB pour en gagner environ 100 : il te faut 20 %'], ans: 'Payer avec n’importe quelle main', c: 'vert' },
+          { sit: 'Tu couvres le légendaire de 6 BB seulement, il est en grosse blinde', steps: ['Si tu relances et qu’il fait tapis, tu peux ne plus le couvrir', 'Limp : tu perds au pire une blinde et tu le couvres encore'], ans: 'Limp, puis payer son tapis', c: 'or' }] },
+          { t: 'cards', items: [
+            { c: 'rouge', k: 'Gros token sur toi', t: 'Serré avant le flop, normal après', p: 'Tu es la cible et tu seras payé : joue des mains fortes, simples. Mais après le flop, ne protège pas ta prime : tu ne la gagnes qu’en gagnant le tournoi.' },
+            { c: 'or', k: 'Le limp', t: 'Pour faire entrer une prime', p: 'Avec une grosse prime en grosse blinde : limp pour la laisser entrer avec des mains dominées. Mélange des mains fortes (AJ, AQ, 77-99) et faibles.' },
+            { c: 'cyan', k: 'Le late reg', t: 'De l’argent gratuit', p: 'En PKO, ne t’inscris plus quand 20-25 % du field est sorti. En Space KO, un légendaire déjà en jeu, c’est de l’argent ajouté au prize pool : inscris-toi, même à 5 BB.' }] }],
+        warn: 'Te coucher face au tapis d’un joueur qui porte un énorme token alors que tu le couvres : ce n’est pas de la prudence, c’est de l’argent laissé sur la table.' },
+      { ask: 'À la bulle, l’ICM ne reprend pas le dessus ?', h: 'La bulle en Space KO : un risk premium plus petit',
+        lead: 'Le risk premium, c’est le pourcentage de chances en plus qu’il te faut pour payer un tapis sous ICM. En Space KO, il fond d’environ un tiers.',
+        fig: [{ t: 'gauge', title: 'Risk premium : tournoi classique (barré) → Space KO (en gras)', min: -10, max: 25, rows: [
+          { l: 'À la bulle, le dernier', s: '15 BB, couvert par tous', a: 18.7, b: 13.5, c: 'rouge', c2: 'orange' },
+          { l: 'À la bulle, le chip leader', s: 'face aux joueurs qu’il couvre', a: 1.5, b: -5, c: 'or', c2: 'vert' },
+          { l: 'Table finale, hijack couvert', a: 18, b: 11.5, c: 'rouge', c2: 'orange' },
+          { l: 'Table finale, bouton qui couvre', a: 13.5, b: 5, c: 'rouge', c2: 'vert' }],
+          cap: 'Au-dessous de zéro : il te faut moins de chances que la cote normale pour payer.' }],
+        p: ['<b>Deux raisons.</b> La première place payée rapporte moins (1 buy-in en Space KO, environ 1,5 dans un tournoi classique). Et les jetons ont une « quête secondaire » : ils servent aussi à éliminer des joueurs, donc à gagner de l’argent plus tard.', '<b>Un risk premium négatif</b> vient de la prime de l’adversaire : c’est de l’argent mort en plus dans le pot. Il n’existe que quand tu couvres. Le chip leader peut alors faire des calls perdants en jetons et gagnants en euros, même contre un joueur à 45 BB.', '<b>Attention :</b> le risk premium ne dit rien de la force de la range adverse. Le petit tapis qui fait tapis sous forte pression a une range serrée : même avec -5 %, tiens-en compte, les deux effets peuvent s’annuler.'],
+        retain: 'Couvert en Space KO : ton risk premium est environ un tiers plus bas qu’en tournoi classique. Si tu couvres, il peut devenir négatif.' },
+      { ask: 'Concrètement, avec un petit tapis à la bulle ?', h: 'La range du petit tapis en trois morceaux',
+        lead: 'Quand tu ouvres, demande-toi ce que tu feras face à un tapis. Décision facile pour payer : relance minimum. Décision désagréable : tapis direct. Décision facile pour te coucher : relance minimum.',
+        fig: [{ t: 'mgrid', title: 'Bouton à la bulle, petit tapis, tout le monde s’est couché', views: [
+          { l: 'Space KO', groups: [{ h: 'TT+,AKs,AQs', c: 'vert', l: 'Relance minimum, puis payer le tapis' }, { h: '55-99,AJs-A5s,AKo-ATo,KQs,KQo', c: 'rouge', l: 'Tapis directement' }, { h: 'KJs-K9s,QJs-Q9s,JTs-J9s,T9s,98s,A4s-A2s,KJo,QJo', c: 'bleu', l: 'Relance minimum, puis se coucher' }], note: 'A6s est au milieu : tapis.' },
+          { l: 'Tournoi classique', groups: [{ h: 'TT+,AKs,AQs,AKo', c: 'vert', l: 'Relance minimum, puis payer le tapis' }, { h: '77-99,AJs-A9s,AQo,KQs', c: 'rouge', l: 'Tapis directement' }, { h: 'A8s-A2s,KJs-K9s,QJs-Q9s,JTs-J9s,T9s,98s,55-66,AJo,ATo,KQo,KJo,QJo', c: 'bleu', l: 'Relance minimum, puis se coucher' }], note: 'Plus de pression : A6s devient une relance minimum.' }],
+          cap: 'Grilles simplifiées, construites à partir des exemples de la leçon. Touche les onglets pour comparer.' },
+          { t: 'ex', rows: [{ sit: 'À deux places de l’argent, gros field, tout le monde se couche', hand: 'A♠6♠', steps: ['Sa prime vaut 1 buy-in : la place payée n’est pas si précieuse', 'A6s n’aime pas recevoir un tapis après une relance minimum', 'Doubler te permettra de couvrir et d’éliminer ensuite'], ans: 'Tapis', c: 'cyan' }] }],
+        p: ['Pourquoi relancer petit avec les pires ? Pour <b>équilibrer</b> tes relances minimum avec AA : « si on lit tes as quand tu relances petit, c’est que tu ne relances pas assez de mains faibles ». Et ce sont souvent des assorties qui jouent bien si la grosse blinde paie.', '<b>Ne t’arrête pas de jouer à la bulle.</b> Si tes résultats montrent 75 % de « min cash » et seulement 15 % de places entre le min cash et la table finale, tu joues probablement trop serré : on ne gagne pas en ne faisant que des min cash.'] },
+      { ask: 'Et la bataille des blindes à la bulle ?', h: 'Bataille des blindes à la bulle : A2 paie, 44 non',
+        lead: 'Petite blinde 23 BB contre grosse blinde 11 BB : la petite blinde fait tapis presque tout le temps. La vraie question, c’est ce que la grosse blinde paie.',
+        fig: [{ t: 'mgrid', title: 'Petite blinde 23 BB contre grosse blinde 11 BB', views: [
+          { l: 'Tournoi classique', groups: [{ h: 'QQ+', c: 'vert', l: 'Relance minimum, puis payer' }, { h: '32o,42o,62o,72o,82o,83o,92o,93o,T2o,T3o', c: 'bleu', l: 'Relance minimum, puis se coucher' }, { h: '22+,A2s+,K2s+,Q2s+,J2s+,T2s+,92s+,82s+,72s+,62s+,52s+,42s+,32s,A2o+,K2o+,Q2o+,J2o+,T2o+,92o+,82o+,72o+,62o+,52o+,42o+', c: 'rouge', l: 'Tapis' }], note: 'Jamais de limp ni de fold. 52o est un tapis.' },
+          { l: 'Space KO', groups: [{ h: 'TT+,KQs-KTs,QJs-Q9s,JTs', c: 'vert', l: 'Relance minimum, puis payer' }, { h: '32o,42o,62o,72o,82o,83o,92o,93o,T2o,T3o,Q8o,98o', c: 'bleu', l: 'Relance minimum, puis se coucher' }, { h: '22+,A2s+,K2s+,Q2s+,J2s+,T2s+,92s+,82s+,72s+,62s+,52s+,42s+,32s,A2o+,K2o+,Q2o+,J2o+,T2o+,92o+,82o+,72o+,62o+,52o+,42o+', c: 'rouge', l: 'Tapis' }], note: 'Tous les as partent à tapis, même A3o : la grosse blinde paie beaucoup plus. Les broadways assortis relancent petit : ils dominent les mains qui paient.' }] },
+          { t: 'mgrid', title: 'La grosse blinde paie son tapis', views: [
+            { l: 'Tournoi classique', groups: [{ h: '66+,A3s+,A8o+,K9s+,KJo+', c: 'vert', l: 'Payer' }], note: 'Il faut 64 % au lieu de 45 % (risk premium de 19 %) : 55, QJ et A7o se couchent.' },
+            { l: 'Space KO', groups: [{ h: '55+,A2s+,A2o+,K7s+,K9o+,QTs+,JTs,J9s,T9s,QJo,QTo', c: 'vert', l: 'Payer' }], note: 'Il faut 58 % (risk premium de 13 %) : tous les as paient, 55 aussi, mais 44 non.' }] },
+          { t: 'bars', title: 'Contre son tapis très large : pourquoi A2 paie et pas 44', max: 70, rows: [{ l: 'A2', s: 'environ 60 % contre n’importe quoi', v: 60, c: 'vert' }, { l: '44', s: 'presque toujours pile ou face', v: 50, c: 'rouge' }, { l: 'Il faut en Space KO', v: 58, c: 'or' }, { l: 'Il faut en tournoi classique', v: 64, c: 'gris' }] }],
+        after: ['Plus une paire est haute, plus elle domine : elle joue de plus en plus souvent des 80/20 contre les paires plus petites. L’écart de valeur entre deux paires voisines est énorme, et c’est contre-intuitif : 44 est une meilleure main que A2o, mais ici, c’est A2o qui paie.'] },
+      { ask: 'Comment savoir mon risk premium à la table ?', h: 'Les repères du risk premium au fil du tournoi',
+        lead: 'Personne ne le calcule à la table : on l’estime selon le moment du tournoi. En Space KO couvert, enlève un tiers.',
+        fig: [{ t: 'curve', title: 'Risk premium d’un tapis moyen contre un tapis moyen', ymax: 25, ystep: 5, x: ['Début', '50 %|du field', '30 %|du field', '20 %|du field', 'Bulle', 'Payé|10 % du field', '12|restants', 'Table|finale'],
+          zones: [{ from: 3.5, to: 4.5, t: 'Bulle', c: 'rouge' }],
+          series: [{ l: 'Tournoi classique', c: 'rouge', v: [1, 2.5, 5.5, 8.5, 22, 6, 12.5, 20] }, { l: 'Space KO, tu es couvert (un tiers de moins)', c: 'cyan', v: [0.7, 1.7, 3.7, 5.7, 14.7, 4, 8.3, 13.3] }],
+          cap: 'À la bulle, il peut monter jusqu’à 30 % avec 2 BB quand d’autres joueurs n’ont plus qu’une ante. Il remonte avant chaque palier de gains et redescend après. En table finale, avec des tapis très étirés, il dépasse 20 %.' }],
+        p: ['Le risk premium dépend de <b>chaque duel</b>, pas seulement de ton tapis. Exemple à 4 joueurs : cut-off 3 BB, bouton 10 BB, petite blinde 27 BB, grosse blinde 20 BB. Le cut-off n’a que 2 % contre le bouton ; le bouton 17 % contre la petite blinde (sauter avant le joueur à 3 BB serait une catastrophe). Et le plus gros, c’est la grosse blinde, 2e, contre la petite blinde, 1re : deux joueurs vont souvent finir 3e et 4e, il ne faut surtout pas sauter avant eux.'] },
+      { ask: 'Combien vaut une prime en table finale ?', h: 'La prime en table finale : la méthode de l’argent restant',
+        lead: 'En fin de tournoi, les jetons ne valent plus leur prix de départ : on compare la prime à tout l’argent qui reste à gagner.',
+        fig: [{ t: 'steps', items: ['Prends la moitié de la prime moyenne (ce que tu encaisses tout de suite)', 'Divise par tout l’argent restant : prize pool qui reste + toutes les primes moyennes restantes', 'Multiplie par le total des BB en jeu (la moyenne × le nombre de joueurs)'] },
+          { t: 'ex', rows: [
+            { sit: 'Tournoi à 100 €, 5 restants, moyenne 18,5 BB, token légendaire à 83 000 €', steps: ['Tout de suite : 41 700 €', 'Argent restant : environ 107 000 €', '41 700 ÷ 107 000 × 92,5 BB'], ans: 'Environ 36 BB', c: 'or' },
+            { sit: 'Tournoi à 20 €, 3 restants, 81 BB en jeu, le bouton fait tapis 10 BB, prime moyenne 6 031 €', steps: ['Tout de suite : environ 3 015 €', 'Argent restant : environ 14 300 €', '3 015 ÷ 14 300 × 81 BB ≈ 17 BB (18,5 BB à la table, avec les chiffres exacts)', 'L’ancien calcul (par le tapis de départ) ne donnait que 4 à 5 BB'], ans: 'Environ 17 à 18 BB', c: 'or' }] },
+          { t: 'ex', rows: [{ sit: 'Même coup : tu es en grosse blinde, tu le couvres', hand: '9♣4♦', steps: ['Payer 10 BB pour un pot d’environ 42 BB : il ne te faut qu’environ 25 %', 'Mais la prime ne part nulle part : tu pourras payer plus tard avec mieux', 'Pire scénario : l’autre l’élimine, et tu joues le heads-up contre une énorme prime que tu peux encore gagner', 'À trois, l’essentiel de l’argent ira au vainqueur : on joue presque comme en Expresso'], ans: 'Se coucher tout de suite', c: 'gris' }] }],
+        p: ['<b>La limite de l’ICM</b> : le modèle croit que le tournoi s’arrête après la main, donc il paierait avec 94o. Il ignore la valeur future : « un requin qui ne voit pas plus loin que le bout de son nez ».', 'Certains multiplient la prime par un coefficient selon l’avancée (×1,5 à la bulle, ×2,5 en table finale). Ce n’est qu’une approximation : en Space KO, chaque table finale est trop différente selon les tokens. La méthode de l’argent restant se vérifie. Et à 20 restants, pense à la casse de table : tu ne recroiseras peut-être pas le joueur, alors qu’en table finale, la table ne casse plus.'] },
+      { ask: 'Et quand je suis chip leader en table finale ?', h: 'Le chip leader en table finale',
+        lead: 'Cinq restants, le hijack ouvre, tu es le bouton et tu le couvres de peu.',
+        fig: [{ t: 'cards', items: [
+          { c: 'bleu', k: 'Tournoi classique', t: '3-bet gros et polarisé', p: 'Risk premium : 18 % pour le hijack, 13,5 % pour toi (si tu perds, tu tombes à 8 BB). 3-bet à 8 BB, en valeur seulement KK+ et AK (QQ ne 3-bet pas !), beaucoup de bluffs avec des as faibles : il doit se coucher. Très peu de calls (T8s, J9s, petites paires), pas de K9, Q9 ni QJo.' },
+          { c: 'vert', k: 'Space KO', t: '3-bet plus souvent, moins cher', p: 'Risk premium : 11,5 % pour le hijack, 5 % pour toi. 3-bet à 7 BB, TT, JJ, QQ et KJs en 3-bet, connecteurs assortis, rois et dames assortis en bluff, QJo en 3-bet puis fold. Beaucoup plus de calls : Q9s, J8s, 22-33, JTo, QTo, K4s et plus, parfois A5o.' }] }],
+        p: ['« L’après-flop est le terrain du chip leader » : plus le pot grossit, plus le risque de sauter pèse sur le joueur couvert. Un risk premium de 5 %, c’est ce qu’on a dans un tournoi classique quand il reste encore 30 à 40 % du field : on est loin de la pression d’une table finale.'] },
+      { ask: 'Les erreurs à éviter ?', h: 'Les erreurs les plus fréquentes',
+        lead: 'Quatre erreurs qui coûtent cher en Space KO.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: '1', t: 'Chasser les petites primes', p: 'Payer 80 BB avec A5o en début de tournoi « pour le ×1000 » : on joue comme un PKO, avec la prime moyenne.' },
+          { c: 'rouge', k: '2', t: 'Jouer avec la peur', p: 'Avec un gros token sur ta tête : tu ne le gagneras presque jamais, joue tes mains fortes normalement.' },
+          { c: 'rouge', k: '3', t: 'Oublier les blindes', p: 'Quand tu couvres, défends plus large : 65s en petite blinde face au bouton qui ouvre avec 20 BB.' },
+          { c: 'rouge', k: '4', t: 'Tilter quand une grosse prime saute', p: 'La moitié reste sur la tête du gagnant : elle est encore plus grosse à prendre plus tard.' }] }] }
+    ],
+    mistake: 'Ne regarder la prime qu’au moment du tapis : en Space KO, on s’adapte dès l’ouverture selon qui couvre qui.',
+    retain: ['Prime en Space KO : la moitié en poche, la moitié sur ta tête, comme en PKO ; on raisonne avec la prime moyenne.', 'Tu couvres : ouvre, défends et 3-bet plus large, c-bet une taille au-dessus. Tu es couvert : ouvre un peu plus serré, mais défends très large.', 'Couvert en Space KO, ton risk premium est environ un tiers plus bas ; si tu couvres, il peut devenir négatif.', 'Petit tapis : les meilleures relancent puis paient, le milieu fait tapis, les pires relancent puis se couchent.', 'Table finale : prime = moitié de la prime moyenne ÷ argent restant × BB en jeu.', 'L’ICM ignore la valeur future : à 3 joueurs, 94o se couche même avec la cote.'],
+    quiz: [
+      { q: 'En Space KO, tu élimines un joueur. Que touches-tu tout de suite ?', o: ['Toute la prime tirée', 'La moitié de la prime (après la roue), l’autre moitié s’ajoute à ta tête', 'Rien avant la fin du tournoi', 'Le quart de la prime'], a: 1, why: 'Même principe qu’en PKO ; la roue multiplie seulement la valeur.' },
+      { q: 'Au bouton à 100 BB, tu couvres les deux blindes. Tu ouvres environ…', o: ['48 %', '53 %', '64 %', '85 %'], a: 2, why: 'Dix points de plus qu’en tournoi classique (53 %).' },
+      { q: 'Tous les joueurs derrière toi te couvrent. Tes ouvertures…', o: ['s’élargissent beaucoup', 'se resserrent un peu : tu retires les mains jouées en fréquence', 'ne changent pas', 'deviennent des tapis'], a: 1, why: 'KTo, A9o, QJo sortent ; tu gardes les mains avec lesquelles tu es à l’aise.' },
+      { q: 'Tu couvres au flop en Space KO. Ta taille de c-bet…', o: ['plus petite que d’habitude', 'la taille juste au-dessus de d’habitude', 'toujours tapis', 'la même'], a: 1, why: 'Plus cher et plus souvent : c’est au gros tapis de débloquer les primes.' },
+      { q: 'À la bulle, tu es couvert. Ton risk premium en Space KO, par rapport à un tournoi classique…', o: ['est le même', 'est environ un tiers plus bas', 'est deux fois plus haut', 'est toujours négatif'], a: 1, why: '19 % devient environ 13,5 % : la place payée vaut moins et les jetons servent aussi à éliminer.' },
+      { q: 'Un risk premium négatif, c’est possible…', o: ['jamais', 'quand tu couvres l’adversaire, grâce à sa prime', 'quand tu es couvert', 'seulement en heads-up'], a: 1, why: 'Sa prime ajoute de l’argent mort et tu ne risques pas de sauter.' },
+      { q: 'Bouton à la bulle, petit tapis. Quelles mains font tapis directement ?', o: ['Les meilleures', 'Celles du milieu, qui n’aimeraient pas recevoir un tapis après une relance', 'Les pires', 'Aucune'], a: 1, why: 'Les meilleures relancent puis paient, les pires relancent puis se couchent.' },
+      { q: 'Bataille des blindes à la bulle en Space KO, la petite blinde fait tapis très large. En grosse blinde, tu paies…', o: ['44 mais pas A2o', 'A2o mais pas 44', 'les deux', 'aucun des deux'], a: 1, why: 'A2o a environ 60 % contre n’importe quoi, 44 environ 50 % : il en faut 58.' },
+      { q: 'En table finale, comment calcule-t-on une prime en BB ?', o: ['Avec le tapis de départ, comme au niveau 1', 'Moitié de la prime moyenne ÷ argent restant × BB en jeu', 'On multiplie toujours par 2,5', 'On ne la compte plus'], a: 1, why: 'C’est la méthode de l’argent restant.' },
+      { q: 'À 3 restants, tu couvres le bouton qui fait tapis 10 BB avec une grosse prime ; il te faut 25 % et 94o les a. Tu…', o: ['paies : la cote est bonne', 'te couches : la prime ne part nulle part et l’argent ira surtout au vainqueur', 'fais tapis', 'demandes un deal'], a: 1, why: 'L’ICM paierait, mais il ignore la valeur future.' },
+      { q: 'Chip leader en table finale en Space KO, face à l’ouverture du hijack, ton 3-bet…', o: ['plus gros et plus polarisé qu’en tournoi classique', 'plus fréquent, moins cher et moins polarisé', 'disparaît', 'est toujours un tapis'], a: 1, why: '7 BB au lieu de 8, avec TT-QQ, KJs et des connecteurs assortis.' },
+      { q: 'Un légendaire fait tapis, tu le couvres de 2 BB, il te faut 7 %. Avec 7♣2♦, tu…', o: ['te couches', 'paies', 'attends une meilleure main', 'relances petit'], a: 1, why: 'Sa prime peut valoir plus que le premier prix : tu paies avec n’importe quoi, à condition de vraiment le couvrir.' }
+    ]
+  };
+
+  L[53].podcast = [
+    ['J', 'Salut Yo ! On a vu les PKO et le Space KO au chapitre quarante-trois. Aujourd’hui, on va plus loin ?'],
+    ['Y', 'Salut ! Oui. Et je commence par une correction importante : en Space KO, quand tu élimines un joueur, tu n’encaisses que la moitié de la prime, comme en PKO. L’autre moitié s’ajoute à ta tête. La roue, elle, tire seulement un multiplicateur sur la valeur.'],
+    ['J', 'Donc je calcule toujours avec la prime moyenne ?'],
+    ['Y', 'Toujours. Le multiplicateur le plus petit tombe environ six fois sur dix. Les tokens légendaires, à partir du niveau onze, ont des tirages plus serrés mais des montants énormes, parfois plus gros que le premier prix.'],
+    ['J', 'Et ça change quoi pour mes ouvertures ?'],
+    ['Y', 'Tout dépend de qui couvre qui. Au bouton, à cent blindes, tu ouvres cinquante-trois pour cent des mains dans un tournoi classique. Si tu couvres les deux blindes, tu passes à soixante-quatre pour cent. Si elles te couvrent, tu redescends à quarante-huit.'],
+    ['J', 'Une règle simple ?'],
+    ['Y', 'Tu couvres ceux qui parlent après toi : élargis d’un cran tes mains dépareillées et de deux crans tes assorties. Ils te couvrent : resserre un peu, retire les mains que tu ouvres en fréquence, comme roi-dix ou as-neuf dépareillés.'],
+    ['J', 'Et en grosse blinde, quand je suis couvert ?'],
+    ['Y', 'Tu défends quand même très large : quatre-vingt-neuf pour cent face au bouton à cinquante blindes. Les autres ouvrent plus large contre toi, donc tu paies plus. Et quand tu couvres, tu paies et tu trois-bètes encore plus.'],
+    ['J', 'Après le flop ?'],
+    ['Y', 'Celui qui couvre débloque les primes. Il ci-bète plus souvent et plus cher : prends la taille juste au-dessus de d’habitude. Celui qui est couvert tchèque plus, donk très peu, et laisse le gros tapis l’attaquer. Sauf à vingt blindes : là, avec une bonne main, il fait tapis directement.'],
+    ['J', 'On parle souvent du risque prémium. C’est quoi exactement ?'],
+    ['Y', 'C’est le pourcentage de chances en plus qu’il te faut pour payer un tapis à cause de l’ICM. S’il te fallait quarante pour cent et que ton risque prémium est de dix, il t’en faut cinquante.'],
+    ['J', 'Et en Space KO ?'],
+    ['Y', 'Il fond d’environ un tiers quand tu es couvert. À la bulle, le dernier joueur passe de dix-neuf à environ treize et demi. Et quand tu couvres, il peut devenir négatif : la prime de l’adversaire ajoute de l’argent au pot.'],
+    ['J', 'Donc à la bulle, on continue à jouer.'],
+    ['Y', 'Oui. La place payée ne vaut qu’un baille-ine. Avec un petit tapis au bouton, coupe ta range en trois. Les meilleures mains relancent petit puis paient le tapis. Celles du milieu font tapis directement. Les pires relancent petit puis se couchent.'],
+    ['J', 'Et as-six assorties ?'],
+    ['Y', 'Elle est au milieu : tapis. Elle n’aimerait pas recevoir un tapis après une relance.'],
+    ['J', 'Et en table finale, combien vaut une prime ?'],
+    ['Y', 'On ne la calcule plus avec le tapis de départ. Tu prends la moitié de la prime moyenne, tu la divises par tout l’argent qui reste en jeu, primes comprises, et tu multiplies par toutes les blindes en jeu. À trois joueurs, une prime peut valoir quatre fois plus que l’ancien calcul.'],
+    ['J', 'Alors je paie tout ?'],
+    ['Y', 'Non ! À trois, avec neuf-quatre, même si la cote est bonne, tu te couches. La prime ne part nulle part, et l’essentiel de l’argent ira au vainqueur. L’ICM, lui, paierait : il croit que le tournoi s’arrête après la main.'],
+    ['J', 'Le quiz ?'],
+    ['Y', 'Première question. En Space KO, tu élimines un joueur. Que touches-tu tout de suite ?'],
+    ['P', 5],
+    ['J', 'La moitié de la prime tirée. L’autre moitié va sur ma tête.'],
+    ['Y', 'Exact. Deuxième question. Bataille des blindes à la bulle, la petite blinde pousse très large. As-deux ou paire de quatre, laquelle paie ?'],
+    ['P', 5],
+    ['J', 'As-deux : environ soixante pour cent contre n’importe quoi. Quatre-quatre est en pile ou face.'],
+    ['Y', 'Parfait. Troisième question. Tu es couvert en Space KO. Ton risque prémium, par rapport à un tournoi classique ?'],
+    ['P', 5],
+    ['J', 'Environ un tiers plus bas.'],
+    ['Y', 'Bravo. On résume. Moitié en poche, moitié sur ta tête. Regarde qui couvre qui dès l’ouverture. Couvert, défends large. À la bulle, le risque prémium fond d’un tiers. Et en table finale, compte la prime avec l’argent qui reste. À bientôt !']
   ];
 
   // liens vers les exercices de l’appli (3.11)
