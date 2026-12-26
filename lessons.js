@@ -1,4 +1,4 @@
-/* Poker Academy — le cours en leçons (53 chapitres, dans l’ordre de lecture conseillé) */
+/* Poker Academy — le cours en leçons (54 chapitres, dans l’ordre de lecture conseillé) */
 (function () {
   'use strict';
   var PARTS = [
@@ -60,9 +60,10 @@
     [50, 'VI', 'Plan de progression', 189],
     [51, 'II', 'La bataille des blindes', 33],
     [52, 'III', 'Paires moyennes et as-hauteur après le flop', 0],
-    [53, 'IV', 'Space KO avancé', 0]
+    [53, 'IV', 'Space KO avancé', 0],
+    [54, 'III', 'Le c-bet en pot 3-bet', 0]
   ];
-  var DEEP = { 51: 7, 6: 5, 9: 8, 11: 10, 12: 10, 14: 13, 15: 13, 18: 17, 22: 21, 23: 21, 24: 21, 26: 25, 27: 25, 29: 28, 30: 28, 39: 38, 42: 41, 45: 44, 49: 48, 40: 3, 52: 23, 53: 43 };
+  var DEEP = { 51: 7, 6: 5, 9: 8, 11: 10, 12: 10, 14: 13, 15: 13, 18: 17, 22: 21, 23: 21, 24: 21, 26: 25, 27: 25, 29: 28, 30: 28, 39: 38, 42: 41, 45: 44, 49: 48, 40: 3, 52: 23, 53: 43, 54: 31 };
 
   // Leçons rédigées au nouveau format. sections : {ask: question du joueur (podcast), h: titre, p: [paragraphes]}
   var L = {};
@@ -1534,6 +1535,7 @@
         fig: [{ t: 'cards', items: [
           { c: 'vert', k: 'Tu as 3-bet', t: 'C-bet fréquent et petit', p: '25 à 33 % du pot sur les boards avec as ou roi. Avec une main de valeur, prépare le tapis dès le flop.' },
           { c: 'bleu', k: 'Tu as payé le 3-bet', t: 'Range plafonnée', p: 'Tu aurais 4-bet AA et KK. Face à une grosse mise sur un board effrayant, ne paie pas tout.' }] }],
+        after: ['Le c-bet en pot 3-bet dépend beaucoup du flop : toute la range petit sur un flop haut et sec, beaucoup de checks sur un flop hauteur dame ou bas et connecté, et même le tapis direct sur valet-dix à 40 BB. Tout le détail au chapitre 54.'],
         warn: 'Jouer une top paire comme une main de check-call en pot 3-bet (SPR de 4) : tu perds la valeur et tu offres des cartes gratuites.' },
       { ask: 'Et quand c’est moi qui ai payé le 3-bet, hors de position ?', h: 'Tu as payé le 3-bet, hors de position',
         lead: 'Ta range est plafonnée (tu aurais 4-bet AA et KK) : tu checkes presque toujours, et tu choisis entre payer, relancer et te coucher.',
@@ -3906,7 +3908,7 @@
         fig: [{ t: 'ex', rows: [
           { sit: 'Le cut-off a payé et checke · flop K♦ 8♠ 3♣', hand: 'A4s', steps: ['Flop haut et sec : il favorise celui qui a 3-bet'], ans: 'Mise 1/2 pot (88 %)', c: 'orange' },
           { sit: 'Flop Q♥ 10♠ 7♠ ou 9♠ 7♦ 5♣', hand: 'A4s', steps: ['Flop qui favorise celui qui a payé', 'Ton as peut encore gagner ; tu verras sa réaction à la turn'], ans: 'Check (80 %)', c: 'gris' }] }],
-        retain: 'On bluffe quand le flop favorise celui qui a 3-bet (cartes hautes, flop sec), on renonce quand il favorise celui qui a payé (bas et connecté). La moitié du pot suffit : le tapis est déjà proche.' },
+        retain: 'On bluffe quand le flop favorise celui qui a 3-bet (cartes hautes, flop sec), on renonce quand il favorise celui qui a payé (bas et connecté). À 40 BB, la moitié du pot suffit : le tapis est déjà proche. Plus profond (60 BB), on mise plutôt toute sa range au quart du pot sur ces flops secs (chapitre 54).' },
       { ask: 'J’ai relancé avec AK au bouton et je rate. Je mise toujours ?', h: 'Cas 3 : AK raté en pot simple',
         lead: 'Sur flop sec avec une seule carte haute : oui, petit. Sur flop bas et connecté : souvent non.',
         fig: [{ t: 'ex', rows: [
@@ -5527,6 +5529,133 @@
     ]
   };
 
+  L[54] = {
+    v2: true, plan: true, minutes: 22, links: [{ href: '#cbetflop', label: 'S’entraîner : quel c-bet sur ce flop ?' }, { href: '#apf', label: 'Après le flop : pots 3-bet (solveur, 40 et 60 BB)' }, { href: '#lecon-31', label: 'Chapitre 31 : SPR et pots 3-bet' }],
+    key: ['En pot 3-bet, celui qui a sur-relancé a une range <b>polarisée</b> (des mains très fortes et des mains très faibles), celui qui a payé une range <b>condensée</b> (des mains moyennes). Le flop décide qui en profite.', 'Flop haut et sec : on mise toute sa range, petit. Flop hauteur dame ou bas et connecté : on checke beaucoup, et on mise plus cher. Et deux cas spéciaux : 15 % du pot sur un flop d’une seule couleur, le tapis direct sur valet-dix à 40 BB.'],
+    sections: [
+      { ask: 'Quels flops sont bons pour moi, quand j’ai 3-bet ?', h: 'Le quiz des quatre flops',
+        lead: 'Tu as sur-relancé au bouton, le cut-off a payé. Classe ces flops, du meilleur au pire pour toi.',
+        fig: [{ t: 'cards', items: [
+          { c: 'vert', k: '1er', t: 'K♠ 4♦ 4♣', p: 'Tu as les grosses paires et AK ; il n’a presque jamais de 4.' },
+          { c: 'vert', k: '2e', t: 'A♠ 10♥ 3♦', p: 'Tu as AA, 10-10, AK, AQ, et même tes bluffs (petits as) deviennent top paire : 62 % d’équité.' },
+          { c: 'orange', k: '3e', t: '6♥ 4♥ 2♣', p: 'Il a les brelans et plus de tirages couleur, mais beaucoup de ses mains se couchent sur une mise.' },
+          { c: 'rouge', k: '4e, le pire', t: 'Q♥ 8♥ 4♦', p: 'Il a beaucoup de dames (KQ, QJs, QTs, AQ) : une dame 20 % du temps, toi 15 %. Ses paires moyennes n’ont pas peur, et JT, T9, 65 ont des tirages.' }] }],
+        after: ['Le piège : Q-8-4 est pire que 6-4-2. Une dame au flop, c’est la carte que celui qui paie le 3-bet a le plus souvent.'] },
+      { ask: 'Pourquoi ça change par rapport à un pot simple ?', h: 'Polarisé contre condensé',
+        lead: 'C’est contre-intuitif : celui qui a sur-relancé a à la fois plus de mains très fortes et plus de mains faibles.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Celui qui a 3-bet', t: 'Polarisé', p: 'AA, KK, AK… et des bluffs comme K4s ou A3s. Pas de mains moyennes : elles ont payé.' },
+          { c: 'bleu', k: 'Celui qui a payé', t: 'Condensé', p: 'Des paires moyennes (77 à TT), des broadways (KQ, AQ, QJs), des connecteurs assortis. Jamais AA ni KK (il les aurait relancées), et son plus petit roi assorti est K9s.' }] }],
+        p: ['Les deux raisons de miser ne changent pas : <b>valoriser</b> tes mains fortes, et surtout <b>retirer l’équité</b> de l’adversaire (l’empêcher de voir ses cartes gratuitement). Si ta mise n’accomplit ni l’un ni l’autre, checke.', 'Et le référentiel change : les ranges sont plus fortes qu’en pot simple, une « petite main » vaut plus. Une paire de 8 n’est pas une main de mise en pot 3-bet.'] },
+      { ask: 'Quel c-bet sur quel flop ?', h: 'Quel flop, quelle mise',
+        lead: 'Cinq familles de flops, cinq plans. Les fréquences viennent d’une leçon de spécialistes, à 60 BB.',
+        fig: [{ t: 'bars', title: 'Part de ta range qui mise au flop (bouton qui a 3-bet, 60 BB)', max: 100, rows: [
+            { l: 'Haut et sec', s: 'A-10-3, K-4-4 : au quart du pot', v: 100, c: 'vert' },
+            { l: 'Une seule couleur, sec', s: '10-6-2 tout à carreau : à 15 % du pot', v: 98, c: 'cyan' },
+            { l: 'Hauteur dame', s: 'Q-8-4 : à la moitié du pot', v: 46, c: 'orange' },
+            { l: 'Bas et connecté', s: '6-4-2 avec un tirage : aux deux tiers du pot', v: 25, c: 'rouge' }] },
+          { t: 'cards', items: [
+            { c: 'vert', k: 'Haut et sec', t: 'Toute la range, petit', p: 'Le cut-off jette 44 % de ses mains : tu risques 4 BB pour en gagner 15, une fois sur deux.' },
+            { c: 'orange', k: 'Hauteur dame', t: 'Check souvent, mise moyenne', p: 'Pas d’avantage : il a autant de dames que toi. Mise environ la moitié du pot, moins souvent.' },
+            { c: 'rouge', k: 'Bas et connecté', t: 'Check presque toujours, mais cher', p: 'Tes overpaires (TT, JJ) veulent mettre tout le tapis vite.' },
+            { c: 'cyan', k: 'Une seule couleur', t: 'Toute la range à 15 %', p: 'Sans carreau, il n’a rien du tout, pas même un tirage de derrière : QJ à pique se couche.' },
+            { c: 'or', k: 'Valet-dix, à 40 BB', t: 'Tapis direct', p: 'Il a beaucoup de KQ, AQ, AT : énormément d’équité, mais il ne peut pas payer un tapis.' }] }] },
+      { ask: 'Sur A-10-3, je checke mes mains moyennes ?', h: 'Flop haut et sec : toute la range',
+        lead: 'Tu as tout : AA, TT, AK, AQ, et tes bluffs préflop (petits as) sont devenus top paire. Mise toute ta range au quart du pot.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Pot 3-bet, 60 BB · flop A♠ 10♥ 3♦ · il checke', hand: '7♠6♠', steps: ['Tu n’as rien, mais il jette K9s, 44, 87…', 'Le quart du pot suffit à les faire coucher'], ans: 'Miser 1/4', c: 'vert' },
+          { sit: 'Même flop', hand: '9♣9♦', steps: ['Si tu checkes seulement tes mains moyennes, tu crées un trou dans ta raquette', 'Un bon adversaire sur-misera la turn contre ta range de check, trop faible'], ans: 'Miser 1/4', c: 'vert' }] }],
+        p: ['Et prépare la suite : sur environ 80 % des turns (pas un roi, une dame ni un valet), un deuxième barrel fait coucher ses KJ, QJ et KQ. C’est un très bon spot pour trois barrels en bluff.', 'Tu ne checkes que contre un joueur très agressif qui sur-mise toujours la turn quand tu checkes.'] },
+      { ask: 'Et sur un flop hauteur dame ?', h: 'Flop hauteur dame : le piège du quart du pot',
+        lead: 'Sur Q-8-4, ton équité tombe à 51 %. Checke beaucoup ; quand tu mises, mise environ la moitié du pot.',
+        fig: [{ t: 'bars', title: 'L’erreur : toute la range au quart du pot sur Q♥ 8♥ 4♦. Sa réponse :', max: 100, rows: [{ l: 'Il se couche', s: 'seulement AJ, AT, A9, A5 sans tirage : 12 combinaisons sur 80', v: 15, c: 'gris' }, { l: 'Il relance', s: 'environ une fois sur deux, même QJ « pour punir »', v: 50, c: 'rouge' }, { l: 'Il paie', v: 35, c: 'vert' }] },
+          { t: 'cards', items: [
+            { c: 'gris', k: 'Check', t: '77, 88, mains moyennes', p: '77 est payée par tous les 8 et toutes les dames, et presque morte contre une dame. Checke aussi quelques mains fortes : brelan de dames (il bloque ses dames), et AA de temps en temps aux hautes limites. Aux petites limites, mise AA.' },
+            { c: 'orange', k: 'Bluff', t: 'Les petits as assortis', p: 'A2s : une carte plus haute que le board et un tirage. Les mains qui se couchent (AJ, A9, AT, et même 55 à 77) dominent A2s : c’est ce qu’on veut faire coucher.' }] }],
+        p: ['Contre un joueur qui ne comprend rien et joue la force de sa main, tu peux miser toute ta range petit. Contre un joueur qui défend bien, le quart du pot « pue » : il ne jette rien et te relance.'] },
+      { ask: 'Avant de bluffer, je me pose quelle question ?', h: '« Que fais-je s’il relance ? »',
+        lead: 'Avant chaque bluff ou semi-bluff, imagine sa relance. Décision facile (payer ou te coucher) : bonne main pour miser. Décision difficile : checke-la.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Q♥ 8♥ 4♦ · tu veux bluffer', hand: 'A♥2♥', steps: ['Tirage couleur max', 'S’il relance : tu paies ou tu fais tapis, facile'], ans: 'Miser', c: 'vert' },
+          { sit: 'Même flop', hand: 'A♠2♠', steps: ['Aucun tirage', 'S’il relance : tu te couches, facile'], ans: 'Miser', c: 'vert' },
+          { sit: 'Même flop', hand: 'A♣2♣', steps: ['Un tirage couleur « de derrière » (il faut deux trèfles)', 'S’il relance : te coucher fait mal, payer est cher'], ans: 'Checker', c: 'gris' }] }],
+        p: ['Cette question marche partout : avant le flop aussi, avec 12 BB, si tu ne sais pas ce que tu ferais face à un tapis après ton ouverture, c’est qu’il fallait faire tapis tout de suite.'] },
+      { ask: 'Et sur un flop bas et connecté ?', h: 'Flop bas et connecté : check, mais cher',
+        lead: 'Sur 6♥ 4♥ 2♣, celui qui a payé a les brelans (66, 44) et les tirages couleur ; toi, les grosses overpaires. Checke environ trois fois sur quatre, et mise les deux tiers du pot.',
+        fig: [{ t: 'cards', items: [
+          { c: 'rouge', k: 'Mise 2/3', t: 'TT, JJ : « bam, on bourrine »', p: 'Il n’a pas ces paires. Elles veulent tout mettre vite, et retirer l’équité de ses AK, AQ avec un cœur.' },
+          { c: 'gris', k: 'Check', t: 'QQ, AA souvent, AK sans cœur', p: 'Tu mises peu : garde des mains fortes dans tes checks. AK sans cœur garde ses as et rois moyens dans le coup.' },
+          { c: 'cyan', k: 'Contre celui qui « touche ou se couche »', t: 'Inverse les tailles', p: 'Mains ratées : mise petit « comme en 2007 », 80 % de folds. JJ : mise 80 % du pot, il paiera 77, 88, 99 sans jamais s’adapter.' }] }],
+        p: ['Ce n’est pas comme le bouton contre la grosse blinde en pot simple : ici, le cut-off n’a pas les 53s et 63s. Ses overpaires moyennes (77, 88) sont mal à l’aise.'] },
+      { ask: 'Et quand c’est moi qui ai payé le 3-bet ?', h: 'Défendre quand tu as payé',
+        lead: 'Celui qui a payé doit être discipliné : pas de paire moyenne « pour voir », mais du tapis avec les bons tirages.',
+        fig: [{ t: 'cards', items: [
+          { c: 'gris', k: 'A♠ 10♥ 3♦', t: '99 et moins se couchent', p: 'Contre un petit c-bet, payer 77 ou 88 « pour en payer un » ne sert à rien : 2 outs, et il remise presque toutes les turns. KQ, KJ, QJ (tirage ventral) paient.' },
+          { c: 'orange', k: 'Check-raise de bluff', t: '54s plutôt que QJ', p: '54s ne bloque pas les mains qui vont se coucher (ses dames, ses QT) ; QJ, elle, préfère payer.' },
+          { c: 'rouge', k: '6♥ 4♥ 2♣, face à 2/3 du pot', t: 'Petits tirages couleur : tapis', p: 'QT, JT, J8 à cœur : tapis systématique. Tu fais coucher ses AK, AQ qui te battent ; payé par KK, tu as encore 36 %. Les gros tirages (A♥, K♥) paient plus souvent. 65s : presque toujours tapis.' }] }],
+        p: ['Avec QQ ou JJ face à un check-raise sur A-10-3 : couche-toi au flop, il n’y a que 2 outs contre sa valeur. Et retiens : « 95 % d’entre nous sommes des joueurs trop passifs. »'] },
+            { ask: 'Et que dit le solveur de l’appli ?', h: 'En chiffres : 40 BB contre 60 BB',
+        lead: 'Le solveur de l’appli calcule ce pot 3-bet à deux profondeurs. À 40 BB, au club, le cut-off a mis ses bonnes mains à tapis avant le flop ; à 60 BB, il paie avec ses dames et ses broadways. Tout change.',
+        fig: [{ t: 'gauge', title: 'Part des mains du bouton qui misent : 40 BB (barré) → 60 BB (en gras)', min: 0, max: 100, rows: [
+            { l: 'Q♠ 7♥ 2♦', s: 'à 60 BB, il a ses dames', a: 99, b: 36, c: 'vert', c2: 'orange' },
+            { l: 'Q♥ 9♥ 4♣', a: 100, b: 47, c: 'vert', c2: 'orange' },
+            { l: 'K♠ 4♠ 4♥', s: 'à 40 BB, il a surtout des petits as et rois assortis', a: 20, b: 68, c: 'gris', c2: 'vert' },
+            { l: 'A♠ 10♥ 3♦', a: 69, b: 62, c: 'vert', c2: 'vert' },
+            { l: 'J♦ 10♠ 3♣', s: 'à 40 BB, dont 11 % de tapis', a: 100, b: 55, c: 'or', c2: 'orange' }],
+          cap: 'Calculs de l’appli (pot 3-bet bouton contre cut-off, 180 flops à chaque profondeur). À 60 BB, il checke la majorité des flops hauteur dame, comme dans la leçon ; sur les flops hauts et secs, il mise environ deux fois sur trois (il n’a pas la taille « quart du pot »).' }],
+        p: ['Retiens surtout la logique : <b>plus celui qui a payé a de dames et de broadways, moins tu mises les flops hauteur dame</b>. Au club, à 40 BB, il n’en a presque pas : tu peux miser Q-7-2 presque toujours. Plus profond, checke-le souvent.', 'Les deux situations sont dans S’entraîner › Après le flop › Flop, turn, river : « Le cut-off a ouvert, j’ai relancé (3-bet), il a payé », à 40 BB et à 60 BB.'] },
+      { ask: 'Il y a des coups vraiment surprenants ?', h: 'Deux cas spéciaux : 15 % du pot et le tapis',
+        lead: 'Même les bons joueurs maîtrisent mal ces spots : c’est là qu’on peut être créatif.',
+        fig: [{ t: 'ex', rows: [
+          { sit: 'Pot 3-bet, 60 BB · flop 10♦ 6♦ 2♦ · il checke', steps: ['Il a beaucoup de mains assorties, mais sans carreau, il n’a pas même un tirage de derrière', 'Soit il a touché, soit il n’a rien : QJ à pique doit se coucher', 'Il relance très peu : tu as l’as de carreau et des overpaires avec un carreau'], ans: 'Toute la range, 15 % du pot', c: 'cyan' },
+          { sit: 'Pot 3-bet, 40 BB (3-bet à 6 BB) · flop J♥ 10♠ 3♥ · il checke', hand: 'A♣K♥', steps: ['Il a beaucoup de KQ, AQ, AT, Q9 : énormément d’équité', 'Mais il ne peut pas payer un tapis avec ces mains', 'Payé par KQ, tu es souvent devant ou proche'], ans: 'Tapis (216 % du pot)', c: 'or' }] }],
+        p: ['Le tapis sur valet-dix se fait avec QQ, KK, AJ, AK, AQ et quelques A-x à cœur. JJ, elle, checke : elle bloque le board. À 60 BB, la même idée existe, mais rarement.', 'Et la profondeur change les tailles : à 100 BB, on mise plutôt un tiers qu’un quart sur les flops secs, pour réduire le rapport tapis sur pot (SPR) ; sous ICM, la même mise coûte cher.'],
+        warn: 'Les chiffres de ce chapitre valent pour 60 BB, quand le cut-off paie avec ses dames et ses broadways. Au club, à 40 BB, il met ses bonnes mains à tapis avant le flop : voir la section « En chiffres : 40 BB contre 60 BB ».' }
+    ],
+    mistake: 'Miser toute sa range au quart du pot sur un flop hauteur dame : le joueur qui a payé ne jette rien et relance une fois sur deux.',
+    retain: ['Celui qui a 3-bet est polarisé, celui qui a payé est condensé (paires moyennes, broadways).', 'Haut et sec : toute la range au quart du pot. Une seule couleur : toute la range à 15 %.', 'Hauteur dame : check souvent, mise à la moitié du pot ; Q-8-4 est pire que 6-4-2.', 'Bas et connecté : check environ 3 fois sur 4, mise 2/3 avec tes overpaires.', 'Avant de bluffer : que fais-je s’il relance ?', 'Quand tu as payé : 99 et moins se couchent sur A-10-3 ; petits tirages couleur à tapis sur 6-4-2.', 'Valet-dix à 40 BB : le c-bet à tapis existe.'],
+    quiz: [
+      { q: 'Tu as 3-bet au bouton, le cut-off a payé. Quel flop est le pire pour toi ?', o: ['K♠ 4♦ 4♣', 'A♠ 10♥ 3♦', 'Q♥ 8♥ 4♦', '6♥ 4♥ 2♣'], a: 2, why: 'Il a beaucoup de dames (KQ, QJs, QTs, AQ), toi peu : c’est même pire que 6-4-2.' },
+      { q: 'En pot 3-bet, la range de celui qui a sur-relancé est…', o: ['condensée', 'polarisée : très fortes et très faibles', 'faite de mains moyennes', 'la même que celle qui paie'], a: 1, why: 'Ses mains moyennes ont payé au lieu de relancer.' },
+      { q: 'Flop A♠ 10♥ 3♦, pot 3-bet, il checke. Ton plan ?', o: ['Checker tout', 'Miser toute ta range au quart du pot', 'Miser seulement tes as', 'Tapis'], a: 1, why: 'Tu as tout ; il jette 44 % au quart du pot.' },
+      { q: 'Même flop, tu as 99. Tu…', o: ['checkes pour contrôler', 'mises avec le reste de ta range', 'fais tapis', 'te couches'], a: 1, why: 'Checker seulement tes mains moyennes crée un trou dans ta raquette.' },
+      { q: 'Flop Q♥ 8♥ 4♦, tu mises toute ta range au quart du pot. Contre un bon joueur…', o: ['il jette presque tout', 'il ne jette presque rien et relance une fois sur deux', 'il paie tout et ne relance jamais', 'il fait tapis'], a: 1, why: 'Il ne jette que 12 combinaisons sur 80 environ.' },
+      { q: 'Q♥ 8♥ 4♦ : quel A2 checkes-tu plutôt que de miser ?', o: ['A♥2♥', 'A♠2♠', 'A♣2♣', 'Aucun'], a: 2, why: 'Avec un tirage de derrière, sa relance te mettrait dans une décision difficile.' },
+      { q: 'Flop 6♥ 4♥ 2♣ en pot 3-bet : tu mises surtout avec…', o: ['AK sans cœur', 'TT et JJ, aux deux tiers du pot', 'toute ta range au quart', '77'], a: 1, why: 'Tes overpaires veulent mettre tout le tapis vite et retirer l’équité de ses AK, AQ avec un cœur.' },
+      { q: 'Tu as payé le 3-bet ; flop A♠ 10♥ 3♦, il mise le quart du pot. Avec 8-8, tu…', o: ['paies une fois pour voir', 'te couches', 'relances', 'fais tapis'], a: 1, why: '2 outs, et il remise presque toutes les turns.' },
+      { q: 'Tu as payé le 3-bet ; flop 6♥ 4♥ 2♣, il mise 2/3. Avec J♥10♥, tu…', o: ['te couches', 'paies', 'fais tapis', 'relances petit'], a: 2, why: 'Petit tirage couleur : tapis, tu fais coucher ses AK, AQ ; payé par KK, tu as encore 36 %.' },
+      { q: 'Flop 10♦ 6♦ 2♦, pot 3-bet, 60 BB. Ton c-bet ?', o: ['Check tout', 'Toute la range à 15 % du pot', 'Les deux tiers avec tes carreaux', 'Tapis'], a: 1, why: 'Sans carreau, il n’a pas même un tirage de derrière : il se couche.' },
+      { q: 'Pot 3-bet à 40 BB, flop J♥ 10♠ 3♥, tu as AK. Le solveur peut…', o: ['checker toujours', 'faire tapis directement', 'miser 15 %', 'se coucher'], a: 1, why: 'Ses KQ, AQ, AT ont beaucoup d’équité mais ne peuvent pas payer un tapis.' },
+      { q: 'D’après le solveur de l’appli, sur Q♠ 7♥ 2♦ en pot 3-bet, le bouton mise presque toujours…', o: ['à 60 BB', 'à 40 BB, au club : le cut-off n’a presque pas de dames', 'jamais', 'aux deux profondeurs'], a: 1, why: 'À 40 BB, le cut-off a mis ses broadways à tapis avant le flop ; à 60 BB, il les paie, et le bouton checke souvent.' },
+      { q: 'Contre un joueur qui « touche ou se couche », sur 6♥ 4♥ 2♣ avec une main ratée, tu…', o: ['checkes toujours', 'mises petit : il jettera 80 % du temps', 'mises gros', 'fais tapis'], a: 1, why: 'Il ne flotte pas : une petite mise suffit. Et avec JJ, mise gros : il paie ses paires.' }
+    ]
+  };
+  L[54].podcast = [
+    ['J', 'Salut Yo ! Aujourd’hui, on parle du c-bet en pot trois-bet ?'],
+    ['Y', 'Oui. Tu as sur-relancé au bouton, le cut-off a payé, et il checke au flop. Que fais-tu ? Ça dépend beaucoup plus du flop que dans un pot simple.'],
+    ['J', 'Pourquoi ?'],
+    ['Y', 'Parce que les ranges sont très différentes. Toi, tu as des mains très fortes, as-as, roi-roi, as-roi, et des bluffs, comme roi-quatre assorti. Tes mains moyennes, tu les as payées. On dit que ta range est polarisée. Lui, il a des mains moyennes : des paires de sept à dix, roi-dame, as-dame, dame-valet assorti. Sa range est condensée.'],
+    ['J', 'Petit quiz alors. Roi-quatre-quatre, as-dix-trois, six-quatre-deux, dame-huit-quatre. Le pire flop pour moi ?'],
+    ['P', 5],
+    ['Y', 'Dame-huit-quatre ! Pire que six-quatre-deux. Celui qui a payé le trois-bet a une dame une fois sur cinq : roi-dame, dame-valet, dame-dix, as-dame. Toi, moins souvent.'],
+    ['J', 'Et sur as-dix-trois ?'],
+    ['Y', 'Là, tu as tout. Tu mises toute ta range, au quart du pot. Il jette presque la moitié de ses mains. Même avec neuf-neuf, tu mises : si tu checkes seulement tes mains moyennes, tu crées un trou dans ta raquette, et un bon joueur sur-misera la turn.'],
+    ['J', 'Et sur dame-huit-quatre, je mise aussi au quart ?'],
+    ['Y', 'Surtout pas. C’est l’erreur fréquente, même chez de bons joueurs. Il ne jette presque rien et te relance une fois sur deux. Checke souvent, et quand tu mises, mise la moitié du pot.'],
+    ['J', 'Et avec quels bluffs ?'],
+    ['Y', 'Les petits as assortis. Mais pose-toi toujours la question : que fais-je s’il relance ? As-deux de la couleur du tirage : tu paies. As-deux sans tirage : tu te couches. As-deux avec seulement un tirage de derrière : c’est difficile. Celle-là, tu la checkes.'],
+    ['J', 'Et sur six-quatre-deux avec deux cœurs ?'],
+    ['Y', 'Il a les brelans et les tirages, toi les grosses paires. Tu checkes environ trois fois sur quatre. Mais quand tu mises, c’est cher, deux tiers du pot, avec dix-dix et valet-valet, qui veulent tout mettre vite.'],
+    ['J', 'Et quand c’est moi qui ai payé le trois-bet ?'],
+    ['Y', 'Discipline. Sur as-dix-trois, neuf-neuf et moins se couchent face au c-bet. Payer huit-huit pour voir, c’est deux outs et une deuxième mise à presque toutes les turns. Et sur six-quatre-deux, face aux deux tiers du pot, tes petits tirages couleur font tapis : tu fais coucher ses as-roi et as-dame.'],
+    ['J', 'Il y a des coups surprenants ?'],
+    ['Y', 'Deux. Sur un flop d’une seule couleur, dix-six-deux tout à carreau, tu mises toute ta range à quinze pour cent du pot : sans carreau, il n’a rien. Et à quarante blindes, sur valet-dix, le c-bet à tapis existe : il a plein de roi-dame et d’as-dame, mais il ne peut pas payer un tapis.'],
+    ['J', 'Une dernière question pour le quiz ?'],
+    ['Y', 'Tu as payé le trois-bet, flop as-dix-trois, il mise le quart du pot. Avec huit-huit ?'],
+    ['P', 5],
+    ['J', 'Je me couche.'],
+    ['Y', 'Parfait. On résume. Flop haut et sec : toute la range petit. Hauteur dame et bas connecté : check souvent, mise plus cher. Une seule couleur : quinze pour cent. Et avant chaque bluff : que fais-je s’il relance ? À bientôt !']
+  ];
   L[53].podcast = [
     ['J', 'Salut Yo ! On a vu les PKO et le Space KO au chapitre quarante-trois. Aujourd’hui, on va plus loin ?'],
     ['Y', 'Salut ! Oui. Et je commence par une correction importante : en Space KO, quand tu élimines un joueur, tu n’encaisses que la moitié de la prime, comme en PKO. L’autre moitié s’ajoute à ta tête. La roue, elle, tire seulement un multiplicateur sur la valeur.'],

@@ -34,7 +34,7 @@
     ['examens', 'Les examens', 'examen quiz test'], ['lexique', 'Le lexique', 'lexique definitions termes vocabulaire'],
     ['memo', 'La fiche mémo', 'fiche memo tailles seuils outs'], ['ranges', 'Ma range', 'range ouverture defense mains tableau'],
     ['avantflop', 'Avant le flop', 'isoler limper squeeze tapis fold heads-up blindes 3-bet exercices'], ['calculs', 'Calculs', 'icm bulle pko outs cote exercices'], ['calcul', 'Calcul rapide', 'calcul cote pot equite outs'],
-    ['choix3b', '3-bet, squeeze ou pas ?', '3-bet squeeze relance exercice'], ['choixprofil', '3-bet selon le profil', '3-bet profil calling station weak exercice'], ['cas', 'Cas concrets', 'cas concrets solveur flop turn river'],
+    ['choix3b', '3-bet, squeeze ou pas ?', '3-bet squeeze relance exercice'], ['choixprofil', '3-bet selon le profil', '3-bet profil calling station weak exercice'], ['cbetflop', 'Quel c-bet sur ce flop ?', 'c-bet pot 3-bet flop exercice'], ['cas', 'Cas concrets', 'cas concrets solveur flop turn river'],
     ['solveur', 'Le solveur', 'solveur gto flop turn river'], ['apf', 'Après le flop : que faire ?', 'apres le flop postflop c-bet'],
     ['partie', 'Jouer une partie', 'partie sit go tournoi heads-up jeu table'], ['testmenu', 'Test de profil', 'test profil'],
     ['analyser', 'Analyser mes mains', 'analyser historique winamax mains import fuites'], ['bankroll', 'Bankroll', 'bankroll argent gains buy-in'],

@@ -232,5 +232,44 @@
     if (a === 'again') Q = null; else if (!Q) return; else if (a === 'next') { Q.i++; Q.ans = null; } else if (Q.ans === null) { Q.ans = a; if (a === Q.list[Q.i].res.a) Q.ok++; }
     window.PA_UI.render(); window.scrollTo(0, 0);
   });
-  window.PA_CHOIX = { view: view, decide: decide, makeQ: makeQ, reset: function () { Q = null; } };
+
+  /* ---- 4.8 : « Quel c-bet sur ce flop ? » (chapitre 54) : pot 3-bet, le bouton a sur-relancé, le cut-off a payé ---- */
+  var CB_OPTS = [['range', 'Miser presque toute ta range, petit (1/4 du pot)'], ['moyen', 'Checker souvent ; miser moins, à la moitié du pot'], ['gros', 'Checker presque toujours ; miser rarement, mais cher (2/3)'], ['mini', 'Miser toute ta range, tout petit (15 % du pot)'], ['tapis', 'Miser à tapis avec tes mains fortes']];
+  var CB_FAM = {
+    range: { flops: ['AT3', 'A83', 'A72', 'K44', 'K83', 'K72', 'A55', 'K93'], tone: 'r', bb: 60, why: 'Flop haut et sec : tu as les grosses paires, AK, AQ, et tes bluffs préflop (petits as) touchent. Il jette près de la moitié de ses mains au quart du pot : mise toute ta range, même tes mains moyennes, pour ne pas créer de trou dans ta raquette.' },
+    moyen: { flops: ['Q84', 'Q72', 'Q94', 'Q63', 'Q95'], tone: 'tt', bb: 60, why: 'Flop hauteur dame : celui qui a payé le 3-bet a beaucoup de dames (KQ, QJs, QTs, AQ), autant que toi. Pas d’avantage : checke souvent, et quand tu mises, mise la moitié du pot. Le quart du pot avec toute ta range se fait relancer une fois sur deux.' },
+    gros: { flops: ['642', '753', '542', '763', '643', '852'], tone: 'tt', bb: 60, why: 'Flop bas et connecté : il a les brelans et les tirages, toi les grosses overpaires. Checke environ trois fois sur quatre ; mise les deux tiers du pot avec TT, JJ, qui veulent tout mettre vite.' },
+    mini: { flops: ['T62', '952', 'J73', '962', 'T52'], tone: 'm', bb: 60, why: 'Flop d’une seule couleur et sec : sans carte de la couleur, il n’a pas même un tirage de derrière. 15 % du pot suffit à le faire coucher, et il relance très peu (tu as l’as de la couleur et des overpaires).' },
+    tapis: { flops: ['JT3', 'JT4', 'JT5', 'JT2'], tone: 'tt', bb: 40, why: 'Valet-dix à 40 BB : il a beaucoup de KQ, AQ, AT, Q9, avec énormément d’équité, mais il ne peut pas payer un tapis. Le c-bet à tapis (environ 2 fois le pot) avec QQ, KK, AK, AJ lui retire tout de suite cette équité.' }
+  };
+  function cbFlop(r, tone) {
+    var S = ['s', 'h', 'd', 'c'], a = pick(S), b; do { b = pick(S); } while (b === a); var c; do { c = pick(S); } while (c === a || c === b);
+    if (tone === 'm') return r[0] + a + r[1] + a + r[2] + a;
+    if (tone === 'tt') return r[0] + a + r[1] + a + r[2] + b;
+    return r[0] + a + r[1] + b + r[2] + c;
+  }
+  var CQ = null;
+  function cbSeries() { var keys = Object.keys(CB_FAM), l = []; for (var i = 0; i < 10; i++) { var k = keys[i % keys.length], F = CB_FAM[k]; l.push({ fam: k, flop: cbFlop(pick(F.flops), F.tone), bb: F.bb }); } l.sort(function () { return Math.random() - 0.5; }); return { list: l, i: 0, ok: 0, ans: null }; }
+  function viewCbet() {
+    var ui = window.PA_UI; if (!CQ) CQ = cbSeries();
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Quel c-bet sur ce flop ?</h1>';
+    if (CQ.i >= CQ.list.length) return ui.shell('entrainer', head + ui.yo(CQ.ok + (CQ.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + CQ.list.length + '. ' + (CQ.ok >= 8 ? 'Tu lis bien les flops de pot 3-bet.' : 'Relis le chapitre 54 : le flop décide qui a l’avantage, et donc combien tu mises.')) + '<button class="btn gold block" data-cbx="again">Nouvelle série</button><a class="btn block" href="#lecon-54">Chapitre 54 : le c-bet en pot 3-bet</a></div>');
+    var q = CQ.list[CQ.i];
+    var out = head + (CQ.i === 0 && CQ.ans === null ? '<div class="small muted">Le cut-off a ouvert, tu as sur-relancé (3-bet) au bouton, il a payé. Il checke. Quel plan pour l’ensemble de ta range sur ce flop ?</div>' : '') +
+      '<div class="small muted">Flop ' + (CQ.i + 1) + ' sur ' + CQ.list.length + ' · ' + CQ.ok + ' bonne' + (CQ.ok > 1 ? 's' : '') + ' réponse' + (CQ.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>Pot 3-bet, ' + q.bb + ' BB au départ' + (q.bb === 40 ? ' (sur-relance à 6 BB)' : ' (sur-relance à 7,5 BB)') + '. Le cut-off checke.</div><div class="pq-hand">' + cards(q.flop) + '</div></div>';
+    if (CQ.ans === null) out += '<div class="stack">' + CB_OPTS.map(function (o) { return '<button class="btn block" data-cbx="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    else {
+      var good = CQ.ans === q.fam, lab = CB_OPTS.filter(function (o) { return o[0] === q.fam; })[0][1];
+      out += '<div class="pq-res ' + (good ? 'ok' : 'ko') + '">' + (good ? 'Oui : ' : 'Non : ') + lab.charAt(0).toLowerCase() + lab.slice(1) + '.</div>' + ui.yo(CB_FAM[q.fam].why) + '<button class="btn gold block" data-cbx="next">' + (CQ.i + 1 >= CQ.list.length ? 'Voir mon score' : 'Flop suivant') + '</button>';
+    }
+    return ui.shell('entrainer', out + '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-cbx]') : null; if (!t) return;
+    var a = t.getAttribute('data-cbx');
+    if (a === 'again') CQ = null; else if (!CQ) return; else if (a === 'next') { CQ.i++; CQ.ans = null; } else if (CQ.ans === null) { CQ.ans = a; if (a === CQ.list[CQ.i].fam) CQ.ok++; }
+    window.PA_UI.render(); window.scrollTo(0, 0);
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; } };
 })();
