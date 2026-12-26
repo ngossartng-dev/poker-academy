@@ -602,14 +602,14 @@
   function query(spot, flop, path, combo, cb) {
     load(function () {
       function run() {
-        var S = sol(spot, flop); if (!S || !S.nodes[path]) { cb(null); return; }
+        var S = sol(spot, flop); if (S && !S.nodes[path] && /b33/.test(path) && S.nodes[path.replace(/b33/g, 'b25')]) path = path.replace(/b33/g, 'b25'); if (!S || !S.nodes[path]) { cb(null); return; }
         var n = decodeNode(S.nodes[path], S), idx = n._c.indexOf(combo);
         if (idx < 0) idx = n._c.indexOf(combo.slice(2) + combo.slice(0, 2));
         var cat = category(combo, flop), mix = null, k = 0;
         n._c.forEach(function (c, i) { if (category(c, flop) !== cat) return; var row = n._m[i], s0 = row.reduce(function (x, y) { return x + y; }, 0); if (s0 < 0.5) return; mix = mix || n.a.map(function () { return 0; }); row.forEach(function (v, j) { mix[j] += v / s0; }); k++; });
         if (mix) mix = mix.map(function (v) { return v / k; });
         var row = idx >= 0 ? n._m[idx] : null, tot = row ? row.reduce(function (x, y) { return x + y; }, 0) : 0;
-        cb({ a: n.a, i: idx, combo: idx >= 0 ? n._c[idx] : null, p: row && tot > 0.5 ? row.map(function (v) { return v / tot; }) : null, mix: mix, cat: cat, pot: n.pot, call: n.call, stack: S.stack, nodes: S.nodes });
+        cb({ a: n.a, i: idx, combo: idx >= 0 ? n._c[idx] : null, p: row && tot > 0.5 ? row.map(function (v) { return v / tot; }) : null, mix: mix, cat: cat, pot: n.pot, call: n.call, stack: S.stack, nodes: S.nodes, path: path });
       }
       if (ensureSpot(spot, run)) run();
     });

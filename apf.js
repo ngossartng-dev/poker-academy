@@ -83,7 +83,7 @@
     var k = 0;
     (function next() {
       if (k >= jobs.length) { ST.busy = false; follow(combo); return; }
-      var j = jobs[k++]; window.PA_SOLVER.query(id, map.flop, j[0], combo, function (r) { ST.res.out.push({ path: j[0], title: j[1], kind: j[2], r: r }); next(); });
+      var j = jobs[k++]; window.PA_SOLVER.query(id, map.flop, j[0], combo, function (r) { var p = r && r.path ? r.path : j[0]; ST.res.out.push({ path: p, title: p !== j[0] ? j[1].replace(SIZE.b33, SIZE.b25) : j[1], kind: j[2], r: r }); next(); });
     })();
   }
   // la suite : si tu mises et qu'il relance

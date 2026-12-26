@@ -474,5 +474,35 @@
     if (a === 'again') BQ = null; else if (!BQ) return; else if (a === 'next') { BQ.i++; BQ.ans = null; } else if (BQ.ans === null) { BQ.ans = a; if (a === BQ.list[BQ.i].a) BQ.ok++; }
     window.PA_UI.render(); window.scrollTo(0, 0);
   });
-  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, viewBarrel: viewBarrel, viewCourtOpen: function () { return viewCourt('open'); }, viewCourtFace: function () { return viewCourt('face'); }, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; CQ2 = {}; BQ = null; } };
+  /* ---- 4.14 : « Quelle main paie ? » (chapitre 30, masterclass de Pierre Calamusa) ---- */
+  var QP = [
+    { sit: 'Il a relancé petit la turn, puis il mise très gros à la river : couleur, quinte ou bluff.', board: 'Jd9s3d4dTc', h: [['a', 'KdJs'], ['b', 'AhAs']], a: 'a', why: 'Roi-valet avec le roi de carreau. Les deux mains battent ses bluffs, mais ton roi de carreau retire ses couleurs au roi et un quart de ses roi-dame (la quinte). La paire d’as est plus forte, mais elle ne bloque rien de sa valeur : on ne paie pas de manière linéaire.' },
+    { sit: 'La couleur cœur rentre à la river. Il mise gros : couleur ou bluff.', board: '9h7h2cKd4h', h: [['a', 'KsQs'], ['b', 'KhTc']], a: 'b', why: 'Roi-dix avec le roi de cœur, même avec un plus petit kicker. Contre une mise polarisée, le kicker ne compte pas : les deux mains battent ses bluffs et perdent contre ses couleurs. Le roi de cœur retire toutes ses couleurs au roi.' },
+    { sit: 'Trois piques au tableau, il mise gros à la river. L’as de pique est au tableau : la meilleure couleur, c’est le roi de pique.', board: 'AsJd8c5s3s', h: [['a', 'AdKs'], ['b', 'AhKd']], a: 'a', why: 'As-roi avec le roi de pique. Même force, mais le roi de pique lui retire la couleur max, celle qu’il mise toujours pour la valeur.' },
+    { sit: 'Le tirage cœur a raté. Il a misé les trois rues, gros à la river.', board: 'QhJh4c2d2s', h: [['a', 'KcQd'], ['b', 'KhQd']], a: 'a', why: 'Roi-dame sans cœur. Ses bluffs, ce sont surtout ses tirages cœur ratés : avec le roi de cœur, tu lui retires des bluffs (K♥10♥, K♥9♥…). Paie avec la main qui ne bloque pas ses bluffs.' },
+    { sit: 'Le tirage pique a raté. Il mise gros à la river.', board: 'Ks8s3d2c7d', h: [['a', 'KdJc'], ['b', 'KcJs']], a: 'a', why: 'Roi-valet sans pique. Le valet de pique retire ses bluffs J♠10♠, Q♠J♠, A♠J♠… : il lui reste moins de bluffs, donc tu gagnes moins souvent en payant.' },
+    { sit: 'La couleur carreau rentre à la river. Il mise gros.', board: 'Td9d4c8c2d', h: [['a', 'QdTs'], ['b', 'QsTc']], a: 'a', why: 'Dame-dix avec la dame de carreau : elle retire ses couleurs à la dame. Les deux dames retirent pareil ses dame-valet (la quinte), la différence, c’est le carreau.' },
+    { sit: 'La couleur cœur rentre à la river. Il mise très gros.', board: '8h6h3cKs5h', h: [['a', 'AcAd'], ['b', 'JhJc']], a: 'b', why: 'La paire de valets avec le valet de cœur. La paire d’as est plus forte, mais face à une mise polarisée, elle bat les mêmes bluffs que les valets. Le valet de cœur, lui, retire ses couleurs au valet.' },
+    { sit: 'Tu as checké la turn, il a misé, tu as payé. River 7♣ : il fait tapis.', board: 'Kd9c3s3h7c', h: [['a', 'As6d'], ['b', 'Qs6d']], a: 'a', why: 'As-6. Ton as retire ses A-J, A-10 : avec eux, il checkerait derrière au lieu de bluffer. La dame, elle, retire ses Q-J, Q-10, ses meilleurs bluffs. Le même exemple qu’au chapitre 31.' },
+    { sit: 'Il mise gros à la river sur un tableau où 10-9 et 9-5 font la quinte.', board: '6c7d8sKh2c', h: [['a', 'KsQd'], ['b', 'Ks9d']], a: 'b', why: 'Roi-9. Ton 9 retire ses 10-9 et ses 9-5, ses quintes. Roi-dame a un meilleur kicker, mais il ne compte pas contre une mise polarisée.' },
+    { sit: 'La main de la masterclass : flop à trois carreaux, il a misé trois fois, il fait tapis à la river.', board: 'QdJd5d7c2s', h: [['a', 'JhTd'], ['b', 'JcTc']], a: 'a', why: 'Valet-dix avec le dix de carreau : il retire ses couleurs au dix (10-9, 10-8 de carreau). Sans carreau, tu ne bloques aucune de ses couleurs.' }];
+  var PQ = null;
+  function viewQuiPaie() {
+    var ui = window.PA_UI; if (!PQ) PQ = { list: QP.slice().sort(function () { return Math.random() - 0.5; }), i: 0, ok: 0, ans: null };
+    var head = '<div class="stack"><button class="back" data-act="nav" data-v="apresflophub">‹ Après le flop</button><h1>Quelle main paie ?</h1>';
+    if (PQ.i >= PQ.list.length) return ui.shell('entrainer', head + ui.yo(PQ.ok + (PQ.ok > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + PQ.list.length + '. ' + (PQ.ok >= 8 ? 'Tu choisis bien tes mains qui paient.' : 'Relis le chapitre 30 : à la river, paie avec la main qui bloque sa valeur et qui ne bloque pas ses bluffs, pas forcément avec la plus forte.')) + '<button class="btn gold block" data-qpx="again">Nouvelle série</button><a class="btn block" href="#lecon-30">Chapitre 30 : payer avec le bon bloqueur</a></div>');
+    var q = PQ.list[PQ.i];
+    var out = head + '<div class="small muted">Coup ' + (PQ.i + 1) + ' sur ' + PQ.list.length + ' · ' + PQ.ok + ' bonne' + (PQ.ok > 1 ? 's' : '') + ' réponse' + (PQ.ok > 1 ? 's' : '') + '</div>' +
+      '<div class="card stack"><div>' + q.sit + '</div><div class="small muted">Le tableau :</div><div class="pq-hand">' + cards(q.board) + '</div><div>Tu as l’une de ces deux mains. Avec laquelle paies-tu le plus volontiers ?</div></div>';
+    if (PQ.ans === null) out += '<div class="stack">' + q.h.map(function (o) { return '<button class="btn block" data-qpx="' + o[0] + '"><span class="pq-hand">' + cards(o[1]) + '</span></button>'; }).join('') + '</div>';
+    else { var hh = q.h.filter(function (o) { return o[0] === q.a; })[0][1]; out += '<div class="pq-res ' + (PQ.ans === q.a ? 'ok' : 'ko') + '">' + (PQ.ans === q.a ? 'Oui' : 'Non') + ' : celle qui paie, c’est celle-ci.</div><div class="pq-hand">' + cards(hh) + '</div>' + ui.yo(q.why) + '<button class="btn gold block" data-qpx="next">' + (PQ.i + 1 >= PQ.list.length ? 'Voir mon score' : 'Coup suivant') + '</button>'; }
+    return ui.shell('entrainer', out + '</div>');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-qpx]') : null; if (!t) return;
+    var a = t.getAttribute('data-qpx');
+    if (a === 'again') PQ = null; else if (!PQ) return; else if (a === 'next') { PQ.i++; PQ.ans = null; } else if (PQ.ans === null) { PQ.ans = a; if (a === PQ.list[PQ.i].a) PQ.ok++; }
+    window.PA_UI.render(); window.scrollTo(0, 0);
+  });
+  window.PA_CHOIX = { view: view, viewCbet: viewCbet, viewMiseCheck: viewMiseCheck, viewBvb: viewBvb, viewBarrel: viewBarrel, viewQuiPaie: viewQuiPaie, viewCourtOpen: function () { return viewCourt('open'); }, viewCourtFace: function () { return viewCourt('face'); }, decide: decide, makeQ: makeQ, reset: function () { Q = null; CQ = null; MQ = null; BV = null; CQ2 = {}; BQ = null; PQ = null; } };
 })();
