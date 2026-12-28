@@ -605,8 +605,8 @@
   function tabs() {
     var T = [['resume', 'Résumé'], ['positions', 'Par position'], ['progres', 'Progression'], ['fuites', 'Fuites'], ['postflop', 'Après le flop'], ['coups', 'Coups clés'], ['tournois', 'Tournois'], ['club', 'Club'], ['adv', 'Adversaires'], ['import', 'Importer']];
     return '<div class="seg">' + T.map(function (t) { return '<button class="' + (AV.tab === t[0] ? 'on' : '') + '" data-hact="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' || AV.tab === 'progres' ? '' : '<div class="seg">' + [['cur', 'Ce mois-ci'], ['prev', 'Mois dernier'], ['all', 'Tout']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
-        (AV.months && AV.months.length ? '<select data-hsel="per" aria-label="Choisir un mois" style="background:var(--panel2);color:#fff;border:1px solid ' + (/^\d{4}-\d{2}$/.test(AV.per) ? 'var(--gold)' : 'var(--line)') + ';border-radius:10px;padding:6px 8px;font:inherit"><option value="">Un autre mois…</option>' + AV.months.map(function (m) { return '<option value="' + m + '"' + (AV.per === m ? ' selected' : '') + '>' + ymLabel(m, true) + '</option>'; }).join('') + '</select>' : '') + '</div><div class="seg">' +
+      (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' ? '' : (AV.tab === 'progres' ? '' : '<div class="seg">' + [['cur', 'Ce mois-ci'], ['prev', 'Mois dernier'], ['all', 'Tout']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
+        (AV.months && AV.months.length ? '<select data-hsel="per" aria-label="Choisir un mois" style="background:var(--panel2);color:#fff;border:1px solid ' + (/^\d{4}-\d{2}$/.test(AV.per) ? 'var(--gold)' : 'var(--line)') + ';border-radius:10px;padding:6px 8px;font:inherit"><option value="">Un autre mois…</option>' + AV.months.map(function (m) { return '<option value="' + m + '"' + (AV.per === m ? ' selected' : '') + '>' + ymLabel(m, true) + '</option>'; }).join('') + '</select>' : '') + '</div>') + '<div class="seg">' +
         [['all', 'Tout'], ['etu', 'Étude Viroise'], ['wina', 'Winamax'], ['club', 'Club'], ['app', 'Appli']].map(function (t) { return '<button class="' + ((AV.src || 'all') === t[0] ? 'on' : '') + '" data-hact="src" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>');
   }
 
@@ -654,70 +654,224 @@
     if (S.stealO >= 15 && st !== null && st < 25) com.push('Tu ne voles que ' + fmtPct(st) + ' du temps quand personne n’est entré en CO, au bouton ou en SB : c’est là que les jetons sont faciles. Vise au moins 30 à 40 %.');
     if (S.bbDefO >= 10 && bd !== null && bd < 30) com.push('En BB face à un vol, tu défends ' + fmtPct(bd) + ' : avec une cote déjà payée, tu peux défendre plus large.');
     if (S.limp > 0 && S.limp / Math.max(1, S.n) > 0.02) com.push('Tu limpes ' + S.limp + ' fois. Hors SB, ouvre ou couche-toi.');
-    var g = '<div class="grid2">' +
-      stat('Mains', S.n, '') + stat('Résultat', fmtBB(S.net), (Math.round(bb100 * 10) / 10 + ' BB / 100 mains').replace('.', ','), S.net >= 0 ? '#4fe08f' : '#ff8080') +
-      stat('VPIP', fmtPct(vp), 'mains jouées · cible ' + tg[0] + '-' + tg[1] + ' %', null, S.n) + stat('PFR', fmtPct(pr), 'mains relancées · cible ' + tg[2] + '-' + tg[3] + ' %', null, S.n) +
-      stat('3-bet', fmtPct(pctOf(S.b3, S.b3o)), 'face à une ouverture (' + S.b3o + ' fois)', null, S.b3o) + stat('Vol', fmtPct(pctOf(S.steal, S.stealO)), 'ouverture CO, bouton, SB quand personne n’est entré', null, S.stealO) +
-      stat('Défense BB', fmtPct(pctOf(S.bbDef, S.bbDefO)), 'face à un vol (' + S.bbDefO + ' fois)', null, S.bbDefO) + stat('Fold au 3-bet', fmtPct(pctOf(S.f3f, S.f3o)), 'après ton ouverture (' + S.f3o + ' fois)', null, S.f3o) +
-      stat('Abattage', fmtPct(pctOf(S.sd, S.sf)), 'quand tu vois le flop', null, S.sf) + stat('Gagné à l’abattage', fmtPct(pctOf(S.sw, S.sd)), '', null, S.sd) +
-      stat('Agressivité', S.agC ? String(Math.round(S.agB / S.agC * 10) / 10).replace('.', ',') : (S.agB ? '∞' : '–'), 'mises et relances ÷ paiements après le flop · repère TAG : 2 à 3', null, S.agB + S.agC) + '</div>';
-    return U().yo(com.join(' ')) + g + movesCard(S) + luckCard(S);
+    var it = itmOf(S, loadDB().sum || {}), cf = confOf(S), ag = S.agC ? S.agB / S.agC : (S.agB ? 5 : null);
+    var g = '<div class="grid2">' + stat('Mains', S.n, '') + stat('Résultat', fmtBB(S.net), (Math.round(bb100 * 10) / 10 + ' BB / 100 mains').replace('.', ','), S.net >= 0 ? '#4fe08f' : '#ff8080') + '</div>' +
+      '<div class="card"><div class="pg-donuts">' + donut(cf, 'Conformité à ta range', 'décisions avant le flop identiques à ta range', cf === null ? GC.txt : cf >= 85 ? GC.green : cf >= 70 ? GC.gold : GC.red) +
+      donut(it.n ? it.w / it.n * 100 : null, 'Places payées', it.n ? it.w + ' sur ' + it.n + ' tournoi' + (it.n > 1 ? 's' : '') + ' dont la place est connue' : 'aucune place connue sur cette période', GC.blue) + '</div></div>' +
+      '<div class="pg-grid">' + gauge('VPIP', vp, tg[0], tg[1], 50, 'mains jouées', S.n) + gauge('PFR', pr, tg[2], tg[3], 50, 'mains relancées', S.n) +
+      gauge('3-bet', pctOf(S.b3, S.b3o), 6, 10, 25, 'face à une ouverture (' + S.b3o + ' fois)', S.b3o) + gauge('Vol', pctOf(S.steal, S.stealO), 30, 40, 80, 'CO, bouton, SB quand personne n’est entré', S.stealO) +
+      gauge('Défense BB', pctOf(S.bbDef, S.bbDefO), null, null, 100, 'face à un vol (' + S.bbDefO + ' fois)', S.bbDefO) + gauge('Fold au 3-bet', pctOf(S.f3f, S.f3o), null, null, 100, 'après ton ouverture (' + S.f3o + ' fois)', S.f3o) +
+      gauge('Abattage', pctOf(S.sd, S.sf), null, null, 60, 'quand tu vois le flop', S.sf) + gauge('Gagné à l’abattage', pctOf(S.sw, S.sd), null, null, 100, '', S.sd) +
+      gauge('Agressivité', ag === null ? null : Math.round(ag * 10) / 10, 2, 3, 5, 'mises et relances ÷ paiements après le flop', S.agB + S.agC, '') + '</div>';
+    return U().yo(com.join(' ')) + g + (!AV.src || AV.src === 'all' ? sourcesCard(H, prof) : '') + finishesCard(S) + movesCard(S) + luckCard(S);
   }
   // courbe de gains réelle et « corrigée de la chance » (tapis remplacés par leur espérance)
   function luckCard(S) {
     if (S.curve.length < 20) return '';
-    var a = 0, b = 0, P = [[0, 0]], step = Math.max(1, Math.floor(S.curve.length / 300));
-    S.curve.forEach(function (c, i) { a += c[0]; b += c[1]; if (i % step === 0 || i === S.curve.length - 1) P.push([a, b]); });
-    var lo = 0, hi = 0; P.forEach(function (p) { lo = Math.min(lo, p[0], p[1]); hi = Math.max(hi, p[0], p[1]); }); if (hi === lo) hi = lo + 1;
-    var W = 600, H = 180, x = function (i) { return i / (P.length - 1) * W; }, y = function (v) { return H - (v - lo) / (hi - lo) * H; };
-    var line = function (k, col) { return '<polyline fill="none" stroke="' + col + '" stroke-width="2.5" points="' + P.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p[k]).toFixed(1); }).join(' ') + '"/>'; };
+    var a = 0, b = 0, P = [[0, 0]], lab = ['0'], step = Math.max(1, Math.floor(S.curve.length / 200));
+    S.curve.forEach(function (c, i) { a += c[0]; b += c[1]; if ((i + 1) % step === 0 || i === S.curve.length - 1) { P.push([a, b]); lab.push(String(i + 1)); } });
     var luck = Math.round(S.evAdj * 10) / 10;
-    return '<div class="card stack"><b>Gains réels et gains « corrigés de la chance »</b>' +
-      '<svg viewBox="0 0 ' + W + ' ' + (H + 4) + '" style="width:100%;height:auto"><line x1="0" x2="' + W + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#555" stroke-dasharray="4 4"/>' + line(1, '#ffd43b') + line(0, '#4fe08f') + '</svg>' +
-      '<div class="small"><span style="color:#4fe08f">━ gains réels</span> · <span style="color:#ffd43b">━ gains corrigés</span> (tapis payés remplacés par ce qu’ils valaient en moyenne)</div>' +
-      '<div class="small muted">' + S.evN + ' tapis payés avant la river avec les cartes adverses connues. ' + (S.evN ? (luck > 0 ? 'La chance t’a coûté environ ' + fmtBB(luck) + ' sur ces tapis.' : luck < 0 ? 'La chance t’a rapporté environ ' + fmtBB(-luck) + ' sur ces tapis.' : 'La chance s’est équilibrée sur ces tapis.') : '') + '</div></div>';
+    return '<div class="card stack"><b>Gains réels et gains « corrigés de la chance »</b><div class="small muted">En BB, main après main (axe du bas : nombre de mains).</div>' +
+      lineChart({ labels: lab, w: 680, h: 230, zero: true, fmt: function (v) { return (v > 0 ? '+' : '') + n1(v); }, series: [{ name: 'gains corrigés de la chance', col: '#ffd43b', vals: P.map(function (p) { return p[1]; }), dash: true, w: 2, noLast: true }, { name: 'gains réels', col: GC.green, vals: P.map(function (p) { return p[0]; }), area: true }] }) +
+      '<div class="small muted">Gains corrigés : les tapis payés sont remplacés par ce qu’ils valaient en moyenne. ' + S.evN + ' tapis payés avant la river avec les cartes adverses connues. ' + (S.evN ? (luck > 0 ? 'La chance t’a coûté environ ' + fmtBB(luck) + ' sur ces tapis.' : luck < 0 ? 'La chance t’a rapporté environ ' + fmtBB(-luck) + ' sur ces tapis.' : 'La chance s’est équilibrée sur ces tapis.') : '') + '</div></div>';
   }
+
 
   /* ---------- Progression mois par mois ---------- */
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  /* ---------- v4.16 : graphiques de Mes mains (jauges, cercles, barres, courbes lissées, animés) ---------- */
+  var GC = { gold: '#e8b84a', green: '#4fe08f', red: '#ff8080', blue: '#6aa8ff', violet: '#b197fc', orange: '#ffa94d', grid: '#2a2a31', txt: '#a9a9b3' };
+  var SRC_COL = { etu: '#6aa8ff', wina: '#d0d0d8', club: '#e8b84a', app: '#b197fc' }, SRC_NAME = { etu: 'Étude Viroise', wina: 'Winamax', club: 'Club', app: 'Appli' };
+  var GID = 0;
+  function n1(v) { return String(Math.round(v * 10) / 10).replace('.', ','); }
+  function srcOf(x) { return x.src === 'club' ? 'club' : x.src === 'app' ? 'app' : x.etu ? 'etu' : 'wina'; }
+  // courbe lissée (Catmull-Rom vers Bézier), sans dépasser verticalement les points voisins
+  function smoothPath(P) {
+    if (!P.length) return ''; var d = 'M' + P[0][0].toFixed(1) + ',' + P[0][1].toFixed(1);
+    for (var i = 0; i < P.length - 1; i++) {
+      var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1]);
+      var c1y = Math.max(lo, Math.min(hi, p1[1] + (p2[1] - p0[1]) / 6)), c2y = Math.max(lo, Math.min(hi, p2[1] - (p3[1] - p1[1]) / 6));
+      d += ' C' + [p1[0] + (p2[0] - p0[0]) / 6, c1y, p2[0] - (p3[0] - p1[0]) / 6, c2y, p2[0], p2[1]].map(function (v) { return v.toFixed(1); }).join(',');
+    }
+    return d;
+  }
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    step *= err >= 7 ? 10 : err >= 3 ? 5 : err >= 1.5 ? 2 : 1;
+    var t = [], v = Math.ceil(lo / step) * step; for (; v <= hi + 1e-9; v += step) t.push(Math.round(v * 1000) / 1000);
+    return t;
+  }
+  /* courbe : o = { labels:[], series:[{name, col, vals:[nombre|null], area}], band:[lo,hi], min, max, unit, h, dim:[bool], zero, fmt } */
+  function lineChart(o) {
+    var W = o.w || 340, H = o.h || 150, L = 38, R = 14, T = 12, B = 24, n = o.labels.length, all = [];
+    o.series.forEach(function (s) { s.vals.forEach(function (v) { if (v !== null && v !== undefined && isFinite(v)) all.push(v); }); });
+    if (!all.length || n < 2) return '';
+    var lo = o.min !== undefined ? o.min : Math.min.apply(null, all), hi = o.max !== undefined ? o.max : Math.max.apply(null, all);
+    if (o.band) { lo = Math.min(lo, o.band[0]); hi = Math.max(hi, o.band[1]); }
+    if (o.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+    var pad = (hi - lo) * 0.12 || 1; if (o.min === undefined) lo -= pad; if (o.max === undefined) hi += pad;
+    var fmt = o.fmt || function (v) { return n1(v) + (o.unit || ''); };
+    var x = function (i) { return L + i * (W - L - R) / (n - 1); }, y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var id = 'pg' + (++GID), s = '<svg class="pg-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + U().esc(o.series.map(function (z) { return z.name; }).join(', ')) + '"><defs>';
+    o.series.forEach(function (z, k) { s += '<linearGradient id="' + id + 'g' + k + '" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + z.col + '" stop-opacity=".32"/><stop offset="1" stop-color="' + z.col + '" stop-opacity="0"/></linearGradient>'; });
+    s += '</defs>';
+    if (o.band) s += '<rect x="' + L + '" width="' + (W - L - R) + '" y="' + y(o.band[1]).toFixed(1) + '" height="' + Math.max(1, y(o.band[0]) - y(o.band[1])).toFixed(1) + '" fill="rgba(79,224,143,.10)"/><text x="' + (L + 4) + '" y="' + (y(o.band[1]) + 11).toFixed(1) + '" fill="#4fe08f" font-size="9" opacity=".8">cible</text>';
+    niceTicks(lo, hi, 4).forEach(function (t) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" stroke="' + GC.grid + '"' + (t === 0 && o.zero ? ' stroke="#555" stroke-dasharray="4 4"' : '') + '/><text x="' + (L - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" fill="' + GC.txt + '" font-size="10" text-anchor="end">' + fmt(t) + '</text>'; });
+    var every = Math.max(1, Math.ceil(n / 7));
+    o.labels.forEach(function (lb, i) { if (lb && (i % every === 0 || i === n - 1)) s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" fill="' + GC.txt + '" font-size="9.5" text-anchor="middle">' + lb + '</text>'; });
+    o.series.forEach(function (z, k) {
+      var segs = [], cur = [];
+      z.vals.forEach(function (v, i) { if (v === null || v === undefined || !isFinite(v)) { if (cur.length) segs.push(cur); cur = []; } else cur.push([x(i), y(v), i, v]); });
+      if (cur.length) segs.push(cur);
+      segs.forEach(function (P) {
+        var d = smoothPath(P);
+        var base = o.zero ? y(0).toFixed(1) : (H - B), ap = d + ' L' + P[P.length - 1][0].toFixed(1) + ',' + base + ' L' + P[0][0].toFixed(1) + ',' + base + ' Z';
+        if (z.area && P.length > 1) {
+          if (o.zero) s += '<clipPath id="' + id + 'u"><rect x="0" y="0" width="' + W + '" height="' + base + '"/></clipPath><clipPath id="' + id + 'd"><rect x="0" y="' + base + '" width="' + W + '" height="' + H + '"/></clipPath>' +
+            '<path class="pg-area" d="' + ap + '" fill="rgba(79,224,143,.16)" clip-path="url(#' + id + 'u)"/><path class="pg-area" d="' + ap + '" fill="rgba(255,128,128,.16)" clip-path="url(#' + id + 'd)"/>';
+          else s += '<path class="pg-area" d="' + ap + '" fill="url(#' + id + 'g' + k + ')"/>';
+        }
+        if (P.length > 1) s += '<path class="pg-line" pathLength="1" d="' + d + '" fill="none" stroke="' + z.col + '" stroke-width="' + (z.w || 2.6) + '" stroke-linecap="round" stroke-linejoin="round"' + (z.dash ? ' stroke-dasharray="5 4"' : '') + '/>';
+        if (n <= 24) P.forEach(function (p) { var dim = o.dim && o.dim[p[2]]; s += '<circle class="pg-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (dim ? 3 : 4) + '" fill="' + (dim ? '#77777f' : z.col) + '" stroke="#17171a" stroke-width="1.5"><title>' + (o.labels[p[2]] || '') + ' : ' + fmt(p[3]) + '</title></circle>'; });
+      });
+      var last = segs.length ? segs[segs.length - 1] : null;
+      if (last && !z.noLast) { var p = last[last.length - 1]; s += '<text class="pg-dot" x="' + Math.min(W - 2, p[0] + 2).toFixed(1) + '" y="' + (p[1] < T + 18 ? p[1] + 16 : p[1] - 9).toFixed(1) + '" fill="' + z.col + '" font-size="11" font-weight="700" text-anchor="end" stroke="#17171a" stroke-width="3" paint-order="stroke">' + fmt(p[3]) + '</text>'; }
+    });
+    s += '</svg>';
+    var leg = o.series.length > 1 ? '<div class="pg-leg">' + o.series.map(function (z) { return '<span><i style="background:' + z.col + '"></i>' + z.name + '</span>'; }).join('') + '</div>' : '';
+    return s + leg;
+  }
+  /* barres verticales : o = { labels:[], vals:[], col(v,i), fmt, h, unit } ; les valeurs négatives descendent sous zéro */
+  function barChart(o) {
+    var W = o.w || 340, H = o.h || 140, L = 38, R = 10, T = 14, B = 24, n = o.labels.length, vs = o.vals.filter(function (v) { return v !== null && isFinite(v); });
+    if (!vs.length) return '';
+    var lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max(0, Math.max.apply(null, vs)); if (hi === lo) hi = lo + 1; var pad = (hi - lo) * 0.14; hi += hi > 0 ? pad : 0; lo -= lo < 0 ? pad : 0;
+    var fmt = o.fmt || function (v) { return n1(v) + (o.unit || ''); }, bw = (W - L - R) / n, y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var s = '<svg class="pg-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img">';
+    niceTicks(lo, hi, 4).forEach(function (t) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t).toFixed(1) + '" y2="' + y(t).toFixed(1) + '" stroke="' + (t === 0 ? '#555' : GC.grid) + '"/><text x="' + (L - 6) + '" y="' + (y(t) + 3.5).toFixed(1) + '" fill="' + GC.txt + '" font-size="10" text-anchor="end">' + fmt(t) + '</text>'; });
+    var every = Math.max(1, Math.ceil(n / 7));
+    o.vals.forEach(function (v, i) {
+      var cx = L + bw * i + bw / 2, w = Math.min(28, bw * 0.62);
+      if (v !== null && isFinite(v)) {
+        var y0 = y(0), y1 = y(v), top = Math.min(y0, y1), h = Math.max(1.5, Math.abs(y1 - y0)), col = o.col ? o.col(v, i) : GC.blue;
+        s += '<rect class="pgv-bar' + (v < 0 ? ' dn' : '') + '" style="animation-delay:' + (i * 40) + 'ms" x="' + (cx - w / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + col + '"><title>' + (o.labels[i] || '') + ' : ' + fmt(v) + '</title></rect>';
+        if (n <= 12) s += '<text class="pg-dot" x="' + cx.toFixed(1) + '" y="' + (v < 0 ? top + h + 11 : top - 4).toFixed(1) + '" fill="' + col + '" font-size="9.5" font-weight="700" text-anchor="middle">' + fmt(v) + '</text>';
+      }
+      if (o.labels[i] && (i % every === 0 || i === n - 1)) s += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" fill="' + GC.txt + '" font-size="9.5" text-anchor="middle">' + o.labels[i] + '</text>';
+    });
+    return s + '</svg>';
+  }
+  /* jauge : la zone verte est la cible de ton profil, le repère montre où tu es */
+  function gauge(label, v, lo, hi, max, hint, occ, unit) {
+    var low = occ !== undefined && occ < MIN_OCC, has = v !== null && v !== undefined, u = unit === undefined ? ' %' : unit;
+    var pc = function (q) { return Math.max(0, Math.min(100, q / max * 100)); };
+        var tgt = lo !== null && lo !== undefined, inT = tgt && has && v >= lo && v <= hi, col = !has ? GC.txt : !tgt ? GC.gold : inT ? GC.green : (v < lo ? GC.blue : GC.orange);
+    var verdict = !has || !tgt ? '' : inT ? 'dans la cible' : v < lo ? 'en dessous' : 'au-dessus';
+    return '<div class="pg-g' + (low ? ' pg-low' : '') + '"' + (low ? ' title="Échantillon trop petit"' : '') + '><div class="pg-gh"><span>' + label + '</span><b style="color:' + col + '">' + (has ? n1(v) + u : '–') + '</b></div>' +
+      '<div class="pg-gt">' + (tgt ? '<div class="pg-gz" style="left:' + pc(lo) + '%;width:' + (pc(hi) - pc(lo)) + '%"></div>' : '') + (has ? '<div class="pg-gf" style="width:' + pc(v) + '%;background:' + col + '"></div><div class="pg-gm" style="left:' + pc(v) + '%;background:' + col + '"></div>' : '') + '</div>' +
+      '<div class="small muted">' + (verdict ? '<span style="color:' + col + '">' + verdict + '</span> · ' : '') + (tgt ? 'cible ' + n1(lo) + '-' + n1(hi) + u + (hint ? ' · ' : '') : '') + (hint || '') + (low ? ((tgt || hint) ? ' · ' : '') + 'trop peu de cas' : '') + '</div></div>';
+  }
+  function donut(p, label, sub, col) {
+    var r = 36, c = 2 * Math.PI * r, has = p !== null && p !== undefined, f = has ? Math.max(0, Math.min(100, p)) : 0, len = c * f / 100;
+    return '<div class="pg-d"><svg viewBox="0 0 96 96" width="108" height="108" role="img" aria-label="' + label + '"><circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#24242b" stroke-width="11"/>' +
+      (has && f > 0 ? '<circle class="pg-arc" cx="48" cy="48" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + len.toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 48 48)"/>' : '') +
+      '<text x="48" y="54" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">' + (has ? Math.round(p) + ' %' : '–') + '</text></svg><div class="stack" style="gap:2px"><b>' + label + '</b><div class="small muted">' + sub + '</div></div></div>';
+  }
+  /* barres horizontales (HTML) : rows = [{label, v, max, col, txt, mark, markTxt}] */
+  function hbars(rows) {
+    return rows.map(function (r, i) {
+      var w = Math.max(0, Math.min(100, (r.v || 0) / r.max * 100)), m = r.mark !== undefined && r.mark !== null ? Math.max(0, Math.min(100, r.mark / r.max * 100)) : null;
+      return '<div class="pg-hr"><div class="pg-hl">' + r.label + '</div><div class="pg-ht">' + (r.v !== null && r.v !== undefined ? '<div class="pg-hb" style="width:' + w + '%;background:' + r.col + ';animation-delay:' + (i * 50) + 'ms"></div>' : '') +
+        (m !== null ? '<div class="pg-hm" style="left:' + m + '%" title="' + (r.markTxt || '') + '"></div>' : '') + '</div><div class="pg-hv">' + (r.txt || '') + '</div></div>';
+    }).join('');
+  }
+  // part des combinaisons qu'une grille joue (tout sauf « jeter »), avec cache
+  var RPC = {};
+  function rangePlay(prof, s) {
+    var k = prof + '|' + s.type + '|' + s.pos + '|' + (s.opener || '') + '|' + s.bb;
+    if (RPC[k] !== undefined) return RPC[k];
+    var g = window.PA.chart(prof, s), c = 0; window.PA.HANDS.forEach(function (h) { if (g[h] && g[h] !== 'fold') c += window.PA.combos(h); });
+    return (RPC[k] = c / 1326 * 100);
+  }
+  function finishesCard(S) {
+    var sum = loadDB().sum || {}, f = { win: 0, pod: 0, itm: 0, out: 0 }, n = 0;
+    Object.keys(S.tours).forEach(function (k) { var t = S.tours[k], sm = t.ti && sum[t.ti]; if (!sm || !sm.place) return; n++; if (sm.place === 1) f.win++; else if (sm.place <= 3) f.pod++; else if (sm.won > 0) f.itm++; else f.out++; });
+    if (!n) return '';
+    var rows = [['🏆 Victoires', f.win, GC.gold], ['Podiums (2e-3e)', f.pod, '#ffd43b'], ['Autres places payées', f.itm, GC.green], ['Éliminé avant les places payées', f.out, '#55555e']];
+    return '<div class="card stack"><b>Tes classements</b><div class="small muted">Sur ' + n + ' tournoi' + (n > 1 ? 's' : '') + ' dont la place est connue (fichier « summary » de Winamax ou Étude Viroise).</div>' +
+      hbars(rows.map(function (r) { return { label: r[0], v: r[1], max: n, col: r[2], txt: r[1] + ' · ' + Math.round(r[1] / n * 100) + ' %' }; })) + '</div>';
+  }
+  function sourcesCard(H, prof) {
+    var by = {}; H.forEach(function (x) { var k = srcOf(x); (by[k] = by[k] || []).push(x); });
+    var ks = ['etu', 'wina', 'club', 'app'].filter(function (k) { return by[k] && by[k].length >= 30; });
+    if (ks.length < 2) return '';
+    var sum = loadDB().sum || {}, M = ks.map(function (k) { var S = stats(by[k], prof), it = itmOf(S, sum); return { k: k, n: by[k].length, vpip: S.v / S.n * 100, pfr: S.r / S.n * 100, conf: confOf(S), bb: S.net / S.n * 100, itm: it.n ? it.w / it.n * 100 : null }; });
+    function block(title, key, unit, max, signed) {
+      var mx = max || Math.max.apply(null, M.map(function (m) { return Math.abs(m[key] || 0); }).concat([1]));
+      return '<div class="stack" style="gap:4px"><div class="small"><b>' + title + '</b></div>' + hbars(M.map(function (m) { var v = m[key]; return { label: SRC_NAME[m.k], v: v === null ? null : Math.abs(v), max: mx, col: signed ? (v >= 0 ? GC.green : GC.red) : SRC_COL[m.k], txt: v === null ? '—' : (signed && v > 0 ? '+' : '') + n1(v) + unit }; })) + '</div>';
+    }
+    return '<div class="card stack"><b>Étude Viroise, Winamax, club : comparaison</b><div class="small muted">Sur la période choisie, pour chaque source d’au moins 30 mains (' + M.map(function (m) { return SRC_NAME[m.k] + ' ' + m.n; }).join(' · ') + ' mains).</div>' +
+      '<div class="pg-grid">' + block('VPIP (mains jouées)', 'vpip', ' %', 60) + block('PFR (mains relancées)', 'pfr', ' %', 60) + block('Conformité à ta range', 'conf', ' %', 100) + block('Résultat (BB / 100 mains)', 'bb', '', 0, true) + (M.some(function (m) { return m.itm !== null; }) ? block('Places payées', 'itm', ' %', 100) : '') + '</div></div>';
+  }
   function progresTab(all, prof) {
-    var ui = U(), by = {};
+    var ui = U(), by = {}, sum = loadDB().sum || {};
     all.forEach(function (x) { var m = (x.d || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) (by[m] = by[m] || []).push(x); });
     var months = Object.keys(by).sort().slice(-12);
-    if (!months.length) return ui.yo('Pas encore de mains datées.');
+    if (!months.length) return ui.yo('Pas encore de mains datées avec ce filtre.');
     var rows = months.map(function (m) {
       var H = by[m], S = stats(H, prof), cmp = 0, ok = 0, tours = {};
       Object.keys(S.byPos).forEach(function (p) { cmp += S.byPos[p].cmp; ok += S.byPos[p].ok; });
       H.forEach(function (x) { tours[x.ti || x.t] = 1; });
-      var it = itmOf(S, loadDB().sum || {});
-      return { m: m, it: it, b3: S.b3o ? S.b3 / S.b3o * 100 : null, n: H.length, t: Object.keys(tours).length, bb100: S.net / H.length * 100, adj: (S.net + S.evAdj) / H.length * 100, vpip: S.v / H.length * 100, pfr: S.r / H.length * 100, conf: cmp ? ok / cmp * 100 : null, cmp: cmp, small: H.length < 200 };
+      var it = itmOf(S, sum);
+      return { m: m, it: it, itm: it.n ? it.w / it.n * 100 : null, b3: S.b3o ? S.b3 / S.b3o * 100 : null, n: H.length, t: Object.keys(tours).length, bb100: S.net / H.length * 100, adj: (S.net + S.evAdj) / H.length * 100, vpip: S.v / H.length * 100, pfr: S.r / H.length * 100, conf: cmp ? ok / cmp * 100 : null, cmp: cmp, small: H.length < 200 };
     });
     function lab(m) { var p = m.split('-'); return ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][+p[1] - 1] + ' ' + p[0].slice(2); }
     function num(v, d) { return (v >= 0 && d ? '+' : '') + (Math.round(v * 10) / 10).toString().replace('.', ','); }
-    // courbe de la part de décisions conformes
-    var pts = rows.filter(function (r) { return r.conf !== null; }), W = 320, Hh = 120, svg = '';
-    if (pts.length >= 2) {
-      var x = function (i) { return 44 + i * (W - 84) / (pts.length - 1); }, y = function (v) { return Hh - 20 - (v - 50) / 50 * (Hh - 34); };
-      svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" style="width:100%;max-width:520px" role="img" aria-label="Part de décisions conformes à ta range, mois par mois">' +
-        [50, 75, 100].map(function (g) { return '<line x1="30" x2="' + (W - 10) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="#2e2e35"/><text x="2" y="' + (y(g) + 4) + '" fill="#a9a9b3" font-size="10">' + g + ' %</text>'; }).join('') +
-        '<polyline fill="none" stroke="#e8b84a" stroke-width="2.5" points="' + pts.map(function (r, i) { return x(i) + ',' + y(Math.max(50, r.conf)); }).join(' ') + '"/>' +
-        pts.map(function (r, i) { return '<circle cx="' + x(i) + '" cy="' + y(Math.max(50, r.conf)) + '" r="3.5" fill="' + (r.small ? '#77777f' : '#e8b84a') + '"/><text x="' + x(i) + '" y="' + (Hh - 4) + '" fill="#a9a9b3" font-size="9" text-anchor="middle">' + lab(r.m) + '</text>'; }).join('') + '</svg>';
-    }
+    var L = rows.map(function (r) { return lab(r.m); }), dim = rows.map(function (r) { return r.small; }), tg = TARGET[prof] || TARGET.tag;
     var last = rows[rows.length - 1], prev = rows.length > 1 ? rows[rows.length - 2] : null, msg;
     if (prev && last.conf !== null && prev.conf !== null) {
       var d = last.conf - prev.conf;
       msg = 'En ' + MOIS[+last.m.split('-')[1] - 1] + ', ' + Math.round(last.conf) + ' % de tes décisions avant le flop sont conformes à ta range (' + (d >= 0 ? '+' : '') + Math.round(d) + ' point' + (Math.abs(Math.round(d)) > 1 ? 's' : '') + ' par rapport au mois d’avant). ' + (d >= 3 ? 'Tu progresses.' : d <= -3 ? 'Regarde l’onglet Fuites : quelque chose a glissé.' : 'C’est stable.');
-    } else msg = 'Ta progression apparaîtra ici mois après mois, dès que tu auras des mains sur au moins deux mois.';
+    } else msg = 'Tes courbes apparaîtront ici mois après mois, dès que tu auras des mains sur au moins deux mois.';
     if (last.small) msg += ' Attention : moins de 200 mains ce mois-ci, les chiffres bougent beaucoup.';
-    return ui.yo(msg) + (svg ? '<div class="card stack"><b>Décisions conformes à ta range</b>' + svg + '<div class="small muted">Points gris : moins de 200 mains dans le mois.</div></div>' : '') +
+    var cards = [];
+    function card(t, sub, html) { if (html) cards.push('<div class="card stack"><b>' + t + '</b>' + (sub ? '<div class="small muted">' + sub + '</div>' : '') + html + '</div>'); }
+    if (rows.length >= 2) {
+      card('Décisions conformes à ta range', 'Points gris : moins de 200 mains dans le mois.', lineChart({ labels: L, dim: dim, min: 50, max: 100, unit: ' %', series: [{ name: 'Conformité', col: GC.gold, vals: rows.map(function (r) { return r.conf; }), area: true }] }));
+      card('VPIP et PFR', 'Zone verte : la cible de ton profil pour le VPIP.', lineChart({ labels: L, dim: dim, band: [tg[0], tg[1]], unit: ' %', series: [{ name: 'VPIP (mains jouées)', col: GC.gold, vals: rows.map(function (r) { return r.vpip; }) }, { name: 'PFR (mains relancées)', col: GC.blue, vals: rows.map(function (r) { return r.pfr; }) }] }));
+      card('Résultat en BB / 100 mains', 'Barres vertes : mois gagnants ; rouges : mois perdants.', barChart({ labels: L, vals: rows.map(function (r) { return r.bb100; }), col: function (v) { return v >= 0 ? GC.green : GC.red; }, fmt: function (v) { return (v > 0 ? '+' : '') + Math.round(v); } }));
+      card('3-bet face à une ouverture', 'Zone verte : repère de 6 à 10 %.', lineChart({ labels: L, dim: dim, band: [6, 10], min: 0, unit: ' %', series: [{ name: '3-bet', col: GC.violet, vals: rows.map(function (r) { return r.b3; }), area: true }] }));
+      card('Mains jouées', '', barChart({ labels: L, vals: rows.map(function (r) { return r.n; }), col: function () { return GC.blue; }, fmt: function (v) { return String(Math.round(v)); } }));
+      if (rows.some(function (r) { return r.itm !== null; })) card('Places payées', 'Part des tournois terminés dans les places payées (place connue).', lineChart({ labels: L, min: 0, max: 100, unit: ' %', series: [{ name: 'Places payées', col: GC.green, vals: rows.map(function (r) { return r.itm; }), area: true }] }));
+    }
+    return ui.yo(msg) + (cards.length ? '<div class="pg-grid2">' + cards.join('') + '</div>' : '') +
       '<div class="card stack"><b>Mois par mois</b><div style="overflow-x:auto"><table class="tbl" style="font-size:15px"><tr><th>Mois</th><th>Mains</th><th>BB/100</th><th>Corrigé</th><th>Conf.</th><th>3-bet</th><th>Payé</th></tr>' +
       rows.slice().reverse().map(function (r) { return '<tr data-hact="pmonth" data-v="' + r.m + '" style="cursor:pointer' + (r.small ? ';opacity:.6' : '') + '"><td style="white-space:nowrap"><b style="color:var(--gold)">›</b> ' + lab(r.m) + '<div class="small muted">' + r.t + ' tournoi' + (r.t > 1 ? 's' : '') + ' · ' + Math.round(r.vpip) + '/' + Math.round(r.pfr) + '</div></td><td>' + r.n + '</td><td style="color:' + (r.bb100 >= 0 ? '#4fe08f' : '#ff8080') + '">' + num(r.bb100, 1) + '</td><td>' + num(r.adj, 1) + '</td><td>' + (r.conf === null ? '–' : Math.round(r.conf) + ' %') + '</td><td>' + (r.b3 === null ? '–' : Math.round(r.b3) + ' %') + '</td><td>' + (r.it.n ? r.it.w + '/' + r.it.n : '–') + '</td></tr>'; }).join('') +
       '</table></div><div class="small muted">Sous chaque mois : nombre de tournois et VPIP/PFR. BB/100 : résultat en BB pour 100 mains. « Corrigé » : le même résultat en remplaçant tes tapis par leur espérance (ce que tu aurais gagné en moyenne). « Conf. » : décisions avant le flop conformes à ta range. « 3-bet » : part des ouvertures adverses que tu sur-relances. « Payé » : tournois dans l’argent sur ceux dont la place est connue. Touche un mois pour ouvrir son bilan et toutes ses statistiques.</div></div>';
   }
-  function positionsTab(S) {
-    var order = ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
-    return '<div class="card stack"><b>Par position</b><div class="muted small">« Conforme » : part de tes décisions préflop (ouverture et défense) identiques à ta range.</div><table class="tbl"><tr><th>Position</th><th>Mains</th><th>VPIP</th><th>PFR</th><th>Résultat</th><th>Conforme</th></tr>' +
-      order.filter(function (p) { return S.byPos[p]; }).map(function (p) { var P = S.byPos[p]; return '<tr><td>' + window.PA.POS_LABEL[p] + '</td><td>' + P.n + '</td><td>' + fmtPct(pctOf(P.v, P.n)) + '</td><td>' + fmtPct(pctOf(P.r, P.n)) + '</td><td style="color:' + (P.net >= 0 ? '#4fe08f' : '#ff8080') + '">' + fmtBB(P.net) + '</td><td>' + (P.cmp ? fmtPct(pctOf(P.ok, P.cmp)) : '—') + '</td></tr>'; }).join('') + '</table></div>';
+  function positionsTab(S, H, prof) {
+    var order = ['UTG', 'UTG+1', 'MP', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'], Q = {};
+    (H || []).forEach(function (x) {
+      if (order.indexOf(x.p) < 0 || !x.st) return; var bb = Math.max(1, Math.round(x.st)), q = Q[x.p] || (Q[x.p] = { uo: 0, uoR: 0, uoE: 0, vo: 0, voD: 0, voE: 0 });
+      try {
+        if (x.cx === 'unopened' && x.p !== 'BB') { q.uo++; if (x.a === 'raise' || x.a === 'allin' || x.a === 'limp') q.uoR++; q.uoE += rangePlay(prof, { type: 'open', pos: x.p, bb: bb }); }
+        else if (x.cx === 'vsOpen' && x.op && order.indexOf(x.op) >= 0 && order.indexOf(x.op) < order.indexOf(x.p)) { q.vo++; if (x.a !== 'fold') q.voD++; q.voE += rangePlay(prof, { type: 'def', pos: x.p, opener: x.op, bb: bb }); }
+      } catch (e) {}
+    });
+    function col(me, rg) { var d = me - rg; return Math.abs(d) <= 4 ? GC.green : d > 0 ? GC.orange : GC.blue; }
+    var SC = 60; Object.keys(Q).forEach(function (p) { var q = Q[p]; if (q.uo) SC = Math.max(SC, q.uoR / q.uo * 110, q.uoE / q.uo * 1.1); if (q.vo) SC = Math.max(SC, q.voD / q.vo * 110, q.voE / q.vo * 1.1); }); SC = Math.min(100, Math.ceil(SC / 10) * 10);
+    var op = order.filter(function (p) { return Q[p] && Q[p].uo >= 5; }), df = order.filter(function (p) { return Q[p] && Q[p].vo >= 5; }), cf = order.filter(function (p) { return S.byPos[p] && S.byPos[p].cmp; });
+    var leg = '<div class="pg-leg"><span><i style="background:' + GC.green + '"></i>comme ta range (± 4 points)</span><span><i style="background:' + GC.orange + '"></i>plus large</span><span><i style="background:' + GC.blue + '"></i>plus serré</span><span><i class="pg-li"></i>ta range</span></div>';
+    var out = '';
+    if (op.length) out += '<div class="card stack"><b>Ouvrir quand personne n’est entré</b><div class="small muted">La barre : la part de ces mains que tu as jouées. Le trait blanc : ce que ta range joue à cette place, à tes profondeurs de tapis.</div>' +
+      hbars(op.map(function (p) { var q = Q[p], me = q.uoR / q.uo * 100, rg = q.uoE / q.uo; return { label: window.PA.POS_LABEL[p], v: me, max: SC, col: col(me, rg), mark: rg, markTxt: 'ta range : ' + Math.round(rg) + ' %', txt: Math.round(me) + ' % <span class="muted">· range ' + Math.round(rg) + ' %</span>' }; })) + leg + '</div>';
+    if (df.length) out += '<div class="card stack"><b>Défendre face à une ouverture</b><div class="small muted">La barre : la part des ouvertures adverses que tu paies ou sur-relances. Le trait blanc : ce que ta range défend face à ces ouvreurs.</div>' +
+      hbars(df.map(function (p) { var q = Q[p], me = q.voD / q.vo * 100, rg = q.voE / q.vo; return { label: window.PA.POS_LABEL[p], v: me, max: SC, col: col(me, rg), mark: rg, markTxt: 'ta range : ' + Math.round(rg) + ' %', txt: Math.round(me) + ' % <span class="muted">· range ' + Math.round(rg) + ' %</span>' }; })) + leg + '</div>';
+    if (cf.length) out += '<div class="card stack"><b>Conformité par position</b><div class="small muted">Part de tes décisions avant le flop identiques à ta range. Vert : 85 % et plus ; or : 70 à 85 % ; rouge : moins de 70 %.</div>' +
+      hbars(cf.map(function (p) { var P = S.byPos[p], c = P.ok / P.cmp * 100; return { label: window.PA.POS_LABEL[p], v: c, max: 100, col: c >= 85 ? GC.green : c >= 70 ? GC.gold : GC.red, txt: Math.round(c) + ' % <span class="muted">· ' + P.cmp + ' décisions</span>' }; })) + '</div>';
+    var order2 = order;
+    return out + '<div class="card stack"><b>Le détail par position</b><div class="muted small">« Conforme » : part de tes décisions préflop (ouverture et défense) identiques à ta range.</div><table class="tbl"><tr><th>Position</th><th>Mains</th><th>VPIP</th><th>PFR</th><th>Résultat</th><th>Conforme</th></tr>' +
+      order2.filter(function (p) { return S.byPos[p]; }).map(function (p) { var P = S.byPos[p]; return '<tr><td>' + window.PA.POS_LABEL[p] + '</td><td>' + P.n + '</td><td>' + fmtPct(pctOf(P.v, P.n)) + '</td><td>' + fmtPct(pctOf(P.r, P.n)) + '</td><td style="color:' + (P.net >= 0 ? '#4fe08f' : '#ff8080') + '">' + fmtBB(P.net) + '</td><td>' + (P.cmp ? fmtPct(pctOf(P.ok, P.cmp)) : '—') + '</td></tr>'; }).join('') + '</table></div>';
   }
   function fuitesTab(S) {
     var L = leaks(S).filter(function (l) { return l.n >= 2; }).slice(0, 8);
@@ -914,8 +1068,8 @@
     var ne = db.hands.filter(function (x) { return x.etu; }).length; body += '<div class="muted small">' + (db.hands.length - nc - na - ne) + ' mains Winamax' + (db.hero ? ' (<b>' + ui.esc(db.hero) + '</b>)' : '') + (ne ? ' · <span class="uv-tblue">' + ne + ' mains Étude Viroise</span>' : '') + ' · ' + nc + ' mains du club · ' + na + ' mains jouées dans l’appli</div>' + tabs();
     if (AV.tab === 'resume') body += (AV.src === 'app' ? '' : importInfo(db)) + (perYM() ? bilanCard(db, perYM(), prof) : '') + (H.length ? resume(H, S, prof) : '');
     else if (perYM() && !H.length && AV.tab !== 'progres' && AV.tab !== 'club' && AV.tab !== 'adv' && AV.tab !== 'import') body += ui.yo('Pas de mains en ' + ymLabel(perYM()) + ' avec ce filtre. Choisis un autre mois ou « Tout ».');
-    else if (AV.tab === 'positions') body += positionsTab(S);
-    else if (AV.tab === 'progres') body += progresTab(db.hands, prof);
+    else if (AV.tab === 'positions') body += positionsTab(S, H, prof);
+    else if (AV.tab === 'progres') body += progresTab(srcHands(db), prof);
     else if (AV.tab === 'fuites') { AV.S = S; body += fuitesTab(S); }
     else if (AV.tab === 'coups') body += coupsTab(H);
     else if (AV.tab === 'postflop') body += postflopTab(H);
