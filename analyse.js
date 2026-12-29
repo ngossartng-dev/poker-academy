@@ -603,7 +603,7 @@
     return out;
   }
   function tabs() {
-    var T = [['resume', 'Résumé'], ['positions', 'Par position'], ['progres', 'Progression'], ['fuites', 'Fuites'], ['postflop', 'Après le flop'], ['coups', 'Coups clés'], ['tournois', 'Tournois'], ['club', 'Club'], ['adv', 'Adversaires'], ['import', 'Importer']];
+    var T = [['resume', 'Résumé'], ['positions', 'Par position'], ['progres', 'Progression'], ['gains', 'Gains'], ['fuites', 'Fuites'], ['postflop', 'Après le flop'], ['coups', 'Coups clés'], ['tournois', 'Tournois'], ['club', 'Club'], ['adv', 'Adversaires'], ['import', 'Importer']];
     return '<div class="seg">' + T.map(function (t) { return '<button class="' + (AV.tab === t[0] ? 'on' : '') + '" data-hact="tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (AV.tab === 'import' || AV.tab === 'club' || AV.tab === 'adv' ? '' : (AV.tab === 'progres' ? '' : '<div class="seg">' + [['cur', 'Ce mois-ci'], ['prev', 'Mois dernier'], ['all', 'Tout']].map(function (t) { return '<button class="' + (AV.per === t[0] ? 'on' : '') + '" data-hact="per" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
         (AV.months && AV.months.length ? '<select data-hsel="per" aria-label="Choisir un mois" style="background:var(--panel2);color:#fff;border:1px solid ' + (/^\d{4}-\d{2}$/.test(AV.per) ? 'var(--gold)' : 'var(--line)') + ';border-radius:10px;padding:6px 8px;font:inherit"><option value="">Un autre mois…</option>' + AV.months.map(function (m) { return '<option value="' + m + '"' + (AV.per === m ? ' selected' : '') + '>' + ymLabel(m, true) + '</option>'; }).join('') + '</select>' : '') + '</div>') + '<div class="seg">' +
@@ -812,6 +812,42 @@
     }
     return '<div class="card stack"><b>Étude Viroise, Winamax, club : comparaison</b><div class="small muted">Sur la période choisie, pour chaque source d’au moins 30 mains (' + M.map(function (m) { return SRC_NAME[m.k] + ' ' + m.n; }).join(' · ') + ' mains).</div>' +
       '<div class="pg-grid">' + block('VPIP (mains jouées)', 'vpip', ' %', 60) + block('PFR (mains relancées)', 'pfr', ' %', 60) + block('Conformité à ta range', 'conf', ' %', 100) + block('Résultat (BB / 100 mains)', 'bb', '', 0, true) + (M.some(function (m) { return m.itm !== null; }) ? block('Places payées', 'itm', ' %', 100) : '') + '</div></div>';
+  }
+
+  /* ---------- v4.17 : mes gains en euros (fichiers « summary ») ---------- */
+  function biOf(sm) { var bi = 0; if (sm && sm.buyin) String(sm.buyin).split('+').forEach(function (p) { var v = parseFloat(String(p).replace(/[^\d.,]/g, '').replace(',', '.')); if (isFinite(v)) bi += v; }); return Math.round(bi * 100) / 100; }
+  function eurF(x, sign) { var r = Math.round(x * 100) / 100; return (sign && r > 0 ? '+' : '') + (r < 0 ? '−' : '') + Math.abs(r).toFixed(2).replace('.', ',') + ' €'; }
+  function weekOf(d) { var t = new Date(d + 'T12:00:00'); if (isNaN(t)) return null; t.setDate(t.getDate() - (t.getDay() + 6) % 7); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+  function gainsList(S) {
+    var sum = loadDB().sum || {}, L = [];
+    Object.keys(S.tours).forEach(function (k) {
+      var t = S.tours[k], sm = t.ti && sum[t.ti]; if (!sm || !sm.place) return;
+      var bi = biOf(sm), won = +sm.won || 0, d = String(sm.start || t.d || '').slice(0, 10);
+      L.push({ k: k, d: d, name: sm.name || t.name, place: sm.place, players: sm.players, bi: bi, won: won, net: won - bi, etu: t.etu });
+    });
+    return L.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  }
+  function gainsTab(S) {
+    var ui = U(), L = gainsList(S);
+    if (!L.length) return ui.yo('Pour suivre tes gains en euros, importe aussi les fichiers « summary » de Winamax (ils sont dans le même dossier que tes mains). Ils donnent ta place, le buy-in et ce que tu as gagné. Sur PC, l’appli les lit toute seule.');
+    var cost = 0, won = 0, best = null, fr = 0, frItm = 0, itm = 0;
+    L.forEach(function (x) { cost += x.bi; won += x.won; if (x.won > 0) itm++; if (!best || x.won > best.won) best = x; if (x.bi === 0) { fr++; if (x.won > 0) frItm++; } });
+    var net = won - cost, roi = cost ? net / cost * 100 : null, cum = 0;
+    var msg = 'Sur ' + L.length + ' tournoi' + (L.length > 1 ? 's' : '') + ', tu as gagné ' + eurF(won) + ' pour ' + eurF(cost) + ' de buy-ins : ' + (net >= 0 ? 'un bénéfice de ' : 'une perte de ') + eurF(Math.abs(net)) + (roi !== null ? ' (ROI ' + n1(roi) + ' %)' : '') + '.' + (fr ? ' Dont ' + fr + ' freeroll' + (fr > 1 ? 's' : '') + (frItm ? ', ' + frItm + ' dans les places payées : du bénéfice pur.' : '.') : '') + (L.length < 50 ? ' Avec si peu de tournois, la chance pèse encore beaucoup : juge surtout tes décisions.' : '');
+    var g = '<div class="grid2">' + stat('Bénéfice', eurF(net, true), 'gains − buy-ins', net >= 0 ? '#4fe08f' : '#ff8080') + stat('ROI', roi === null ? '—' : n1(roi) + ' %', 'bénéfice ÷ buy-ins') +
+      stat('Gains', eurF(won), itm + ' tournoi' + (itm > 1 ? 's' : '') + ' dans l’argent sur ' + L.length) + stat('Buy-ins', eurF(cost), fr ? fr + ' freeroll' + (fr > 1 ? 's' : '') + ' compris' : '') +
+      (best && best.won > 0 ? stat('Meilleur gain', eurF(best.won), ui.esc(best.name) + ' · ' + best.place + '<sup>e</sup>' + (best.players ? '/' + best.players : '')) : '') + '</div>';
+    var curve = lineChart({ labels: [''].concat(L.map(function (x) { return x.d.slice(8, 10) + '/' + x.d.slice(5, 7); })), w: 680, h: 220, zero: true, fmt: function (v) { return eurF(v, true).replace(',00', ''); }, series: [{ name: 'bénéfice cumulé', col: GC.green, vals: [0].concat(L.map(function (x) { cum += x.net; return cum; })), area: true }] });
+    var per = AV.gper || 'mois', B = {}, keys = [];
+    L.forEach(function (x) { var k = per === 'sem' ? weekOf(x.d) : x.d.slice(0, 7); if (!k) return; if (!B[k]) { B[k] = 0; keys.push(k); } B[k] += x.net; });
+    keys.sort(); keys = keys.slice(-16);
+    var lab = keys.map(function (k) { if (per === 'sem') return 'sem. ' + k.slice(8, 10) + '/' + k.slice(5, 7); var p = k.split('-'); return ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][+p[1] - 1] + ' ' + p[0].slice(2); });
+    var bars = barChart({ labels: lab, vals: keys.map(function (k) { return B[k]; }), col: function (v) { return v >= 0 ? GC.green : GC.red; }, fmt: function (v) { return eurF(v, true).replace(',00', ''); } });
+    var rows = L.slice().reverse().slice(0, 40).map(function (x) { return '<tr data-hact="tour" data-v="' + ui.esc(x.k) + '" style="cursor:pointer"><td style="white-space:nowrap">' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '</td><td>' + ui.esc(x.name) + ' ' + (window.PA_BILAN ? window.PA_BILAN.badge(x.etu) : '') + '<div class="small muted">' + x.place + '<sup>e</sup>' + (x.players ? ' / ' + x.players : '') + '</div></td><td>' + (x.bi ? eurF(x.bi) : '<span class="muted">gratuit</span>') + '</td><td style="color:' + (x.net >= 0 ? '#4fe08f' : '#ff8080') + ';white-space:nowrap">' + eurF(x.net, true) + '</td></tr>'; }).join('');
+    return ui.yo(msg) + g +
+      '<div class="card stack"><b>Ton bénéfice, tournoi après tournoi</b><div class="small muted">En euros : ce que tu as gagné moins tes buy-ins, cumulé.</div>' + curve + '</div>' +
+      '<div class="card stack"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Bénéfice par ' + (per === 'sem' ? 'semaine' : 'mois') + '</b><div class="seg" style="margin:0">' + [['sem', 'Semaine'], ['mois', 'Mois']].map(function (o) { return '<button class="' + (per === o[0] ? 'on' : '') + '" data-hact="gper" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div></div>' + bars + '</div>' +
+      '<div class="card stack"><b>Tournoi par tournoi</b><table class="tbl"><tr><th>Date</th><th>Tournoi</th><th>Buy-in</th><th>Bénéfice</th></tr>' + rows + '</table><div class="small muted">Touche un tournoi pour son bilan. Les gains viennent des fichiers « summary » de Winamax (primes comprises). Un gain payé en ticket n’y figure pas toujours, et les re-entries n’y sont pas : corrige-les dans Progrès › Bankroll si besoin.</div></div>';
   }
   function progresTab(all, prof) {
     var ui = U(), by = {}, sum = loadDB().sum || {};
@@ -1070,6 +1106,7 @@
     else if (perYM() && !H.length && AV.tab !== 'progres' && AV.tab !== 'club' && AV.tab !== 'adv' && AV.tab !== 'import') body += ui.yo('Pas de mains en ' + ymLabel(perYM()) + ' avec ce filtre. Choisis un autre mois ou « Tout ».');
     else if (AV.tab === 'positions') body += positionsTab(S, H, prof);
     else if (AV.tab === 'progres') body += progresTab(srcHands(db), prof);
+    else if (AV.tab === 'gains') body += gainsTab(S);
     else if (AV.tab === 'fuites') { AV.S = S; body += fuitesTab(S); }
     else if (AV.tab === 'coups') body += coupsTab(H);
     else if (AV.tab === 'postflop') body += postflopTab(H);
@@ -1389,10 +1426,11 @@
     var a = t.getAttribute('data-hact'), v = t.getAttribute('data-v');
     if (a === 'tab') { AV.tab = v; AV.armClear = false; AV.tour = null; }
     else if (a === 'per') AV.per = v;
+    else if (a === 'gper') AV.gper = v;
     else if (a === 'pmonth') { AV.per = v === ymNow() ? 'cur' : v === ymPrev(ymNow()) ? 'prev' : v; AV.tab = 'resume'; window.scrollTo(0, 0); }
     else if (a === 'bilanno') { var pn = window.PA.player(); if (pn) { pn.bilanSeen = v; window.PA.save(); } }
     else if (a === 'open') AV.open = AV.open === v ? null : v;
-    else if (a === 'tour') { AV.tour = v; AV.open = null; AV.xmsg = null; window.scrollTo(0, 0); }
+    else if (a === 'tour') { AV.tab = 'tournois'; AV.tour = v; AV.open = null; AV.xmsg = null; window.scrollTo(0, 0); }
     else if (a === 'tourback') { AV.tour = null; AV.xmsg = null; }
     else if (a === 'toursend') { var dbt = loadDB(), kh = tourHands(dbt, AV.tour || '').filter(function (x) { return x.log; }); if (!kh.length) AV.xmsg = 'Pas de gros coup (10 BB ou plus) à envoyer dans ce tournoi.'; else { sendHands(kh); return; } }
     else if (a === 'claude') {
@@ -1437,6 +1475,7 @@
 
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.getAttribute && t.getAttribute('data-hfile') === 'mains' && t.files && t.files[0]) { var r = new FileReader(); r.onload = function () { importHands(String(r.result)); U().render(); }; r.readAsText(t.files[0]); } });
   if (window.PA_STORE) window.PA_STORE.whenReady(function () { setTimeout(function () { if (U() && U().render && window.PA.player()) U().render(); }, 0); });
+  window.PA_CHARTS = { lineChart: lineChart, barChart: barChart, hbars: hbars, donut: donut };
   window.PA_HH = { compact: compact, parseSummary: parseSummary, homeBilan: homeBilan, addAppHands: addAppHands, appHand: appHand, moves: moves, flopInfo: flopInfo, parseFile: parseFile, parseHand: parseHand, preflopInfo: preflopInfo, compare: compare, importTexts: importTexts, loadDB: loadDB, saveDB: saveDB, stats: stats, leaks: leaks, pctOf: pctOf, positions: positions, handCode: handCode, ACT_FR: ACT_FR,
     view: view, opps: opps, OPP: OPP, leaksFor: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? leaks(stats(db.hands, p.profile || 'perso')) : []; }, statsAll: function () { var db = loadDB(), p = window.PA.player(); return db.hands.length ? stats(db.hands, p.profile || 'perso') : null; }, clear: function () { if (window.PA_STORE) window.PA_STORE.del(key()); try { localStorage.removeItem(key()); } catch (e) {} } };
 })();

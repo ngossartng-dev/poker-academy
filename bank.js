@@ -36,7 +36,16 @@
     log.forEach(function (x) { var c = num(x.bi) * Math.max(1, num(x.ent || 1)); T.n++; T.cost += c; T.won += num(x.won); if (num(x.won) > 0) T.itm++; });
     T.profit = T.won - T.cost; T.roi = T.cost ? T.profit / T.cost * 100 : 0; return T;
   }
-  function curve(log, start) {
+    function curve(log, start) {
+    var C = window.PA_CHARTS;
+    if (C && log.length >= 1) {
+      var vv = start, vals = [start], lab = [''], M = {}, mk = [];
+      log.forEach(function (x) { var pr = num(x.won) - num(x.bi) * Math.max(1, num(x.ent || 1)); vv += pr; vals.push(Math.round(vv * 100) / 100); lab.push((x.d || '').slice(8, 10) + '/' + (x.d || '').slice(5, 7)); var m = (x.d || '').slice(0, 7); if (!/^\d{4}-\d{2}$/.test(m)) return; if (M[m] === undefined) { M[m] = 0; mk.push(m); } M[m] += pr; });
+      mk.sort(); mk = mk.slice(-12);
+      var e0 = function (v) { var a = Math.abs(Math.round(v * 100) / 100); return (v < 0 ? '−' : '') + (a % 1 ? a.toFixed(2).replace('.', ',') : a) + ' €'; };
+      return '<div class="stack" style="gap:4px"><div class="small muted">Ta bankroll, tournoi après tournoi</div>' + C.lineChart({ labels: lab, w: 680, h: 200, fmt: e0, series: [{ name: 'bankroll', col: vv >= start ? '#4fe08f' : '#ff8080', vals: vals, area: true }] }) + '</div>' +
+        (mk.length ? '<div class="stack" style="gap:4px"><div class="small muted">Résultat par mois</div>' + C.barChart({ labels: mk.map(function (m) { var p = m.split('-'); return ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][+p[1] - 1] + ' ' + p[0].slice(2); }), vals: mk.map(function (m) { return M[m]; }), col: function (v) { return v >= 0 ? '#4fe08f' : '#ff8080'; }, fmt: function (v) { return (v > 0 ? '+' : '') + e0(v); } }) + '</div>' : '');
+    }
     var pts = [start], v = start; log.forEach(function (x) { v += num(x.won) - num(x.bi) * Math.max(1, num(x.ent || 1)); pts.push(v); });
     if (pts.length < 2) return '';
     var W = 340, H = 140, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx === mn) { mx += 1; mn -= 1; }
