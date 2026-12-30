@@ -884,13 +884,15 @@
     return null;
   }
   // défense de grosse blinde : pourquoi la range change face à cet ouvreur
-  function bbWhy(s) {
+  function bbWhy(s, ans) {
     if (!s || s.type !== 'def' || s.pos !== 'BB') return '';
     var t = [];
-    if (s.vp) t.push({ serre: 'un ouvreur serré (mains fortes, tu défends moins)', large: 'un ouvreur large (tu défends plus)', mani: 'un maniaque (tu défends très large)' }[s.vp]);
-    if (s.sz === 2) t.push('une petite relance (bonne cote)'); else if (s.sz === 3) t.push('une grosse relance (moins bonne cote)');
+    if (s.vp) t.push({ serre: 'un ouvreur serré (tu défends moins de mains que d’habitude)', large: 'un ouvreur large (tu défends plus de mains que d’habitude)', mani: 'un maniaque (tu défends beaucoup de mains)' }[s.vp]);
+    if (s.sz === 2) t.push('une petite relance (bonne cote, tu défends plus)'); else if (s.sz === 3) t.push('une grosse relance (moins bonne cote, tu défends moins)');
     if (PA.depthKey(s.bb) === 'push') t.push('un tapis sous 20 BB (tapis, payer ou jeter)');
-    return t.length ? ' <span class="muted">Ta range de grosse blinde tient compte de : ' + t.join(', ') + '.</span>' : '';
+    if (!t.length) return '';
+    var fin = ans === 'fold' ? (!(s.vp === 'large' || s.vp === 'mani' || s.sz === 2) ? ' Ta main n’entre pas dans cette range : te coucher est juste.' : ' Même en défendant plus large, ta main reste trop faible : te coucher est juste.') : (ans ? ' Ta main entre dans cette range : c’est pour ça qu’elle se joue.' : '');
+    return ' <span class="muted">Ce qui règle ta range de grosse blinde ici : ' + t.join(' et ') + '.' + fin + '</span>';
   }
   // lire une mise selon le profil de celui qui la fait
   function readBet(pl, tc, potBefore, street) {
@@ -1299,7 +1301,7 @@
         var ph = H.phase || 'Début et milieu'; G.stats.phase[ph] = G.stats.phase[ph] || { n: 0, ok: 0 }; G.stats.phase[ph].n++; if (r.j.ok) G.stats.phase[ph].ok++;
         var pl = PA.player(); PA.updateNotion(pl, PA.notionOf(r.q.sit), 1350, r.j.ok ? 1 : (r.j.kind === 'style' ? 0.5 : 0)); if (!r.j.ok) PA.srsMiss(pl, PA.sitKey(r.q.sit) + '#' + r.q.hand, { sit: r.q.sit, hand: r.q.hand }); PA.save();
         if (!r.j.ok) G.stats.notes.push({ hand: G.handNo, code: r.q.hand, cards: H.hole[0].slice(), sit: r.q.sit, given: r.given, answer: r.q.answer, kind: r.j.kind, note: r.j.note || '', profs: r.j.profiles || null, lvl: H.L.sb + '/' + H.L.bb, bb: Math.round((G.players[0].stack + H.bets[0]) / H.L.bb) });
-        if (G.opts.coach) G.coachMsg = (r.q.sit.bubble ? '🫧 <b>Bulle, ' + PA.BUBBLE_NAME[r.q.sit.bubble] + '</b> : ' : '') + (r.q.sit.type === 'open' ? openMsg(r) : (r.j.ok ? 'Bonne décision préflop.' : (r.j.kind === 'style' ? 'Écart de style : ton profil jouerait plutôt' : 'Erreur : ici ton profil joue') + ' « ' + U().actName(r.q.answer, r.q.sit) + ' ».')) + (!r.j.ok && r.j.note ? ' ' + r.j.note : '') + bbWhy(r.q.sit);
+        if (G.opts.coach) G.coachMsg = (r.q.sit.bubble ? '🫧 <b>Bulle, ' + PA.BUBBLE_NAME[r.q.sit.bubble] + '</b> : ' : '') + (r.q.sit.type === 'open' ? openMsg(r) : (r.j.ok ? 'Bonne décision préflop : « ' + U().actName(r.q.answer, r.q.sit) + ' » avec <b>' + r.q.hand + '</b>.' : (r.j.kind === 'style' ? 'Écart de style : ton profil jouerait plutôt' : 'Erreur : ici ton profil joue') + ' « ' + U().actName(r.q.answer, r.q.sit) + ' ».')) + (!r.j.ok && r.j.note ? ' ' + r.j.note : '') + bbWhy(r.q.sit, r.j.ok ? r.q.answer : null);
       } else if (G.opts.coach) G.coachMsg = null;
     } else {
       var tc = toCall(0), pot = potTotal(), opp0 = Math.max(1, activeCount() - 1), eq = equity(H.hole[0], H.board, opp0, 400), need = tc > 0 ? tc / (pot + tc) : 0;
